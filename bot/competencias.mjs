@@ -1,0 +1,28 @@
+/* Liga a vaga às competências do Nivo (src/dados/exemplos.ts) pelo título e pela descrição.
+   Vaga que não casa com nenhuma competência fica de fora: sem prova, o fluxo do Nivo não funciona para ela. */
+const REGRAS = [
+  ['javascript', /\b(javascript|typescript|react|node(\.js)?|vue|angular|next\.?js|front[- ]?end|full[- ]?stack)\b/i],
+  ['html-css', /\b(html|css|front[- ]?end|tailwind|sass|ui developer|web designer)\b/i],
+  ['sql', /\b(sql|postgres|mysql|banco de dados|database|dados|data analyst|analista de dados|bi\b|power bi|dba)\b/i],
+  ['git', /\b(git|github|gitlab|devops|ci\/cd)\b/i],
+  ['suporte', /\b(suporte|help ?desk|service ?desk|n1|n2|técnico de ti|tecnico de ti|infraestrutura|redes)\b/i],
+  ['logica', /\b(programador|desenvolvedor|developer|dev\b|estágio|estagio|trainee|júnior|junior|python|java\b|php|c#|\.net|golang|back[- ]?end)\b/i],
+];
+
+export function competenciasDe(texto) {
+  const ids = REGRAS.filter(([, re]) => re.test(texto)).map(([id]) => id);
+  return [...new Set(ids)].slice(0, 3);
+}
+
+export function modeloDe(texto) {
+  if (/h[ií]brid|hybrid/i.test(texto)) return 'Híbrido';
+  if (/remot|home ?office|anywhere/i.test(texto)) return 'Remoto';
+  return 'Presencial';
+}
+
+export function contratoDe(texto) {
+  if (/est[aá]gio|intern(ship)?\b/i.test(texto)) return 'Estágio';
+  if (/aprendiz/i.test(texto)) return 'Aprendiz';
+  if (/\bpj\b|pessoa jur[ií]dica|contractor/i.test(texto)) return 'PJ';
+  return 'CLT';
+}

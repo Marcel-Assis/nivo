@@ -10,14 +10,14 @@ export function CartaoVaga({ v }: { v: Vaga }) {
   return (
     <Cartao href={`/vaga/${v.id}`}>
       <View className="mb-2 flex-row flex-wrap gap-2">
-        <Selo>Vaga de exemplo</Selo>
+        {v.exemplo ? <Selo>Vaga de exemplo</Selo> : null}
         <Selo>{v.contrato}</Selo>
         <Selo>{v.modelo}</Selo>
         {candidatou ? <Selo cor="nivel">Candidatura enviada</Selo> : null}
       </View>
       <Text className="text-lg font-semibold text-texto">{v.titulo}</Text>
       <Text className="text-base text-apagado">
-        {v.empresa} · {v.bairro}, {v.cidade}
+        {v.empresa} · {v.bairro ? `${v.bairro}, ` : ''}{v.cidade}
       </Text>
       <Text className="mt-2 text-base font-semibold text-texto">
         {reais(v.salario[0])} a {reais(v.salario[1])}
@@ -25,6 +25,7 @@ export function CartaoVaga({ v }: { v: Vaga }) {
       <Text className="mt-2 text-sm text-apagado">
         Provas: {feitas} de {v.exige.length} · {v.exige.map(c => competencia(c)?.nome).join(', ')}
       </Text>
+      {v.fonte ? <Text className="mt-1 text-xs text-apagado">Fonte: {v.fonte}</Text> : null}
     </Cartao>
   );
 }

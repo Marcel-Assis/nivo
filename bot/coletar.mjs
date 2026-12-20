@@ -1,0 +1,76 @@
+#!/usr/bin/env node
+/* Bot de vagas do Nivo: rodado à mão (npm run bot:vagas, ou o botão "Run workflow" em Actions › Bot de vagas no GitHub).
+   Busca vagas de tecnologia em fontes que permitem a coleta, fica só com as que informam salário, liga cada uma às
+   competências do Nivo e grava src/dados/vagas-coletadas.json. O site lê esse arquivo; o push na main publica.
+   Fontes: bot/fontes/*.mjs. Sempre apontamos para a vaga original e dizemos de onde veio (visão geral: riscos do bot). */
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { competenciasDe, contratoDe, modeloDe } from './competencias.mjs';
+import * as adzuna from './fontes/adzuna.mjs';
+import * as github from './fontes/github.mjs';
+
+const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
+const SAIDA = join(RAIZ, 'src/dados/vagas-coletadas.json');
+const FONTES = [adzuna, github];
+const MAXIMO = 200;
+
+if (existsSync(join(RAIZ, '.env'))) process.loadEnvFile(join(RAIZ, '.env'));
+const env = process.env;
+const log = (...a) => console.log(...a);
+
+const chave = s => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
+
+async function main() {
+  const todas = [];
+  const porFonte = {};
+  for (const f of FONTES) {
+    try {
+      const vs = await f.coletar({ env, log });
+      porFonte[f.nome] = vs.length;
+      todas.push(...vs.map(v => ({ ...v, fonte: v.fonteDetalhe ? `${f.nome}: ${v.fonteDetalhe}` : f.nome })));
+      log(`${f.nome}: ${vs.length} vaga(s) com salário`);
+    } catch (e) {
+      log(`${f.nome}: erro, pulada (${e.message})`);
+      porFonte[f.nome] = 0;
+    }
+  }
+
+  const vistas = new Set();
+  const vagas = [];
+  for (const v of todas.sort((a, b) => String(b.publicada).localeCompare(String(a.publicada)))) {
+    const texto = `${v.titulo}\n${v.descricao}`;
+    const exige = competenciasDe(texto);
+    if (!exige.length) continue;
+    const dup = chave(`${v.titulo}${v.empresa}${v.cidade}`);
+    if (vistas.has(dup)) continue;
+    vistas.add(dup);
+    vagas.push({
+      id: v.idFonte,
+      area: 'tecnologia',
+      titulo: v.titulo.slice(0, 120),
+      empresa: v.empresa.slice(0, 80),
+      cidade: v.cidade.slice(0, 80),
+      modelo: modeloDe(`${texto} ${v.cidade} ${v.contratoBruto}`),
+      contrato: contratoDe(`${texto} ${v.contratoBruto}`),
+      salario: v.salario,
+      descricao: v.descricao.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim().slice(0, 400),
+      exige,
+      fonte: v.fonte,
+      url: v.url,
+      publicada: v.publicada,
+    });
+    if (vagas.length >= MAXIMO) break;
+  }
+
+  const anterior = existsSync(SAIDA) ? JSON.parse(readFileSync(SAIDA, 'utf8')) : { vagas: [] };
+  const novas = vagas.filter(v => !anterior.vagas.some(a => a.id === v.id)).length;
+  writeFileSync(SAIDA, JSON.stringify({ coletadoEm: new Date().toISOString(), porFonte, vagas }, null, 2) + '\n');
+  log(`\nPronto: ${vagas.length} vaga(s) no Nivo (${novas} nova(s)), gravadas em src/dados/vagas-coletadas.json.`);
+  if (!vagas.length) log('Nenhuma vaga: confira as chaves da Adzuna no .env.');
+}
+
+main().catch(e => {
+  console.error(e);
+  process.exit(1);
+});

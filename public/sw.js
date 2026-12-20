@@ -1,9 +1,9 @@
 /* Service worker do Nivo na web (o mesmo esquema do Homya):
-   - A página (index.html) abre na hora pela cópia guardada e a nova é buscada por trás; se mudou, avisa a página
-     (src/lib/pwa.ts recarrega uma vez), para ninguém ficar numa versão velha.
+   - A página (index.html) vem da rede primeiro (até 3 s); sem internet ou demorando, vem da cópia guardada.
+     Assim a versão publicada aparece na hora (a 1ª versão abria a cópia velha e só recarregava uma vez por sessão).
    - Os arquivos com hash no nome (/_expo/static, /assets) vêm da cópia, porque não mudam.
    - Ícones e manifest: rede primeiro, cópia sem internet. Outras origens passam direto. */
-const CACHE = 'nivo-web-1';
+const CACHE = 'nivo-web-2'; // 2: a página passou a vir da rede primeiro
 const PAGINA = '/';
 
 self.addEventListener('install', e => {
@@ -15,8 +15,6 @@ self.addEventListener('activate', e => {
     caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()),
   );
 });
-
-const avisar = () => self.clients.matchAll({ type: 'window' }).then(ws => ws.forEach(w => w.postMessage({ tipo: 'nova-versao' })));
 
 const guardar = (chave, r) => {
   if (r && r.ok && r.type === 'basic') {
@@ -32,20 +30,10 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET' || url.origin !== location.origin) return;
 
   if (req.mode === 'navigate') {
-    const rede = fetch(PAGINA, { cache: 'no-store' });
-    const copia = caches.match(PAGINA);
-    e.respondWith(copia.then(c => c || rede.then(r => r.clone())).catch(() => copia.then(c => c || Response.error())));
-    e.waitUntil(
-      Promise.all([copia, rede])
-        .then(async ([c, r]) => {
-          if (!r.ok || r.type !== 'basic') return;
-          const depois = await r.clone().text();
-          const antes = c ? await c.clone().text() : depois;
-          await caches.open(CACHE).then(x => x.put(PAGINA, r));
-          if (depois !== antes) avisar();
-        })
-        .catch(() => {}),
-    );
+    const copia = () => caches.match(PAGINA).then(c => c || Response.error());
+    const rede = fetch(PAGINA, { cache: 'no-store' }).then(r => guardar(PAGINA, r));
+    const espera = new Promise(ok => setTimeout(ok, 3000)).then(() => caches.match(PAGINA));
+    e.respondWith(Promise.race([rede, espera.then(c => c || rede)]).catch(copia).then(r => r || copia()));
     return;
   }
 

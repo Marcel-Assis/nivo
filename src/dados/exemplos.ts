@@ -6,6 +6,8 @@
 
 export type Area = { id: string; nome: string; ativa: boolean };
 
+import COLETA from './vagas-coletadas.json';
+
 export type Competencia = {
   id: string;
   area: string;
@@ -37,15 +39,18 @@ export type Vaga = {
   area: string;
   titulo: string;
   empresa: string;
-  endereco: string;
-  bairro: string;
+  endereco?: string; // as vagas coletadas nem sempre trazem: aparece "Endereço não informado pela fonte"
+  bairro?: string;
   cidade: string;
   modelo: 'Presencial' | 'Híbrido' | 'Remoto';
   salario: [number, number];
   contrato: Contrato;
   descricao: string;
   exige: string[]; // ids de competência
-  exemplo: true;
+  exemplo?: true;
+  fonte?: string; // de onde o bot trouxe (bot/coletar.mjs)
+  url?: string; // a vaga original: a candidatura é feita lá
+  publicada?: string;
 };
 
 /* O Nivo é para várias áreas (Marcel, 20/12/2026); por enquanto só tecnologia tem conteúdo. Área nova: ativa: true e as
@@ -127,7 +132,7 @@ export const QUESTOES: Questao[] = [
   { id: 'p6', competencia: 'suporte', enunciado: 'ping 8.8.8.8 responde, mas sites por nome não abrem. Provável causa:', opcoes: ['DNS', 'Placa de vídeo', 'Teclado', 'Monitor'], certa: 0 },
 ];
 
-export const VAGAS: Vaga[] = [
+const EXEMPLOS: Vaga[] = [
   {
     id: 'v1', area: 'tecnologia', titulo: 'Desenvolvedor(a) front-end júnior', empresa: 'Empresa de exemplo A', endereco: 'Av. Paulista, 1000',
     bairro: 'Bela Vista', cidade: 'São Paulo, SP', modelo: 'Híbrido', salario: [3200, 4200], contrato: 'CLT',
@@ -149,6 +154,11 @@ export const VAGAS: Vaga[] = [
     descricao: 'Atender chamados de usuários, resolver problemas de computador, rede e acesso.', exige: ['suporte'], exemplo: true,
   },
 ];
+
+/* As vagas reais que o bot trouxe (npm run bot:vagas). Enquanto ele não rodou, o site mostra as de exemplo. */
+const coletadas = (COLETA.vagas ?? []) as Vaga[];
+export const VAGAS: Vaga[] = coletadas.length ? coletadas : EXEMPLOS;
+export const COLETADO_EM: string | null = coletadas.length ? COLETA.coletadoEm : null;
 
 export const PERGUNTAS_POR_PROVA = 5;
 export const NOTA_PARA_PASSAR = 0.7; // 70%

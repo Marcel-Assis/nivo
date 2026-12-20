@@ -23,13 +23,6 @@ if (Platform.OS === 'web' && typeof window !== 'undefined') {
     const registrar = () => navigator.serviceWorker.register('/sw.js').catch(() => {});
     if (document.readyState === 'complete') registrar();
     else window.addEventListener('load', registrar);
-    /* versão nova publicada: recarrega uma vez, para ninguém ficar numa versão velha */
-    navigator.serviceWorker.addEventListener('message', ev => {
-      if (ev.data?.tipo === 'nova-versao' && !sessionStorage.getItem('nivo-recarregou')) {
-        sessionStorage.setItem('nivo-recarregou', '1');
-        location.reload();
-      }
-    });
   }
 }
 

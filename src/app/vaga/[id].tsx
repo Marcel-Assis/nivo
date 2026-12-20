@@ -1,8 +1,9 @@
 /* A vaga: no desktop, à esquerda o que ela exige (cursos e provas por competência) e à direita o resumo com salário,
    endereço e o Candidatar-me; no celular, um embaixo do outro. */
 import { useLocalSearchParams } from 'expo-router';
-import { Building2, FileText, MapPin } from 'lucide-react-native';
-import { Text, View } from 'react-native';
+import * as WebBrowser from 'expo-web-browser';
+import { Building2, ExternalLink, FileText, MapPin } from 'lucide-react-native';
+import { Pressable, Text, View } from 'react-native';
 import { CursoLinha } from '../../components/CursoLinha';
 import { Botao, Cartao, Secao, Selo, Tela, reais, useLargo } from '../../components/ui';
 import { competencia, cursosDe, vaga } from '../../dados/exemplos';
@@ -32,7 +33,7 @@ export default function VagaTela() {
       </Text>
       <View className="my-4 h-px bg-borda" />
       {[
-        [MapPin, `${v.endereco} · ${v.bairro}, ${v.cidade}`],
+        [MapPin, v.endereco ? `${v.endereco} · ${v.bairro ? `${v.bairro}, ` : ''}${v.cidade}` : `${v.cidade} (endereço não informado pela fonte)`],
         [Building2, `${v.modelo}`],
         [FileText, `${v.contrato}`],
       ].map(([I, t], k) => {
@@ -48,12 +49,22 @@ export default function VagaTela() {
         {candidatou ? (
           <View className="rounded-xl bg-nivel-suave p-4">
             <Text className="text-base font-semibold text-texto">Candidatura enviada</Text>
-            <Text className="mt-1 text-sm text-apagado">Você recebe resposta aqui, com o que pode melhorar se não for desta vez.</Text>
+            <Text className="mt-1 text-sm text-apagado">
+              {v.url
+                ? 'Suas provas ficaram registradas. Termine a candidatura na vaga original, pelo link abaixo.'
+                : 'Você recebe resposta aqui, com o que pode melhorar se não for desta vez.'}
+            </Text>
           </View>
         ) : (
           <>
-            <Botao desligado={!podeCandidatar(v.id)} onPress={() => candidatar(v.id)}>
-              Candidatar-me
+            <Botao
+              desligado={!podeCandidatar(v.id)}
+              onPress={() => {
+                candidatar(v.id);
+                if (v.url) WebBrowser.openBrowserAsync(v.url);
+              }}
+            >
+              {v.url ? 'Candidatar-me na vaga original' : 'Candidatar-me'}
             </Botao>
             <Text className="mt-2 text-center text-sm text-apagado">
               {faltam.length
@@ -63,13 +74,19 @@ export default function VagaTela() {
           </>
         )}
       </View>
+      {v.url ? (
+        <Pressable onPress={() => WebBrowser.openBrowserAsync(v.url!)} className="mt-4 min-h-toque flex-row items-center justify-center gap-2" accessibilityRole="link">
+          <ExternalLink size={16} color={COR.apagado} />
+          <Text className="text-sm text-apagado underline">Ver a vaga original{v.fonte ? ` · ${v.fonte}` : ''}</Text>
+        </Pressable>
+      ) : null}
     </Cartao>
   );
 
   return (
     <Tela voltar="/vagas">
       <View className="mb-3 flex-row flex-wrap gap-2">
-        <Selo>Vaga de exemplo</Selo>
+        {v.exemplo ? <Selo>Vaga de exemplo</Selo> : null}
         <Selo>{v.contrato}</Selo>
         <Selo>{v.modelo}</Selo>
       </View>
