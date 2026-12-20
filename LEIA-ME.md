@@ -79,7 +79,7 @@ Projeto `nivo` (São Paulo) criado em 20/12/2026, ainda sem tabelas. Quando entr
 (fora do git; veja `.env.example`). A `service_role` nunca entra no repositório, que é público.
 
 ## Conta e perfil (Supabase `nivo`)
-- Login por e-mail e senha (`src/dados/conta.tsx`). Sem login, tudo continua no aparelho.
+- Login por e-mail e senha (`src/dados/conta.tsx`). DESLIGADO até o domínio próprio (Marcel, 20/12/2026): religa com `EXPO_PUBLIC_LOGIN=sim` no `.env` e no build do Cloudflare. Sem login, tudo continua no aparelho.
 - Tabelas em `supabase/migrations/`: `perfis`, `provas` (com nota), `cursos_feitos`, `certificados`, `candidaturas`; arquivos no bucket privado `documentos`, na pasta `{usuario}/`.
 - RLS: cada pessoa só vê e altera o que é dela. A empresa ainda não lê nada (área da empresa por vir): vê só quem se candidatou à vaga dela, e na busca só quem marcou `aceita_ser_encontrado`.
 - A nota da prova ainda é calculada no aparelho; antes de a empresa confiar nela, a correção tem que ir para o servidor.

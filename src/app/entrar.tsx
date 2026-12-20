@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Aviso, Botao, Campo, Tela, Titulo } from '../components/ui';
 import { useConta } from '../dados/conta';
+import { configurado } from '../dados/supabase';
 
 type Modo = 'entrar' | 'criar' | 'esqueci';
 
@@ -17,7 +18,7 @@ export default function Entrar() {
   const [enviando, setEnviando] = useState(false);
 
   useEffect(() => {
-    if (usuario) router.replace('/perfil');
+    if (usuario || !configurado) router.replace('/perfil');
   }, [usuario]);
 
   const enviar = async () => {

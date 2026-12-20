@@ -31,7 +31,7 @@ export default function Perfil() {
   return (
     <Tela>
       <View className={largo ? 'flex-row items-start justify-between gap-6' : ''}>
-        <Titulo sub={usuario ? `Conta: ${email}` : 'Sem conta, tudo fica guardado só neste aparelho.'}>Perfil</Titulo>
+        <Titulo sub={usuario ? `Conta: ${email}` : configurado ? 'Sem conta, tudo fica guardado só neste aparelho.' : 'Por enquanto, tudo fica guardado neste aparelho.'}>Perfil</Titulo>
         {usuario ? (
           <Pressable onPress={sair} accessibilityRole="button" className="min-h-toque flex-row items-center gap-2 self-start rounded-full border border-borda bg-cartao px-4">
             <LogOut size={18} color={COR.apagado} />
@@ -68,6 +68,7 @@ function SemConta() {
   const largo = useLargo();
   return (
     <>
+      {configurado ? (
       <Cartao destaque>
         <Text className="text-lg font-semibold text-texto">Crie a sua conta grátis</Text>
         <Text className="mb-4 mt-1 text-base text-apagado">
@@ -80,6 +81,7 @@ function SemConta() {
           </Botao>
         </View>
       </Cartao>
+      ) : null}
 
       <View className="max-w-md">
         <Campo rotulo="Como quer ser chamado?" value={texto} onChangeText={setTexto} onBlur={() => setNome(texto.trim())} placeholder="Seu nome" />
