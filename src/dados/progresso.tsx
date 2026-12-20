@@ -13,10 +13,11 @@ type Estado = {
   nome: string;
   tentativas: Record<string, Tentativa[]>; // por competência
   cursosVistos: string[];
-  candidaturas: Candidatura[];
+  candidaturas: Candidatura[]; // só vagas do Nivo
+  vistas: string[]; // vagas externas cujo link original a pessoa abriu (abrir não é se candidatar)
 };
 
-const VAZIO: Estado = { nome: '', tentativas: {}, cursosVistos: [], candidaturas: [] };
+const VAZIO: Estado = { nome: '', tentativas: {}, cursosVistos: [], candidaturas: [], vistas: [] };
 const DIA = 24 * 60 * 60 * 1000;
 
 /* Regras da prova: passou quando alguma tentativa teve a nota mínima; até TENTATIVAS_POR_DIA em 24 h, com espera entre elas. */
@@ -36,6 +37,7 @@ type Api = Estado & {
   registrarTentativa: (competencia: string, nota: number) => void;
   marcarCurso: (id: string) => void;
   candidatar: (vaga: string) => void;
+  marcarVista: (vaga: string) => void;
   podeCandidatar: (vaga: string) => boolean;
   apagarTudo: () => void;
 };
@@ -48,7 +50,16 @@ export function ProgressoProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     AsyncStorage.getItem(CHAVE)
-      .then(t => t && setEstado({ ...VAZIO, ...JSON.parse(t) }))
+      .then(t => {
+        if (!t) return;
+        const e: Estado = { ...VAZIO, ...JSON.parse(t) };
+        /* a 1ª versão gravava "candidatura" ao abrir uma vaga externa: vira "vista" */
+        const externa = (id: string) => acharVaga(id)?.origem === 'externa';
+        const mover = e.candidaturas.filter(c => externa(c.vaga)).map(c => c.vaga);
+        const novo = { ...e, candidaturas: e.candidaturas.filter(c => !externa(c.vaga)), vistas: [...new Set([...e.vistas, ...mover])] };
+        setEstado(novo);
+        if (mover.length) AsyncStorage.setItem(CHAVE, JSON.stringify(novo)).catch(() => {});
+      })
       .catch(() => {})
       .finally(() => setPronto(true));
   }, []);
@@ -75,6 +86,7 @@ export function ProgressoProvider({ children }: { children: ReactNode }) {
       marcarCurso: id => mudar(e => (e.cursosVistos.includes(id) ? e : { ...e, cursosVistos: [...e.cursosVistos, id] })),
       candidatar: id =>
         mudar(e => (e.candidaturas.some(c => c.vaga === id) ? e : { ...e, candidaturas: [...e.candidaturas, { vaga: id, quando: Date.now() }] })),
+      marcarVista: id => mudar(e => (e.vistas.includes(id) ? e : { ...e, vistas: [...e.vistas, id] })),
       podeCandidatar,
       apagarTudo: () => mudar(() => VAZIO),
     };

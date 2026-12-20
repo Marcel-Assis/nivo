@@ -14,7 +14,7 @@ export default function VagaTela() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const largo = useLargo();
   const v = vaga(id);
-  const { tentativas, candidaturas, podeCandidatar, candidatar } = useProgresso();
+  const { tentativas, candidaturas, vistas, podeCandidatar, candidatar, marcarVista } = useProgresso();
   if (!v)
     return (
       <Tela voltar="/vagas">
@@ -49,8 +49,10 @@ export default function VagaTela() {
       <View className="mt-4">
         {externa ? (
           <>
-            <Botao onPress={() => { candidatar(v.id); WebBrowser.openBrowserAsync(v.url!); }}>Ir para a vaga original</Botao>
-            <Text className="mt-2 text-center text-sm text-apagado">A candidatura é feita no site onde a vaga foi publicada.</Text>
+            <Botao onPress={() => { marcarVista(v.id); WebBrowser.openBrowserAsync(v.url!); }}>Ir para a vaga original</Botao>
+            <Text className="mt-2 text-center text-sm text-apagado">
+              {vistas.includes(v.id) ? 'Você já viu esta vaga. ' : ''}A candidatura é feita no site onde a vaga foi publicada.
+            </Text>
           </>
         ) : candidatou ? (
           <View className="rounded-xl bg-nivel-suave p-4">

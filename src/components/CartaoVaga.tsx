@@ -4,9 +4,10 @@ import { aprovado, useProgresso } from '../dados/progresso';
 import { Cartao, Selo, faixa } from './ui';
 
 export function CartaoVaga({ v }: { v: Vaga }) {
-  const { tentativas, candidaturas } = useProgresso();
+  const { tentativas, candidaturas, vistas } = useProgresso();
   const feitas = v.exige.filter(c => aprovado(tentativas[c])).length;
-  const candidatou = candidaturas.some(c => c.vaga === v.id);
+  const candidatou = v.origem === 'nivo' && candidaturas.some(c => c.vaga === v.id);
+  const vista = v.origem === 'externa' && vistas.includes(v.id);
   return (
     <Cartao href={`/vaga/${v.id}`}>
       <View className="mb-2 flex-row flex-wrap gap-2">
@@ -15,6 +16,7 @@ export function CartaoVaga({ v }: { v: Vaga }) {
         <Selo>{v.contrato}</Selo>
         <Selo>{v.modelo}</Selo>
         {candidatou ? <Selo cor="nivel">Candidatura enviada</Selo> : null}
+        {vista ? <Selo>Visto</Selo> : null}
       </View>
       <Text className="text-lg font-semibold text-texto">{v.titulo}</Text>
       <Text className="text-base text-apagado">
