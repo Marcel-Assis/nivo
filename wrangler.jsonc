@@ -1,0 +1,14 @@
+// Publicação da web no Cloudflare (Workers com arquivos estáticos), como o Homya.
+// No Workers Builds: comando de build `npm run build:web`, comando de deploy `npx wrangler deploy` (publica a pasta dist).
+// Qualquer endereço que não é arquivo abre o index.html (o roteador do app decide a tela).
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "nivo",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": true,
+  "preview_urls": true,
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}

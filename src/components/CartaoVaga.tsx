@@ -1,0 +1,30 @@
+import { Text, View } from 'react-native';
+import { competencia, type Vaga } from '../dados/exemplos';
+import { aprovado, useProgresso } from '../dados/progresso';
+import { Cartao, Selo, reais } from './ui';
+
+export function CartaoVaga({ v }: { v: Vaga }) {
+  const { tentativas, candidaturas } = useProgresso();
+  const feitas = v.exige.filter(c => aprovado(tentativas[c])).length;
+  const candidatou = candidaturas.some(c => c.vaga === v.id);
+  return (
+    <Cartao href={`/vaga/${v.id}`}>
+      <View className="mb-2 flex-row flex-wrap gap-2">
+        <Selo>Vaga de exemplo</Selo>
+        <Selo>{v.contrato}</Selo>
+        <Selo>{v.modelo}</Selo>
+        {candidatou ? <Selo cor="nivel">Candidatura enviada</Selo> : null}
+      </View>
+      <Text className="text-lg font-semibold text-texto">{v.titulo}</Text>
+      <Text className="text-base text-apagado">
+        {v.empresa} · {v.bairro}, {v.cidade}
+      </Text>
+      <Text className="mt-2 text-base font-semibold text-texto">
+        {reais(v.salario[0])} a {reais(v.salario[1])}
+      </Text>
+      <Text className="mt-2 text-sm text-apagado">
+        Provas: {feitas} de {v.exige.length} · {v.exige.map(c => competencia(c)?.nome).join(', ')}
+      </Text>
+    </Cartao>
+  );
+}

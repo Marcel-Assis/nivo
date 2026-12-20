@@ -1,0 +1,16 @@
+{
+  "expo": {
+    "name": "Nivo",
+    "slug": "nivo",
+    "scheme": "nivo",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "ios": { "bundleIdentifier": "app.nivo", "supportsTablet": true },
+    "android": { "package": "app.nivo" },
+    "web": { "bundler": "metro", "output": "single", "favicon": "./public/favicon.png" },
+    "plugins": ["expo-router"],
+    "experiments": { "typedRoutes": false }
+  }
+}

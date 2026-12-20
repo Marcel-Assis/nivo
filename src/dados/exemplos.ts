@@ -1,0 +1,149 @@
+/* Os dados de exemplo da primeira versão (área: tecnologia, decisão do Marcel em 20/12/2026).
+   As vagas são FICTÍCIAS (empresas de exemplo) e aparecem com o selo "Vaga de exemplo": servem para testar o fluxo
+   vaga → cursos → prova → candidatura. Os cursos apontam para catálogos gratuitos reais; o catálogo curado (com o curso
+   exato e os termos de uso de cada fonte conferidos) é um dos próximos passos da visão geral.
+   A prova é ligada à COMPETÊNCIA, não ao curso: se um link sair do ar, a prova continua valendo. */
+
+export type Competencia = {
+  id: string;
+  nome: string;
+  resumo: string;
+};
+
+export type Curso = {
+  id: string;
+  competencia: string;
+  titulo: string;
+  fonte: string;
+  url: string;
+  horas: number;
+};
+
+export type Questao = {
+  id: string;
+  competencia: string;
+  enunciado: string;
+  opcoes: string[];
+  certa: number;
+};
+
+export type Contrato = 'CLT' | 'PJ' | 'Estágio' | 'Aprendiz';
+
+export type Vaga = {
+  id: string;
+  titulo: string;
+  empresa: string;
+  endereco: string;
+  bairro: string;
+  cidade: string;
+  modelo: 'Presencial' | 'Híbrido' | 'Remoto';
+  salario: [number, number];
+  contrato: Contrato;
+  descricao: string;
+  exige: string[]; // ids de competência
+  exemplo: true;
+};
+
+export const AREA = 'Tecnologia';
+
+export const COMPETENCIAS: Competencia[] = [
+  { id: 'logica', nome: 'Lógica de programação', resumo: 'Variáveis, condições, repetições e como quebrar um problema em passos.' },
+  { id: 'html-css', nome: 'HTML e CSS', resumo: 'Montar e estilizar páginas que funcionam no celular.' },
+  { id: 'javascript', nome: 'JavaScript', resumo: 'Dar comportamento à página: eventos, funções e dados.' },
+  { id: 'sql', nome: 'SQL', resumo: 'Consultar e organizar dados em bancos relacionais.' },
+  { id: 'git', nome: 'Git', resumo: 'Versionar o código e trabalhar em equipe.' },
+  { id: 'suporte', nome: 'Suporte técnico', resumo: 'Atender o usuário, diagnosticar e resolver problemas de computador e rede.' },
+];
+
+export const CURSOS: Curso[] = [
+  { id: 'c-logica-ev', competencia: 'logica', titulo: 'Lógica de programação', fonte: 'Escola Virtual Fundação Bradesco', url: 'https://www.ev.org.br', horas: 15 },
+  { id: 'c-logica-cev', competencia: 'logica', titulo: 'Algoritmos', fonte: 'Curso em Vídeo', url: 'https://www.cursoemvideo.com', horas: 20 },
+  { id: 'c-html-mdn', competencia: 'html-css', titulo: 'Aprenda desenvolvimento web', fonte: 'MDN (Mozilla)', url: 'https://developer.mozilla.org/pt-BR/docs/Learn', horas: 25 },
+  { id: 'c-html-cev', competencia: 'html-css', titulo: 'HTML5 e CSS3', fonte: 'Curso em Vídeo', url: 'https://www.cursoemvideo.com', horas: 40 },
+  { id: 'c-js-fcc', competencia: 'javascript', titulo: 'Algoritmos e estruturas de dados em JavaScript', fonte: 'freeCodeCamp', url: 'https://www.freecodecamp.org/portuguese/learn', horas: 30 },
+  { id: 'c-js-mdn', competencia: 'javascript', titulo: 'Primeiros passos em JavaScript', fonte: 'MDN (Mozilla)', url: 'https://developer.mozilla.org/pt-BR/docs/Learn', horas: 12 },
+  { id: 'c-sql-ms', competencia: 'sql', titulo: 'Introdução a dados e SQL', fonte: 'Microsoft Learn', url: 'https://learn.microsoft.com/pt-br/training/', horas: 8 },
+  { id: 'c-sql-ev', competencia: 'sql', titulo: 'Banco de dados', fonte: 'Escola Virtual Fundação Bradesco', url: 'https://www.ev.org.br', horas: 10 },
+  { id: 'c-git-book', competencia: 'git', titulo: 'Pro Git (livro em português)', fonte: 'git-scm.com', url: 'https://git-scm.com/book/pt-br/v2', horas: 10 },
+  { id: 'c-suporte-ev', competencia: 'suporte', titulo: 'Fundamentos de TI: hardware e software', fonte: 'Escola Virtual Fundação Bradesco', url: 'https://www.ev.org.br', horas: 15 },
+  { id: 'c-suporte-ms', competencia: 'suporte', titulo: 'Fundamentos de redes', fonte: 'Microsoft Learn', url: 'https://learn.microsoft.com/pt-br/training/', horas: 6 },
+];
+
+/* Banco de questões por competência; a prova sorteia PERGUNTAS_POR_PROVA delas. */
+export const QUESTOES: Questao[] = [
+  // lógica
+  { id: 'l1', competencia: 'logica', enunciado: 'Qual estrutura repete um bloco enquanto uma condição for verdadeira?', opcoes: ['if', 'while', 'return', 'const'], certa: 1 },
+  { id: 'l2', competencia: 'logica', enunciado: 'Se x = 7, qual o resultado de x % 2?', opcoes: ['3', '3,5', '1', '0'], certa: 2 },
+  { id: 'l3', competencia: 'logica', enunciado: 'O que é uma variável?', opcoes: ['Um erro do programa', 'Um nome que guarda um valor', 'Um tipo de computador', 'Uma linha em branco'], certa: 1 },
+  { id: 'l4', competencia: 'logica', enunciado: 'A condição (idade >= 18 E tem_cnh) é verdadeira para quem tem 17 anos e CNH?', opcoes: ['Sim', 'Não', 'Depende da cidade', 'Só aos domingos'], certa: 1 },
+  { id: 'l5', competencia: 'logica', enunciado: 'Quantas vezes o laço "para i de 1 até 5" executa?', opcoes: ['4', '5', '6', 'Infinitas'], certa: 1 },
+  { id: 'l6', competencia: 'logica', enunciado: 'Para achar o maior número de uma lista, o mais simples é:', opcoes: ['Ordenar ao contrário e apagar tudo', 'Percorrer guardando o maior visto até agora', 'Somar todos', 'Pegar sempre o primeiro'], certa: 1 },
+  // html-css
+  { id: 'h1', competencia: 'html-css', enunciado: 'Qual tag cria um link?', opcoes: ['<link>', '<a>', '<href>', '<url>'], certa: 1 },
+  { id: 'h2', competencia: 'html-css', enunciado: 'Qual propriedade do CSS muda a cor do texto?', opcoes: ['font-color', 'text-color', 'color', 'background'], certa: 2 },
+  { id: 'h3', competencia: 'html-css', enunciado: 'Para a página se ajustar ao celular, usamos:', opcoes: ['Media queries', 'Tabelas', 'Imagens maiores', '<marquee>'], certa: 0 },
+  { id: 'h4', competencia: 'html-css', enunciado: 'Qual seletor pega o elemento com id="topo"?', opcoes: ['.topo', '#topo', 'topo', '*topo'], certa: 1 },
+  { id: 'h5', competencia: 'html-css', enunciado: 'display: flex serve para:', opcoes: ['Esconder o elemento', 'Organizar filhos em linha ou coluna', 'Mudar a fonte', 'Criar animação'], certa: 1 },
+  { id: 'h6', competencia: 'html-css', enunciado: 'Qual atributo descreve uma imagem para leitores de tela?', opcoes: ['title', 'src', 'alt', 'name'], certa: 2 },
+  // javascript
+  { id: 'j1', competencia: 'javascript', enunciado: 'Qual o resultado de "2" + 2 em JavaScript?', opcoes: ['4', '"22"', 'Erro', 'undefined'], certa: 1 },
+  { id: 'j2', competencia: 'javascript', enunciado: 'Qual declara uma variável que não pode ser reatribuída?', opcoes: ['var', 'let', 'const', 'fixed'], certa: 2 },
+  { id: 'j3', competencia: 'javascript', enunciado: 'Qual método adiciona um item ao fim de um array?', opcoes: ['push', 'pop', 'shift', 'slice'], certa: 0 },
+  { id: 'j4', competencia: 'javascript', enunciado: '[1, 2, 3].map(n => n * 2) resulta em:', opcoes: ['[1, 2, 3]', '[2, 4, 6]', '12', '[3, 2, 1]'], certa: 1 },
+  { id: 'j5', competencia: 'javascript', enunciado: 'Para reagir ao clique num botão, usamos:', opcoes: ['addEventListener("click", …)', 'onLoad()', 'console.log', 'setTimeout'], certa: 0 },
+  { id: 'j6', competencia: 'javascript', enunciado: 'O que "await" faz?', opcoes: ['Para o programa inteiro', 'Espera uma Promise terminar dentro de uma função async', 'Cria um laço', 'Apaga a variável'], certa: 1 },
+  // sql
+  { id: 's1', competencia: 'sql', enunciado: 'Qual comando lê dados de uma tabela?', opcoes: ['GET', 'SELECT', 'READ', 'OPEN'], certa: 1 },
+  { id: 's2', competencia: 'sql', enunciado: 'Qual cláusula filtra as linhas?', opcoes: ['WHERE', 'ORDER BY', 'GROUP', 'FROM'], certa: 0 },
+  { id: 's3', competencia: 'sql', enunciado: 'COUNT(*) devolve:', opcoes: ['A soma', 'O número de linhas', 'A maior linha', 'O nome das colunas'], certa: 1 },
+  { id: 's4', competencia: 'sql', enunciado: 'Para juntar pedidos com os clientes deles, usamos:', opcoes: ['JOIN', 'UNION ALL sempre', 'DROP', 'LIMIT'], certa: 0 },
+  { id: 's5', competencia: 'sql', enunciado: 'ORDER BY preco DESC ordena:', opcoes: ['Do mais barato ao mais caro', 'Do mais caro ao mais barato', 'Por nome', 'Aleatório'], certa: 1 },
+  { id: 's6', competencia: 'sql', enunciado: 'Uma chave primária:', opcoes: ['Pode repetir', 'Identifica cada linha de forma única', 'É sempre texto', 'É opcional em toda linha'], certa: 1 },
+  // git
+  { id: 'g1', competencia: 'git', enunciado: 'Qual comando grava as mudanças preparadas no histórico?', opcoes: ['git push', 'git commit', 'git add', 'git log'], certa: 1 },
+  { id: 'g2', competencia: 'git', enunciado: 'git add serve para:', opcoes: ['Preparar arquivos para o próximo commit', 'Enviar ao GitHub', 'Criar um repositório', 'Apagar arquivos'], certa: 0 },
+  { id: 'g3', competencia: 'git', enunciado: 'Uma branch é:', opcoes: ['Um servidor', 'Uma linha de trabalho separada', 'Um arquivo de senha', 'Um erro'], certa: 1 },
+  { id: 'g4', competencia: 'git', enunciado: 'Para trazer as mudanças do repositório remoto:', opcoes: ['git pull', 'git init', 'git stash', 'git tag'], certa: 0 },
+  { id: 'g5', competencia: 'git', enunciado: 'Um conflito de merge acontece quando:', opcoes: ['A internet cai', 'Duas mudanças alteram as mesmas linhas', 'O commit é grande', 'Falta README'], certa: 1 },
+  { id: 'g6', competencia: 'git', enunciado: 'git status mostra:', opcoes: ['O que mudou e o que está preparado', 'A senha', 'Os colaboradores', 'O tamanho do disco'], certa: 0 },
+  // suporte
+  { id: 'p1', competencia: 'suporte', enunciado: 'O computador não acessa a internet, mas outros da rede acessam. Primeiro passo:', opcoes: ['Formatar', 'Conferir cabo/Wi-Fi e o IP da máquina', 'Trocar o roteador', 'Ligar para a operadora'], certa: 1 },
+  { id: 'p2', competencia: 'suporte', enunciado: 'Qual a função do DNS?', opcoes: ['Guardar arquivos', 'Traduzir nomes de sites em endereços IP', 'Proteger contra vírus', 'Aumentar a velocidade'], certa: 1 },
+  { id: 'p3', competencia: 'suporte', enunciado: 'Memória RAM serve para:', opcoes: ['Guardar arquivos para sempre', 'Guardar dados enquanto os programas rodam', 'Ligar o monitor', 'Conectar à rede'], certa: 1 },
+  { id: 'p4', competencia: 'suporte', enunciado: 'Ao atender um usuário irritado, o melhor é:', opcoes: ['Interromper', 'Ouvir, confirmar o problema e dizer o próximo passo', 'Encerrar o chamado', 'Usar termos técnicos'], certa: 1 },
+  { id: 'p5', competencia: 'suporte', enunciado: 'Um e-mail pede sua senha "para manutenção". Isso é:', opcoes: ['Normal', 'Provável phishing: não responder e avisar', 'Obrigatório', 'Um backup'], certa: 1 },
+  { id: 'p6', competencia: 'suporte', enunciado: 'ping 8.8.8.8 responde, mas sites por nome não abrem. Provável causa:', opcoes: ['DNS', 'Placa de vídeo', 'Teclado', 'Monitor'], certa: 0 },
+];
+
+export const VAGAS: Vaga[] = [
+  {
+    id: 'v1', titulo: 'Desenvolvedor(a) front-end júnior', empresa: 'Empresa de exemplo A', endereco: 'Av. Paulista, 1000',
+    bairro: 'Bela Vista', cidade: 'São Paulo, SP', modelo: 'Híbrido', salario: [3200, 4200], contrato: 'CLT',
+    descricao: 'Construir telas do site e do app junto com o time de produto.', exige: ['html-css', 'javascript', 'git'], exemplo: true,
+  },
+  {
+    id: 'v2', titulo: 'Estágio em desenvolvimento', empresa: 'Empresa de exemplo B', endereco: 'Rua da Consolação, 250',
+    bairro: 'Consolação', cidade: 'São Paulo, SP', modelo: 'Presencial', salario: [1600, 1800], contrato: 'Estágio',
+    descricao: 'Primeiro contato com código de verdade, com acompanhamento de um mentor.', exige: ['logica', 'html-css'], exemplo: true,
+  },
+  {
+    id: 'v3', titulo: 'Analista de dados júnior', empresa: 'Empresa de exemplo C', endereco: 'Rua XV de Novembro, 80',
+    bairro: 'Centro', cidade: 'Curitiba, PR', modelo: 'Remoto', salario: [3800, 4800], contrato: 'CLT',
+    descricao: 'Montar consultas e relatórios para as áreas de vendas e financeiro.', exige: ['logica', 'sql'], exemplo: true,
+  },
+  {
+    id: 'v4', titulo: 'Técnico(a) de suporte N1', empresa: 'Empresa de exemplo D', endereco: 'Av. Afonso Pena, 1500',
+    bairro: 'Centro', cidade: 'Belo Horizonte, MG', modelo: 'Presencial', salario: [2100, 2500], contrato: 'CLT',
+    descricao: 'Atender chamados de usuários, resolver problemas de computador, rede e acesso.', exige: ['suporte'], exemplo: true,
+  },
+];
+
+export const PERGUNTAS_POR_PROVA = 5;
+export const NOTA_PARA_PASSAR = 0.7; // 70%
+export const TENTATIVAS_POR_DIA = 3;
+export const ESPERA_ENTRE_TENTATIVAS_MIN = 10;
+
+export const competencia = (id: string) => COMPETENCIAS.find(c => c.id === id);
+export const vaga = (id: string) => VAGAS.find(v => v.id === id);
+export const cursosDe = (id: string) => CURSOS.filter(c => c.competencia === id);
+export const questoesDe = (id: string) => QUESTOES.filter(q => q.competencia === id);

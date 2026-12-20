@@ -1,0 +1,47 @@
+# Nivo
+
+Plataforma gratuita de vagas em que cada vaga traz cursos gratuitos: o candidato estuda, passa nas provas e só então se candidata.
+A empresa recebe candidatos que já provaram o que sabem. Primeira área: **tecnologia**.
+
+Feito em **Expo (React Native) com TypeScript**, expo-router e NativeWind, no mesmo esquema do Homya: o mesmo código vira site
+(PWA instalável) e, depois, app para iPhone e Android.
+
+## O que já tem (versão 0.1, protótipo do fluxo do candidato)
+
+- **Início**: o que é o Nivo, o seu nível (competências provadas) e o aviso **Instale o Nivo** (Android/desktop: o Instalar do Chrome;
+  iPhone: os passos do Safari; o X esconde por 30 dias).
+- **Vagas**: cada vaga mostra endereço, salário, contrato, modelo e as competências que exige. As vagas são **de exemplo** (empresas fictícias).
+- **Vaga**: para cada competência, os cursos gratuitos sugeridos e a prova. **Candidatar-me** só libera depois de passar em todas.
+- **Prova**: 5 perguntas sorteadas do banco da competência, passa com 70%, até 3 tentativas por dia e 10 minutos de espera entre elas.
+  A prova é da competência (não do curso), então vale para todas as vagas que pedem a mesma competência.
+- **Aprender**: todas as competências, para quem quer só estudar; quem já sabe pode fazer a prova direto.
+- **Perfil**: nome, competências provadas e candidaturas.
+
+Tudo fica guardado no aparelho (sem login nem banco por enquanto). Os dados de exemplo estão em `src/dados/exemplos.ts`.
+Os cursos apontam para catálogos gratuitos reais (Fundação Bradesco, Curso em Vídeo, MDN, freeCodeCamp, Microsoft Learn, Pro Git);
+o catálogo curado, com o curso exato e os termos de uso conferidos, é um dos próximos passos.
+
+## Rodar
+
+```bash
+npm install
+npm run web          # abre no navegador
+npm run build:web    # gera a pasta dist (o site publicado)
+```
+
+## PWA
+
+- `public/manifest.json`: nome, cores, ícones (`public/icons`, gerados com o desenho das três barras de nível).
+- `public/sw.js`: abre rápido e sem internet (a página vem da cópia guardada e a nova é buscada por trás; versão nova recarrega uma vez).
+- `src/lib/pwa.ts`: registra o service worker e guarda o pedido de instalação; `src/components/Instalar.tsx` é o aviso.
+
+## Publicar (Cloudflare Workers, como o homya.app)
+
+No painel do Cloudflare: Workers & Pages › Create › Import a repository › `Marcel-Assis/nivo`.
+Build command `npm run build:web`, deploy command `npx wrangler deploy` (o `wrangler.jsonc` já aponta para a pasta `dist`).
+Cada merge na `main` publica sozinho em `nivo.<sua-conta>.workers.dev`.
+
+## Supabase
+
+Projeto `nivo` (São Paulo) criado em 20/12/2026, ainda sem tabelas. Quando entrar login e banco, a URL e a chave **pública** vão no `.env`
+(fora do git; veja `.env.example`). A `service_role` nunca entra no repositório, que é público.

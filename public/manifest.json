@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "Nivo",
+  "short_name": "Nivo",
+  "description": "Estude grátis, prove o que sabe e candidate-se a vagas com endereço e salário à vista",
+  "lang": "pt-BR",
+  "start_url": "/?origem=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0B0D10",
+  "theme_color": "#0B0D10",
+  "categories": ["education", "business"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
