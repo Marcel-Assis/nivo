@@ -80,6 +80,11 @@
     "plataforma": "greenhouse"
   },
   {
+    "id": "bancopan",
+    "nome": "Banco Pan",
+    "plataforma": "greenhouse"
+  },
+  {
     "id": "neon",
     "nome": "Neon",
     "plataforma": "lever"
