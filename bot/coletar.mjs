@@ -12,7 +12,9 @@ import * as github from './fontes/github.mjs';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SAIDA = join(RAIZ, 'src/dados/vagas-coletadas.json');
-const FONTES = [adzuna, github];
+/* A Adzuna fica desligada: a chave grátis é só para avaliar, e uso comercial (o Nivo) pede licença paga depois de 14 dias
+   de teste (Marcel, 20/12/2026). Para ligar com licença: ADZUNA_LICENCA=sim no .env, além das chaves. */
+const FONTES = env => [env.ADZUNA_LICENCA === 'sim' ? adzuna : null, github].filter(Boolean);
 const MAXIMO = 200;
 
 if (existsSync(join(RAIZ, '.env'))) process.loadEnvFile(join(RAIZ, '.env'));
@@ -24,7 +26,7 @@ const chave = s => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
 async function main() {
   const todas = [];
   const porFonte = {};
-  for (const f of FONTES) {
+  for (const f of FONTES(env)) {
     try {
       const vs = await f.coletar({ env, log });
       porFonte[f.nome] = vs.length;
@@ -67,7 +69,7 @@ async function main() {
   const novas = vagas.filter(v => !anterior.vagas.some(a => a.id === v.id)).length;
   writeFileSync(SAIDA, JSON.stringify({ coletadoEm: new Date().toISOString(), porFonte, vagas }, null, 2) + '\n');
   log(`\nPronto: ${vagas.length} vaga(s) no Nivo (${novas} nova(s)), gravadas em src/dados/vagas-coletadas.json.`);
-  if (!vagas.length) log('Nenhuma vaga: confira as chaves da Adzuna no .env.');
+  if (!vagas.length) log('Nenhuma vaga com salário desta vez.');
 }
 
 main().catch(e => {

@@ -1,5 +1,5 @@
-/* Adzuna (developer.adzuna.com): API oficial e gratuita, com vagas do Brasil e salário em campos próprios.
-   Precisa de ADZUNA_APP_ID e ADZUNA_APP_KEY (cadastro grátis em developer.adzuna.com).
+/* Adzuna (developer.adzuna.com): API oficial (DESLIGADA por padrão: uso comercial pede licença paga; veja bot/coletar.mjs), com vagas do Brasil e salário em campos próprios.
+   Precisa de ADZUNA_APP_ID, ADZUNA_APP_KEY e ADZUNA_LICENCA=sim.
    Só entra salário informado pela empresa: salary_is_predicted = 1 é estimativa da Adzuna e fica de fora.
    O link é sempre o redirect_url da Adzuna (a vaga original), como os termos pedem. */
 const BUSCAS = ['desenvolvedor', 'programador', 'analista de dados', 'suporte técnico', 'estágio ti', 'front-end', 'back-end'];

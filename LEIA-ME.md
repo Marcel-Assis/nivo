@@ -30,12 +30,12 @@ o catálogo curado, com o curso exato e os termos de uso conferidos, é um dos p
 Busca vagas de tecnologia com **salário informado** em fontes que permitem a coleta, liga cada uma às competências do Nivo
 e grava `src/dados/vagas-coletadas.json`. Enquanto ele não rodou, o site mostra as vagas de exemplo.
 
-- **Pelo GitHub (sem instalar nada):** Actions › Bot de vagas › Run workflow. Ele grava as vagas na `main` e o Cloudflare publica.
-- **No computador:** `npm run bot:vagas` (as chaves vão no `.env`, veja `.env.example`); depois envie o arquivo para a `main`.
+- **Pelo GitHub (sem instalar nada, sem chave):** Actions › Bot de vagas › Run workflow. Ele grava as vagas na `main` e o Cloudflare publica.
+- **No computador:** `npm run bot:vagas`; depois envie o arquivo para a `main`.
 
 Fontes (em `bot/fontes/`):
-- **Adzuna**: API oficial e gratuita, com vagas do Brasil e salário em campos próprios. Precisa de `ADZUNA_APP_ID` e `ADZUNA_APP_KEY`
-  (cadastro grátis em developer.adzuna.com). Salário estimado pela Adzuna (`salary_is_predicted`) fica de fora.
+- **Adzuna** (desligada): API oficial com salário em campos próprios, mas a chave grátis é só para avaliar; uso comercial pede
+  licença paga depois de 14 dias de teste. O código fica pronto em `bot/fontes/adzuna.mjs` (liga com `ADZUNA_LICENCA=sim` e as chaves).
 - **GitHub, comunidades de vagas** (frontendbr/vagas, backend-br/vagas, react-brasil/vagas, qa-brasil/vagas): issues públicas;
   o salário é lido do texto e só entram as que informam.
 - Ficaram de fora de propósito: **Remotive** (os termos proíbem mostrar as vagas para captar cadastro) e sites sem API pública

@@ -1,6 +1,6 @@
 # Bot de vagas: roda só à mão (Actions › Bot de vagas › Run workflow). Busca as vagas com salário, grava
 # src/dados/vagas-coletadas.json e envia para a main; o Cloudflare publica o site com as vagas novas.
-# As chaves da Adzuna ficam nos segredos do repositório (Settings › Secrets and variables › Actions).
+# Funciona sem segredo nenhum. A Adzuna (paga para uso comercial) só liga com os segredos ADZUNA_* e ADZUNA_LICENCA=sim.
 name: Bot de vagas
 on:
   workflow_dispatch:
@@ -19,6 +19,7 @@ jobs:
         env:
           ADZUNA_APP_ID: ${{ secrets.ADZUNA_APP_ID }}
           ADZUNA_APP_KEY: ${{ secrets.ADZUNA_APP_KEY }}
+          ADZUNA_LICENCA: ${{ secrets.ADZUNA_LICENCA }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Enviar para a main
         run: |
