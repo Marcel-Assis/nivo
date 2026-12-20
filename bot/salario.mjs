@@ -27,12 +27,18 @@ export function acharSalario(texto = '') {
   // um valor só, com R$ ou k na frente
   const um = new RegExp(String.raw`r\$\s*${N}\s*(mil)?|${String.raw`(\d+(?:[.,]\d+)?k)`}`, 'i');
 
-  /* primeiro as linhas que falam de salário; depois as outras com R$ ou k (um "VR de R$ 1.200" solto não passa na frente) */
-  const ls = t.split(/\n/);
-  const fortes = ls.filter(l => /sal[aá]rio|remunera|faixa|bolsa|pretens/i.test(l));
-  const fracas = ls.filter(l => !fortes.includes(l) && /r\$|\dk\b/i.test(l) && !/vale|vr\b|va\b|aux[ií]lio (?!est)|refei|alimenta|gympass|plano/i.test(l));
-  const linhas = [...fortes, ...fracas];
-  for (const l of linhas.length ? linhas : [t]) {
+  /* Só linhas que falam de salário (ou a linha logo abaixo de um título "Salário"). Linhas de benefício, orçamento, meta ou
+     valor de negócio ficam de fora: "orçamento anual de R$ 10.000", "tickets a partir de R$ 40 mil", "VR R$ 1.100" não são salário. */
+  const CHAVE = /sal[aá]rio|remunera[çc][aã]o|\bfaixa\b|bolsa[- ]aux[ií]lio|bolsa de|pretens[aã]o|\bsalary\b/i;
+  const FORA = /or[çc]amento|budget|ticket|a partir de|anual|annual|por ano|\/ano|vale|va\/vr|\bvr\b|\bva\b|refei|alimenta|comiss|b[ôo]nus|previd[êe]ncia|reembolso|limite|faturamento|cr[ée]dito|patrim[ôo]nio|carteira|plr|participa[çc][aã]o nos lucros|\d+\s*%/i;
+  const ls = t.split(/\n/).map(l => l.trim());
+  const linhas = [];
+  ls.forEach((l, i) => {
+    const anterior = ls.slice(0, i).reverse().find(x => x) ?? '';
+    const sobTitulo = anterior.length <= 40 && CHAVE.test(anterior);
+    if ((CHAVE.test(l) || sobTitulo) && !FORA.test(l)) linhas.push(l);
+  });
+  for (const l of linhas) {
     const f = l.match(faixa);
     if (f && (/r\$|k\b|mil/i.test(f[0]))) {
       const mil = !!f[3];

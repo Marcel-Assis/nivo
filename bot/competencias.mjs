@@ -28,3 +28,7 @@ export function contratoDe(texto) {
   if (/\bpj\b|pessoa jur[ií]dica|contractor/i.test(texto)) return 'PJ';
   return 'CLT';
 }
+
+/* A vaga é de tecnologia? Olha só o TÍTULO: a descrição de qualquer vaga fala em "dados" ou "suporte". */
+export const ehTecnologia = titulo =>
+  /\b(desenvolvedor|desenvolvedora|developer|engenheir[oa] de (software|dados|dados|machine)|software|engineer|programador|front[- ]?end|back[- ]?end|full[- ]?stack|mobile|android|ios|devops|sre|cloud|dados|data|analytics|bi\b|qa\b|quality assurance|testes|tester|suporte|help ?desk|service ?desk|infraestrutura|redes|seguran[çc]a da informa|cyber|sistemas|\bti\b|tech|tecnologia|ux|ui\b|product designer|machine learning|\bia\b|\bai\b|python|java|javascript|react|node|php|\.net|golang)\b/i.test(titulo);

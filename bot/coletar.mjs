@@ -6,15 +6,16 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { competenciasDe, contratoDe, modeloDe } from './competencias.mjs';
+import { competenciasDe, contratoDe, ehTecnologia, modeloDe } from './competencias.mjs';
 import * as adzuna from './fontes/adzuna.mjs';
+import * as carreiras from './fontes/carreiras.mjs';
 import * as github from './fontes/github.mjs';
 
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SAIDA = join(RAIZ, 'src/dados/vagas-coletadas.json');
 /* A Adzuna fica desligada: a chave grátis é só para avaliar, e uso comercial (o Nivo) pede licença paga depois de 14 dias
    de teste (Marcel, 20/12/2026). Para ligar com licença: ADZUNA_LICENCA=sim no .env, além das chaves. */
-const FONTES = env => [env.ADZUNA_LICENCA === 'sim' ? adzuna : null, github].filter(Boolean);
+const FONTES = env => [env.ADZUNA_LICENCA === 'sim' ? adzuna : null, github, carreiras].filter(Boolean);
 const MAXIMO = 200;
 
 if (existsSync(join(RAIZ, '.env'))) process.loadEnvFile(join(RAIZ, '.env'));
@@ -42,6 +43,7 @@ async function main() {
   const vagas = [];
   for (const v of todas.sort((a, b) => String(b.publicada).localeCompare(String(a.publicada)))) {
     const texto = `${v.titulo}\n${v.descricao}`;
+    if (!ehTecnologia(v.titulo)) continue; // por enquanto o Nivo é só de tecnologia
     const exige = competenciasDe(texto);
     if (!exige.length) continue;
     const dup = chave(`${v.titulo}${v.empresa}${v.cidade}`);
