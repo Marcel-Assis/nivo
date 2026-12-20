@@ -4,8 +4,11 @@
    exato e os termos de uso de cada fonte conferidos) é um dos próximos passos da visão geral.
    A prova é ligada à COMPETÊNCIA, não ao curso: se um link sair do ar, a prova continua valendo. */
 
+export type Area = { id: string; nome: string; ativa: boolean };
+
 export type Competencia = {
   id: string;
+  area: string;
   nome: string;
   resumo: string;
 };
@@ -31,6 +34,7 @@ export type Contrato = 'CLT' | 'PJ' | 'Estágio' | 'Aprendiz';
 
 export type Vaga = {
   id: string;
+  area: string;
   titulo: string;
   empresa: string;
   endereco: string;
@@ -44,15 +48,23 @@ export type Vaga = {
   exemplo: true;
 };
 
-export const AREA = 'Tecnologia';
+/* O Nivo é para várias áreas (Marcel, 20/12/2026); por enquanto só tecnologia tem conteúdo. Área nova: ativa: true e as
+   competências, cursos, questões e vagas com area igual ao id. */
+export const AREAS: Area[] = [
+  { id: 'tecnologia', nome: 'Tecnologia', ativa: true },
+  { id: 'mecanica', nome: 'Mecânica', ativa: false },
+  { id: 'administrativo', nome: 'Administrativo', ativa: false },
+  { id: 'logistica', nome: 'Logística', ativa: false },
+  { id: 'saude', nome: 'Saúde', ativa: false },
+];
 
 export const COMPETENCIAS: Competencia[] = [
-  { id: 'logica', nome: 'Lógica de programação', resumo: 'Variáveis, condições, repetições e como quebrar um problema em passos.' },
-  { id: 'html-css', nome: 'HTML e CSS', resumo: 'Montar e estilizar páginas que funcionam no celular.' },
-  { id: 'javascript', nome: 'JavaScript', resumo: 'Dar comportamento à página: eventos, funções e dados.' },
-  { id: 'sql', nome: 'SQL', resumo: 'Consultar e organizar dados em bancos relacionais.' },
-  { id: 'git', nome: 'Git', resumo: 'Versionar o código e trabalhar em equipe.' },
-  { id: 'suporte', nome: 'Suporte técnico', resumo: 'Atender o usuário, diagnosticar e resolver problemas de computador e rede.' },
+  { id: 'logica', area: 'tecnologia', nome: 'Lógica de programação', resumo: 'Variáveis, condições, repetições e como quebrar um problema em passos.' },
+  { id: 'html-css', area: 'tecnologia', nome: 'HTML e CSS', resumo: 'Montar e estilizar páginas que funcionam no celular.' },
+  { id: 'javascript', area: 'tecnologia', nome: 'JavaScript', resumo: 'Dar comportamento à página: eventos, funções e dados.' },
+  { id: 'sql', area: 'tecnologia', nome: 'SQL', resumo: 'Consultar e organizar dados em bancos relacionais.' },
+  { id: 'git', area: 'tecnologia', nome: 'Git', resumo: 'Versionar o código e trabalhar em equipe.' },
+  { id: 'suporte', area: 'tecnologia', nome: 'Suporte técnico', resumo: 'Atender o usuário, diagnosticar e resolver problemas de computador e rede.' },
 ];
 
 export const CURSOS: Curso[] = [
@@ -117,22 +129,22 @@ export const QUESTOES: Questao[] = [
 
 export const VAGAS: Vaga[] = [
   {
-    id: 'v1', titulo: 'Desenvolvedor(a) front-end júnior', empresa: 'Empresa de exemplo A', endereco: 'Av. Paulista, 1000',
+    id: 'v1', area: 'tecnologia', titulo: 'Desenvolvedor(a) front-end júnior', empresa: 'Empresa de exemplo A', endereco: 'Av. Paulista, 1000',
     bairro: 'Bela Vista', cidade: 'São Paulo, SP', modelo: 'Híbrido', salario: [3200, 4200], contrato: 'CLT',
     descricao: 'Construir telas do site e do app junto com o time de produto.', exige: ['html-css', 'javascript', 'git'], exemplo: true,
   },
   {
-    id: 'v2', titulo: 'Estágio em desenvolvimento', empresa: 'Empresa de exemplo B', endereco: 'Rua da Consolação, 250',
+    id: 'v2', area: 'tecnologia', titulo: 'Estágio em desenvolvimento', empresa: 'Empresa de exemplo B', endereco: 'Rua da Consolação, 250',
     bairro: 'Consolação', cidade: 'São Paulo, SP', modelo: 'Presencial', salario: [1600, 1800], contrato: 'Estágio',
     descricao: 'Primeiro contato com código de verdade, com acompanhamento de um mentor.', exige: ['logica', 'html-css'], exemplo: true,
   },
   {
-    id: 'v3', titulo: 'Analista de dados júnior', empresa: 'Empresa de exemplo C', endereco: 'Rua XV de Novembro, 80',
+    id: 'v3', area: 'tecnologia', titulo: 'Analista de dados júnior', empresa: 'Empresa de exemplo C', endereco: 'Rua XV de Novembro, 80',
     bairro: 'Centro', cidade: 'Curitiba, PR', modelo: 'Remoto', salario: [3800, 4800], contrato: 'CLT',
     descricao: 'Montar consultas e relatórios para as áreas de vendas e financeiro.', exige: ['logica', 'sql'], exemplo: true,
   },
   {
-    id: 'v4', titulo: 'Técnico(a) de suporte N1', empresa: 'Empresa de exemplo D', endereco: 'Av. Afonso Pena, 1500',
+    id: 'v4', area: 'tecnologia', titulo: 'Técnico(a) de suporte N1', empresa: 'Empresa de exemplo D', endereco: 'Av. Afonso Pena, 1500',
     bairro: 'Centro', cidade: 'Belo Horizonte, MG', modelo: 'Presencial', salario: [2100, 2500], contrato: 'CLT',
     descricao: 'Atender chamados de usuários, resolver problemas de computador, rede e acesso.', exige: ['suporte'], exemplo: true,
   },

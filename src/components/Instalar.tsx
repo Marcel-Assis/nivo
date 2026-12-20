@@ -1,3 +1,4 @@
+import { COR } from '../tema/cores';
 /* "Instale o Nivo": só no navegador e só quando ainda não abriu instalado. No Android/desktop abre o Instalar do Chrome
    num toque; no iPhone mostra os passos do Safari. O X esconde por 30 dias neste aparelho. */
 import { X } from 'lucide-react-native';
@@ -26,11 +27,11 @@ export function Instalar() {
   };
 
   return (
-    <View className="mb-4 rounded-2xl border border-nivel bg-nivel-escuro p-4">
+    <View className="mb-4 rounded-2xl border border-nivel-forte bg-nivel-suave p-4">
       <View className="flex-row items-start justify-between">
         <Text className="flex-1 text-lg font-semibold text-texto">Instale o Nivo</Text>
         <Pressable onPress={esconder} className="-mr-2 -mt-2 min-h-toque min-w-toque items-center justify-center" accessibilityLabel="Agora não">
-          <X size={20} color="#9AA3AF" />
+          <X size={20} color={COR.apagado} />
         </Pressable>
       </View>
       {ehIphone() ? (

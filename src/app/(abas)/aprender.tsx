@@ -1,5 +1,5 @@
 import { Text, View } from 'react-native';
-import { Botao, Cartao, Selo, Tela, Titulo } from '../../components/ui';
+import { Botao, Cartao, Grade, Selo, Tela, Titulo } from '../../components/ui';
 import { COMPETENCIAS, cursosDe } from '../../dados/exemplos';
 import { aprovado, melhorNota, useProgresso } from '../../dados/progresso';
 import { CursoLinha } from '../../components/CursoLinha';
@@ -9,6 +9,7 @@ export default function Aprender() {
   return (
     <Tela>
       <Titulo sub="Estude sem vaga em vista. Cada competência tem cursos gratuitos e uma prova.">Aprender</Titulo>
+      <Grade>
       {COMPETENCIAS.map(c => {
         const ts = tentativas[c.id];
         const nota = melhorNota(ts);
@@ -30,6 +31,7 @@ export default function Aprender() {
           </Cartao>
         );
       })}
+      </Grade>
     </Tela>
   );
 }

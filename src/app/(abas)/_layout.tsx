@@ -1,21 +1,25 @@
+/* No celular, o menu de baixo; no desktop ele some e o menu lateral (na raiz) faz o papel dele. */
 import { Tabs } from 'expo-router';
-import { Briefcase, GraduationCap, House, User } from 'lucide-react-native';
+import { ITENS } from '../../components/Menu';
+import { useLargo } from '../../components/ui';
+import { COR } from '../../tema/cores';
 
 export default function Abas() {
+  const largo = useLargo();
   return (
     <Tabs
+      tabBar={largo ? () => null : undefined}
       screenOptions={{
         headerShown: false,
-        tabBarStyle: { backgroundColor: '#0B0D10', borderTopColor: '#262A31' },
-        tabBarActiveTintColor: '#C6F432',
-        tabBarInactiveTintColor: '#9AA3AF',
-        sceneStyle: { backgroundColor: '#0B0D10' },
+        tabBarStyle: { backgroundColor: COR.cartao, borderTopColor: COR.borda },
+        tabBarActiveTintColor: COR['nivel-forte'],
+        tabBarInactiveTintColor: COR.apagado,
+        sceneStyle: { backgroundColor: COR.fundo },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: 'Início', tabBarIcon: ({ color }) => <House color={color} size={22} /> }} />
-      <Tabs.Screen name="vagas" options={{ title: 'Vagas', tabBarIcon: ({ color }) => <Briefcase color={color} size={22} /> }} />
-      <Tabs.Screen name="aprender" options={{ title: 'Aprender', tabBarIcon: ({ color }) => <GraduationCap color={color} size={22} /> }} />
-      <Tabs.Screen name="perfil" options={{ title: 'Perfil', tabBarIcon: ({ color }) => <User color={color} size={22} /> }} />
+      {ITENS.map(({ rota, titulo, Icone }) => (
+        <Tabs.Screen key={rota} name={rota} options={{ title: titulo, tabBarIcon: ({ color }) => <Icone color={color} size={22} /> }} />
+      ))}
     </Tabs>
   );
 }

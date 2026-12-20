@@ -1,12 +1,14 @@
+import { COR } from '../../tema/cores';
 import { useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
-import { Botao, Cartao, Secao, Selo, Tela, Titulo } from '../../components/ui';
+import { Botao, Cartao, Secao, Selo, Tela, Titulo, useLargo } from '../../components/ui';
 import { COMPETENCIAS, vaga } from '../../dados/exemplos';
 import { aprovado, melhorNota, useProgresso } from '../../dados/progresso';
 
 export default function Perfil() {
   const { nome, setNome, tentativas, candidaturas, apagarTudo } = useProgresso();
   const [texto, setTexto] = useState(nome);
+  const largo = useLargo();
   const provadas = COMPETENCIAS.filter(c => aprovado(tentativas[c.id]));
 
   return (
@@ -20,11 +22,13 @@ export default function Perfil() {
         onBlur={() => setNome(texto.trim())}
         onSubmitEditing={() => setNome(texto.trim())}
         placeholder="Seu nome"
-        placeholderTextColor="#6B7280"
-        className="min-h-toque rounded-2xl border border-borda bg-cartao px-4 py-3 text-texto"
+        placeholderTextColor={COR.apagado}
+        className="min-h-toque max-w-md rounded-2xl border border-borda bg-cartao px-4 py-3 text-texto"
         style={{ fontSize: 17 }}
       />
 
+      <View className={largo ? 'flex-row items-start gap-10' : ''}>
+      <View className={largo ? 'flex-1' : ''}>
       <Secao>Competências provadas</Secao>
       <Text className="mb-3 text-base text-apagado">Valem em todas as vagas que pedem a mesma competência.</Text>
       {provadas.length === 0 ? (
@@ -39,6 +43,8 @@ export default function Perfil() {
         </View>
       )}
 
+      </View>
+      <View className={largo ? 'flex-1' : ''}>
       <Secao>Candidaturas</Secao>
       {candidaturas.length === 0 ? (
         <Text className="text-base text-apagado">Nenhuma candidatura ainda.</Text>
@@ -57,7 +63,10 @@ export default function Perfil() {
         })
       )}
 
-      <View className="mt-10">
+      </View>
+      </View>
+
+      <View className="mt-10 flex-row">
         <Botao tipo="secundario" onPress={apagarTudo}>
           Apagar meu progresso neste aparelho
         </Botao>

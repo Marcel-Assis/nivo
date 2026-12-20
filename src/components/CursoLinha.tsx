@@ -1,3 +1,4 @@
+import { COR } from '../tema/cores';
 import * as WebBrowser from 'expo-web-browser';
 import { Check, ExternalLink } from 'lucide-react-native';
 import { Pressable, Text, View } from 'react-native';
@@ -22,7 +23,7 @@ export function CursoLinha({ curso }: { curso: Curso }) {
           {curso.fonte} · grátis · ~{curso.horas} h
         </Text>
       </View>
-      {visto ? <Check size={18} color="#C6F432" /> : <ExternalLink size={18} color="#9AA3AF" />}
+      {visto ? <Check size={18} color={COR['nivel-forte']} /> : <ExternalLink size={18} color={COR.apagado} />}
     </Pressable>
   );
 }

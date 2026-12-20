@@ -1,38 +1,92 @@
-/* As peças do Nivo. Use estas antes de criar outra. Toque com pelo menos 44 px. */
-import { Link, type Href } from 'expo-router';
+/* As peças do Nivo. Use estas antes de criar outra. Toque com pelo menos 44 px.
+   Montado primeiro para desktop (Marcel, 20/12/2026): useLargo() diz se a tela é larga (menu lateral, colunas). */
+import { Link, router, type Href } from 'expo-router';
+import { ArrowLeft } from 'lucide-react-native';
 import type { ReactNode } from 'react';
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { COR } from '../tema/cores';
 
-export function Tela({ children }: { children: ReactNode }) {
+export const LARGO = 900;
+export const useLargo = () => useWindowDimensions().width >= LARGO;
+
+export function Logo() {
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-fundo">
-      <ScrollView className="flex-1" contentContainerClassName="w-full max-w-2xl self-center px-5 pb-16 pt-4">
+    <View className="flex-row items-center gap-2.5">
+      <View className="h-8 w-8 flex-row items-end justify-center gap-[3px] rounded-lg bg-texto pb-[7px]">
+        {[7, 12, 17].map(h => (
+          <View key={h} className="w-[5px] rounded-sm bg-nivel" style={{ height: h }} />
+        ))}
+      </View>
+      <Text className="text-2xl font-bold tracking-tight text-texto">Nivo</Text>
+    </View>
+  );
+}
+
+/* estreito: largura de leitura (a prova), mesmo no desktop */
+export function Tela({ children, voltar, estreito }: { children: ReactNode; voltar?: Href; estreito?: boolean }) {
+  const largo = useLargo();
+  return (
+    <SafeAreaView edges={largo ? [] : ['top']} className="flex-1 bg-fundo">
+      <ScrollView
+        className="flex-1"
+        contentContainerClassName={`w-full ${estreito ? 'max-w-2xl' : 'max-w-6xl'} self-center pb-16 ${largo ? 'px-12 pt-10' : 'px-5 pt-4'}`}
+      >
+        {voltar ? <Voltar href={voltar} /> : null}
         {children}
       </ScrollView>
     </SafeAreaView>
   );
 }
 
+function Voltar({ href }: { href: Href }) {
+  return (
+    <Pressable
+      onPress={() => (router.canGoBack() ? router.back() : router.replace(href))}
+      className="-ml-2 mb-4 min-h-toque flex-row items-center gap-2 self-start rounded-full px-2 hover:bg-borda"
+      accessibilityRole="link"
+    >
+      <ArrowLeft size={18} color={COR.apagado} />
+      <Text className="text-base text-apagado">Voltar</Text>
+    </Pressable>
+  );
+}
+
 export function Titulo({ children, sub }: { children: ReactNode; sub?: string }) {
   return (
-    <View className="mb-5 mt-2">
+    <View className="mb-6">
       <Text className="text-3xl font-bold text-texto">{children}</Text>
-      {sub ? <Text className="mt-1 text-base text-apagado">{sub}</Text> : null}
+      {sub ? <Text className="mt-1 max-w-2xl text-base text-apagado">{sub}</Text> : null}
     </View>
   );
 }
 
 export function Secao({ children }: { children: ReactNode }) {
-  return <Text className="mb-3 mt-6 text-xs font-semibold uppercase tracking-widest text-apagado">{children}</Text>;
+  return <Text className="mb-3 mt-8 text-xs font-semibold uppercase tracking-widest text-apagado">{children}</Text>;
+}
+
+/* colunas no desktop, uma embaixo da outra no celular; cada filho ocupa uma célula */
+export function Grade({ children, colunas = 2 }: { children: ReactNode[]; colunas?: 2 | 3 }) {
+  const largo = useLargo();
+  if (!largo) return <View>{children}</View>;
+  const w = colunas === 3 ? '32%' : '49%';
+  return (
+    <View className="flex-row flex-wrap justify-between">
+      {children.map((c, i) => (
+        <View key={i} style={{ width: w }}>
+          {c}
+        </View>
+      ))}
+    </View>
+  );
 }
 
 export function Cartao({ children, href, destaque }: { children: ReactNode; href?: Href; destaque?: boolean }) {
-  const cls = `mb-3 rounded-2xl border p-4 ${destaque ? 'border-nivel bg-nivel-escuro' : 'border-borda bg-cartao'}`;
+  const cls = `mb-4 rounded-2xl border p-5 ${destaque ? 'border-nivel-forte bg-nivel-suave' : 'border-borda bg-cartao'}`;
   if (!href) return <View className={cls}>{children}</View>;
   return (
     <Link href={href} asChild>
-      <Pressable className={`${cls} active:opacity-80`}>{children}</Pressable>
+      <Pressable className={`${cls} hover:border-apagado active:opacity-80`}>{children}</Pressable>
     </Link>
   );
 }
@@ -50,9 +104,13 @@ export function Botao({
   tipo?: 'principal' | 'secundario';
   desligado?: boolean;
 }) {
-  const base = 'min-h-toque items-center justify-center rounded-full px-5 py-3';
-  const cor = desligado ? 'bg-borda' : tipo === 'principal' ? 'bg-nivel active:opacity-80' : 'border border-borda active:bg-cartao';
-  const texto = desligado ? 'text-apagado' : tipo === 'principal' ? 'text-fundo' : 'text-texto';
+  const base = 'min-h-toque items-center justify-center rounded-full px-6 py-3';
+  const cor = desligado
+    ? 'bg-borda'
+    : tipo === 'principal'
+      ? 'bg-nivel hover:opacity-90 active:opacity-80'
+      : 'border border-borda bg-cartao hover:border-apagado active:bg-fundo';
+  const texto = desligado ? 'text-apagado' : 'text-texto';
   const corpo = (
     <Pressable className={`${base} ${cor}`} onPress={desligado ? undefined : onPress} disabled={desligado} accessibilityRole="button">
       <Text className={`text-base font-semibold ${texto}`}>{children}</Text>
@@ -68,7 +126,7 @@ export function Botao({
 }
 
 export function Selo({ children, cor = 'neutro' }: { children: ReactNode; cor?: 'neutro' | 'nivel' | 'alerta' }) {
-  const c = cor === 'nivel' ? 'bg-nivel text-fundo' : cor === 'alerta' ? 'bg-alerta text-fundo' : 'bg-borda text-texto';
+  const c = cor === 'nivel' ? 'bg-nivel text-texto' : cor === 'alerta' ? 'bg-alerta text-texto' : 'border border-borda bg-fundo text-apagado';
   return <Text className={`self-start overflow-hidden rounded-full px-2.5 py-1 text-xs font-semibold ${c}`}>{children}</Text>;
 }
 

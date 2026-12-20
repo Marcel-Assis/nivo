@@ -1,7 +1,11 @@
 # Nivo
 
 Plataforma gratuita de vagas em que cada vaga traz cursos gratuitos: o candidato estuda, passa nas provas e só então se candidata.
-A empresa recebe candidatos que já provaram o que sabem. Primeira área: **tecnologia**.
+A empresa recebe candidatos que já provaram o que sabem. O Nivo é para várias áreas; por enquanto só **tecnologia** tem conteúdo
+(as outras aparecem como "em breve"; `AREAS` em `src/dados/exemplos.ts`).
+
+Montado **primeiro para desktop** e no **tema claro** (Marcel, 20/12/2026): no desktop, menu lateral e telas em colunas; no celular,
+o menu de baixo. As cores ficam em `src/tema/cores.js`.
 
 Feito em **Expo (React Native) com TypeScript**, expo-router e NativeWind, no mesmo esquema do Homya: o mesmo código vira site
 (PWA instalável) e, depois, app para iPhone e Android.

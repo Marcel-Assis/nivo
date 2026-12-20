@@ -1,6 +1,6 @@
 /* A prova de uma competência: sorteia PERGUNTAS_POR_PROVA do banco, sem voltar atrás; passa com NOTA_PARA_PASSAR.
    Tentativas limitadas por dia e espera entre elas (src/dados/progresso.ts). */
-import { Stack, router, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Botao, Cartao, Tela } from '../../components/ui';
@@ -21,7 +21,7 @@ export default function Prova() {
   const [acertos, setAcertos] = useState(0);
   const [fim, setFim] = useState<number | null>(null);
 
-  if (!c) return <Tela><Text className="text-texto">Prova não encontrada.</Text></Tela>;
+  if (!c) return <Tela voltar="/aprender" estreito><Text className="text-texto">Prova não encontrada.</Text></Tela>;
 
   const ts = tentativas[cid] ?? [];
   const bloqueio = liberaEm(ts);
@@ -29,8 +29,7 @@ export default function Prova() {
   if (fim !== null) {
     const passou = fim >= NOTA_PARA_PASSAR;
     return (
-      <Tela>
-        <Stack.Screen options={{ title: c.nome }} />
+      <Tela voltar="/aprender" estreito>
         <Cartao destaque={passou}>
           <Text className="text-base text-apagado">{c.nome}</Text>
           <Text className="mt-1 text-4xl font-bold text-texto">{Math.round(fim * 100)}%</Text>
@@ -44,8 +43,7 @@ export default function Prova() {
 
   if (i === -1) {
     return (
-      <Tela>
-        <Stack.Screen options={{ title: c.nome }} />
+      <Tela voltar="/aprender" estreito>
         <Text className="text-3xl font-bold text-texto">Prova de {c.nome}</Text>
         <Text className="mt-3 text-base leading-6 text-apagado">
           {PERGUNTAS_POR_PROVA} perguntas sorteadas. Passa com {NOTA_PARA_PASSAR * 100}%. Até {TENTATIVAS_POR_DIA} tentativas por dia, com
@@ -82,13 +80,12 @@ export default function Prova() {
   };
 
   return (
-    <Tela>
-      <Stack.Screen options={{ title: c.nome }} />
+    <Tela voltar="/aprender" estreito>
       <Text className="text-sm text-apagado">
         Pergunta {i + 1} de {questoes.length}
       </Text>
       <View className="my-3 h-1.5 overflow-hidden rounded-full bg-borda">
-        <View className="h-full bg-nivel" style={{ width: `${(i / questoes.length) * 100}%` }} />
+        <View className="h-full bg-nivel-forte" style={{ width: `${(i / questoes.length) * 100}%` }} />
       </View>
       <Text className="mb-5 mt-2 text-2xl font-semibold leading-8 text-texto">{q.enunciado}</Text>
       {q.opcoes.map((o, k) => (
@@ -97,7 +94,7 @@ export default function Prova() {
           onPress={() => setEscolha(k)}
           accessibilityRole="radio"
           accessibilityState={{ checked: escolha === k }}
-          className={`mb-3 min-h-toque rounded-2xl border p-4 ${escolha === k ? 'border-nivel bg-nivel-escuro' : 'border-borda bg-cartao'}`}
+          className={`mb-3 min-h-toque rounded-2xl border p-4 ${escolha === k ? 'border-nivel-forte bg-nivel-suave' : 'border-borda bg-cartao'}`}
         >
           <Text className="text-base text-texto">{o}</Text>
         </Pressable>
