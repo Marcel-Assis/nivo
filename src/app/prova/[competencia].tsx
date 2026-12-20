@@ -7,7 +7,24 @@ import { Botao, Cartao, Tela } from '../../components/ui';
 import { NOTA_PARA_PASSAR, PERGUNTAS_POR_PROVA, TENTATIVAS_POR_DIA, competencia, questoesDe, type Questao } from '../../dados/exemplos';
 import { liberaEm, useProgresso } from '../../dados/progresso';
 
-const sortear = (qs: Questao[], n: number) => [...qs].sort(() => Math.random() - 0.5).slice(0, n);
+/* Fisher-Yates: embaralha de verdade (o sort com Math.random puxa para a ordem original). */
+function embaralhar<T>(lista: T[]): T[] {
+  const a = [...lista];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/* Sorteia as perguntas e embaralha as opções de cada uma, para a resposta certa não ficar sempre no mesmo lugar. */
+const sortear = (qs: Questao[], n: number): Questao[] =>
+  embaralhar(qs)
+    .slice(0, n)
+    .map(q => {
+      const ordem = embaralhar(q.opcoes.map((_, k) => k));
+      return { ...q, opcoes: ordem.map(k => q.opcoes[k]), certa: ordem.indexOf(q.certa) };
+    });
 const hora = (t: number) => new Date(t).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 
 export default function Prova() {

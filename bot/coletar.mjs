@@ -8,6 +8,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { competenciasDe, contratoDe, ehTecnologia, modeloDe } from './competencias.mjs';
 import * as adzuna from './fontes/adzuna.mjs';
+import { cidadesDe, limparDescricao, limparTitulo } from './limpar.mjs';
 import * as carreiras from './fontes/carreiras.mjs';
 import * as github from './fontes/github.mjs';
 
@@ -51,16 +52,19 @@ async function main() {
     const dup = chave(`${v.titulo}${v.empresa}${v.cidade}`);
     if (vistas.has(dup)) continue;
     vistas.add(dup);
+    const modelo = modeloDe(`${texto} ${v.cidade} ${v.contratoBruto}`);
+    const cidades = cidadesDe(v.cidade);
     vagas.push({
       id: v.idFonte,
       area: 'tecnologia',
-      titulo: v.titulo.slice(0, 120),
+      titulo: limparTitulo(v.titulo, v.empresa).slice(0, 120),
       empresa: v.empresa.slice(0, 80),
-      cidade: v.cidade.slice(0, 80),
-      modelo: modeloDe(`${texto} ${v.cidade} ${v.contratoBruto}`),
+      cidade: cidades.length ? cidades.join(' · ') : modelo === 'Remoto' ? 'Remoto, Brasil' : 'Brasil',
+      cidades, // para o filtro do site
+      modelo,
       contrato: contratoDe(`${v.titulo} ${v.contratoBruto}`), // pelo título: a descrição cita estágio e PJ à toa
       salario: v.salario ?? null, // null: a empresa não informou
-      descricao: v.descricao.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim().slice(0, 400),
+      descricao: limparDescricao(v.descricao.replace(/<[^>]+>/g, ' '), v.empresa),
       exige, // competências SUGERIDAS pelo Nivo (vaga externa: a empresa não as definiu aqui)
       fonte: v.fonte,
       url: v.url,

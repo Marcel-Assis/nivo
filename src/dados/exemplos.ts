@@ -42,6 +42,7 @@ export type Vaga = {
   endereco?: string; // as vagas coletadas nem sempre trazem: aparece "Endereço não informado pela fonte"
   bairro?: string;
   cidade: string;
+  cidades?: string[]; // cidades padronizadas (vaga externa), para o filtro
   modelo: 'Presencial' | 'Híbrido' | 'Remoto';
   salario: [number, number] | null; // null só em vaga externa: a empresa não informou (o site avisa)
   contrato: Contrato;
@@ -92,7 +93,7 @@ export const CURSOS: Curso[] = [
   { id: 'c-suporte-redes', competencia: 'suporte', titulo: 'Redes de Computadores', fonte: 'Curso em Vídeo (Gustavo Guanabara)', url: 'https://www.cursoemvideo.com/curso/redes-de-computadores/', horas: 20 },
 ];
 
-/* Banco de questões por competência; a prova sorteia PERGUNTAS_POR_PROVA delas. */
+/* Banco de questões por competência (15 cada); a prova sorteia PERGUNTAS_POR_PROVA delas e embaralha as opções. */
 export const QUESTOES: Questao[] = [
   // lógica
   { id: 'l1', competencia: 'logica', enunciado: 'Qual estrutura repete um bloco enquanto uma condição for verdadeira?', opcoes: ['if', 'while', 'return', 'const'], certa: 1 },
@@ -143,6 +144,76 @@ export const QUESTOES: Questao[] = [
   { id: 'p4', competencia: 'suporte', enunciado: 'Ao atender um usuário irritado, o melhor é:', opcoes: ['Interromper', 'Ouvir, confirmar o problema e dizer o próximo passo', 'Encerrar o chamado', 'Usar termos técnicos'], certa: 1 },
   { id: 'p5', competencia: 'suporte', enunciado: 'Um e-mail pede sua senha "para manutenção". Isso é:', opcoes: ['Normal', 'Provável phishing: não responder e avisar', 'Obrigatório', 'Um backup'], certa: 1 },
   { id: 'p6', competencia: 'suporte', enunciado: 'ping 8.8.8.8 responde, mas sites por nome não abrem. Provável causa:', opcoes: ['DNS', 'Placa de vídeo', 'Teclado', 'Monitor'], certa: 0 },
+  // mais lógica
+  { id: 'l7', competencia: 'logica', enunciado: 'Qual o valor de x depois de: x = 3; x = x + 2; x = x * 2?', opcoes: ['10', '8', '7', '5'], certa: 0 },
+  { id: 'l8', competencia: 'logica', enunciado: 'A expressão (verdadeiro OU falso) resulta em:', opcoes: ['Verdadeiro', 'Falso', 'Erro', 'Nulo'], certa: 0 },
+  { id: 'l9', competencia: 'logica', enunciado: 'Um algoritmo é:', opcoes: ['Uma sequência finita de passos para resolver um problema', 'Um tipo de computador', 'Uma linguagem só de matemática', 'Um vírus'], certa: 0 },
+  { id: 'l10', competencia: 'logica', enunciado: 'NÃO (5 > 3) resulta em:', opcoes: ['Verdadeiro', 'Falso', '2', '8'], certa: 1 },
+  { id: 'l11', competencia: 'logica', enunciado: 'Para trocar os valores de a e b, o caminho clássico é:', opcoes: ['a = b; b = a', 'Usar uma variável auxiliar', 'Apagar as duas', 'Somar e pronto'], certa: 1 },
+  { id: 'l12', competencia: 'logica', enunciado: 'Um vetor (array) com 5 elementos, começando no índice 0, tem o último no índice:', opcoes: ['5', '4', '6', '0'], certa: 1 },
+  { id: 'l13', competencia: 'logica', enunciado: 'Uma função serve principalmente para:', opcoes: ['Deixar o código mais lento', 'Agrupar passos que se repetem e dar um nome a eles', 'Desligar o programa', 'Guardar senhas'], certa: 1 },
+  { id: 'l14', competencia: 'logica', enunciado: 'O laço "enquanto x < 10" com x começando em 0 e sem nunca mudar x:', opcoes: ['Roda 10 vezes', 'Não roda', 'Roda para sempre', 'Roda 1 vez'], certa: 2 },
+  { id: 'l15', competencia: 'logica', enunciado: 'A média de 4, 6 e 8 é:', opcoes: ['18', '6', '9', '5'], certa: 1 },
+  // mais html-css
+  { id: 'h7', competencia: 'html-css', enunciado: 'Qual tag é usada para o título principal da página?', opcoes: ['<head>', '<h1>', '<title1>', '<p>'], certa: 1 },
+  { id: 'h8', competencia: 'html-css', enunciado: 'No CSS, margin é o espaço:', opcoes: ['Dentro da borda', 'Fora da borda do elemento', 'Entre letras', 'Do texto ao fundo'], certa: 1 },
+  { id: 'h9', competencia: 'html-css', enunciado: 'Qual seletor pega todos os elementos com class="botao"?', opcoes: ['#botao', '.botao', 'botao', '@botao'], certa: 1 },
+  { id: 'h10', competencia: 'html-css', enunciado: 'Qual tag cria uma lista com marcadores (sem números)?', opcoes: ['<ol>', '<ul>', '<li>', '<list>'], certa: 1 },
+  { id: 'h11', competencia: 'html-css', enunciado: 'Para um campo de formulário de e-mail, o melhor é:', opcoes: ['<input type="email">', '<input type="text-email">', '<email>', '<textarea email>'], certa: 0 },
+  { id: 'h12', competencia: 'html-css', enunciado: 'Qual tag liga um arquivo CSS externo?', opcoes: ['<style src>', '<link rel="stylesheet">', '<css>', '<script>'], certa: 1 },
+  { id: 'h13', competencia: 'html-css', enunciado: 'Se duas regras CSS conflitam com o mesmo peso, vale:', opcoes: ['A primeira', 'A última', 'Nenhuma', 'A mais curta'], certa: 1 },
+  { id: 'h14', competencia: 'html-css', enunciado: 'Qual tag é semântica para o rodapé?', opcoes: ['<bottom>', '<footer>', '<end>', '<div class="fim">'], certa: 1 },
+  { id: 'h15', competencia: 'html-css', enunciado: 'padding é o espaço:', opcoes: ['Entre a borda e o conteúdo', 'Fora da borda', 'Entre duas páginas', 'Do cabeçalho'], certa: 0 },
+  // mais javascript
+  { id: 'j7', competencia: 'javascript', enunciado: 'Qual o resultado de 3 === "3"?', opcoes: ['true', 'false', 'Erro', '"33"'], certa: 1 },
+  { id: 'j8', competencia: 'javascript', enunciado: '[1, 2, 3, 4].filter(n => n > 2) resulta em:', opcoes: ['[3, 4]', '[1, 2]', '2', 'true'], certa: 0 },
+  { id: 'j9', competencia: 'javascript', enunciado: 'typeof null em JavaScript é:', opcoes: ['"null"', '"object"', '"undefined"', '"number"'], certa: 1 },
+  { id: 'j10', competencia: 'javascript', enunciado: 'Como se acessa a propriedade nome de const p = { nome: "Ana" }?', opcoes: ['p->nome', 'p.nome', 'p::nome', 'nome(p)'], certa: 1 },
+  { id: 'j11', competencia: 'javascript', enunciado: 'JSON.parse serve para:', opcoes: ['Transformar texto JSON em objeto', 'Transformar objeto em texto', 'Baixar um arquivo', 'Validar senha'], certa: 0 },
+  { id: 'j12', competencia: 'javascript', enunciado: 'fetch("/api") devolve:', opcoes: ['Os dados na hora', 'Uma Promise', 'Uma string', 'Nada'], certa: 1 },
+  { id: 'j13', competencia: 'javascript', enunciado: 'Uma template string usa:', opcoes: ['Aspas simples', 'Crases, como `Olá ${nome}`', 'Colchetes', 'Parênteses'], certa: 1 },
+  { id: 'j14', competencia: 'javascript', enunciado: 'Qual o tamanho de [5, 6, 7]?', opcoes: ['[5, 6, 7].size', '[5, 6, 7].length, que é 3', '[5, 6, 7].count, que é 3', '7'], certa: 1 },
+  { id: 'j15', competencia: 'javascript', enunciado: 'let dentro de um bloco { } fica visível:', opcoes: ['Em todo o arquivo', 'Só dentro do bloco', 'Em outras abas', 'Só depois do bloco'], certa: 1 },
+  // mais sql
+  { id: 's7', competencia: 'sql', enunciado: 'Qual comando insere uma linha nova?', opcoes: ['ADD', 'INSERT INTO', 'PUT', 'NEW'], certa: 1 },
+  { id: 's8', competencia: 'sql', enunciado: 'UPDATE sem WHERE:', opcoes: ['Não faz nada', 'Altera todas as linhas da tabela', 'Altera só a primeira', 'Dá erro sempre'], certa: 1 },
+  { id: 's9', competencia: 'sql', enunciado: 'GROUP BY cidade com COUNT(*) mostra:', opcoes: ['Quantas linhas há por cidade', 'As cidades em ordem', 'Só a primeira cidade', 'A soma dos IDs'], certa: 0 },
+  { id: 's10', competencia: 'sql', enunciado: 'Para achar nomes que começam com "Ma", usamos:', opcoes: ["nome = 'Ma'", "nome LIKE 'Ma%'", "nome IN 'Ma'", "nome START 'Ma'"], certa: 1 },
+  { id: 's11', competencia: 'sql', enunciado: 'Uma chave estrangeira:', opcoes: ['Liga uma linha a outra tabela', 'É uma senha', 'Apaga dados', 'É sempre única na tabela'], certa: 0 },
+  { id: 's12', competencia: 'sql', enunciado: 'Para testar se um campo está vazio (nulo), usamos:', opcoes: ['campo = NULL', 'campo IS NULL', "campo = ''", 'campo NULL()'], certa: 1 },
+  { id: 's13', competencia: 'sql', enunciado: 'LEFT JOIN traz:', opcoes: ['Só as linhas que casam nas duas tabelas', 'Todas da tabela da esquerda, casando ou não', 'Só a tabela da direita', 'Nada'], certa: 1 },
+  { id: 's14', competencia: 'sql', enunciado: 'HAVING é usado para filtrar:', opcoes: ['Linhas antes de agrupar', 'Grupos depois do GROUP BY', 'Colunas', 'Tabelas'], certa: 1 },
+  { id: 's15', competencia: 'sql', enunciado: 'SELECT DISTINCT cidade mostra:', opcoes: ['Cada cidade uma vez só', 'Todas, repetidas', 'A maior cidade', 'Nenhuma'], certa: 0 },
+  // mais python
+  { id: 'y7', competencia: 'python', enunciado: 'Qual o resultado de len("nivo")?', opcoes: ['3', '4', '5', 'Erro'], certa: 1 },
+  { id: 'y8', competencia: 'python', enunciado: 'lista = [1, 2, 3]; lista.append(4) deixa a lista:', opcoes: ['[4, 1, 2, 3]', '[1, 2, 3, 4]', '[1, 2, 3]', '[5]'], certa: 1 },
+  { id: 'y9', competencia: 'python', enunciado: 'Como se define uma função em Python?', opcoes: ['function f():', 'def f():', 'fun f():', 'f = def()'], certa: 1 },
+  { id: 'y10', competencia: 'python', enunciado: 'int("10") + 5 resulta em:', opcoes: ['"105"', '15', 'Erro', '10'], certa: 1 },
+  { id: 'y11', competencia: 'python', enunciado: 'Qual operador testa se dois valores são iguais?', opcoes: ['=', '==', '===', ':='], certa: 1 },
+  { id: 'y12', competencia: 'python', enunciado: '"Python"[0] devolve:', opcoes: ['"P"', '"y"', '"n"', 'Erro'], certa: 0 },
+  { id: 'y13', competencia: 'python', enunciado: 'Para tratar um erro sem o programa parar, usamos:', opcoes: ['if/else', 'try/except', 'for/in', 'def/return'], certa: 1 },
+  { id: 'y14', competencia: 'python', enunciado: 'elif em Python significa:', opcoes: ['Fim do if', 'Senão, se', 'Laço', 'Importar'], certa: 1 },
+  { id: 'y15', competencia: 'python', enunciado: 'Para usar um módulo como math, escrevemos:', opcoes: ['include math', 'import math', 'using math', 'require math'], certa: 1 },
+  // mais git
+  { id: 'g7', competencia: 'git', enunciado: 'git clone serve para:', opcoes: ['Copiar um repositório remoto para o seu computador', 'Apagar o repositório', 'Criar uma branch', 'Desfazer um commit'], certa: 0 },
+  { id: 'g8', competencia: 'git', enunciado: 'git push envia:', opcoes: ['Seus commits para o repositório remoto', 'Arquivos para a lixeira', 'Um e-mail', 'O README'], certa: 0 },
+  { id: 'g9', competencia: 'git', enunciado: 'O arquivo .gitignore serve para:', opcoes: ['Listar o que o Git não deve versionar', 'Guardar senhas', 'Ignorar conflitos', 'Esconder o repositório'], certa: 0 },
+  { id: 'g10', competencia: 'git', enunciado: 'Para criar uma branch nova e ir para ela:', opcoes: ['git switch -c nome', 'git init nome', 'git push nome', 'git log nome'], certa: 0 },
+  { id: 'g11', competencia: 'git', enunciado: 'Um pull request (PR) no GitHub é:', opcoes: ['Um pedido para revisar e juntar mudanças', 'Um download', 'Um backup automático', 'Um tipo de erro'], certa: 0 },
+  { id: 'g12', competencia: 'git', enunciado: 'git log mostra:', opcoes: ['O histórico de commits', 'Os arquivos ignorados', 'As senhas', 'A velocidade da rede'], certa: 0 },
+  { id: 'g13', competencia: 'git', enunciado: 'Uma boa mensagem de commit:', opcoes: ['"mudanças"', 'Diz o que mudou e por quê, de forma curta', 'É sempre vazia', 'Repete o nome do arquivo'], certa: 1 },
+  { id: 'g14', competencia: 'git', enunciado: 'git merge outra-branch faz:', opcoes: ['Junta as mudanças da outra branch na atual', 'Apaga a outra branch', 'Envia ao GitHub', 'Renomeia a branch'], certa: 0 },
+  { id: 'g15', competencia: 'git', enunciado: 'git diff mostra:', opcoes: ['As linhas que mudaram e ainda não foram commitadas', 'Os commits de ontem', 'O dono do repositório', 'O tamanho do repositório'], certa: 0 },
+  // mais suporte
+  { id: 'p7', competencia: 'suporte', enunciado: 'O que é um endereço IP?', opcoes: ['O nome do usuário', 'Um número que identifica o aparelho na rede', 'A senha do Wi-Fi', 'O modelo do computador'], certa: 1 },
+  { id: 'p8', competencia: 'suporte', enunciado: 'Um SSD comparado a um HD comum costuma ser:', opcoes: ['Mais lento', 'Mais rápido', 'Igual', 'Só para jogos'], certa: 1 },
+  { id: 'p9', competencia: 'suporte', enunciado: 'Antes de formatar o computador de um usuário, é essencial:', opcoes: ['Fazer backup dos arquivos', 'Trocar o teclado', 'Desligar o monitor', 'Nada'], certa: 0 },
+  { id: 'p10', competencia: 'suporte', enunciado: 'O DHCP serve para:', opcoes: ['Dar um IP automaticamente aos aparelhos da rede', 'Bloquear sites', 'Guardar e-mails', 'Imprimir'], certa: 0 },
+  { id: 'p11', competencia: 'suporte', enunciado: 'Ao abrir um chamado, o mais importante a registrar é:', opcoes: ['O problema, quando começou e o que já foi tentado', 'Só o nome do usuário', 'A cor do computador', 'Nada'], certa: 0 },
+  { id: 'p12', competencia: 'suporte', enunciado: 'A impressora de rede não imprime para ninguém. Um bom primeiro teste é:', opcoes: ['Reinstalar o Windows de todos', 'Ver se ela está ligada, na rede e sem papel preso', 'Comprar outra', 'Trocar o mouse'], certa: 1 },
+  { id: 'p13', competencia: 'suporte', enunciado: 'Autenticação em dois fatores (2FA) serve para:', opcoes: ['Deixar o login mais seguro com uma segunda prova', 'Deixar a internet mais rápida', 'Fazer backup', 'Trocar a senha toda hora'], certa: 0 },
+  { id: 'p14', competencia: 'suporte', enunciado: 'Qual cabo é o mais comum numa rede local com fio?', opcoes: ['HDMI', 'Cabo de rede (RJ45)', 'VGA', 'P2'], certa: 1 },
+  { id: 'p15', competencia: 'suporte', enunciado: 'O computador está lento e o Gerenciador de Tarefas mostra 100% de memória. Provável causa:', opcoes: ['Programas demais abertos ou pouca RAM', 'Monitor velho', 'Teclado sujo', 'Cabo HDMI'], certa: 0 },
 ];
 
 const EXEMPLOS: Vaga[] = [

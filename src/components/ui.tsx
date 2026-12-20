@@ -134,4 +134,18 @@ export function Selo({ children, cor = 'neutro' }: { children: ReactNode; cor?: 
 export const faixa = (s: [number, number] | null) =>
   !s ? 'Salário não informado pela empresa' : s[0] === s[1] ? reais(s[0]) : `${reais(s[0])} a ${reais(s[1])}`;
 
+/* opção de filtro que liga e desliga */
+export function Ficha({ children, ativa, onPress }: { children: ReactNode; ativa?: boolean; onPress: () => void }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ selected: !!ativa }}
+      className={`min-h-[44px] justify-center rounded-full border px-4 py-2 ${ativa ? 'border-nivel-forte bg-nivel-suave' : 'border-borda bg-cartao hover:border-apagado'}`}
+    >
+      <Text className={`text-sm ${ativa ? 'font-semibold text-texto' : 'text-apagado'}`}>{children}</Text>
+    </Pressable>
+  );
+}
+
 export const reais = (n: number) => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });

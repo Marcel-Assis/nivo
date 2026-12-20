@@ -1,11 +1,49 @@
-import { Text } from 'react-native';
+import { Search } from 'lucide-react-native';
+import { useMemo, useState } from 'react';
+import { Text, TextInput, View } from 'react-native';
 import { CartaoVaga } from '../../components/CartaoVaga';
-import { Grade, Secao, Tela, Titulo } from '../../components/ui';
-import { COLETADO_EM, VAGAS_EXTERNAS, VAGAS_NIVO } from '../../dados/exemplos';
+import { Botao, Ficha, Grade, Secao, Tela, Titulo } from '../../components/ui';
+import { COLETADO_EM, COMPETENCIAS, VAGAS_EXTERNAS, VAGAS_NIVO } from '../../dados/exemplos';
+import { COR } from '../../tema/cores';
 
 /* Duas partes, para ninguém confundir (Marcel, 20/12/2026): as vagas do Nivo, em que a empresa escolhe as competências e a
-   candidatura libera com as provas, e as externas, trazidas pelo bot de outros sites, com candidatura direto na original. */
+   candidatura libera com as provas, e as externas, trazidas pelo bot de outros sites, com candidatura direto na original.
+   As externas são muitas: busca, filtros (modelo, cidade, competência) e 20 por vez. */
+const POR_VEZ = 20;
+const MODELOS = ['Remoto', 'Híbrido', 'Presencial'] as const;
+const sem = (t: string) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+const CIDADES = (() => {
+  const n = new Map<string, number>();
+  VAGAS_EXTERNAS.forEach(v => v.cidades?.forEach(c => n.set(c, (n.get(c) ?? 0) + 1)));
+  return [...n.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([c]) => c);
+})();
+const COMPETENCIAS_USADAS = COMPETENCIAS.filter(c => VAGAS_EXTERNAS.some(v => v.exige.includes(c.id)));
+
 export default function Vagas() {
+  const [busca, setBusca] = useState('');
+  const [modelo, setModelo] = useState<string | null>(null);
+  const [cidade, setCidade] = useState<string | null>(null);
+  const [comp, setComp] = useState<string | null>(null);
+  const [mostrar, setMostrar] = useState(POR_VEZ);
+
+  const filtradas = useMemo(() => {
+    const b = sem(busca.trim());
+    return VAGAS_EXTERNAS.filter(
+      v =>
+        (!b || sem(`${v.titulo} ${v.empresa}`).includes(b)) &&
+        (!modelo || v.modelo === modelo) &&
+        (!cidade || v.cidades?.includes(cidade)) &&
+        (!comp || v.exige.includes(comp)),
+    );
+  }, [busca, modelo, cidade, comp]);
+
+  const trocar = <T,>(set: (x: T | null) => void, atual: T | null, novo: T) => {
+    set(atual === novo ? null : novo);
+    setMostrar(POR_VEZ);
+  };
+  const algumFiltro = !!(busca || modelo || cidade || comp);
+
   return (
     <Tela>
       <Titulo sub="Aqui ninguém paga para aparecer primeiro.">Vagas</Titulo>
@@ -27,11 +65,72 @@ export default function Vagas() {
           ? `Trazidas de outros sites${COLETADO_EM ? `, em ${new Date(COLETADO_EM).toLocaleDateString('pt-BR')}` : ''}. Não foram publicadas no Nivo: a candidatura é feita no site original, as competências são só sugestão para você se preparar e nem toda empresa informa o salário.`
           : 'Ainda não há vagas de outros sites. Elas aparecem aqui quando o bot de vagas rodar.'}
       </Text>
+
+      {VAGAS_EXTERNAS.length ? (
+        <View className="mb-5 gap-3">
+          <View className="min-h-toque max-w-xl flex-row items-center gap-2 rounded-2xl border border-borda bg-cartao px-4">
+            <Search size={18} color={COR.apagado} />
+            <TextInput
+              value={busca}
+              onChangeText={t => {
+                setBusca(t);
+                setMostrar(POR_VEZ);
+              }}
+              placeholder="Buscar por cargo ou empresa"
+              placeholderTextColor={COR.apagado}
+              className="flex-1 py-3 text-texto"
+              style={{ fontSize: 17 }}
+              accessibilityLabel="Buscar vagas de outros sites"
+            />
+          </View>
+          {[
+            ['Modelo', MODELOS.map(m => [m, m] as const), modelo, setModelo],
+            ['Cidade', CIDADES.map(c => [c, c] as const), cidade, setCidade],
+            ['Competência', COMPETENCIAS_USADAS.map(c => [c.id, c.nome] as const), comp, setComp],
+          ].map(([rotulo, opcoes, atual, set]) => (
+            <View key={rotulo as string} className="flex-row flex-wrap items-center gap-2">
+              <Text className="w-28 text-sm font-semibold text-apagado">{rotulo as string}</Text>
+              {(opcoes as readonly (readonly [string, string])[]).map(([id, nome]) => (
+                <Ficha key={id} ativa={atual === id} onPress={() => trocar(set as (x: string | null) => void, atual as string | null, id)}>
+                  {nome}
+                </Ficha>
+              ))}
+            </View>
+          ))}
+          <View className="flex-row items-center gap-3">
+            <Text className="text-sm text-apagado">
+              {filtradas.length === 1 ? '1 vaga' : `${filtradas.length} vagas`}
+              {algumFiltro ? ' com estes filtros' : ''}
+            </Text>
+            {algumFiltro ? (
+              <Ficha
+                onPress={() => {
+                  setBusca('');
+                  setModelo(null);
+                  setCidade(null);
+                  setComp(null);
+                  setMostrar(POR_VEZ);
+                }}
+              >
+                Limpar filtros
+              </Ficha>
+            ) : null}
+          </View>
+        </View>
+      ) : null}
+
       <Grade>
-        {VAGAS_EXTERNAS.map(v => (
+        {filtradas.slice(0, mostrar).map(v => (
           <CartaoVaga key={v.id} v={v} />
         ))}
       </Grade>
+      {filtradas.length > mostrar ? (
+        <View className="mt-2 flex-row justify-center">
+          <Botao tipo="secundario" onPress={() => setMostrar(m => m + POR_VEZ)}>
+            {`Mostrar mais (${filtradas.length - mostrar} restantes)`}
+          </Botao>
+        </View>
+      ) : null}
     </Tela>
   );
 }
