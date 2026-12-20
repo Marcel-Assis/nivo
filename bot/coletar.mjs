@@ -55,7 +55,7 @@ async function main() {
       contrato: contratoDe(`${texto} ${v.contratoBruto}`),
       salario: v.salario,
       descricao: v.descricao.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim().slice(0, 400),
-      exige,
+      exige, // competências SUGERIDAS pelo Nivo (vaga externa: a empresa não as definiu aqui)
       fonte: v.fonte,
       url: v.url,
       publicada: v.publicada,

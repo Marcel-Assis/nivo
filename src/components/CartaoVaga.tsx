@@ -10,7 +10,8 @@ export function CartaoVaga({ v }: { v: Vaga }) {
   return (
     <Cartao href={`/vaga/${v.id}`}>
       <View className="mb-2 flex-row flex-wrap gap-2">
-        {v.exemplo ? <Selo>Vaga de exemplo</Selo> : null}
+        {v.origem === 'externa' ? <Selo cor="alerta">Vaga externa</Selo> : <Selo cor="nivel">Vaga do Nivo</Selo>}
+        {v.exemplo ? <Selo>Exemplo</Selo> : null}
         <Selo>{v.contrato}</Selo>
         <Selo>{v.modelo}</Selo>
         {candidatou ? <Selo cor="nivel">Candidatura enviada</Selo> : null}
@@ -23,9 +24,11 @@ export function CartaoVaga({ v }: { v: Vaga }) {
         {reais(v.salario[0])} a {reais(v.salario[1])}
       </Text>
       <Text className="mt-2 text-sm text-apagado">
-        Provas: {feitas} de {v.exige.length} · {v.exige.map(c => competencia(c)?.nome).join(', ')}
+        {v.origem === 'externa'
+          ? `Para se preparar (sugestão do Nivo): ${v.exige.map(c => competencia(c)?.nome).join(', ')}`
+          : `Provas: ${feitas} de ${v.exige.length} · ${v.exige.map(c => competencia(c)?.nome).join(', ')}`}
       </Text>
-      {v.fonte ? <Text className="mt-1 text-xs text-apagado">Fonte: {v.fonte}</Text> : null}
+      {v.fonte ? <Text className="mt-1 text-xs text-apagado">Publicada em: {v.fonte}</Text> : null}
     </Cartao>
   );
 }

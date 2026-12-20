@@ -41,8 +41,12 @@ Fontes (em `bot/fontes/`):
 - Ficaram de fora de propósito: **Remotive** (os termos proíbem mostrar as vagas para captar cadastro) e sites sem API pública
   para isso (LinkedIn, Indeed, Gupy, Catho, InfoJobs): coletar deles exigiria raspar a página, o que os termos de uso costumam proibir.
 
-Regras: só vaga com salário; vaga que não casa com nenhuma competência fica de fora (sem prova, o fluxo não funciona);
-sempre o link da vaga original e o nome da fonte; a candidatura termina lá, depois das provas no Nivo.
+Regras: só vaga com salário; sempre o link da vaga original e o nome da fonte.
+
+**Vaga do Nivo × vaga externa** (Marcel, 20/12/2026): na vaga do Nivo, a empresa escolhe as competências e liga cada uma aos
+cursos; a candidatura só libera com as provas. A vaga externa (do bot) aparece separada, com o selo "Vaga externa" e o aviso de
+que não foi publicada no Nivo: as competências são só sugestão do Nivo pelo texto (vaga sem nenhuma sugestão fica de fora), as
+provas servem para treinar e a candidatura é direto na vaga original.
 
 ## Rodar
 

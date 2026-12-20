@@ -21,7 +21,7 @@ export type Curso = {
   titulo: string;
   fonte: string;
   url: string;
-  horas: number;
+  horas?: number; // só quando a fonte informa
 };
 
 export type Questao = {
@@ -46,7 +46,10 @@ export type Vaga = {
   salario: [number, number];
   contrato: Contrato;
   descricao: string;
-  exige: string[]; // ids de competência
+  /* nivo: publicada no Nivo, a empresa escolhe as competências e a candidatura só libera com as provas.
+     externa: trazida pelo bot de outro site; as competências são só sugestão do Nivo e a candidatura é na vaga original. */
+  origem: 'nivo' | 'externa';
+  exige: string[]; // ids de competência (na externa, sugeridas pelo Nivo a partir do texto)
   exemplo?: true;
   fonte?: string; // de onde o bot trouxe (bot/coletar.mjs)
   url?: string; // a vaga original: a candidatura é feita lá
@@ -68,22 +71,25 @@ export const COMPETENCIAS: Competencia[] = [
   { id: 'html-css', area: 'tecnologia', nome: 'HTML e CSS', resumo: 'Montar e estilizar páginas que funcionam no celular.' },
   { id: 'javascript', area: 'tecnologia', nome: 'JavaScript', resumo: 'Dar comportamento à página: eventos, funções e dados.' },
   { id: 'sql', area: 'tecnologia', nome: 'SQL', resumo: 'Consultar e organizar dados em bancos relacionais.' },
+  { id: 'python', area: 'tecnologia', nome: 'Python', resumo: 'A linguagem mais usada para começar: variáveis, condições, laços e funções.' },
   { id: 'git', area: 'tecnologia', nome: 'Git', resumo: 'Versionar o código e trabalhar em equipe.' },
   { id: 'suporte', area: 'tecnologia', nome: 'Suporte técnico', resumo: 'Atender o usuário, diagnosticar e resolver problemas de computador e rede.' },
 ];
 
 export const CURSOS: Curso[] = [
-  { id: 'c-logica-ev', competencia: 'logica', titulo: 'Lógica de programação', fonte: 'Escola Virtual Fundação Bradesco', url: 'https://www.ev.org.br', horas: 15 },
-  { id: 'c-logica-cev', competencia: 'logica', titulo: 'Algoritmos', fonte: 'Curso em Vídeo', url: 'https://www.cursoemvideo.com', horas: 20 },
-  { id: 'c-html-mdn', competencia: 'html-css', titulo: 'Aprenda desenvolvimento web', fonte: 'MDN (Mozilla)', url: 'https://developer.mozilla.org/pt-BR/docs/Learn', horas: 25 },
-  { id: 'c-html-cev', competencia: 'html-css', titulo: 'HTML5 e CSS3', fonte: 'Curso em Vídeo', url: 'https://www.cursoemvideo.com', horas: 40 },
-  { id: 'c-js-fcc', competencia: 'javascript', titulo: 'Algoritmos e estruturas de dados em JavaScript', fonte: 'freeCodeCamp', url: 'https://www.freecodecamp.org/portuguese/learn', horas: 30 },
-  { id: 'c-js-mdn', competencia: 'javascript', titulo: 'Primeiros passos em JavaScript', fonte: 'MDN (Mozilla)', url: 'https://developer.mozilla.org/pt-BR/docs/Learn', horas: 12 },
-  { id: 'c-sql-ms', competencia: 'sql', titulo: 'Introdução a dados e SQL', fonte: 'Microsoft Learn', url: 'https://learn.microsoft.com/pt-br/training/', horas: 8 },
-  { id: 'c-sql-ev', competencia: 'sql', titulo: 'Banco de dados', fonte: 'Escola Virtual Fundação Bradesco', url: 'https://www.ev.org.br', horas: 10 },
-  { id: 'c-git-book', competencia: 'git', titulo: 'Pro Git (livro em português)', fonte: 'git-scm.com', url: 'https://git-scm.com/book/pt-br/v2', horas: 10 },
-  { id: 'c-suporte-ev', competencia: 'suporte', titulo: 'Fundamentos de TI: hardware e software', fonte: 'Escola Virtual Fundação Bradesco', url: 'https://www.ev.org.br', horas: 15 },
-  { id: 'c-suporte-ms', competencia: 'suporte', titulo: 'Fundamentos de redes', fonte: 'Microsoft Learn', url: 'https://learn.microsoft.com/pt-br/training/', horas: 6 },
+  { id: 'c-logica-cev', competencia: 'logica', titulo: 'Algoritmos e Lógica de Programação', fonte: 'Curso em Vídeo (Gustavo Guanabara)', url: 'https://www.cursoemvideo.com/curso/curso-de-algoritmo/' },
+  { id: 'c-logica-ev', competencia: 'logica', titulo: 'Catálogo de cursos de TI', fonte: 'Escola Virtual Fundação Bradesco', url: 'https://www.ev.org.br' },
+  { id: 'c-html-cev', competencia: 'html-css', titulo: 'HTML5 e CSS3, Módulo 1 de 5', fonte: 'Curso em Vídeo (Gustavo Guanabara)', url: 'https://www.cursoemvideo.com/curso/html5-css3-modulo1/', horas: 40 },
+  { id: 'c-html-mdn', competencia: 'html-css', titulo: 'Aprenda desenvolvimento web', fonte: 'MDN (Mozilla)', url: 'https://developer.mozilla.org/pt-BR/docs/Learn' },
+  { id: 'c-js-cev', competencia: 'javascript', titulo: 'JavaScript', fonte: 'Curso em Vídeo (Gustavo Guanabara)', url: 'https://www.cursoemvideo.com/curso/javascript/', horas: 40 },
+  { id: 'c-js-fcc', competencia: 'javascript', titulo: 'Catálogo de JavaScript', fonte: 'freeCodeCamp', url: 'https://www.freecodecamp.org/portuguese/learn' },
+  { id: 'c-py-cev', competencia: 'python', titulo: 'Python 3, Mundo 1', fonte: 'Curso em Vídeo (Gustavo Guanabara)', url: 'https://www.cursoemvideo.com/curso/python-3-mundo-1/' },
+  { id: 'c-sql-cev', competencia: 'sql', titulo: 'MySQL', fonte: 'Curso em Vídeo (Gustavo Guanabara)', url: 'https://www.cursoemvideo.com/curso/mysql/', horas: 40 },
+  { id: 'c-sql-ms', competencia: 'sql', titulo: 'Catálogo de dados e SQL', fonte: 'Microsoft Learn', url: 'https://learn.microsoft.com/pt-br/training/' },
+  { id: 'c-git-cev', competencia: 'git', titulo: 'Git e GitHub', fonte: 'Curso em Vídeo (Gustavo Guanabara)', url: 'https://www.cursoemvideo.com/curso/curso-de-git-e-github/' },
+  { id: 'c-git-book', competencia: 'git', titulo: 'Pro Git (livro em português)', fonte: 'git-scm.com', url: 'https://git-scm.com/book/pt-br/v2' },
+  { id: 'c-suporte-hw', competencia: 'suporte', titulo: 'Hardware', fonte: 'Curso em Vídeo (Gustavo Guanabara)', url: 'https://www.cursoemvideo.com/curso/hardware/', horas: 20 },
+  { id: 'c-suporte-redes', competencia: 'suporte', titulo: 'Redes de Computadores', fonte: 'Curso em Vídeo (Gustavo Guanabara)', url: 'https://www.cursoemvideo.com/curso/redes-de-computadores/', horas: 20 },
 ];
 
 /* Banco de questões por competência; a prova sorteia PERGUNTAS_POR_PROVA delas. */
@@ -116,6 +122,13 @@ export const QUESTOES: Questao[] = [
   { id: 's4', competencia: 'sql', enunciado: 'Para juntar pedidos com os clientes deles, usamos:', opcoes: ['JOIN', 'UNION ALL sempre', 'DROP', 'LIMIT'], certa: 0 },
   { id: 's5', competencia: 'sql', enunciado: 'ORDER BY preco DESC ordena:', opcoes: ['Do mais barato ao mais caro', 'Do mais caro ao mais barato', 'Por nome', 'Aleatório'], certa: 1 },
   { id: 's6', competencia: 'sql', enunciado: 'Uma chave primária:', opcoes: ['Pode repetir', 'Identifica cada linha de forma única', 'É sempre texto', 'É opcional em toda linha'], certa: 1 },
+  // python
+  { id: 'y1', competencia: 'python', enunciado: 'O que print("Olá") faz em Python?', opcoes: ['Lê um valor do teclado', 'Mostra Olá na tela', 'Cria uma variável', 'Apaga a tela'], certa: 1 },
+  { id: 'y2', competencia: 'python', enunciado: 'Qual o tipo de input() em Python 3?', opcoes: ['int', 'float', 'str', 'bool'], certa: 2 },
+  { id: 'y3', competencia: 'python', enunciado: 'Qual o resultado de 7 // 2?', opcoes: ['3,5', '3', '4', '1'], certa: 1 },
+  { id: 'y4', competencia: 'python', enunciado: 'Como o Python marca o bloco de um if?', opcoes: ['Com chaves { }', 'Com a indentação (recuo)', 'Com end', 'Com ponto e vírgula'], certa: 1 },
+  { id: 'y5', competencia: 'python', enunciado: 'for i in range(3) repete com i igual a:', opcoes: ['1, 2, 3', '0, 1, 2', '0, 1, 2, 3', '3 vezes o mesmo valor'], certa: 1 },
+  { id: 'y6', competencia: 'python', enunciado: 'Qual estrutura guarda pares chave e valor?', opcoes: ['list', 'tuple', 'dict', 'set'], certa: 2 },
   // git
   { id: 'g1', competencia: 'git', enunciado: 'Qual comando grava as mudanças preparadas no histórico?', opcoes: ['git push', 'git commit', 'git add', 'git log'], certa: 1 },
   { id: 'g2', competencia: 'git', enunciado: 'git add serve para:', opcoes: ['Preparar arquivos para o próximo commit', 'Enviar ao GitHub', 'Criar um repositório', 'Apagar arquivos'], certa: 0 },
@@ -134,30 +147,32 @@ export const QUESTOES: Questao[] = [
 
 const EXEMPLOS: Vaga[] = [
   {
-    id: 'v1', area: 'tecnologia', titulo: 'Desenvolvedor(a) front-end júnior', empresa: 'Empresa de exemplo A', endereco: 'Av. Paulista, 1000',
+    id: 'v1', area: 'tecnologia', origem: 'nivo', titulo: 'Desenvolvedor(a) front-end júnior', empresa: 'Empresa de exemplo A', endereco: 'Av. Paulista, 1000',
     bairro: 'Bela Vista', cidade: 'São Paulo, SP', modelo: 'Híbrido', salario: [3200, 4200], contrato: 'CLT',
     descricao: 'Construir telas do site e do app junto com o time de produto.', exige: ['html-css', 'javascript', 'git'], exemplo: true,
   },
   {
-    id: 'v2', area: 'tecnologia', titulo: 'Estágio em desenvolvimento', empresa: 'Empresa de exemplo B', endereco: 'Rua da Consolação, 250',
+    id: 'v2', area: 'tecnologia', origem: 'nivo', titulo: 'Estágio em desenvolvimento', empresa: 'Empresa de exemplo B', endereco: 'Rua da Consolação, 250',
     bairro: 'Consolação', cidade: 'São Paulo, SP', modelo: 'Presencial', salario: [1600, 1800], contrato: 'Estágio',
     descricao: 'Primeiro contato com código de verdade, com acompanhamento de um mentor.', exige: ['logica', 'html-css'], exemplo: true,
   },
   {
-    id: 'v3', area: 'tecnologia', titulo: 'Analista de dados júnior', empresa: 'Empresa de exemplo C', endereco: 'Rua XV de Novembro, 80',
+    id: 'v3', area: 'tecnologia', origem: 'nivo', titulo: 'Analista de dados júnior', empresa: 'Empresa de exemplo C', endereco: 'Rua XV de Novembro, 80',
     bairro: 'Centro', cidade: 'Curitiba, PR', modelo: 'Remoto', salario: [3800, 4800], contrato: 'CLT',
     descricao: 'Montar consultas e relatórios para as áreas de vendas e financeiro.', exige: ['logica', 'sql'], exemplo: true,
   },
   {
-    id: 'v4', area: 'tecnologia', titulo: 'Técnico(a) de suporte N1', empresa: 'Empresa de exemplo D', endereco: 'Av. Afonso Pena, 1500',
+    id: 'v4', area: 'tecnologia', origem: 'nivo', titulo: 'Técnico(a) de suporte N1', empresa: 'Empresa de exemplo D', endereco: 'Av. Afonso Pena, 1500',
     bairro: 'Centro', cidade: 'Belo Horizonte, MG', modelo: 'Presencial', salario: [2100, 2500], contrato: 'CLT',
     descricao: 'Atender chamados de usuários, resolver problemas de computador, rede e acesso.', exige: ['suporte'], exemplo: true,
   },
 ];
 
-/* As vagas reais que o bot trouxe (npm run bot:vagas). Enquanto ele não rodou, o site mostra as de exemplo. */
-const coletadas = (COLETA.vagas ?? []) as Vaga[];
-export const VAGAS: Vaga[] = coletadas.length ? coletadas : EXEMPLOS;
+/* As vagas do Nivo (por enquanto, as de exemplo) e as externas que o bot trouxe (npm run bot:vagas). */
+const coletadas = ((COLETA.vagas ?? []) as Omit<Vaga, 'origem'>[]).map(v => ({ ...v, origem: 'externa' as const }));
+export const VAGAS: Vaga[] = [...EXEMPLOS, ...coletadas];
+export const VAGAS_NIVO = VAGAS.filter(v => v.origem === 'nivo');
+export const VAGAS_EXTERNAS = VAGAS.filter(v => v.origem === 'externa');
 export const COLETADO_EM: string | null = coletadas.length ? COLETA.coletadoEm : null;
 
 export const PERGUNTAS_POR_PROVA = 5;

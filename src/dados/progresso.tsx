@@ -64,7 +64,7 @@ export function ProgressoProvider({ children }: { children: ReactNode }) {
   const api = useMemo<Api>(() => {
     const podeCandidatar = (id: string) => {
       const v = acharVaga(id);
-      return !!v && v.exige.every(c => aprovado(estado.tentativas[c]));
+      return !!v && (v.origem === 'externa' || v.exige.every(c => aprovado(estado.tentativas[c])));
     };
     return {
       ...estado,

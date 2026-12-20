@@ -20,7 +20,7 @@ export function CursoLinha({ curso }: { curso: Curso }) {
       <View className="flex-1">
         <Text className="text-base text-texto">{curso.titulo}</Text>
         <Text className="text-sm text-apagado">
-          {curso.fonte} · grátis · ~{curso.horas} h
+          {curso.fonte} · grátis{curso.horas ? ` · ${curso.horas} h` : ''}
         </Text>
       </View>
       {visto ? <Check size={18} color={COR['nivel-forte']} /> : <ExternalLink size={18} color={COR.apagado} />}

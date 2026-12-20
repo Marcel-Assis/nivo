@@ -22,6 +22,7 @@ export default function VagaTela() {
       </Tela>
     );
 
+  const externa = v.origem === 'externa';
   const candidatou = candidaturas.some(c => c.vaga === v.id);
   const faltam = v.exige.filter(c => !aprovado(tentativas[c]));
 
@@ -46,25 +47,24 @@ export default function VagaTela() {
         );
       })}
       <View className="mt-4">
-        {candidatou ? (
+        {externa ? (
+          <>
+            <Botao onPress={() => { candidatar(v.id); WebBrowser.openBrowserAsync(v.url!); }}>Ir para a vaga original</Botao>
+            <Text className="mt-2 text-center text-sm text-apagado">A candidatura é feita no site onde a vaga foi publicada.</Text>
+          </>
+        ) : candidatou ? (
           <View className="rounded-xl bg-nivel-suave p-4">
             <Text className="text-base font-semibold text-texto">Candidatura enviada</Text>
             <Text className="mt-1 text-sm text-apagado">
               {v.url
-                ? 'Suas provas ficaram registradas. Termine a candidatura na vaga original, pelo link abaixo.'
+                ? 'Suas provas ficaram registradas.'
                 : 'Você recebe resposta aqui, com o que pode melhorar se não for desta vez.'}
             </Text>
           </View>
         ) : (
           <>
-            <Botao
-              desligado={!podeCandidatar(v.id)}
-              onPress={() => {
-                candidatar(v.id);
-                if (v.url) WebBrowser.openBrowserAsync(v.url);
-              }}
-            >
-              {v.url ? 'Candidatar-me na vaga original' : 'Candidatar-me'}
+            <Botao desligado={!podeCandidatar(v.id)} onPress={() => candidatar(v.id)}>
+              Candidatar-me
             </Botao>
             <Text className="mt-2 text-center text-sm text-apagado">
               {faltam.length
@@ -74,7 +74,7 @@ export default function VagaTela() {
           </>
         )}
       </View>
-      {v.url ? (
+      {v.url && !externa ? (
         <Pressable onPress={() => WebBrowser.openBrowserAsync(v.url!)} className="mt-4 min-h-toque flex-row items-center justify-center gap-2" accessibilityRole="link">
           <ExternalLink size={16} color={COR.apagado} />
           <Text className="text-sm text-apagado underline">Ver a vaga original{v.fonte ? ` · ${v.fonte}` : ''}</Text>
@@ -86,7 +86,8 @@ export default function VagaTela() {
   return (
     <Tela voltar="/vagas">
       <View className="mb-3 flex-row flex-wrap gap-2">
-        {v.exemplo ? <Selo>Vaga de exemplo</Selo> : null}
+        {externa ? <Selo cor="alerta">Vaga externa</Selo> : <Selo cor="nivel">Vaga do Nivo</Selo>}
+        {v.exemplo ? <Selo>Exemplo</Selo> : null}
         <Selo>{v.contrato}</Selo>
         <Selo>{v.modelo}</Selo>
       </View>
@@ -97,10 +98,20 @@ export default function VagaTela() {
 
       <View className={largo ? 'mt-8 flex-row items-start gap-10' : 'mt-4'}>
         <View className={largo ? 'flex-1' : ''}>
+          {externa ? (
+            <View className="mb-5 rounded-2xl border border-alerta bg-cartao p-5">
+              <Text className="text-base font-semibold text-texto">Esta vaga não foi publicada no Nivo</Text>
+              <Text className="mt-1 text-base leading-6 text-apagado">
+                Ela veio de {v.fonte ?? 'outro site'}. A empresa não escolheu competências aqui, então as provas não liberam nem mudam
+                a candidatura, que é feita direto na vaga original. As competências abaixo são uma sugestão do Nivo, pelo texto da
+                vaga, para você chegar mais preparado.
+              </Text>
+            </View>
+          ) : null}
           <Text className="text-lg leading-7 text-texto">{v.descricao}</Text>
           {!largo ? <View className="mt-4">{resumo}</View> : null}
 
-          <Secao>O que a vaga exige</Secao>
+          <Secao>{externa ? 'Para se preparar (sugestão do Nivo)' : 'O que a vaga exige (escolhido pela empresa)'}</Secao>
           {v.exige.map(cid => {
             const c = competencia(cid)!;
             const ts = tentativas[cid];
@@ -121,12 +132,14 @@ export default function VagaTela() {
                 <Text className="mt-1 text-base text-apagado">{c.resumo}</Text>
                 {!ok ? (
                   <>
-                    <Text className="mb-1 mt-4 text-sm font-semibold text-apagado">Cursos gratuitos sugeridos</Text>
+                    <Text className="mb-1 mt-4 text-sm font-semibold text-apagado">Cursos gratuitos</Text>
                     {cursosDe(cid).map(curso => (
                       <CursoLinha key={curso.id} curso={curso} />
                     ))}
                     <View className="mt-3 flex-row">
-                      <Botao href={`/prova/${cid}`}>Fazer a prova</Botao>
+                      <Botao href={`/prova/${cid}`} tipo={externa ? 'secundario' : 'principal'}>
+                        {externa ? 'Treinar com a prova' : 'Fazer a prova'}
+                      </Botao>
                     </View>
                   </>
                 ) : null}
