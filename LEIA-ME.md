@@ -81,3 +81,12 @@ Cada merge na `main` publica sozinho em `nivo.<sua-conta>.workers.dev`.
 
 Projeto `nivo` (São Paulo) criado em 20/12/2026, ainda sem tabelas. Quando entrar login e banco, a URL e a chave **pública** vão no `.env`
 (fora do git; veja `.env.example`). A `service_role` nunca entra no repositório, que é público.
+
+## Conta e perfil (Supabase `nivo`)
+- Login por e-mail e senha (`src/dados/conta.tsx`). DESLIGADO até o domínio próprio (Marcel, 20/12/2026): religa com `EXPO_PUBLIC_LOGIN=sim` no `.env` e no build do Cloudflare. Sem login, tudo continua no aparelho.
+- Tabelas em `supabase/migrations/`: `perfis`, `provas` (com nota), `cursos_feitos`, `certificados`, `candidaturas`; arquivos no bucket privado `documentos`, na pasta `{usuario}/`.
+- RLS: cada pessoa só vê e altera o que é dela. A empresa ainda não lê nada (área da empresa por vir): vê só quem se candidatou à vaga dela, e na busca só quem marcou `aceita_ser_encontrado`.
+- Prova valendo (com conta): `sortear_prova` e `entregar_prova` no Supabase sorteiam, corrigem e gravam a nota; o gabarito fica em `privado.questoes` (fora da API). Ninguém grava nota direto em `provas`. Sem conta, a prova usa o banco local e só vale no aparelho.
+  Atenção: o banco de questões atual também está em `src/dados/exemplos.ts`, que é público. Para a prova valer de verdade, as questões valendo precisam ficar só no banco (um banco novo, fora do repositório).
+- Área da empresa (`src/app/empresa/`): cadastro com CNPJ (a equipe do Nivo marca `empresas.verificada` pelo painel do Supabase), vaga com salário e endereço obrigatórios e as competências exigidas, candidatos em ordem explicável (competências aprovadas, depois nota), resposta com situação e feedback para cada um ou para todos, e busca de quem marcou `aceita_ser_encontrado` (só empresa verificada).
+- O `.env` local e as variáveis de build do Cloudflare levam `EXPO_PUBLIC_SUPABASE_URL` e `EXPO_PUBLIC_SUPABASE_KEY` (chave pública).

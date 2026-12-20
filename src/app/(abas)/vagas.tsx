@@ -1,3 +1,4 @@
+import { useVagasDoBanco } from '../../dados/vagasDoBanco';
 import { Search } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
@@ -21,6 +22,7 @@ const CIDADES = (() => {
 const COMPETENCIAS_USADAS = COMPETENCIAS.filter(c => VAGAS_EXTERNAS.some(v => v.exige.includes(c.id)));
 
 export default function Vagas() {
+  useVagasDoBanco();
   const [busca, setBusca] = useState('');
   const [modelo, setModelo] = useState<string | null>(null);
   const [cidade, setCidade] = useState<string | null>(null);

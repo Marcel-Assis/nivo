@@ -1,3 +1,4 @@
+import { useVagasDoBanco } from '../../dados/vagasDoBanco';
 import { Text, View } from 'react-native';
 import { CartaoVaga } from '../../components/CartaoVaga';
 import { Instalar } from '../../components/Instalar';
@@ -13,6 +14,7 @@ const PASSOS = [
 ];
 
 export default function Inicio() {
+  useVagasDoBanco();
   const largo = useLargo();
   const { nome, tentativas, candidaturas } = useProgresso();
   const provadas = COMPETENCIAS.filter(c => aprovado(tentativas[c.id])).length;

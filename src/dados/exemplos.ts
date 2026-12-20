@@ -32,7 +32,7 @@ export type Questao = {
   certa: number;
 };
 
-export type Contrato = 'CLT' | 'PJ' | 'Estágio' | 'Aprendiz';
+export type Contrato = 'CLT' | 'PJ' | 'Estágio' | 'Aprendiz' | 'Temporário';
 
 export type Vaga = {
   id: string;

@@ -1,3 +1,4 @@
+import { configurado } from '../dados/supabase';
 import { COR } from '../tema/cores';
 /* O menu lateral do desktop (o Nivo é montado primeiro para desktop, Marcel 20/12/2026). No celular fica o menu de baixo padrão. */
 import { Link, usePathname } from 'expo-router';
@@ -15,17 +16,21 @@ export const ITENS: { rota: string; href: '/' | '/vagas' | '/trilhas' | '/aprend
   { rota: 'perfil', href: '/perfil', titulo: 'Perfil', Icone: User },
 ];
 
-/* o item aceso pelo endereço: a vaga acende Vagas, a trilha acende Trilhas e a prova acende Aprender */
+/* o item aceso pelo endereço: a vaga acende Vagas, a trilha acende Trilhas e a prova acende Aprender; a área da empresa e o entrar não acendem nenhum */
 const itemDe = (p: string) =>
-  p.startsWith('/vaga')
-    ? 'vagas'
-    : p.startsWith('/trilha')
-      ? 'trilhas'
-      : p.startsWith('/prova') || p.startsWith('/aprender')
-        ? 'aprender'
-        : p.startsWith('/perfil')
-          ? 'perfil'
-          : 'index';
+  p.startsWith('/empresa')
+    ? 'empresa'
+    : p.startsWith('/entrar')
+      ? 'perfil'
+      : p.startsWith('/vaga')
+        ? 'vagas'
+        : p.startsWith('/trilha')
+          ? 'trilhas'
+          : p.startsWith('/prova') || p.startsWith('/aprender')
+            ? 'aprender'
+            : p.startsWith('/perfil')
+              ? 'perfil'
+              : 'index';
 
 /* fica na raiz (src/app/_layout.tsx), ao lado de todas as telas, só no desktop */
 export function Menu() {
@@ -55,13 +60,29 @@ export function Menu() {
 
         <View className="flex-1" />
 
-        <View className="mb-3 rounded-xl border border-borda p-3">
-          <View className="flex-row items-center gap-2">
-            <Building2 size={18} color={COR.apagado} />
-            <Text className="text-sm font-semibold text-texto">Para empresas</Text>
+        {configurado ? (
+          <Link href="/empresa" asChild>
+            <Pressable
+              className={`mb-3 min-h-toque rounded-xl border p-3 ${ativo === 'empresa' ? 'border-nivel-forte bg-nivel-suave' : 'border-borda hover:border-apagado'}`}
+              accessibilityRole="link"
+              accessibilityState={{ selected: ativo === 'empresa' }}
+            >
+              <View className="flex-row items-center gap-2">
+                <Building2 size={18} color={COR.apagado} />
+                <Text className="text-sm font-semibold text-texto">Para empresas</Text>
+              </View>
+              <Text className="mt-1 text-sm text-apagado">Publique vagas e receba candidatos já testados.</Text>
+            </Pressable>
+          </Link>
+        ) : (
+          <View className="mb-3 rounded-xl border border-borda p-3">
+            <View className="flex-row items-center gap-2">
+              <Building2 size={18} color={COR.apagado} />
+              <Text className="text-sm font-semibold text-texto">Para empresas</Text>
+            </View>
+            <Text className="mt-1 text-sm text-apagado">Candidatos já testados, com o motivo de cada recomendação. Em breve.</Text>
           </View>
-          <Text className="mt-1 text-sm text-apagado">Candidatos já testados, com o motivo de cada recomendação. Em breve.</Text>
-        </View>
+        )}
         {podePedir ? (
           <Pressable onPress={pedir} className="min-h-toque items-center justify-center rounded-full border border-nivel-forte px-4 py-2 active:opacity-80">
             <Text className="text-sm font-semibold text-nivel-forte">Instalar o Nivo</Text>
