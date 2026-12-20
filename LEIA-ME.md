@@ -18,6 +18,10 @@ Feito em **Expo (React Native) com TypeScript**, expo-router e NativeWind, no me
 - **Vaga**: para cada competência, os cursos gratuitos sugeridos e a prova. **Candidatar-me** só libera depois de passar em todas.
 - **Prova**: 5 perguntas sorteadas do banco da competência, passa com 70%, até 3 tentativas por dia e 10 minutos de espera entre elas.
   A prova é da competência (não do curso), então vale para todas as vagas que pedem a mesma competência.
+- **Trilhas** (roadmaps): o caminho de cada área até a primeira vaga, em etapas na ordem de estudo, cada uma com o motivo de estar ali,
+  os cursos gratuitos e a prova da competência. Por enquanto: front-end, back-end, análise de dados e suporte/infraestrutura.
+  Fecha com cursos de candidatura (Jornada do Emprego e Inglês para Iniciantes, do Curso em Vídeo). Dados em `src/dados/trilhas.ts`;
+  trilha nova é só uma lista de competências que já existem (ou novas, com cursos e questões em `src/dados/exemplos.ts`).
 - **Aprender**: todas as competências, para quem quer só estudar; quem já sabe pode fazer a prova direto.
 - **Perfil**: nome, competências provadas e candidaturas.
 

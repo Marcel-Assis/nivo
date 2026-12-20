@@ -2,22 +2,35 @@ import { configurado } from '../dados/supabase';
 import { COR } from '../tema/cores';
 /* O menu lateral do desktop (o Nivo é montado primeiro para desktop, Marcel 20/12/2026). No celular fica o menu de baixo padrão. */
 import { Link, usePathname } from 'expo-router';
-import { Briefcase, Building2, GraduationCap, House, User, type LucideIcon } from 'lucide-react-native';
+import { Briefcase, Building2, GraduationCap, House, Route, User, type LucideIcon } from 'lucide-react-native';
 import { Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useInstalar } from '../lib/pwa';
 import { Logo } from './ui';
 
-export const ITENS: { rota: string; href: '/' | '/vagas' | '/aprender' | '/perfil'; titulo: string; Icone: LucideIcon }[] = [
+export const ITENS: { rota: string; href: '/' | '/vagas' | '/trilhas' | '/aprender' | '/perfil'; titulo: string; Icone: LucideIcon }[] = [
   { rota: 'index', href: '/', titulo: 'Início', Icone: House },
   { rota: 'vagas', href: '/vagas', titulo: 'Vagas', Icone: Briefcase },
+  { rota: 'trilhas', href: '/trilhas', titulo: 'Trilhas', Icone: Route },
   { rota: 'aprender', href: '/aprender', titulo: 'Aprender', Icone: GraduationCap },
   { rota: 'perfil', href: '/perfil', titulo: 'Perfil', Icone: User },
 ];
 
-/* o item aceso pelo endereço: a vaga acende Vagas e a prova acende Aprender; a área da empresa e o entrar não acendem nenhum */
+/* o item aceso pelo endereço: a vaga acende Vagas, a trilha acende Trilhas e a prova acende Aprender; a área da empresa e o entrar não acendem nenhum */
 const itemDe = (p: string) =>
-  p.startsWith('/empresa') ? 'empresa' : p.startsWith('/entrar') ? 'perfil' : p.startsWith('/vaga') ? 'vagas' : p.startsWith('/prova') || p.startsWith('/aprender') ? 'aprender' : p.startsWith('/perfil') ? 'perfil' : 'index';
+  p.startsWith('/empresa')
+    ? 'empresa'
+    : p.startsWith('/entrar')
+      ? 'perfil'
+      : p.startsWith('/vaga')
+        ? 'vagas'
+        : p.startsWith('/trilha')
+          ? 'trilhas'
+          : p.startsWith('/prova') || p.startsWith('/aprender')
+            ? 'aprender'
+            : p.startsWith('/perfil')
+              ? 'perfil'
+              : 'index';
 
 /* fica na raiz (src/app/_layout.tsx), ao lado de todas as telas, só no desktop */
 export function Menu() {
