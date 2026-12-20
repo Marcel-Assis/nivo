@@ -43,7 +43,7 @@ export type Vaga = {
   bairro?: string;
   cidade: string;
   modelo: 'Presencial' | 'Híbrido' | 'Remoto';
-  salario: [number, number];
+  salario: [number, number] | null; // null só em vaga externa: a empresa não informou (o site avisa)
   contrato: Contrato;
   descricao: string;
   /* nivo: publicada no Nivo, a empresa escolhe as competências e a candidatura só libera com as provas.

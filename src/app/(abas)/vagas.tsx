@@ -24,7 +24,7 @@ export default function Vagas() {
       <Secao>Vagas de outros sites</Secao>
       <Text className="-mt-1 mb-4 max-w-3xl text-base text-apagado">
         {VAGAS_EXTERNAS.length
-          ? `Trazidas de outros sites, só as que informam salário${COLETADO_EM ? `, em ${new Date(COLETADO_EM).toLocaleDateString('pt-BR')}` : ''}. Não foram publicadas no Nivo: a candidatura é feita no site original, e as competências são só sugestão para você se preparar.`
+          ? `Trazidas de outros sites${COLETADO_EM ? `, em ${new Date(COLETADO_EM).toLocaleDateString('pt-BR')}` : ''}. Não foram publicadas no Nivo: a candidatura é feita no site original, as competências são só sugestão para você se preparar e nem toda empresa informa o salário.`
           : 'Ainda não há vagas de outros sites. Elas aparecem aqui quando o bot de vagas rodar.'}
       </Text>
       <Grade>

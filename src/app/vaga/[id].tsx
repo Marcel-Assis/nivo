@@ -5,7 +5,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { Building2, ExternalLink, FileText, MapPin } from 'lucide-react-native';
 import { Pressable, Text, View } from 'react-native';
 import { CursoLinha } from '../../components/CursoLinha';
-import { Botao, Cartao, Secao, Selo, Tela, reais, useLargo } from '../../components/ui';
+import { Botao, Cartao, Secao, Selo, Tela, faixa, useLargo } from '../../components/ui';
 import { competencia, cursosDe, vaga } from '../../dados/exemplos';
 import { aprovado, melhorNota, useProgresso } from '../../dados/progresso';
 import { COR } from '../../tema/cores';
@@ -29,8 +29,8 @@ export default function VagaTela() {
   const resumo = (
     <Cartao>
       <Text className="text-sm text-apagado">Salário</Text>
-      <Text className="mt-1 text-2xl font-bold text-texto">
-        {reais(v.salario[0])} a {reais(v.salario[1])}
+      <Text className={`mt-1 font-bold ${v.salario ? 'text-2xl text-texto' : 'text-lg text-apagado'}`}>
+        {faixa(v.salario)}
       </Text>
       <View className="my-4 h-px bg-borda" />
       {[

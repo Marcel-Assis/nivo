@@ -40,12 +40,13 @@ Fontes (em `bot/fontes/`):
   o salário é lido do texto e só entram as que informam.
 - **Páginas de carreira (Greenhouse e Lever)**: API pública e gratuita das duas plataformas, feita para outras páginas mostrarem
   as vagas. Empresas em `bot/empresas.json` (QuintoAndar, VTEX, EBANX, Stone, Wellhub, Inter, C6, XP, BTG, CI&T, Neon e outras).
-  Em 20/12/2026 eram cerca de 1.100 vagas no Brasil e quase nenhuma com salário: entra só quando a empresa informa.
+  Em 20/12/2026: cerca de 1.100 vagas no Brasil, 280 de tecnologia, nenhuma de tecnologia com salário.
 - Ficaram de fora de propósito: **Remotive** (os termos proíbem mostrar as vagas para captar cadastro) e sites sem API pública
   para isso (LinkedIn, Indeed, Gupy, Catho, InfoJobs): coletar deles exigiria raspar a página, o que os termos de uso costumam proibir.
 
-Regras: só vaga de tecnologia (pelo título) e com salário (só o que está escrito como salário ou bolsa; benefício, orçamento
-anual e valor de negócio não contam); sempre o link da vaga original e o nome da fonte.
+Regras: só vaga de tecnologia (pelo título). Salário só o que está escrito como salário ou bolsa (benefício, orçamento anual e
+valor de negócio não contam); vaga externa sem salário entra com o aviso "Salário não informado pela empresa" (Marcel, 20/12/2026),
+e as com salário vêm primeiro. Se uma rodada trouxer menos da metade de antes, o arquivo fica como estava (`--forcar` para gravar); sempre o link da vaga original e o nome da fonte.
 
 **Vaga do Nivo × vaga externa** (Marcel, 20/12/2026): na vaga do Nivo, a empresa escolhe as competências e liga cada uma aos
 cursos; a candidatura só libera com as provas. A vaga externa (do bot) aparece separada, com o selo "Vaga externa" e o aviso de

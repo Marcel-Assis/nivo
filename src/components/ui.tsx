@@ -130,4 +130,8 @@ export function Selo({ children, cor = 'neutro' }: { children: ReactNode; cor?: 
   return <Text className={`self-start overflow-hidden rounded-full px-2.5 py-1 text-xs font-semibold ${c}`}>{children}</Text>;
 }
 
+/* o salário da vaga por extenso; null (só em vaga externa) vira o aviso de que a empresa não informou */
+export const faixa = (s: [number, number] | null) =>
+  !s ? 'Salário não informado pela empresa' : s[0] === s[1] ? reais(s[0]) : `${reais(s[0])} a ${reais(s[1])}`;
+
 export const reais = (n: number) => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });

@@ -11,9 +11,11 @@ const REGRAS = [
   ['logica', /\b(programador|desenvolvedor|developer|dev\b|estágio|estagio|trainee|júnior|junior|python|java\b|php|c#|\.net|golang|back[- ]?end)\b/i],
 ];
 
-export function competenciasDe(texto) {
-  const ids = REGRAS.filter(([, re]) => re.test(texto)).map(([id]) => id);
-  return [...new Set(ids)].slice(0, 3);
+/* primeiro o que o título diz; a descrição só completa (e nunca puxa Suporte, que aparece em quase toda descrição) */
+export function competenciasDe(texto, titulo = '') {
+  const doTitulo = REGRAS.filter(([, re]) => re.test(titulo)).map(([id]) => id);
+  const doTexto = REGRAS.filter(([id, re]) => id !== 'suporte' && re.test(texto)).map(([id]) => id);
+  return [...new Set([...doTitulo, ...doTexto])].slice(0, 3);
 }
 
 export function modeloDe(texto) {

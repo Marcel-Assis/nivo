@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* Bot de vagas do Nivo: rodado à mão (npm run bot:vagas, ou o botão "Run workflow" em Actions › Bot de vagas no GitHub).
-   Busca vagas de tecnologia em fontes que permitem a coleta, fica só com as que informam salário, liga cada uma às
+   Busca vagas de tecnologia em fontes que permitem a coleta (as que informam salário primeiro), sugere para cada uma as
    competências do Nivo e grava src/dados/vagas-coletadas.json. O site lê esse arquivo; o push na main publica.
    Fontes: bot/fontes/*.mjs. Sempre apontamos para a vaga original e dizemos de onde veio (visão geral: riscos do bot). */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -16,7 +16,7 @@ const SAIDA = join(RAIZ, 'src/dados/vagas-coletadas.json');
 /* A Adzuna fica desligada: a chave grátis é só para avaliar, e uso comercial (o Nivo) pede licença paga depois de 14 dias
    de teste (Marcel, 20/12/2026). Para ligar com licença: ADZUNA_LICENCA=sim no .env, além das chaves. */
 const FONTES = env => [env.ADZUNA_LICENCA === 'sim' ? adzuna : null, github, carreiras].filter(Boolean);
-const MAXIMO = 200;
+const MAXIMO = 400;
 
 if (existsSync(join(RAIZ, '.env'))) process.loadEnvFile(join(RAIZ, '.env'));
 const env = process.env;
@@ -32,7 +32,7 @@ async function main() {
       const vs = await f.coletar({ env, log });
       porFonte[f.nome] = vs.length;
       todas.push(...vs.map(v => ({ ...v, fonte: v.fonteDetalhe ? `${f.nome}: ${v.fonteDetalhe}` : f.nome })));
-      log(`${f.nome}: ${vs.length} vaga(s) com salário`);
+      log(`${f.nome}: ${vs.length} vaga(s), ${vs.filter(v => v.salario).length} com salário`);
     } catch (e) {
       log(`${f.nome}: erro, pulada (${e.message})`);
       porFonte[f.nome] = 0;
@@ -41,10 +41,12 @@ async function main() {
 
   const vistas = new Set();
   const vagas = [];
-  for (const v of todas.sort((a, b) => String(b.publicada).localeCompare(String(a.publicada)))) {
+  /* com salário primeiro; dentro de cada grupo, as mais novas */
+  const ordem = (a, b) => (b.salario ? 1 : 0) - (a.salario ? 1 : 0) || String(b.publicada).localeCompare(String(a.publicada));
+  for (const v of todas.sort(ordem)) {
     const texto = `${v.titulo}\n${v.descricao}`;
     if (!ehTecnologia(v.titulo)) continue; // por enquanto o Nivo é só de tecnologia
-    const exige = competenciasDe(texto);
+    const exige = competenciasDe(texto, v.titulo);
     if (!exige.length) continue;
     const dup = chave(`${v.titulo}${v.empresa}${v.cidade}`);
     if (vistas.has(dup)) continue;
@@ -56,8 +58,8 @@ async function main() {
       empresa: v.empresa.slice(0, 80),
       cidade: v.cidade.slice(0, 80),
       modelo: modeloDe(`${texto} ${v.cidade} ${v.contratoBruto}`),
-      contrato: contratoDe(`${texto} ${v.contratoBruto}`),
-      salario: v.salario,
+      contrato: contratoDe(`${v.titulo} ${v.contratoBruto}`), // pelo título: a descrição cita estágio e PJ à toa
+      salario: v.salario ?? null, // null: a empresa não informou
       descricao: v.descricao.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim().slice(0, 400),
       exige, // competências SUGERIDAS pelo Nivo (vaga externa: a empresa não as definiu aqui)
       fonte: v.fonte,
@@ -68,10 +70,14 @@ async function main() {
   }
 
   const anterior = existsSync(SAIDA) ? JSON.parse(readFileSync(SAIDA, 'utf8')) : { vagas: [] };
+  /* trava contra rodada ruim: se uma fonte falhou e veio menos da metade de antes, mantém o arquivo (npm run bot:vagas -- --forcar) */
+  if (anterior.vagas.length >= 20 && vagas.length < anterior.vagas.length / 2 && !process.argv.includes('--forcar')) {
+    log(`\nVieram só ${vagas.length} vagas (antes eram ${anterior.vagas.length}). Mantive o arquivo como estava; rode de novo ou use --forcar.`);
+    return;
+  }
   const novas = vagas.filter(v => !anterior.vagas.some(a => a.id === v.id)).length;
   writeFileSync(SAIDA, JSON.stringify({ coletadoEm: new Date().toISOString(), porFonte, vagas }, null, 2) + '\n');
-  log(`\nPronto: ${vagas.length} vaga(s) no Nivo (${novas} nova(s)), gravadas em src/dados/vagas-coletadas.json.`);
-  if (!vagas.length) log('Nenhuma vaga com salário desta vez.');
+  log(`\nPronto: ${vagas.length} vaga(s) externas (${vagas.filter(v => v.salario).length} com salário, ${novas} nova(s)), gravadas em src/dados/vagas-coletadas.json.`);
 }
 
 main().catch(e => {

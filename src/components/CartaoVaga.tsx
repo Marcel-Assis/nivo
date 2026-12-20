@@ -1,7 +1,7 @@
 import { Text, View } from 'react-native';
 import { competencia, type Vaga } from '../dados/exemplos';
 import { aprovado, useProgresso } from '../dados/progresso';
-import { Cartao, Selo, reais } from './ui';
+import { Cartao, Selo, faixa } from './ui';
 
 export function CartaoVaga({ v }: { v: Vaga }) {
   const { tentativas, candidaturas } = useProgresso();
@@ -20,8 +20,8 @@ export function CartaoVaga({ v }: { v: Vaga }) {
       <Text className="text-base text-apagado">
         {v.empresa} · {v.bairro ? `${v.bairro}, ` : ''}{v.cidade}
       </Text>
-      <Text className="mt-2 text-base font-semibold text-texto">
-        {reais(v.salario[0])} a {reais(v.salario[1])}
+      <Text className={`mt-2 text-base font-semibold ${v.salario ? 'text-texto' : 'text-apagado'}`}>
+        {faixa(v.salario)}
       </Text>
       <Text className="mt-2 text-sm text-apagado">
         {v.origem === 'externa'

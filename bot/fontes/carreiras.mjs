@@ -1,7 +1,8 @@
 /* Páginas de carreira de empresas que usam Greenhouse ou Lever. As duas plataformas têm uma API pública e gratuita feita
    justamente para outras páginas mostrarem as vagas (Greenhouse Job Board API e Lever Postings API), sem chave.
-   Entram só as vagas no Brasil (ou remotas para o Brasil) com salário em reais: o campo salaryRange da Lever, quando a
-   empresa preenche, ou o salário escrito na descrição. A lista de empresas está em bot/empresas.json. */
+   Entram as vagas no Brasil (ou remotas para o Brasil). O salário vem do campo salaryRange da Lever, quando a empresa preenche,
+   ou do que está escrito na descrição; sem ele, a vaga entra com salário nulo e o site avisa "Salário não informado pela empresa"
+   (Marcel, 20/12/2026). A lista de empresas está em bot/empresas.json. */
 import { readFileSync } from 'node:fs';
 import { acharSalario } from '../salario.mjs';
 
@@ -13,7 +14,8 @@ const BRASIL = /brasil|brazil|são paulo|sao paulo|rio de janeiro|belo horizonte
 
 const semHtml = h =>
   h
-    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&')
+    .replace(/&amp;/g, '&') // o Greenhouse manda o HTML escapado: primeiro desfaz o &amp;, depois o resto
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&#\d+;/g, ' ')
     .replace(/<(br|\/p|\/li|\/h\d)[^>]*>/gi, '\n')
     .replace(/<[^>]+>/g, '')
     .replace(/[ \t]+/g, ' ');
@@ -27,7 +29,7 @@ async function greenhouse(token, empresa, log) {
     .map(j => {
       const texto = semHtml(j.content ?? '');
       return {
-        idFonte: `gh-${token}-${j.id}`,
+        idFonte: `gr-${token}-${j.id}`,
         titulo: j.title,
         empresa,
         cidade: j.location?.name || 'Brasil',
@@ -71,9 +73,8 @@ export async function coletar({ log }) {
   for (const e of EMPRESAS) {
     try {
       const vs = e.plataforma === 'lever' ? await lever(e.id, e.nome, log) : await greenhouse(e.id, e.nome, log);
-      const com = vs.filter(v => v.salario);
-      log(`  ${e.nome}: ${vs.length} vaga(s) no Brasil, ${com.length} com salário`);
-      todas.push(...com);
+      log(`  ${e.nome}: ${vs.length} vaga(s) no Brasil, ${vs.filter(v => v.salario).length} com salário`);
+      todas.push(...vs);
     } catch (err) {
       log(`  ${e.nome}: erro (${err.message})`);
     }

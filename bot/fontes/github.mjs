@@ -1,5 +1,5 @@
 /* Repositórios da comunidade em que empresas publicam vagas como issues públicas (frontendbr/vagas, backend-br/vagas…).
-   Lidos pela API pública do GitHub; o salário é achado no texto (só entram as que informam). O link é a issue original.
+   Lidos pela API pública do GitHub; o salário é achado no texto (sem ele, entra com salário nulo). O link é a issue original.
    GITHUB_TOKEN no .env é opcional (sem ele, a API permite 60 pedidos por hora, o que basta para rodar à mão). */
 import { acharSalario } from '../salario.mjs';
 
@@ -25,7 +25,6 @@ export async function coletar({ env, log }) {
       const corpo = i.body || '';
       const etiquetas = i.labels.map(l => (typeof l === 'string' ? l : l.name)).join(' ');
       const salario = acharSalario(`${i.title}\n${corpo}`);
-      if (!salario) continue;
       const titulo = i.title.replace(/^\s*\[[^\]]+\]\s*/, '').trim();
       const empresa = titulo.match(/\b(?:na|no|at|@)\s+(.+)$/i)?.[1]?.replace(/[[\]]/g, '').trim() || 'Empresa não informada';
       saida.push({
