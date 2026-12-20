@@ -14,7 +14,8 @@ Feito em **Expo (React Native) com TypeScript**, expo-router e NativeWind, no me
 
 - **Início**: o que é o Nivo, o seu nível (competências provadas) e o aviso **Instale o Nivo** (Android/desktop: o Instalar do Chrome;
   iPhone: os passos do Safari; o X esconde por 30 dias).
-- **Vagas**: cada vaga mostra endereço, salário, contrato, modelo e as competências que exige. As vagas são **de exemplo** (empresas fictícias).
+- **Vagas**: cada vaga mostra endereço, salário, contrato, modelo, nível e as competências que exige. As de outros sites têm busca e filtros
+  (nível, modelo, cidade, competência); o nível (estágio, júnior, pleno, sênior, especialista ou liderança) é lido do título, em `src/dados/senioridade.ts`. As vagas são **de exemplo** (empresas fictícias).
 - **Vaga**: para cada competência, os cursos gratuitos sugeridos e a prova. **Candidatar-me** só libera depois de passar em todas.
 - **Prova**: 5 perguntas sorteadas do banco da competência, passa com 70%, até 3 tentativas por dia e 10 minutos de espera entre elas.
   A prova é da competência (não do curso), então vale para todas as vagas que pedem a mesma competência.

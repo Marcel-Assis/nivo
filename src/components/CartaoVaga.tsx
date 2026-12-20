@@ -1,6 +1,7 @@
 import { Text, View } from 'react-native';
 import { competencia, type Vaga } from '../dados/exemplos';
 import { aprovado, useProgresso } from '../dados/progresso';
+import { niveisDe } from '../dados/senioridade';
 import { Cartao, Selo, faixa } from './ui';
 
 export function CartaoVaga({ v }: { v: Vaga }) {
@@ -13,6 +14,11 @@ export function CartaoVaga({ v }: { v: Vaga }) {
       <View className="mb-2 flex-row flex-wrap gap-2">
         {v.origem === 'externa' ? <Selo cor="alerta">Vaga externa</Selo> : <Selo cor="nivel">Vaga do Nivo</Selo>}
         {v.exemplo ? <Selo>Exemplo</Selo> : null}
+        {niveisDe(v)
+          .filter(n => n !== 'Não informado' && n !== v.contrato)
+          .map(n => (
+            <Selo key={n}>{n}</Selo>
+          ))}
         <Selo>{v.contrato}</Selo>
         <Selo>{v.modelo}</Selo>
         {candidatou ? <Selo cor="nivel">Candidatura enviada</Selo> : null}
