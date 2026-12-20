@@ -6,6 +6,7 @@ import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Menu } from '../components/Menu';
 import { useLargo } from '../components/ui';
+import { ContaProvider } from '../dados/conta';
 import { ProgressoProvider } from '../dados/progresso';
 import { COR } from '../tema/cores';
 
@@ -13,6 +14,7 @@ export default function Raiz() {
   const largo = useLargo();
   return (
     <SafeAreaProvider>
+      <ContaProvider>
       <ProgressoProvider>
         <StatusBar style="dark" />
         <View className="flex-1 flex-row bg-fundo">
@@ -22,6 +24,7 @@ export default function Raiz() {
           </View>
         </View>
       </ProgressoProvider>
+      </ContaProvider>
     </SafeAreaProvider>
   );
 }

@@ -3,7 +3,7 @@
 import { Link, router, type Href } from 'expo-router';
 import { ArrowLeft } from 'lucide-react-native';
 import type { ReactNode } from 'react';
-import { Pressable, ScrollView, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, ScrollView, Text, TextInput, View, useWindowDimensions, type TextInputProps } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { COR } from '../tema/cores';
 
@@ -149,3 +149,29 @@ export function Ficha({ children, ativa, onPress }: { children: ReactNode; ativa
 }
 
 export const reais = (n: number) => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+
+/* Campo de texto: letra de 17 px e 44 px de toque, com rótulo em cima. */
+export function Campo({ rotulo, multilinha, ...props }: TextInputProps & { rotulo: string; multilinha?: boolean }) {
+  return (
+    <View className="mb-4">
+      <Text className="mb-1.5 text-base text-apagado">{rotulo}</Text>
+      <TextInput
+        placeholderTextColor={COR.apagado}
+        multiline={multilinha}
+        accessibilityLabel={rotulo}
+        className={`min-h-toque rounded-2xl border border-borda bg-cartao px-4 py-3 text-texto ${multilinha ? 'min-h-[110px]' : ''}`}
+        style={[{ fontSize: 17 }, multilinha ? { textAlignVertical: 'top' } : null]}
+        {...props}
+      />
+    </View>
+  );
+}
+
+/* Aviso curto: erro (perigo) ou confirmação (nivel). */
+export function Aviso({ children, tipo = 'erro' }: { children: ReactNode; tipo?: 'erro' | 'ok' }) {
+  return (
+    <View className={`mb-4 rounded-2xl border px-4 py-3 ${tipo === 'erro' ? 'border-perigo bg-cartao' : 'border-nivel-forte bg-nivel-suave'}`}>
+      <Text className={`text-base ${tipo === 'erro' ? 'text-perigo' : 'text-texto'}`}>{children}</Text>
+    </View>
+  );
+}
