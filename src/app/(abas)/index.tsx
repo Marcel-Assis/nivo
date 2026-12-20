@@ -31,6 +31,9 @@ export default function Inicio() {
       </Text>
       <View className="mt-5 flex-row flex-wrap gap-3">
         <Botao href="/vagas">Ver vagas</Botao>
+        <Botao href="/trilhas" tipo="secundario">
+          Ver as trilhas
+        </Botao>
         <Botao href="/aprender" tipo="secundario">
           Só quero aprender
         </Botao>
