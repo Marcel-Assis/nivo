@@ -1,5 +1,8 @@
 /* A vaga: no desktop, à esquerda o que ela exige (cursos e provas por competência) e à direita o resumo com salário,
    endereço e o Candidatar-me; no celular, um embaixo do outro. */
+import { useConta } from '../../dados/conta';
+import { nomeSituacao } from '../../dados/empresa';
+import { useVagasDoBanco } from '../../dados/vagasDoBanco';
 import { useLocalSearchParams } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { Building2, ExternalLink, FileText, MapPin } from 'lucide-react-native';
@@ -11,10 +14,12 @@ import { aprovado, melhorNota, useProgresso } from '../../dados/progresso';
 import { COR } from '../../tema/cores';
 
 export default function VagaTela() {
+  useVagasDoBanco();
   const { id } = useLocalSearchParams<{ id: string }>();
   const largo = useLargo();
   const v = vaga(id);
   const { tentativas, candidaturas, vistas, podeCandidatar, candidatar, marcarVista } = useProgresso();
+  const { usuario } = useConta();
   if (!v)
     return (
       <Tela voltar="/vagas">
@@ -25,6 +30,9 @@ export default function VagaTela() {
   const externa = v.origem === 'externa';
   const candidatou = candidaturas.some(c => c.vaga === v.id);
   const faltam = v.exige.filter(c => !aprovado(tentativas[c]));
+  /* vaga publicada por empresa (do banco): a candidatura precisa da conta, para a empresa ver o perfil e responder */
+  const precisaConta = !externa && !v.exemplo && !usuario;
+  const resposta = candidaturas.find(c => c.vaga === v.id);
 
   const resumo = (
     <Cartao>
@@ -57,17 +65,28 @@ export default function VagaTela() {
         ) : candidatou ? (
           <View className="rounded-xl bg-nivel-suave p-4">
             <Text className="text-base font-semibold text-texto">Candidatura enviada</Text>
-            <Text className="mt-1 text-sm text-apagado">
-              {v.url
-                ? 'Suas provas ficaram registradas.'
-                : 'Você recebe resposta aqui, com o que pode melhorar se não for desta vez.'}
-            </Text>
+            {resposta?.situacao && resposta.situacao !== 'enviada' ? (
+              <>
+                <Text className="mt-1 text-base font-semibold text-nivel-forte">{nomeSituacao(resposta.situacao)}</Text>
+                {resposta.feedback ? <Text className="mt-1 text-sm text-texto">{resposta.feedback}</Text> : null}
+              </>
+            ) : (
+              <Text className="mt-1 text-sm text-apagado">
+                {v.url
+                  ? 'Suas provas ficaram registradas.'
+                  : 'Você recebe resposta aqui, com o que pode melhorar se não for desta vez.'}
+              </Text>
+            )}
           </View>
         ) : (
           <>
-            <Botao desligado={!podeCandidatar(v.id)} onPress={() => candidatar(v.id)}>
-              Candidatar-me
-            </Botao>
+            {precisaConta ? (
+              <Botao href="/entrar">Entre para se candidatar</Botao>
+            ) : (
+              <Botao desligado={!podeCandidatar(v.id)} onPress={() => candidatar(v.id)}>
+                Candidatar-me
+              </Botao>
+            )}
             <Text className="mt-2 text-center text-sm text-apagado">
               {faltam.length
                 ? `Falta passar em: ${faltam.map(c => competencia(c)?.nome).join(', ')}`

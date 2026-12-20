@@ -117,14 +117,14 @@ function ComConta({ usuario }: { usuario: string }) {
 
   const carregar = useCallback(async () => {
     try {
-      const [p, c] = await Promise.all([lerPerfil(), lerCertificados()]);
+      const [p, c] = await Promise.all([lerPerfil(usuario), lerCertificados(usuario)]);
       setPerfil(p);
       setCerts(c);
       if (p) setForm({ nome: p.nome ?? '', cidade: p.cidade ?? '', resumo: p.resumo ?? '' });
     } catch {
       setErro('Não deu para carregar o seu perfil. Confira a internet e recarregue a página.');
     }
-  }, []);
+  }, [usuario]);
   useEffect(() => {
     carregar();
   }, [carregar]);
@@ -287,6 +287,7 @@ function IconeApagar({ rotulo, onPress }: { rotulo: string; onPress: () => void 
 
 function Provas() {
   const { tentativas } = useProgresso();
+  const { usuario } = useConta();
   const feitas = COMPETENCIAS.filter(c => tentativas[c.id]?.length);
   return (
     <>
@@ -305,6 +306,11 @@ function Provas() {
                 <Text className="text-sm text-apagado">
                   {`Melhor nota ${Math.round((melhorNota(ts) ?? 0) * 100)}% · ${ts.length} ${ts.length === 1 ? 'tentativa' : 'tentativas'}`}
                 </Text>
+                {usuario && ts.some(t => !t.naConta) ? (
+                  <Text className="text-sm text-apagado">
+                    {ts.every(t => !t.naConta) ? 'Feita sem conta: refaça com a conta para valer para as empresas.' : 'Algumas feitas sem conta só valem neste aparelho.'}
+                  </Text>
+                ) : null}
               </View>
               <Selo cor={ok ? 'nivel' : 'neutro'}>{ok ? 'Aprovado' : 'Ainda não'}</Selo>
             </View>

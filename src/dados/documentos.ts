@@ -15,8 +15,9 @@ export type Certificado = { id: string; titulo: string; emissor: string | null; 
 
 const MAX = 10 * 1024 * 1024;
 
-export async function lerPerfil() {
-  const r = await supabase.from('perfis').select('nome, cidade, resumo, curriculo_caminho, curriculo_nome, aceita_ser_encontrado').maybeSingle();
+/* sempre filtrando pela própria pessoa: uma conta de empresa também enxerga perfis de candidatos */
+export async function lerPerfil(usuario: string) {
+  const r = await supabase.from('perfis').select('nome, cidade, resumo, curriculo_caminho, curriculo_nome, aceita_ser_encontrado').eq('id', usuario).maybeSingle();
   if (r.error) throw r.error;
   return r.data as Perfil | null;
 }
@@ -62,8 +63,8 @@ export async function abrirArquivo(caminho: string) {
   return { url: r.data.signedUrl };
 }
 
-export async function lerCertificados() {
-  const r = await supabase.from('certificados').select('id, titulo, emissor, emitido_em, arquivo_caminho').order('criado_em', { ascending: false });
+export async function lerCertificados(usuario: string) {
+  const r = await supabase.from('certificados').select('id, titulo, emissor, emitido_em, arquivo_caminho').eq('usuario', usuario).order('criado_em', { ascending: false });
   if (r.error) throw r.error;
   return (r.data ?? []) as Certificado[];
 }

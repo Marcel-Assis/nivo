@@ -8,6 +8,7 @@ import { Menu } from '../components/Menu';
 import { useLargo } from '../components/ui';
 import { ContaProvider } from '../dados/conta';
 import { ProgressoProvider } from '../dados/progresso';
+import { VagasDoBancoProvider } from '../dados/vagasDoBanco';
 import { COR } from '../tema/cores';
 
 export default function Raiz() {
@@ -15,6 +16,7 @@ export default function Raiz() {
   return (
     <SafeAreaProvider>
       <ContaProvider>
+      <VagasDoBancoProvider>
       <ProgressoProvider>
         <StatusBar style="dark" />
         <View className="flex-1 flex-row bg-fundo">
@@ -24,6 +26,7 @@ export default function Raiz() {
           </View>
         </View>
       </ProgressoProvider>
+      </VagasDoBancoProvider>
       </ContaProvider>
     </SafeAreaProvider>
   );

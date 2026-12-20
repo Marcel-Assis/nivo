@@ -5,12 +5,13 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useConta } from './conta';
 import { supabase } from './supabase';
-import { PERGUNTAS_POR_PROVA, ESPERA_ENTRE_TENTATIVAS_MIN, NOTA_PARA_PASSAR, TENTATIVAS_POR_DIA, vaga as acharVaga } from './exemplos';
+import { ESPERA_ENTRE_TENTATIVAS_MIN, NOTA_PARA_PASSAR, TENTATIVAS_POR_DIA, vaga as acharVaga } from './exemplos';
 
 const CHAVE = 'nivo-progresso-1';
 
-export type Tentativa = { quando: number; nota: number };
-export type Candidatura = { vaga: string; quando: number };
+/* naConta: corrigida no servidor (vale para as empresas); sem isso, foi feita sem conta e só vale neste aparelho */
+export type Tentativa = { quando: number; nota: number; naConta?: true };
+export type Candidatura = { vaga: string; quando: number; situacao?: import('./empresa').Situacao; feedback?: string | null };
 
 type Estado = {
   nome: string;
@@ -35,14 +36,14 @@ export function liberaEm(ts: Tentativa[] = [], agora = Date.now()): number | nul
 }
 
 /* Junta o aparelho com a conta: cada lado fica com tudo que o outro tem. Tentativa é a mesma quando o horário bate. */
-type Remoto = { provas: { competencia: string; acertos: number; total: number; feita_em: string }[]; cursos: string[]; candidaturas: { vaga_id: string; criada_em: string }[]; nome: string | null };
+type Remoto = { provas: { competencia: string; acertos: number; total: number; feita_em: string }[]; cursos: string[]; candidaturas: { vaga_id: string; criada_em: string; situacao: import('./empresa').Situacao; feedback: string | null }[]; nome: string | null };
 
-async function lerConta(): Promise<Remoto> {
+async function lerConta(usuario: string): Promise<Remoto> {
   const [p, c, k, n] = await Promise.all([
-    supabase.from('provas').select('competencia, acertos, total, feita_em'),
-    supabase.from('cursos_feitos').select('curso_id'),
-    supabase.from('candidaturas').select('vaga_id, criada_em'),
-    supabase.from('perfis').select('nome').maybeSingle(),
+    supabase.from('provas').select('competencia, acertos, total, feita_em').eq('usuario', usuario),
+    supabase.from('cursos_feitos').select('curso_id').eq('usuario', usuario),
+    supabase.from('candidaturas').select('vaga_id, criada_em, situacao, feedback').eq('usuario', usuario),
+    supabase.from('perfis').select('nome').eq('id', usuario).maybeSingle(),
   ]);
   const erro = p.error ?? c.error ?? k.error ?? n.error;
   if (erro) throw erro;
@@ -50,17 +51,13 @@ async function lerConta(): Promise<Remoto> {
 }
 
 async function sincronizar(local: Estado, usuario: string): Promise<Estado> {
-  const r = await lerConta();
-  const horas = new Set(r.provas.map(x => `${x.competencia}|${new Date(x.feita_em).getTime()}`));
-  const subirProvas = Object.entries(local.tentativas).flatMap(([competencia, ts]) =>
-    ts.filter(t => !horas.has(`${competencia}|${t.quando}`)).map(t => linhaProva(usuario, competencia, t)),
-  );
+  const r = await lerConta(usuario);
+  /* provas feitas sem conta não sobem: a nota que vale para as empresas é só a corrigida no servidor (entregar_prova) */
   const subirCursos = local.cursosVistos.filter(id => !r.cursos.includes(id)).map(curso_id => ({ usuario, curso_id }));
   const subirCand = local.candidaturas
     .filter(c => !r.candidaturas.some(x => x.vaga_id === c.vaga))
     .map(c => ({ usuario, vaga_id: c.vaga, criada_em: new Date(c.quando).toISOString() }));
   await Promise.all([
-    subirProvas.length ? supabase.from('provas').insert(subirProvas) : null,
     subirCursos.length ? supabase.from('cursos_feitos').upsert(subirCursos, { ignoreDuplicates: true }) : null,
     subirCand.length ? supabase.from('candidaturas').upsert(subirCand, { ignoreDuplicates: true }) : null,
     local.nome && !r.nome ? supabase.from('perfis').update({ nome: local.nome }).eq('id', usuario) : null,
@@ -71,12 +68,18 @@ async function sincronizar(local: Estado, usuario: string): Promise<Estado> {
   for (const x of r.provas) {
     const quando = new Date(x.feita_em).getTime();
     const lista = (tentativas[x.competencia] ??= []);
-    if (!lista.some(t => t.quando === quando)) lista.push({ quando, nota: x.acertos / x.total });
+    const igual = lista.find(t => t.quando === quando);
+    if (igual) igual.naConta = true;
+    else lista.push({ quando, nota: x.acertos / x.total, naConta: true });
   }
   for (const c of Object.keys(tentativas)) tentativas[c].sort((a, b) => a.quando - b.quando);
-  const candidaturas = [...local.candidaturas];
+  const candidaturas = local.candidaturas.map(c => {
+    const x = r.candidaturas.find(y => y.vaga_id === c.vaga);
+    return x ? { ...c, situacao: x.situacao, feedback: x.feedback } : c;
+  });
   for (const x of r.candidaturas)
-    if (!candidaturas.some(c => c.vaga === x.vaga_id)) candidaturas.push({ vaga: x.vaga_id, quando: new Date(x.criada_em).getTime() });
+    if (!candidaturas.some(c => c.vaga === x.vaga_id))
+      candidaturas.push({ vaga: x.vaga_id, quando: new Date(x.criada_em).getTime(), situacao: x.situacao, feedback: x.feedback });
   return {
     ...local,
     nome: r.nome || local.nome,
@@ -86,18 +89,14 @@ async function sincronizar(local: Estado, usuario: string): Promise<Estado> {
   };
 }
 
-const linhaProva = (usuario: string, competencia: string, t: Tentativa) => {
-  const total = PERGUNTAS_POR_PROVA;
-  const acertos = Math.round(t.nota * total);
-  return { usuario, competencia, acertos, total, aprovado: t.nota >= NOTA_PARA_PASSAR, feita_em: new Date(t.quando).toISOString() };
-};
 
 type Api = Estado & {
   pronto: boolean;
   /* 'nuvem': o progresso também está na conta; 'aparelho': sem login; 'erro': a última gravação na conta falhou */
   guardado: 'aparelho' | 'nuvem' | 'sincronizando' | 'erro';
   setNome: (n: string) => void;
-  registrarTentativa: (competencia: string, nota: number) => void;
+  /* naConta: já gravada pelo servidor (prova valendo); sem conta, fica só no aparelho */
+  registrarTentativa: (competencia: string, nota: number, naConta?: { quando: number }) => void;
   marcarCurso: (id: string) => void;
   candidatar: (vaga: string) => void;
   marcarVista: (vaga: string) => void;
@@ -192,10 +191,9 @@ export function ProgressoProvider({ children }: { children: ReactNode }) {
         mudar(e => ({ ...e, nome }));
         naConta(() => supabase.from('perfis').update({ nome }).eq('id', usuario!));
       },
-      registrarTentativa: (c, nota) => {
-        const t = { quando: Date.now(), nota };
+      registrarTentativa: (c, nota, servidor) => {
+        const t: Tentativa = servidor ? { quando: servidor.quando, nota, naConta: true } : { quando: Date.now(), nota };
         mudar(e => ({ ...e, tentativas: { ...e.tentativas, [c]: [...(e.tentativas[c] ?? []), t] } }));
-        naConta(() => supabase.from('provas').insert(linhaProva(usuario!, c, t)));
       },
       marcarCurso: id => {
         mudar(e => (e.cursosVistos.includes(id) ? e : { ...e, cursosVistos: [...e.cursosVistos, id] }));
