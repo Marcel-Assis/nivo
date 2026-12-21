@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 import { avaliar, CartaoCandidato } from '../../../components/CartaoCandidato';
 import { useEmpresa } from '../../../components/AreaEmpresa';
+import { BotaoChamar } from '../../../components/BotaoChamar';
 import { Aviso, Botao, Campo, Ficha, Secao, Selo, Tela, Titulo, faixa } from '../../../components/ui';
 import {
   SITUACOES,
@@ -79,6 +80,7 @@ export default function CandidatosDaVaga() {
       {lista?.length === 0 ? <Text className="text-base text-apagado">Ninguém se candidatou ainda.</Text> : null}
       {(lista ?? []).map((c, i) => (
         <CartaoCandidato key={c.usuario} c={c} exige={vaga.exige} posicao={i + 1}>
+          <BotaoChamar candidato={c.usuario} vaga={vaga.id} />
           <Resposta c={c} onResponder={(s, fb) => fazer(() => responder(vaga.id, [c.usuario], s, fb))} />
         </CartaoCandidato>
       ))}

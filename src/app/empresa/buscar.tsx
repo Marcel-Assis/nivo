@@ -1,9 +1,10 @@
 /* Busca de candidatos (empresa -> candidato), só para empresa verificada e só de quem marcou "Aceito ser encontrado".
-   Marcel 20/12/2026. O contato por mensagem dentro do Nivo vem a seguir; o e-mail do candidato nunca aparece aqui. */
+   Marcel 20/12/2026. O contato é por mensagem dentro do Nivo (BotaoChamar); o e-mail do candidato nunca aparece aqui. */
 import { useEffect, useMemo, useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
 import { avaliar, CartaoCandidato } from '../../components/CartaoCandidato';
 import { useEmpresa } from '../../components/AreaEmpresa';
+import { BotaoChamar } from '../../components/BotaoChamar';
 import { Ficha, Secao, Tela, Titulo } from '../../components/ui';
 import { buscarCandidatos, type Candidato } from '../../dados/empresa';
 import { COMPETENCIAS } from '../../dados/exemplos';
@@ -39,7 +40,7 @@ export default function Buscar() {
 
   return (
     <Tela voltar="/empresa">
-      <Titulo sub="Só aparecem pessoas que aceitaram ser encontradas. O contato pelo Nivo chega em breve.">Buscar candidatos</Titulo>
+      <Titulo sub="Só aparecem pessoas que aceitaram ser encontradas. O contato é por mensagem no Nivo, sem ver o e-mail nem o telefone delas.">Buscar candidatos</Titulo>
       <Text className="mb-2 text-base text-apagado">Aprovado em</Text>
       <View className="mb-4 flex-row flex-wrap gap-2">
         {COMPETENCIAS.map(c => (
@@ -59,7 +60,9 @@ export default function Buscar() {
       />
       <Secao>{todos === null ? 'Carregando…' : `${lista.length} ${lista.length === 1 ? 'pessoa' : 'pessoas'}`}</Secao>
       {lista.map((c, i) => (
-        <CartaoCandidato key={c.usuario} c={c} exige={comps} posicao={i + 1} />
+        <CartaoCandidato key={c.usuario} c={c} exige={comps} posicao={i + 1}>
+          <BotaoChamar candidato={c.usuario} />
+        </CartaoCandidato>
       ))}
     </Tela>
   );
