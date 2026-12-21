@@ -1,5 +1,10 @@
 [
   {
+    "id": "ifoodcarreiras",
+    "nome": "iFood",
+    "plataforma": "greenhouse"
+  },
+  {
     "id": "quintoandar",
     "nome": "QuintoAndar",
     "plataforma": "greenhouse"

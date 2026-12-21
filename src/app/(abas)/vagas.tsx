@@ -3,7 +3,7 @@ import { Search } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
 import { CartaoVaga } from '../../components/CartaoVaga';
-import { Botao, Ficha, Grade, Secao, Tela, Titulo } from '../../components/ui';
+import { Botao, Cartao, Ficha, Grade, Secao, Tela, Titulo } from '../../components/ui';
 import { COLETADO_EM, COMPETENCIAS, VAGAS_EXTERNAS, VAGAS_NIVO } from '../../dados/exemplos';
 import { NIVEIS, niveisDe } from '../../dados/senioridade';
 import { COR } from '../../tema/cores';
@@ -67,6 +67,17 @@ export default function Vagas() {
           <CartaoVaga key={v.id} v={v} />
         ))}
       </Grade>
+
+      <Cartao destaque>
+        <Text className="text-lg font-semibold text-texto">Procurando estágio ou a primeira vaga?</Text>
+        <Text className="mt-1 max-w-3xl text-base text-apagado">
+          A maioria das vagas de entrada em tecnologia abre nos programas de estágio das empresas, uma vez por ano. Juntamos os principais,
+          com o link oficial e a época de inscrição.
+        </Text>
+        <View className="mt-4 flex-row">
+          <Botao href="/programas">Ver programas de estágio</Botao>
+        </View>
+      </Cartao>
 
       <Secao>Vagas de outros sites</Secao>
       <Text className="-mt-1 mb-4 max-w-3xl text-base text-apagado">

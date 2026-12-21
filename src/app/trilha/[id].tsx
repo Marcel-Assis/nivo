@@ -97,6 +97,11 @@ export default function TrilhaTela() {
         {EXTRAS_DA_TRILHA.map(curso => (
           <CursoLinha key={curso.id} curso={curso} />
         ))}
+        <View className={`mt-4 ${largo ? 'self-start' : ''}`}>
+          <Botao href="/programas" tipo="secundario">
+            Ver programas de estágio
+          </Botao>
+        </View>
       </Cartao>
     </Tela>
   );

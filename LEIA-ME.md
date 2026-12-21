@@ -19,6 +19,10 @@ Feito em **Expo (React Native) com TypeScript**, expo-router e NativeWind, no me
 - **Vaga**: para cada competência, os cursos gratuitos sugeridos e a prova. **Candidatar-me** só libera depois de passar em todas.
 - **Prova**: 5 perguntas sorteadas do banco da competência, passa com 70%, até 3 tentativas por dia e 10 minutos de espera entre elas.
   A prova é da competência (não do curso), então vale para todas as vagas que pedem a mesma competência.
+- **Programas de estágio** (`/programas`, a partir de Vagas e das trilhas): os programas de estágio em tecnologia das empresas
+  (Nubank, Itaú, iFood, Google, Globo, Santander, CPQD) e os portais CIEE e Nube, com o link oficial e a época de inscrição.
+  As vagas de entrada quase não aparecem nas fontes que permitem coleta (Marcel, 21/12/2026). Dados em `src/dados/programas.ts`:
+  revise as datas uma vez por semestre e atualize `CONFERIDO_EM`.
 - **Trilhas** (roadmaps): o caminho de cada área até a primeira vaga, em etapas na ordem de estudo, cada uma com o motivo de estar ali,
   os cursos gratuitos e a prova da competência. Por enquanto: front-end, back-end, análise de dados e suporte/infraestrutura.
   Fecha com cursos de candidatura (Jornada do Emprego e Inglês para Iniciantes, do Curso em Vídeo). Dados em `src/dados/trilhas.ts`;
