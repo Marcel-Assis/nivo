@@ -77,6 +77,9 @@ function Painel() {
         <Botao tipo="secundario" href="/empresa/buscar" desligado={!empresa.verificada}>
           Buscar candidatos
         </Botao>
+        <Botao tipo="secundario" href="/empresa/mensagens">
+          Mensagens
+        </Botao>
       </View>
 
       <Secao>Suas vagas</Secao>

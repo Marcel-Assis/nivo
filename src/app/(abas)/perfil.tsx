@@ -252,8 +252,13 @@ function ComConta({ usuario }: { usuario: string }) {
           <Secao>Quem vê o seu perfil</Secao>
           <Text className="mb-3 text-base text-apagado">
             A empresa vê o seu perfil, currículo, certificados, provas com nota e cursos feitos quando você se candidata a uma vaga
-            dela. Seu e-mail fica escondido até você responder.
+            dela. Seu e-mail e seu telefone nunca aparecem: a empresa fala com você por mensagem no Nivo.
           </Text>
+          <View className="mb-3 self-start">
+            <Botao tipo="secundario" href="/mensagens">
+              Mensagens das empresas
+            </Botao>
+          </View>
           <View className="flex-row items-center gap-4 rounded-2xl border border-borda bg-cartao p-4">
             <View className="flex-1">
               <Text className="text-base font-semibold text-texto">Aceito ser encontrado por empresas</Text>
