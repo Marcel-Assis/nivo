@@ -1,6 +1,6 @@
 /* O nível da vaga, lido do título (e do contrato, no estágio). Pedido do Marcel em 20/12/2026: quem procura vaga júnior não quer
    uma lista cheia de sênior. Os sites quase nunca têm um campo para isso, então o Nivo lê o título; o que não diz fica "Não informado".
-   Um título pode ter dois níveis ("Júnior/Pleno"): a vaga aparece nos dois filtros. */
+   As etiquetas da fonte (nivelFonte, nas vagas do GitHub) contam junto com o título. Um título pode ter dois níveis ("Júnior/Pleno"): a vaga aparece nos dois filtros. */
 import type { Vaga } from './exemplos';
 
 export const NIVEIS = ['Estágio', 'Júnior', 'Pleno', 'Sênior', 'Especialista ou liderança', 'Não informado'] as const;
@@ -22,8 +22,8 @@ const ROMANOS: [Nivel, RegExp][] = [
   ['Júnior', /\bI\b/],
 ];
 
-export function niveisDe(v: Pick<Vaga, 'titulo' | 'contrato'>): Nivel[] {
-  const t = sem(v.titulo);
+export function niveisDe(v: Pick<Vaga, 'titulo' | 'contrato' | 'nivelFonte'>): Nivel[] {
+  const t = sem(`${v.titulo} ${v.nivelFonte ?? ''}`);
   const achados = new Set<Nivel>(PALAVRAS.filter(([, re]) => re.test(t)).map(([n]) => n));
   if (v.contrato === 'Estágio') achados.add('Estágio');
   if (v.contrato === 'Aprendiz') achados.add('Júnior');

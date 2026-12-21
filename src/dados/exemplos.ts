@@ -53,6 +53,7 @@ export type Vaga = {
   exige: string[]; // ids de competência (na externa, sugeridas pelo Nivo a partir do texto)
   exemplo?: true;
   fonte?: string; // de onde o bot trouxe (bot/coletar.mjs)
+  nivelFonte?: string; // o que a fonte diz do nível, como as etiquetas do GitHub (src/dados/senioridade.ts)
   url?: string; // a vaga original: a candidatura é feita lá
   publicada?: string;
 };

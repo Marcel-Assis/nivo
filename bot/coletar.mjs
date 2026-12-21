@@ -66,6 +66,7 @@ async function main() {
       salario: v.salario ?? null, // null: a empresa não informou
       descricao: limparDescricao(v.descricao.replace(/<[^>]+>/g, ' '), v.empresa),
       exige, // competências SUGERIDAS pelo Nivo (vaga externa: a empresa não as definiu aqui)
+      ...(v.nivelFonte ? { nivelFonte: v.nivelFonte.slice(0, 200) } : {}), // o que a fonte diz do nível (src/dados/senioridade.ts lê)
       fonte: v.fonte,
       url: v.url,
       publicada: v.publicada,

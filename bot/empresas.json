@@ -1,5 +1,10 @@
 [
   {
+    "id": "ifoodcarreiras",
+    "nome": "iFood",
+    "plataforma": "greenhouse"
+  },
+  {
     "id": "quintoandar",
     "nome": "QuintoAndar",
     "plataforma": "greenhouse"
@@ -77,6 +82,11 @@
   {
     "id": "sumup",
     "nome": "SumUp",
+    "plataforma": "greenhouse"
+  },
+  {
+    "id": "bancopan",
+    "nome": "Banco Pan",
     "plataforma": "greenhouse"
   },
   {

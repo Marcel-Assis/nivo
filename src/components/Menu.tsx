@@ -16,13 +16,13 @@ export const ITENS: { rota: string; href: '/' | '/vagas' | '/trilhas' | '/aprend
   { rota: 'perfil', href: '/perfil', titulo: 'Perfil', Icone: User },
 ];
 
-/* o item aceso pelo endereço: a vaga acende Vagas, a trilha acende Trilhas e a prova acende Aprender; a área da empresa e o entrar não acendem nenhum */
+/* o item aceso pelo endereço: a vaga e os programas de estágio acendem Vagas, a trilha acende Trilhas e a prova acende Aprender; a área da empresa e o entrar não acendem nenhum */
 const itemDe = (p: string) =>
   p.startsWith('/empresa')
     ? 'empresa'
     : p.startsWith('/entrar')
       ? 'perfil'
-      : p.startsWith('/vaga')
+      : p.startsWith('/vaga') || p.startsWith('/programas')
         ? 'vagas'
         : p.startsWith('/trilha')
           ? 'trilhas'

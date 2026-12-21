@@ -1,8 +1,8 @@
 {
-  "coletadoEm": "2026-12-20T21:00:18.571Z",
+  "coletadoEm": "2026-12-20T22:31:37.288Z",
   "porFonte": {
-    "GitHub (comunidades de vagas)": 0,
-    "Páginas de carreira": 1102
+    "GitHub (comunidades de vagas)": 28,
+    "Páginas de carreira": 1109
   },
   "vagas": [
     {
@@ -1560,6 +1560,25 @@
       "publicada": "2026-12-15T22:46:53.734Z"
     },
     {
+      "id": "gh-backend-br-vagas-12511",
+      "area": "tecnologia",
+      "titulo": "Co-founder Técnico Backend (Concurso - R$ 30.000 + equity) - Stealth",
+      "empresa": "Empresa não informada",
+      "cidade": "Remoto, Brasil",
+      "cidades": [],
+      "modelo": "Remoto",
+      "contrato": "PJ",
+      "salario": null,
+      "descricao": "Estamos escolhendo nosso co-founder técnico por meio de um concurso. Site da empresa https://muse.ai/s/concurso-agentes-de-ia-pagina-publica-xjh6xixixu1z1xar/0819h2sRW-U6cRBFRhU3uwBobY66XxeuLsNFCFBWKc Descrição da vaga Prêmio: R$ 30.000 + equity Concurso para escolher o co-founder técnico de uma startup em stealth de…",
+      "exige": [
+        "logica"
+      ],
+      "nivelFonte": "PJ Remoto Especialista Contrato verificada",
+      "fonte": "GitHub (comunidades de vagas): backend-br/vagas",
+      "url": "https://github.com/backend-br/vagas/issues/12511",
+      "publicada": "2026-12-15T22:26:10Z"
+    },
+    {
       "id": "gr-btgpactual-6291964004",
       "area": "tecnologia",
       "titulo": "Engenheiro de Dados",
@@ -1811,6 +1830,27 @@
       "publicada": "2026-12-14T18:40:39.329Z"
     },
     {
+      "id": "gh-frontendbr-vagas-8581",
+      "area": "tecnologia",
+      "titulo": "Desenvolvedor(a) Full Stack – IA (Python / LangGraph)",
+      "empresa": "Coodesh",
+      "cidade": "Brasil",
+      "cidades": [],
+      "modelo": "Híbrido",
+      "contrato": "CLT",
+      "salario": null,
+      "descricao": "A Gove está buscando Desenvolvedor(a) Full Stack com foco em IA para o time que constrói o Gove Maestro, assistente jurídico-tributário com IA para o setor público e escritórios espec",
+      "exige": [
+        "javascript",
+        "python",
+        "logica"
+      ],
+      "nivelFonte": "CLT Remoto São Paulo Híbrido",
+      "fonte": "GitHub (comunidades de vagas): frontendbr/vagas",
+      "url": "https://github.com/frontendbr/vagas/issues/8581",
+      "publicada": "2026-12-14T13:49:16Z"
+    },
+    {
       "id": "gr-getnet-5041354101",
       "area": "tecnologia",
       "titulo": "Backend Developer (Java/Node.js) | Vaga Afirmativa para Pessoas com Deficiência (PcD)",
@@ -1831,6 +1871,28 @@
       "fonte": "Páginas de carreira: Getnet (Greenhouse)",
       "url": "https://job-boards.eu.greenhouse.io/getnet/jobs/5041354101",
       "publicada": "2026-12-14T08:53:37-05:00"
+    },
+    {
+      "id": "gr-bancopan-6233936004",
+      "area": "tecnologia",
+      "titulo": "Analista Sr. - Cientista de Dados Pricing Veículos",
+      "empresa": "Banco Pan",
+      "cidade": "São Paulo",
+      "cidades": [
+        "São Paulo"
+      ],
+      "modelo": "Híbrido",
+      "contrato": "CLT",
+      "salario": null,
+      "descricao": "Nutrimos líderes que, além de ter garra, são abertos e empáticos, veem na proximidade das relações, o elo entre cada um. Nossa missão, se faz cumprida quando transformamos a vida dos outros através dos nossos conhecimentos. Nossos pilares de cultura, reforçam nossa postura idealizadora e com desejo de fazer acontecer:…",
+      "exige": [
+        "sql",
+        "git",
+        "python"
+      ],
+      "fonte": "Páginas de carreira: Banco Pan (Greenhouse)",
+      "url": "https://job-boards.greenhouse.io/bancopan/jobs/6233936004",
+      "publicada": "2026-12-14T08:27:06-05:00"
     },
     {
       "id": "gr-btgpactual-6198069004",
@@ -3659,6 +3721,71 @@
       "publicada": "2026-12-09T19:29:42.847Z"
     },
     {
+      "id": "gh-backend-br-vagas-12509",
+      "area": "tecnologia",
+      "titulo": "Forward Deployed Engineer · Python & AI Agents",
+      "empresa": "hsnlabs",
+      "cidade": "São Paulo",
+      "cidades": [
+        "São Paulo"
+      ],
+      "modelo": "Híbrido",
+      "contrato": "PJ",
+      "salario": null,
+      "descricao": "Escopo da função: - Arquitetar e implementar agentes em produção",
+      "exige": [
+        "python",
+        "logica",
+        "sql"
+      ],
+      "nivelFonte": "PJ Pleno Python AWS Testes automatizados PostgreSQL SQL Docker Híbrido verificada FastAPI LangChain",
+      "fonte": "GitHub (comunidades de vagas): backend-br/vagas",
+      "url": "https://github.com/backend-br/vagas/issues/12509",
+      "publicada": "2026-12-09T18:59:29Z"
+    },
+    {
+      "id": "gh-backend-br-vagas-12508",
+      "area": "tecnologia",
+      "titulo": "Estágio em Engenharia de IA · Python",
+      "empresa": "hsnlabs",
+      "cidade": "Remoto, Brasil",
+      "cidades": [],
+      "modelo": "Remoto",
+      "contrato": "Estágio",
+      "salario": null,
+      "descricao": "Na prática: - Apoiar engenheiros na construção de protótipos",
+      "exige": [
+        "python",
+        "logica"
+      ],
+      "nivelFonte": "Estagiário Python Remoto Testes automatizados SQL Git Docker Contrato verificada FastAPI LangChain",
+      "fonte": "GitHub (comunidades de vagas): backend-br/vagas",
+      "url": "https://github.com/backend-br/vagas/issues/12508",
+      "publicada": "2026-12-09T18:59:28Z"
+    },
+    {
+      "id": "gh-backend-br-vagas-12507",
+      "area": "tecnologia",
+      "titulo": "AI Engineer Jr. · Python & AI Agents",
+      "empresa": "hsnlabs",
+      "cidade": "Recife",
+      "cidades": [
+        "Recife"
+      ],
+      "modelo": "Híbrido",
+      "contrato": "PJ",
+      "salario": null,
+      "descricao": "Nossa engenharia já impactou mais de 100 mil colaboradores corporativos e superou 1 milhão de interações em produção desde 2023. Site da empresa https://hsnlabs.ai Descrição da vaga Buscamos AI Engineer Jr. · AI Agents para atuar diretamente com o Founder e CPTO em projetos da hsnlabs e alocação em clientes parceiros…",
+      "exige": [
+        "python",
+        "logica"
+      ],
+      "nivelFonte": "PJ Júnior Python Testes automatizados PostgreSQL SQL Git Docker Híbrido verificada FastAPI LangChain",
+      "fonte": "GitHub (comunidades de vagas): backend-br/vagas",
+      "url": "https://github.com/backend-br/vagas/issues/12507",
+      "publicada": "2026-12-09T18:59:26Z"
+    },
+    {
       "id": "lv-ciandt-04b291cc-2ead-46a7-8f53-74ad9615afcb",
       "area": "tecnologia",
       "titulo": "Senior Android Developer (AI Driven)",
@@ -3718,6 +3845,25 @@
       "fonte": "Páginas de carreira: EBANX (Greenhouse)",
       "url": "https://job-boards.greenhouse.io/ebanx/jobs/8219821003",
       "publicada": "2026-12-09T12:41:36-05:00"
+    },
+    {
+      "id": "gh-backend-br-vagas-12506",
+      "area": "tecnologia",
+      "titulo": "Senior Backend Engineer (Kotlin): Real-Time Market Data, AI-Native - Scanz",
+      "empresa": "Empresa não informada",
+      "cidade": "Remoto, Brasil",
+      "cidades": [],
+      "modelo": "Remoto",
+      "contrato": "CLT",
+      "salario": null,
+      "descricao": "About the company Scanz is a real-time stock scanner and trader analytics platform for active traders (day traders). Founded in 2004, it is used by 40,000+ traders to identify, plan and make their trades. We are a small, fully remote team across North America, South America, Europe and Australia. This hire joins the…",
+      "exige": [
+        "logica"
+      ],
+      "nivelFonte": "Sênior Java Remoto AWS MongoDB PostgreSQL Docker Kubernetes Kotlin Contrato Event-Driven architecture verificada Spring Grafana Prometheus",
+      "fonte": "GitHub (comunidades de vagas): backend-br/vagas",
+      "url": "https://github.com/backend-br/vagas/issues/12506",
+      "publicada": "2026-12-08T14:43:41Z"
     },
     {
       "id": "gr-quintoandar-4412393009",
@@ -3800,6 +3946,26 @@
       "fonte": "Páginas de carreira: QuintoAndar (Greenhouse)",
       "url": "https://job-boards.greenhouse.io/quintoandar/jobs/4524095009",
       "publicada": "2026-12-07T10:55:48-05:00"
+    },
+    {
+      "id": "gh-frontendbr-vagas-8580",
+      "area": "tecnologia",
+      "titulo": "Full Cycle Developer (Júnior)",
+      "empresa": "Coodesh",
+      "cidade": "Brasil",
+      "cidades": [],
+      "modelo": "Presencial",
+      "contrato": "CLT",
+      "salario": null,
+      "descricao": "Estamos contratando: Pessoa Desenvolvedora Full Cycle Quer fazer parte de um time que está transformando a logística por meio da tecnologia? Se você é apaixonado(a) por desenvolvimento, gosta de desaf",
+      "exige": [
+        "logica",
+        "git"
+      ],
+      "nivelFonte": "Júnior CLT Alocado",
+      "fonte": "GitHub (comunidades de vagas): frontendbr/vagas",
+      "url": "https://github.com/frontendbr/vagas/issues/8580",
+      "publicada": "2026-12-04T13:33:46Z"
     },
     {
       "id": "gr-gympass-8881186002",
@@ -3962,6 +4128,28 @@
       "publicada": "2026-12-02T09:37:36-05:00"
     },
     {
+      "id": "gh-react-brasil-vagas-3044",
+      "area": "tecnologia",
+      "titulo": "Desenvolvedor(a) Full-stack .NET + React Sênior",
+      "empresa": "Hause Tech",
+      "cidade": "São Paulo",
+      "cidades": [
+        "São Paulo"
+      ],
+      "modelo": "Presencial",
+      "contrato": "PJ",
+      "salario": null,
+      "descricao": "Desenvolver funcionalidades de ponta a ponta, do backend à tela - Escrever testes e documentação junto co",
+      "exige": [
+        "javascript",
+        "logica"
+      ],
+      "nivelFonte": "⚖️ PJ 🏢 Presencial 👴 Senior ⚖️ Outros",
+      "fonte": "GitHub (comunidades de vagas): react-brasil/vagas",
+      "url": "https://github.com/react-brasil/vagas/issues/3044",
+      "publicada": "2026-12-01T14:45:51Z"
+    },
+    {
       "id": "gr-stone-8198225003",
       "area": "tecnologia",
       "titulo": "Staff Sofware Engineer [genai - Masons]",
@@ -4001,6 +4189,46 @@
       "fonte": "Páginas de carreira: Wellhub (Greenhouse)",
       "url": "https://job-boards.greenhouse.io/gympass/jobs/8949825002",
       "publicada": "2026-11-30T05:16:52-05:00"
+    },
+    {
+      "id": "gh-backend-br-vagas-12498",
+      "area": "tecnologia",
+      "titulo": "Founding Backend Engineer (AI-agent identity & audit trails) Senior - Alygn",
+      "empresa": "Empresa não informada",
+      "cidade": "Remoto, Brasil",
+      "cidades": [],
+      "modelo": "Remoto",
+      "contrato": "CLT",
+      "salario": null,
+      "descricao": "About the company Alygn (Intention Alliance Inc., Austin, Texas) builds Agent Trust, which helps organizations that run AI agents show which agents they run, who owns each one, what each may do on whose behalf, and whether they can prove they can pause it. Agent Trust is available today through pilot engagements…",
+      "exige": [
+        "logica"
+      ],
+      "nivelFonte": "Sênior Python Remoto TypeScript PostgreSQL Git Docker verificada OpenTelemetry",
+      "fonte": "GitHub (comunidades de vagas): backend-br/vagas",
+      "url": "https://github.com/backend-br/vagas/issues/12498",
+      "publicada": "2026-11-29T14:46:19Z"
+    },
+    {
+      "id": "gh-frontendbr-vagas-8577",
+      "area": "tecnologia",
+      "titulo": "Angular Front-End Developer Pleno",
+      "empresa": "DataBite",
+      "cidade": "Remoto, Brasil",
+      "cidades": [],
+      "modelo": "Remoto",
+      "contrato": "PJ",
+      "salario": null,
+      "descricao": "Descrição da vaga Você vai evoluir o front-end do CRM V2 e do cardápio digital V3 em Angular. As entregas incluem segmentação de clientes, fidelização e acompanhamento de conversões no checkout. Também vai integrar APIs em Node.js, revisar código e acompanhar testes e homologação do PDV e do CRM. Local 100% remoto,…",
+      "exige": [
+        "javascript",
+        "html-css",
+        "logica"
+      ],
+      "nivelFonte": "Pleno PJ Remoto",
+      "fonte": "GitHub (comunidades de vagas): frontendbr/vagas",
+      "url": "https://github.com/frontendbr/vagas/issues/8577",
+      "publicada": "2026-11-28T22:20:02Z"
     },
     {
       "id": "gr-quintoandar-4375416009",
@@ -4237,6 +4465,27 @@
       "fonte": "Páginas de carreira: CI&T (Lever)",
       "url": "https://jobs.lever.co/ciandt/13a2a540-1e69-45bf-9ff7-46100468b287",
       "publicada": "2026-11-24T23:09:08.976Z"
+    },
+    {
+      "id": "gh-react-brasil-vagas-3043",
+      "area": "tecnologia",
+      "titulo": "Pessoa Desenvolvedora Full-Stack Sênior (React)",
+      "empresa": "Magic Hour",
+      "cidade": "Remoto, Brasil",
+      "cidades": [],
+      "modelo": "Remoto",
+      "contrato": "CLT",
+      "salario": null,
+      "descricao": "Você vai tocar funcionalidades do produto do design ao lançamento em React, Next.js e TypeScript, incluindo upload de arquivos, acompanhamento da geração, recuperação de erros e as mudanças de backend que esses fluxos exigem. Também vai validar o que for lançado em desktop e celular e acompanhar problemas em produção.…",
+      "exige": [
+        "javascript",
+        "html-css",
+        "logica"
+      ],
+      "nivelFonte": "🏢 Remoto 👴 Senior ⚖️ Freela ⚖️ A-Combinar",
+      "fonte": "GitHub (comunidades de vagas): react-brasil/vagas",
+      "url": "https://github.com/react-brasil/vagas/issues/3043",
+      "publicada": "2026-11-24T19:22:44Z"
     },
     {
       "id": "lv-ciandt-a9eb53d3-23e1-4a4d-8b54-09eaecb881bb",
@@ -4938,6 +5187,26 @@
       "publicada": "2026-11-23T04:52:27-05:00"
     },
     {
+      "id": "gh-frontendbr-vagas-8576",
+      "area": "tecnologia",
+      "titulo": "React Native Developer (Dev Co-founder, Sênior)",
+      "empresa": "Still",
+      "cidade": "Remoto, Brasil",
+      "cidades": [],
+      "modelo": "Remoto",
+      "contrato": "PJ",
+      "salario": null,
+      "descricao": "Nossa empresa Já liderei growth de vários apps no top 100 dos EUA, em nichos diferentes. Agora estou levando essa distribuição para o meu próprio produto, o Still, um app diário de fé (stillwithgod.app), e procuro meu dev co-founder. Tenho US$ 100 mil+ prontos para mídia paga até o fim do ano. Descrição da vaga Tudo…",
+      "exige": [
+        "javascript",
+        "logica"
+      ],
+      "nivelFonte": "Sênior PJ Remoto",
+      "fonte": "GitHub (comunidades de vagas): frontendbr/vagas",
+      "url": "https://github.com/frontendbr/vagas/issues/8576",
+      "publicada": "2026-11-21T19:00:11Z"
+    },
+    {
       "id": "lv-neon-f4385bb6-dcdc-4519-836f-4437b29662f8",
       "area": "tecnologia",
       "titulo": "Staff Machine Learning Engineer",
@@ -4976,6 +5245,27 @@
       "fonte": "Páginas de carreira: Wellhub (Greenhouse)",
       "url": "https://job-boards.greenhouse.io/gympass/jobs/8881226002",
       "publicada": "2026-11-19T07:34:36-05:00"
+    },
+    {
+      "id": "gh-react-brasil-vagas-3040",
+      "area": "tecnologia",
+      "titulo": "Full-Stack Sênior",
+      "empresa": "Igma | PJ",
+      "cidade": "Remoto, Brasil",
+      "cidades": [],
+      "modelo": "Remoto",
+      "contrato": "PJ",
+      "salario": null,
+      "descricao": "Atuamos onde a entrega não pode falhar, com o cuidado técnico de quem já transformou grandes empresas. Unimos estratégia, engenharia e design para resolver problemas reais com consistência e impacto. Nos orgulhamos de entregar produtos tecnicamente memoráveis. 🧑‍💻 Na Igma, você será responsável por: - Desenvolver e…",
+      "exige": [
+        "javascript",
+        "html-css",
+        "logica"
+      ],
+      "nivelFonte": "🏢 Remoto",
+      "fonte": "GitHub (comunidades de vagas): react-brasil/vagas",
+      "url": "https://github.com/react-brasil/vagas/issues/3040",
+      "publicada": "2026-11-18T19:24:26Z"
     },
     {
       "id": "gr-quintoandar-4473579009",
@@ -5235,6 +5525,48 @@
       "fonte": "Páginas de carreira: VTEX (Greenhouse)",
       "url": "https://job-boards.greenhouse.io/vtex/jobs/6232047004",
       "publicada": "2026-11-18T08:10:27-05:00"
+    },
+    {
+      "id": "gh-frontendbr-vagas-8573",
+      "area": "tecnologia",
+      "titulo": "Tech Lead",
+      "empresa": "MilkBox",
+      "cidade": "Remoto, Brasil",
+      "cidades": [],
+      "modelo": "Remoto",
+      "contrato": "PJ",
+      "salario": null,
+      "descricao": "Somos um time pequeno e brasileiro, com operação internacional e trabalho 100% remoto. Descrição da vaga Buscamos um(a) Tech Lead para assumir a direção técnica dos nossos dois principais produtos, trabalhando direto com o fundador e com os devs. A vaga é generalista e envolve front-end, back-end, dados e…",
+      "exige": [
+        "javascript",
+        "html-css",
+        "sql"
+      ],
+      "nivelFonte": "Sênior PJ Remoto Especialista",
+      "fonte": "GitHub (comunidades de vagas): frontendbr/vagas",
+      "url": "https://github.com/frontendbr/vagas/issues/8573",
+      "publicada": "2026-11-17T18:43:29Z"
+    },
+    {
+      "id": "gh-qa-brasil-vagas-1286",
+      "area": "tecnologia",
+      "titulo": "Software QA Manager",
+      "empresa": "Proativa RH",
+      "cidade": "São Paulo",
+      "cidades": [
+        "São Paulo"
+      ],
+      "modelo": "Remoto",
+      "contrato": "CLT",
+      "salario": null,
+      "descricao": "IMPORTANTE: 1. VOCÊ PODE SER BLOQUEADO de divulgar vaga se realizar ações que geram spam como: 1.1. Abrir diversas issues para a mesma vaga em um curto período de tempo. 1.2. Fechar qualquer issue. Se alguma issue aberta por você é referente a uma vaga que não está mais aberta, mude o título da issue para [VAGA…",
+      "exige": [
+        "git"
+      ],
+      "nivelFonte": "CLT Remoto São Paulo Sênior Presencial Inglês",
+      "fonte": "GitHub (comunidades de vagas): qa-brasil/vagas",
+      "url": "https://github.com/qa-brasil/vagas/issues/1286",
+      "publicada": "2026-11-17T18:02:16Z"
     },
     {
       "id": "gr-gympass-8868814002",
@@ -5501,6 +5833,25 @@
       "publicada": "2026-11-10T14:26:43.136Z"
     },
     {
+      "id": "gh-backend-br-vagas-12494",
+      "area": "tecnologia",
+      "titulo": "Desenvolvedor(a) Backend Pleno - White Label e Plataforma - Mimix AI",
+      "empresa": "Empresa não informada",
+      "cidade": "Remoto, Brasil",
+      "cidades": [],
+      "modelo": "Remoto",
+      "contrato": "PJ",
+      "salario": null,
+      "descricao": "A plataforma organiza a publicação de tarefas, o acompanhamento de envios e os repasses aos participantes. Site da empresa https://www.mimix-ai.xyz Descrição da vaga Buscamos uma pessoa desenvolvedora backend pleno para manter os serviços e as integrações das operações white label da Mimix AI e implementar novas…",
+      "exige": [
+        "logica"
+      ],
+      "nivelFonte": "PJ Pleno Remoto verificada",
+      "fonte": "GitHub (comunidades de vagas): backend-br/vagas",
+      "url": "https://github.com/backend-br/vagas/issues/12494",
+      "publicada": "2026-11-09T12:03:33Z"
+    },
+    {
       "id": "gr-wildlifestudios-8635029002",
       "area": "tecnologia",
       "titulo": "UI Designer",
@@ -5519,6 +5870,27 @@
       "fonte": "Páginas de carreira: Wildlife Studios (Greenhouse)",
       "url": "https://job-boards.greenhouse.io/wildlifestudios/jobs/8635029002",
       "publicada": "2026-11-05T09:32:03-05:00"
+    },
+    {
+      "id": "gh-react-brasil-vagas-3039",
+      "area": "tecnologia",
+      "titulo": "Mobile Developer React Native (Pleno)",
+      "empresa": "Coodesh",
+      "cidade": "Remoto, Brasil",
+      "cidades": [],
+      "modelo": "Remoto",
+      "contrato": "PJ",
+      "salario": null,
+      "descricao": "E gerar im",
+      "exige": [
+        "javascript",
+        "logica",
+        "git"
+      ],
+      "nivelFonte": "🏢 Remoto ⚖️ PJ 👨 Pleno 👴 Senior 🏢 Flexível ⚖️ Outros",
+      "fonte": "GitHub (comunidades de vagas): react-brasil/vagas",
+      "url": "https://github.com/react-brasil/vagas/issues/3039",
+      "publicada": "2026-10-30T18:32:24Z"
     },
     {
       "id": "gr-xpinc-7023670002",
@@ -5638,6 +6010,46 @@
       "fonte": "Páginas de carreira: VTEX (Greenhouse)",
       "url": "https://job-boards.greenhouse.io/vtex/jobs/5818833004",
       "publicada": "2026-10-27T08:52:14-04:00"
+    },
+    {
+      "id": "gh-backend-br-vagas-12484",
+      "area": "tecnologia",
+      "titulo": "Sr Software Engineer - Stealth",
+      "empresa": "Empresa não informada",
+      "cidade": "Brasil",
+      "cidades": [],
+      "modelo": "Híbrido",
+      "contrato": "PJ",
+      "salario": null,
+      "descricao": "Participar das decisões de arquitetura, modelagem de dados e desenho de sistemas; • Desenvolver o core do produto; • Construir uma infraestrutura segura e escalável; • Contribuir para a estratégia de produto e priorização do roadmap; • Conversar com clientes para",
+      "exige": [
+        "sql",
+        "logica"
+      ],
+      "nivelFonte": "PJ Sênior Go AWS Híbrido verificada",
+      "fonte": "GitHub (comunidades de vagas): backend-br/vagas",
+      "url": "https://github.com/backend-br/vagas/issues/12484",
+      "publicada": "2026-10-26T14:47:20Z"
+    },
+    {
+      "id": "gh-backend-br-vagas-12481",
+      "area": "tecnologia",
+      "titulo": "Back-end ou Full Stack Developer (Node.js + React)",
+      "empresa": "Empresa não informada",
+      "cidade": "Brasil",
+      "cidades": [],
+      "modelo": "Híbrido",
+      "contrato": "PJ",
+      "salario": null,
+      "descricao": "At LRA Ventures and Shipix, you'll have the opportunity to create groundbreaking products from scratch, tackling diverse challenges and making a significant impact across various industries. We are dedicated to empowering businesses with intelligent tools that drive competitiveness, profitability, and sustainability.…",
+      "exige": [
+        "javascript",
+        "logica"
+      ],
+      "nivelFonte": "PJ Sênior Node.js AWS TypeScript Híbrido DDD verificada",
+      "fonte": "GitHub (comunidades de vagas): backend-br/vagas",
+      "url": "https://github.com/backend-br/vagas/issues/12481",
+      "publicada": "2026-10-23T20:20:43Z"
     },
     {
       "id": "gr-wildlifestudios-8912839002",

@@ -38,6 +38,7 @@ export async function coletar({ env, log }) {
         url: i.html_url,
         publicada: i.created_at,
         contratoBruto: `${etiquetas} ${i.title}`,
+        nivelFonte: etiquetas, // as etiquetas Júnior, Pleno, Sênior, Estágio do repositório completam o título
         fonteDetalhe: repo,
       });
     }
