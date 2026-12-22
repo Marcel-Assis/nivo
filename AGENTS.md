@@ -12,3 +12,4 @@
 - O repositório é público: nada de segredo nem dado pessoal. Só a chave pública do Supabase, e só no `.env`.
 - Mudança no banco (Supabase `nivo`) ou em produção: só com o ok do Marcel. Layout novo: prints antes.
 - Princípios: a IA propõe e a pessoa decide (nada é criado sem "Começar este plano"); plano pequeno que dá para seguir; você contra você mesmo, sem ranking.
+- Com o Homya: o combinado está em [docs/integracao-homya.md](docs/integracao-homya.md) (o do Nivo é o principal). No Nivo tudo é individual; nada da casa entra. Mudou algo do combinado: suba a versão e escreva no histórico.
