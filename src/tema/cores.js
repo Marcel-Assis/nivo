@@ -1,16 +1,19 @@
-/* As cores do Nivo, tema escuro primeiro (Marcel, 22/12/2026). A fonte única: o tailwind.config.js e o código (ícones, menu) leem daqui.
-   O verde-limão (nivel) é preenchimento, com o texto sobre-nivel (escuro) por cima; texto e ícone verdes usam nivel-forte.
-   Contraste AA no fundo e no cartão: texto 15:1, apagado 7:1, nivel-forte 11:1, perigo 5:1. */
+/* As cores do Nivo: identidade Cromo (Marcel, 22/12/2026). Grafite, branco e um único toque de laranja.
+   A fonte única: o tailwind.config.js e o código (ícones, menu) leem daqui. Os nomes antigos ficam (nivel = o laranja).
+   - nivel: o laranja; só no que pede ação agora (o "Agora", o feito, o enviar). Texto laranja usa nivel-forte.
+   - o botão principal é invertido: fundo texto (branco) com letra fundo.
+   Contraste AA no fundo e no cartão: texto 17:1, apagado 6,8:1, nivel-forte 6,9:1, perigo 6:1. */
 const COR = {
-  fundo: '#0E1116',
-  cartao: '#171B22',
-  borda: '#2A303A',
-  texto: '#F2F4F7',
-  apagado: '#9AA3B2',
-  nivel: '#C6F432',
-  'sobre-nivel': '#12161C',
-  'nivel-suave': '#1C2410',
-  'nivel-forte': '#C6F432',
+  fundo: '#101012',
+  cartao: '#18181B',
+  borda: '#2C2C31',
+  linha: '#222226',
+  texto: '#FAFAFA',
+  apagado: '#9A9AA2',
+  nivel: '#FF7A45',
+  'sobre-nivel': '#101012',
+  'nivel-suave': '#24160F',
+  'nivel-forte': '#FF8A5B',
   alerta: '#F5B544',
   perigo: '#FF7A7A',
 };

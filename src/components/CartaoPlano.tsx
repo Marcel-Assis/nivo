@@ -11,9 +11,9 @@ import { Botao } from './ui';
 export function CartaoPlano({ plano, onAceitar, onMudar }: { plano: Plano; onAceitar?: () => void; onMudar?: () => void }) {
   const proposta = plano.status === 'proposta';
   return (
-    <View className={`rounded-2xl border p-5 ${proposta ? 'border-nivel-forte bg-nivel-suave' : 'border-borda bg-cartao'}`}>
-      <Text className="text-xs font-semibold uppercase tracking-widest text-apagado">{proposta ? 'Plano proposto' : `${plano.semanas} semanas`}</Text>
-      <Text className="mt-1 text-xl font-bold text-texto">{plano.nome}</Text>
+    <View className={`rounded-2xl border p-5 ${proposta ? 'border-borda bg-cartao' : 'border-transparent bg-cartao'}`}>
+      <Text className={`text-sm font-semibold ${proposta ? "text-nivel-forte" : "text-apagado"}`}>{proposta ? 'Plano proposto' : `${plano.semanas} semanas`}</Text>
+      <Text className="mt-1 text-xl font-semibold text-texto">{plano.nome}</Text>
       <Text className="mt-1 text-base text-apagado">
         {plano.semanas} semanas · {plano.habitos.length} {plano.habitos.length === 1 ? 'hábito' : 'hábitos'} · {plano.tarefas.length}{' '}
         {plano.tarefas.length === 1 ? 'tarefa' : 'tarefas'}
@@ -21,7 +21,7 @@ export function CartaoPlano({ plano, onAceitar, onMudar }: { plano: Plano; onAce
       <View className="mt-4 gap-2">
         {plano.habitos.slice(0, 3).map(h => (
           <View key={h.id} className="flex-row items-start gap-2">
-            <View className="mt-2 h-1.5 w-1.5 rounded-full bg-nivel-forte" />
+            <View className="mt-2 h-1.5 w-1.5 rounded-full bg-apagado" />
             <Text className="flex-1 text-base text-texto">
               {h.nome}
               <Text className="text-apagado">
@@ -35,8 +35,8 @@ export function CartaoPlano({ plano, onAceitar, onMudar }: { plano: Plano; onAce
       </View>
       <Link href={`/plano/${plano.id}`} asChild>
         <Pressable accessibilityRole="link" className="mt-3 min-h-toque flex-row items-center gap-1 self-start">
-          <Text className="text-base font-semibold text-nivel-forte">Ver o plano inteiro</Text>
-          <ChevronRight size={18} color={COR['nivel-forte']} />
+          <Text className="text-base font-semibold text-texto">Ver o plano inteiro</Text>
+          <ChevronRight size={18} color={COR.texto} />
         </Pressable>
       </Link>
       {proposta && onAceitar ? (

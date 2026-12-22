@@ -30,7 +30,7 @@ export default function PaginaPlano() {
 
   return (
     <Tela voltar="/planos" estreito>
-      <Text className="text-3xl font-bold text-texto">{p.nome}</Text>
+      <Text className="text-4xl font-light tracking-tight text-texto">{p.nome}</Text>
       <Text className="mb-6 mt-1 text-base text-apagado">{p.objetivo}</Text>
 
       <Cartao destaque={p.status === 'proposta'}>
@@ -43,7 +43,7 @@ export default function PaginaPlano() {
                 ? 'Pausado'
                 : 'Terminado'}
         </Text>
-        <Text className="mt-1 text-xl font-bold text-texto">
+        <Text className="mt-1 text-xl font-semibold text-texto">
           {curto(p.inicio)} a {curto(fim)}
         </Text>
         {p.status === 'proposta' ? (

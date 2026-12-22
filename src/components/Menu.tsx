@@ -23,7 +23,7 @@ export function Menu() {
   const ativo = itemDe(usePathname());
   const { podePedir, pedir } = useInstalar();
   return (
-    <SafeAreaView edges={['top', 'bottom', 'left']} className="w-64 border-r border-borda bg-cartao">
+    <SafeAreaView edges={['top', 'bottom', 'left']} className="w-64 border-r border-linha bg-fundo">
       <View className="flex-1 px-4 py-6">
         <View className="mb-8 px-3">
           <Logo />
@@ -33,11 +33,11 @@ export function Menu() {
           return (
             <Link key={rota} href={href} asChild>
               <Pressable
-                className={`mb-1 min-h-toque flex-row items-center gap-3 rounded-xl px-3 py-2.5 ${sel ? 'bg-nivel-suave' : 'hover:bg-fundo active:bg-fundo'}`}
+                className={`mb-1 min-h-toque flex-row items-center gap-3 rounded-xl px-3 py-2.5 ${sel ? 'bg-cartao' : 'hover:bg-cartao active:bg-cartao'}`}
                 accessibilityRole="link"
                 accessibilityState={{ selected: sel }}
               >
-                <Icone size={20} color={sel ? COR['nivel-forte'] : COR.apagado} />
+                <Icone size={20} strokeWidth={1.6} color={sel ? COR.texto : COR.apagado} />
                 <Text className={`text-base ${sel ? 'font-semibold text-texto' : 'text-apagado'}`}>{titulo}</Text>
               </Pressable>
             </Link>
@@ -47,8 +47,8 @@ export function Menu() {
         <View className="flex-1" />
 
         {podePedir ? (
-          <Pressable onPress={pedir} className="min-h-toque items-center justify-center rounded-full border border-nivel-forte px-4 py-2 active:opacity-80">
-            <Text className="text-sm font-semibold text-nivel-forte">Instalar o Nivo</Text>
+          <Pressable onPress={pedir} className="min-h-toque items-center justify-center rounded-full border border-borda px-4 py-2 active:opacity-80">
+            <Text className="text-sm font-semibold text-texto">Instalar o Nivo</Text>
           </Pressable>
         ) : null}
       </View>

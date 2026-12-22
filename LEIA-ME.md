@@ -9,9 +9,9 @@ Feito em **Expo (React Native) com TypeScript**, expo-router e NativeWind, no me
 
 ## Telas (versão 0.2)
 
-Tema escuro (Marcel, 22/12/2026). Menu: Hoje · Planos · Evolução · Você. A IA não é uma aba: o campo do alto de cada aba (`CampoIA`) abre a Conversa.
+Visual **Cromo** (Marcel, 22/12/2026; direções em https://claude.ai/artifact/GHBrjLt2ry8ocbJBjbSJwR). Menu: Hoje · Planos · Evolução · Você. A IA não é uma aba: o campo de baixo (`CampoIA`, no layout das abas) abre a Conversa. Na web a letra é a Sora (Google Fonts, em `public/index.html`).
 
-- **Hoje** (início, `src/app/(abas)/index.tsx`): o que os planos valendo pedem hoje, marcar feito na linha, "Adicionar tarefa para hoje"
+- **Hoje** (início, `src/app/(abas)/index.tsx`): o que os planos valendo pedem hoje, no alto o **Agora** (a próxima coisa, com Feito e "Hoje não dá"), o resto em linhas finas, "Adicionar tarefa para hoje"
   (tarefa avulsa, no plano escondido `avulsos`) e a **rotina do dia**. O que ficou para trás **não amontoa** no dia seguinte: fica recolhido
   em "Ficou para trás (N)", com "Hoje" em cada linha e "Reorganizar com o Nivo".
 - **Conversa** (`src/app/conversa.tsx`): conte o que quer mudar. A resposta pode trazer o **plano proposto** num cartão (`CartaoPlano`):
