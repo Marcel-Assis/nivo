@@ -15,6 +15,10 @@ const VAZIO: Dados = { planos: [], feitos: {}, conversa: [] };
 export const chaveHabito = (dia: string, p: string, h: string) => `h:${dia}:${p}:${h}`;
 export const chaveTarefa = (p: string, t: string) => `t:${p}:${t}`;
 
+/* tarefas e hábitos soltos, fora de um plano, ficam num plano escondido (não aparece em Planos) para usar o mesmo caminho de gravação */
+export const AVULSOS = 'avulsos';
+export const visivel = (p: Plano) => p.id !== AVULSOS;
+
 export type ItemDoDia =
   | { tipo: 'habito'; plano: Plano; habito: Habito; chave: string; feito: boolean; atrasado: false }
   | { tipo: 'tarefa'; plano: Plano; tarefa: Tarefa; chave: string; feito: boolean; atrasado: boolean; data: string };
@@ -30,6 +34,10 @@ type Api = Dados & {
   falar: (m: Mensagem) => void;
   limparConversa: () => void;
   doDia: (dia?: string) => ItemDoDia[];
+  /* o que ficou para trás: não entra sozinho no dia seguinte (não amontoa); a pessoa traz para hoje ou pede para reorganizar */
+  atrasadas: (dia?: string) => Extract<ItemDoDia, { tipo: 'tarefa' }>[];
+  paraODia: (planoId: string, tarefaId: string, dia: string) => void;
+  avulsa: (nome: string) => void;
 };
 
 const Ctx = createContext<Api | null>(null);
@@ -88,14 +96,14 @@ export function LojaProvider({ children }: { children: ReactNode }) {
       for (const id of ps) {
         const pl = d.planos.find(x => x.id === id);
         const r = pl
-          ? await supabase.from('planos').upsert({ id, owner_id: usuario, nome: pl.nome, status: pl.status, documento: pl, atualizado_em: new Date(pl.atualizado).toISOString() })
+          ? await supabase.from('planos').upsert({ id, owner_id: usuario, nome: pl.nome, status: pl.status, documento: pl, atualizado_em: new Date(pl.atualizado).toISOString() }, { onConflict: 'owner_id,id' })
           : await supabase.from('planos').delete().eq('id', id);
         if (r.error) subir.current.planos.add(id);
       }
       for (const k of fs) {
         const r =
           k in d.feitos
-            ? await supabase.from('feitos').upsert({ owner_id: usuario, chave: k, feito_em: new Date(d.feitos[k]).toISOString() })
+            ? await supabase.from('feitos').upsert({ owner_id: usuario, chave: k, feito_em: new Date(d.feitos[k]).toISOString() }, { onConflict: 'owner_id,chave' })
             : await supabase.from('feitos').delete().eq('chave', k);
         if (r.error) subir.current.feitos.add(k);
       }
@@ -166,12 +174,40 @@ export function LojaProvider({ children }: { children: ReactNode }) {
             const data = somarDias(p.inicio, t.dia);
             const chave = chaveTarefa(p.id, t.id);
             const feito = chave in d.feitos;
-            /* tarefa aparece no dia dela e, se ficou para trás, nos dias seguintes até ser feita; feita, só no dia em que foi feita */
-            if (data === dia || (data < dia && !feito)) itens.push({ tipo: 'tarefa', plano: p, tarefa: t, chave, feito, atrasado: data < dia, data });
+            if (data === dia) itens.push({ tipo: 'tarefa', plano: p, tarefa: t, chave, feito, atrasado: false, data });
           }
         }
         const hora = (i: ItemDoDia) => (i.tipo === 'habito' ? (i.habito.hora ?? '99') : '98');
-        return itens.sort((a, b) => Number(a.feito) - Number(b.feito) || Number(b.atrasado) - Number(a.atrasado) || hora(a).localeCompare(hora(b)));
+        return itens.sort((a, b) => Number(a.feito) - Number(b.feito) || hora(a).localeCompare(hora(b)));
+      },
+      atrasadas: (dia = hoje()) => {
+        const lista: Extract<ItemDoDia, { tipo: 'tarefa' }>[] = [];
+        for (const p of d.planos) {
+          if (p.status !== 'ativo') continue;
+          for (const t of p.tarefas) {
+            const data = somarDias(p.inicio, t.dia);
+            const chave = chaveTarefa(p.id, t.id);
+            if (data < dia && !(chave in d.feitos)) lista.push({ tipo: 'tarefa', plano: p, tarefa: t, chave, feito: false, atrasado: true, data });
+          }
+        }
+        return lista.sort((a, b) => a.data.localeCompare(b.data));
+      },
+      paraODia: (planoId, tarefaId, dia) =>
+        mudarPlano(planoId, p => ({ ...p, tarefas: p.tarefas.map(t => (t.id === tarefaId ? { ...t, dia: entre(p.inicio, dia) } : t)) })),
+      avulsa: nome => {
+        const t = nome.trim();
+        if (!t) return;
+        subir.current.planos.add(AVULSOS);
+        setD(a => {
+          const dia = hoje();
+          const atual = a.planos.find(p => p.id === AVULSOS);
+          const base: Plano = atual ?? {
+            id: AVULSOS, nome: 'Avulsos', objetivo: '', semanas: 520, inicio: dia, status: 'ativo',
+            habitos: [], tarefas: [], rotina: [], dicas: [], atualizado: 0,
+          };
+          const nova = { ...base, tarefas: [...base.tarefas, { id: novoId(), nome: t.slice(0, 120), dia: entre(base.inicio, dia) }], atualizado: Date.now() };
+          return { ...a, planos: [...a.planos.filter(p => p.id !== AVULSOS), nova] };
+        });
       },
     };
   }, [d, pronto]);

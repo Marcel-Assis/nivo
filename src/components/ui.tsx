@@ -1,7 +1,7 @@
 /* As peças do Nivo. Use estas antes de criar outra. Toque com pelo menos 44 px.
    Montado primeiro para desktop (Marcel, 20/12/2026): useLargo() diz se a tela é larga (menu lateral, colunas). */
 import { Link, router, type Href } from 'expo-router';
-import { ArrowLeft, Check } from 'lucide-react-native';
+import { ArrowLeft, Check, Sparkles } from 'lucide-react-native';
 import { useEffect, type ReactNode } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View, useWindowDimensions, type TextInputProps } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -13,7 +13,7 @@ export const useLargo = () => useWindowDimensions().width >= LARGO;
 export function Logo() {
   return (
     <View className="flex-row items-center gap-2.5">
-      <View className="h-8 w-8 flex-row items-end justify-center gap-[3px] rounded-lg bg-texto pb-[7px]">
+      <View className="h-8 w-8 flex-row items-end justify-center gap-[3px] rounded-lg border border-borda bg-cartao pb-[7px]">
         {[7, 12, 17].map(h => (
           <View key={h} className="w-[5px] rounded-sm bg-nivel" style={{ height: h }} />
         ))}
@@ -110,7 +110,7 @@ export function Botao({
     : tipo === 'principal'
       ? 'bg-nivel hover:opacity-90 active:opacity-80'
       : 'border border-borda bg-cartao hover:border-apagado active:bg-fundo';
-  const texto = desligado ? 'text-apagado' : 'text-texto';
+  const texto = desligado ? 'text-apagado' : tipo === 'principal' ? 'text-sobre-nivel' : 'text-texto';
   const corpo = (
     <Pressable className={`${base} ${cor}`} onPress={desligado ? undefined : onPress} disabled={desligado} accessibilityRole="button">
       <Text className={`text-base font-semibold ${texto}`}>{children}</Text>
@@ -126,7 +126,7 @@ export function Botao({
 }
 
 export function Selo({ children, cor = 'neutro' }: { children: ReactNode; cor?: 'neutro' | 'nivel' | 'alerta' }) {
-  const c = cor === 'nivel' ? 'bg-nivel text-texto' : cor === 'alerta' ? 'bg-alerta text-texto' : 'border border-borda bg-fundo text-apagado';
+  const c = cor === 'nivel' ? 'bg-nivel text-sobre-nivel' : cor === 'alerta' ? 'bg-alerta text-sobre-nivel' : 'border border-borda bg-fundo text-apagado';
   return <Text className={`self-start overflow-hidden rounded-full px-2.5 py-1 text-xs font-semibold ${c}`}>{children}</Text>;
 }
 
@@ -178,9 +178,9 @@ export function Desfazer({ texto, onDesfazer, onFim }: { texto: string; onDesfaz
   }, [onFim]);
   return (
     <View className="absolute bottom-6 left-5 right-5 flex-row items-center justify-between self-center rounded-2xl bg-texto px-5 py-3" style={{ maxWidth: 560 }}>
-      <Text className="flex-1 text-base text-cartao">{texto}</Text>
+      <Text className="flex-1 text-base text-fundo">{texto}</Text>
       <Pressable onPress={onDesfazer} accessibilityRole="button" className="min-h-toque justify-center pl-4">
-        <Text className="text-base font-semibold text-nivel">Desfazer</Text>
+        <Text className="text-base font-semibold text-fundo underline">Desfazer</Text>
       </Pressable>
     </View>
   );
@@ -191,8 +191,20 @@ export function Marcar({ feito, onPress, rotulo }: { feito: boolean; onPress: ()
   return (
     <Pressable onPress={onPress} accessibilityRole="checkbox" accessibilityState={{ checked: feito }} accessibilityLabel={rotulo} className="h-11 w-11 items-center justify-center">
       <View className={`h-7 w-7 items-center justify-center rounded-full border-2 ${feito ? 'border-nivel-forte bg-nivel' : 'border-apagado'}`}>
-        {feito ? <Check size={16} color={COR.texto} strokeWidth={3} /> : null}
+        {feito ? <Check size={16} color={COR['sobre-nivel']} strokeWidth={3} /> : null}
       </View>
     </Pressable>
+  );
+}
+
+/* O campo da IA no alto de todas as abas: um toque abre a Conversa pronta para escrever. */
+export function CampoIA({ texto = 'Peça ou conte algo ao Nivo' }: { texto?: string }) {
+  return (
+    <Link href="/conversa" asChild>
+      <Pressable accessibilityRole="button" accessibilityLabel="Abrir a conversa com o Nivo" className="mb-6 min-h-toque flex-row items-center gap-3 rounded-full border border-borda bg-cartao px-4 py-3 active:opacity-80">
+        <Sparkles size={18} color={COR['nivel-forte']} />
+        <Text className="flex-1 text-base text-apagado">{texto}</Text>
+      </Pressable>
+    </Link>
   );
 }

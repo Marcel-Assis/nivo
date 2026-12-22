@@ -9,13 +9,17 @@ Feito em **Expo (React Native) com TypeScript**, expo-router e NativeWind, no me
 
 ## Telas (versão 0.2)
 
-- **Conversa** (início, `src/app/(abas)/index.tsx`): pergunta "O que você quer mudar?", com 4 sugestões de um toque. A resposta da IA
-  pode trazer o **plano proposto** num cartão (`CartaoPlano`): "Começar este plano" cria tudo de uma vez; "Mudar algo" abre o campo para pedir a mudança.
-- **Hoje**: o que os planos valendo pedem hoje (hábitos do dia da semana e tarefas; a atrasada aparece até ser feita, em vermelho),
-  marcar feito na linha (o feito vai para o fim) e a **rotina do dia** por horário.
-- **Planos**: valendo, pausados e terminados. A página do plano (`/plano/[id]`) mostra hábitos, tarefas com data (marcar feita), rotina e dicas;
+Tema escuro (Marcel, 22/12/2026). Menu: Hoje · Planos · Evolução · Você. A IA não é uma aba: o campo do alto de cada aba (`CampoIA`) abre a Conversa.
+
+- **Hoje** (início, `src/app/(abas)/index.tsx`): o que os planos valendo pedem hoje, marcar feito na linha, "Adicionar tarefa para hoje"
+  (tarefa avulsa, no plano escondido `avulsos`) e a **rotina do dia**. O que ficou para trás **não amontoa** no dia seguinte: fica recolhido
+  em "Ficou para trás (N)", com "Hoje" em cada linha e "Reorganizar com o Nivo".
+- **Conversa** (`src/app/conversa.tsx`): conte o que quer mudar. A resposta pode trazer o **plano proposto** num cartão (`CartaoPlano`):
+  "Começar este plano" cria tudo de uma vez; "Mudar algo" abre o campo para pedir a mudança. `?texto=` já deixa a frase no campo.
+- **Planos**: valendo, pausados e terminados. A página do plano (`/plano/[id]`) mostra hábitos, tarefas com data, rotina e dicas;
   Pausar, Retomar, Terminar e Apagar (com Desfazer).
-- **Você**: dias seguidos, feitos em 7 dias, a conta, "Já usa o Homya?" (exportação, em breve) e começar uma conversa nova.
+- **Evolução**: dias com algo feito nesta semana (sem sequência que zera) e, por plano, o feito sobre o previsto nos últimos 7 dias.
+- **Você**: a conta, "Já usa o Homya?" (exportação, em breve) e começar uma conversa nova.
 
 ## Dados
 
@@ -27,14 +31,15 @@ Feito em **Expo (React Native) com TypeScript**, expo-router e NativeWind, no me
 ## IA (função `nivo-ia`)
 
 `supabase/functions/nivo-ia/index.ts`: recebe as últimas 20 mensagens, confere o login e o limite do dia (30 mensagens, `usar_ia()`),
-e chama o Claude (`claude-opus-5-6`, esforço baixo, com o reserva automático em caso de recusa). Quando já sabe o objetivo e o prazo,
-a IA chama a ferramenta `propor_plano` (esquema estrito) e o app mostra o cartão. A chave fica só na função:
+e conversa no **Haiku** (`claude-haiku-5-5`, esforço baixo). Quando já dá para montar ou mudar um plano, o Haiku chama `montar_plano`
+e o **Sonnet** (`claude-sonnet-5-6`, esforço médio, reserva automático em caso de recusa) monta o plano com `propor_plano` (esquema estrito);
+o app mostra o cartão. Escolha do Marcel (22/12/2026), pelo custo: cerca de R$ 2 por assinante por mês no uso moderado. A chave fica só na função:
 `supabase secrets set ANTHROPIC_API_KEY=...` e `supabase functions deploy nivo-ia`.
 
 ## Banco (Supabase `nivo`)
 
 O banco do Nivo de vagas foi limpo em 22/12/2026 (com o ok do Marcel). O esquema novo está em `supabase/migrations/20261222010000_nivo_pessoal.sql`:
-`planos` (o documento do plano aceito), `feitos` (hábito por dia ou tarefa) e `privado.uso_ia` (mensagens por dia), tudo com RLS por `owner_id`.
+`planos` (o documento do plano aceito; chave `owner_id` + `id`), `feitos` (hábito por dia ou tarefa) e `privado.uso_ia` (mensagens por dia), tudo com RLS por `owner_id`.
 
 ## Rodar
 

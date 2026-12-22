@@ -1,41 +1,18 @@
-/* Você: a conta, o seu resumo (dias seguidos e o que fez na semana) e as coisas raras (trazer do Homya, apagar a conversa). */
+/* Você: a conta e as coisas raras (trazer do Homya, apagar a conversa). O progresso mora em Evolução. */
 import { Text, View } from 'react-native';
-import { Botao, Cartao, Secao, Tela, Titulo } from '../../components/ui';
+import { Botao, CampoIA, Cartao, Secao, Tela, Titulo } from '../../components/ui';
 import { useConta } from '../../dados/conta';
-import { diaDe, hoje, somarDias } from '../../dados/datas';
 import { useLoja } from '../../dados/loja';
 import { configurado } from '../../dados/supabase';
 
 export default function Voce() {
   const { email, sair } = useConta();
-  const { feitos, planos, limparConversa, conversa } = useLoja();
-  const diasComFeito = new Set(Object.values(feitos).map(t => diaDe(new Date(t))));
-  let seguidos = 0;
-  for (let d = hoje(); diasComFeito.has(d); d = somarDias(d, -1)) seguidos++;
-  const semana = new Set(Array.from({ length: 7 }, (_, i) => somarDias(hoje(), -i)));
-  const naSemana = Object.values(feitos).filter(t => semana.has(diaDe(new Date(t)))).length;
+  const { limparConversa, conversa } = useLoja();
 
   return (
     <Tela estreito>
       <Titulo>Você</Titulo>
-
-      <View className="flex-row gap-4">
-        <View className="flex-1">
-          <Cartao>
-            <Text className="text-base text-apagado">Dias seguidos</Text>
-            <Text className="mt-1 text-3xl font-bold text-texto">{seguidos}</Text>
-          </Cartao>
-        </View>
-        <View className="flex-1">
-          <Cartao>
-            <Text className="text-base text-apagado">Feitos em 7 dias</Text>
-            <Text className="mt-1 text-3xl font-bold text-texto">{naSemana}</Text>
-          </Cartao>
-        </View>
-      </View>
-      <Text className="text-base text-apagado">
-        {planos.filter(p => p.status === 'ativo').length} {planos.filter(p => p.status === 'ativo').length === 1 ? 'plano valendo' : 'planos valendo'}.
-      </Text>
+      <CampoIA />
 
       <Secao>Conta</Secao>
       <Cartao>

@@ -1,22 +1,22 @@
 import { COR } from '../tema/cores';
 /* O menu lateral do desktop (o Nivo é montado primeiro para desktop, Marcel 20/12/2026). No celular fica o menu de baixo padrão. */
 import { Link, usePathname } from 'expo-router';
-import { CalendarCheck, Map as Mapa, MessageCircle, User, type LucideIcon } from 'lucide-react-native';
+import { CalendarCheck, Map as Mapa, TrendingUp, User, type LucideIcon } from 'lucide-react-native';
 import { Pressable, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useInstalar } from '../lib/pwa';
 import { Logo } from './ui';
 
-export const ITENS: { rota: string; href: '/' | '/hoje' | '/planos' | '/voce'; titulo: string; Icone: LucideIcon }[] = [
-  { rota: 'index', href: '/', titulo: 'Conversa', Icone: MessageCircle },
-  { rota: 'hoje', href: '/hoje', titulo: 'Hoje', Icone: CalendarCheck },
+export const ITENS: { rota: string; href: '/' | '/planos' | '/evolucao' | '/voce'; titulo: string; Icone: LucideIcon }[] = [
+  { rota: 'index', href: '/', titulo: 'Hoje', Icone: CalendarCheck },
   { rota: 'planos', href: '/planos', titulo: 'Planos', Icone: Mapa },
+  { rota: 'evolucao', href: '/evolucao', titulo: 'Evolução', Icone: TrendingUp },
   { rota: 'voce', href: '/voce', titulo: 'Você', Icone: User },
 ];
 
-/* o item aceso pelo endereço: a página de um plano acende Planos, o entrar acende Você */
+/* o item aceso pelo endereço: a página de um plano acende Planos, o entrar acende Você; a Conversa não acende nenhum */
 const itemDe = (p: string) =>
-  p.startsWith('/plano') ? 'planos' : p.startsWith('/entrar') || p.startsWith('/voce') ? 'voce' : p.startsWith('/hoje') ? 'hoje' : 'index';
+  p.startsWith('/plano') ? 'planos' : p.startsWith('/entrar') || p.startsWith('/voce') ? 'voce' : p.startsWith('/evolucao') ? 'evolucao' : p.startsWith('/conversa') ? '' : 'index';
 
 /* fica na raiz (src/app/_layout.tsx), ao lado de todas as telas, só no desktop */
 export function Menu() {

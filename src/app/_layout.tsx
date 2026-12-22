@@ -16,7 +16,7 @@ export default function Raiz() {
     <SafeAreaProvider>
       <ContaProvider>
       <LojaProvider>
-        <StatusBar style="dark" />
+        <StatusBar style="light" />
         <View className="flex-1 flex-row bg-fundo">
           {largo ? <Menu /> : null}
           <View className="flex-1">

@@ -2,14 +2,16 @@
 -- Tudo é só da pessoa: cada linha tem owner_id e o RLS deixa cada um ver e mudar só o que é seu.
 
 -- planos aceitos (a proposta da IA fica só no aparelho até a pessoa aceitar). O documento é o plano inteiro (src/dados/tipos.ts).
+-- O id nasce no aparelho e só é único por pessoa (o plano escondido dos avulsos é "avulsos" para todo mundo).
 create table public.planos (
-  id text primary key,
+  id text not null check (char_length(id) between 1 and 40),
   owner_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
   nome text not null check (char_length(nome) between 1 and 120),
   status text not null check (status in ('ativo', 'pausado', 'concluido')),
   documento jsonb not null check (pg_column_size(documento) <= 65536),
   criado_em timestamptz not null default now(),
-  atualizado_em timestamptz not null default now()
+  atualizado_em timestamptz not null default now(),
+  primary key (owner_id, id)
 );
 create index planos_dono on public.planos(owner_id, atualizado_em desc);
 alter table public.planos enable row level security;
