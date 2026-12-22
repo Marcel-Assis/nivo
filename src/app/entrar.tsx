@@ -78,7 +78,7 @@ export default function Entrar() {
 function Link({ children, onPress }: { children: string; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="link" className="min-h-toque justify-center self-start">
-      <Text className="text-base font-semibold text-nivel-forte underline">{children}</Text>
+      <Text className="text-base font-semibold text-texto underline">{children}</Text>
     </Pressable>
   );
 }

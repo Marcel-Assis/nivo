@@ -1,3 +1,7 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* as cores do tema (src/tema/cores.js): claro é o padrão; o escuro segue o celular. Gerado do cores.js: mudou lá, mude aqui. */
+:root { --cor-fundo:#F4F2EC;--cor-cartao:#FFFFFF;--cor-sup2:#EAE7DE;--cor-borda:#15140F1F;--cor-linha:#15140F14;--cor-texto:#15140F;--cor-apagado:#5C5A52;--cor-lima:#D7FF3C;--cor-sobre-lima:#15140F;--cor-acao:#15140F;--cor-sobre-acao:#FFFFFF;--cor-p1:#C9B8FF;--cor-p2:#A9D8FF;--cor-p3:#FFC9A3;--cor-p4:#B9EBC8;--cor-ok:#2E6B00;--cor-perigo:#B42318; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root { --cor-fundo:#100F0C;--cor-cartao:#1C1B17;--cor-sup2:#2A2823;--cor-borda:#FFFFFF24;--cor-linha:#FFFFFF14;--cor-texto:#F2F0E8;--cor-apagado:#A9A699;--cor-lima:#D7FF3C;--cor-sobre-lima:#15140F;--cor-acao:#F2F0E8;--cor-sobre-acao:#100F0C;--cor-p1:#C9B8FF;--cor-p2:#A9D8FF;--cor-p3:#FFC9A3;--cor-p4:#B9EBC8;--cor-ok:#B6F26A;--cor-perigo:#FF8A80; color-scheme: dark; } }

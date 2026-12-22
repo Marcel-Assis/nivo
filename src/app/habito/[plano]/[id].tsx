@@ -68,18 +68,18 @@ export default function PaginaHabito() {
   return (
     <Tela voltar="/" estreito>
       <Text className="text-sm text-apagado">{p.nome}</Text>
-      <Text className="mt-1 text-4xl font-light tracking-tight text-texto">{h.nome}</Text>
+      <Text className="mt-1 text-4xl font-titulo font-bold text-texto">{h.nome}</Text>
       <Text className="mb-8 mt-1 text-base text-apagado">{[m ? `${fmt(m.alvo, m.unidade)} por dia` : h.alvo, diasPorExtenso(h.dias), h.hora].filter(Boolean).join(' · ')}</Text>
 
-      <Text className="text-sm font-semibold text-nivel-forte">{hojeVale ? 'Hoje' : 'Hoje não está no plano'}</Text>
+      <Text className="text-sm font-semibold text-texto">{hojeVale ? 'Hoje' : 'Hoje não está no plano'}</Text>
       {m ? (
         <>
-          <Text className="mt-2 text-5xl font-light tracking-tighter text-texto" accessibilityLiveRegion="polite">
+          <Text className="mt-2 text-5xl font-titulo font-bold text-texto" accessibilityLiveRegion="polite">
             {fmt(valor, m.unidade)}
           </Text>
           <Text className="mt-1 text-sm text-apagado">{feitoHoje ? 'Alvo do dia feito' : `Faltam ${fmt(Math.max(0, m.alvo - valor), m.unidade)}`}</Text>
           <View className="mt-3 h-[3px] bg-borda">
-            <View className="h-[3px] bg-nivel" style={{ width: `${Math.min(100, (valor / m.alvo) * 100)}%` }} />
+            <View className="h-[3px] bg-lima" style={{ width: `${Math.min(100, (valor / m.alvo) * 100)}%` }} />
           </View>
           <View className="mt-5 flex-row items-center gap-3">
             <Pressable
@@ -125,12 +125,12 @@ export default function PaginaHabito() {
               const k = chaveHabito(d, p.id, h.id);
               const feito = k in feitos;
               const parcial = !feito && (registros[k] ?? 0) > 0;
-              const cls = d > dia ? 'border border-linha' : feito ? 'bg-nivel' : parcial ? 'border-2 border-nivel' : vale(d) ? 'border border-apagado' : '';
+              const cls = d > dia ? 'border border-linha' : feito ? 'bg-lima' : parcial ? 'border-2 border-texto' : vale(d) ? 'border border-apagado' : '';
               return (
                 <View key={d} className="flex-1 items-center">
                   <View className={`h-7 w-7 items-center justify-center rounded-full ${cls}`}>
                     {!cls ? <View className="h-1 w-1 rounded-full bg-borda" /> : null}
-                    {d === dia ? <View className={`h-1.5 w-1.5 rounded-full ${feito ? 'bg-sobre-nivel' : 'bg-texto'}`} /> : null}
+                    {d === dia ? <View className={`h-1.5 w-1.5 rounded-full ${feito ? 'bg-sobre-lima' : 'bg-texto'}`} /> : null}
                   </View>
                 </View>
               );
@@ -181,7 +181,7 @@ export default function PaginaHabito() {
 function Numero({ rotulo, valor }: { rotulo: string; valor: string }) {
   return (
     <View className="flex-1 pr-3">
-      <Text className="text-2xl font-light tracking-tight text-texto">{valor}</Text>
+      <Text className="text-2xl font-titulo font-bold text-texto">{valor}</Text>
       <Text className="mt-0.5 text-sm text-apagado">{rotulo}</Text>
     </View>
   );

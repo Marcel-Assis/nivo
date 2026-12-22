@@ -16,11 +16,11 @@ export default function Raiz() {
     <SafeAreaProvider>
       <ContaProvider>
       <LojaProvider>
-        <StatusBar style="light" />
+        <StatusBar style="auto" />
         <View className="flex-1 flex-row bg-fundo">
           {largo ? <Menu /> : null}
           <View className="flex-1">
-            <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: COR.fundo } }} />
+            <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: 'var(--cor-fundo)' } }} />
           </View>
         </View>
       </LojaProvider>
