@@ -28,6 +28,7 @@ const SISTEMA_CONVERSA = `${BASE}
 
 const SISTEMA_PLANO = `${BASE}
 Agora é hora de montar o plano: chame propor_plano com o plano inteiro e escreva antes uma ou duas frases dizendo a ideia dele. Não repita o plano em texto: o app mostra o cartão.
+- Hábito que tem número no dia (água, páginas, minutos de estudo, km, horas de sono) leva medida, para a pessoa somar com um toque; o alvo em texto continua curto.
 - Plano bom é pequeno e realista: no máximo 4 hábitos, poucas tarefas com data, uma rotina do dia curta. Comece leve e suba aos poucos, e deixe folga para descanso e imprevistos.
 - Se for uma mudança, devolva o plano inteiro já mudado (as mensagens marcadas [plano proposto] mostram o plano atual).`;
 
@@ -61,10 +62,18 @@ const proporPlano: Anthropic.Tool = {
         items: {
           type: 'object',
           additionalProperties: false,
-          required: ['nome', 'alvo', 'dias', 'hora'],
+          required: ['nome', 'alvo', 'dias', 'hora', 'medida'],
           properties: {
             nome: { type: 'string' },
             alvo: { type: ['string', 'null'], description: 'Quanto, por exemplo "20 páginas" ou "30 min"' },
+            medida: {
+              type: ['object', 'null'],
+              description:
+                'Para hábito que se mede no dia: unidade (uma de: vezes, ml, páginas, min, km, h), alvo por dia e passo (quanto soma cada toque, ex.: 250 ml). null para hábito que só se marca (alongar, meditar sem tempo).',
+              additionalProperties: false,
+              required: ['unidade', 'alvo', 'passo'],
+              properties: { unidade: { type: 'string', enum: ['vezes', 'ml', 'páginas', 'min', 'km', 'h'] }, alvo: { type: 'number' }, passo: { type: 'number' } },
+            },
             dias: { type: 'array', items: { type: 'integer' } },
             hora: { type: ['string', 'null'] },
           },

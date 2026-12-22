@@ -27,7 +27,7 @@ export function Instalar() {
   };
 
   return (
-    <View className="mb-4 rounded-2xl border border-borda bg-cartao p-4">
+    <View className="mb-4 rounded-3xl border border-linha bg-cartao p-4">
       <View className="flex-row items-start justify-between">
         <Text className="flex-1 text-lg font-semibold text-texto">Instale o Nivo</Text>
         <Pressable onPress={esconder} className="-mr-2 -mt-2 min-h-toque min-w-toque items-center justify-center" accessibilityLabel="Agora não">

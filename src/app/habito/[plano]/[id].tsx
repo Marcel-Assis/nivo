@@ -1,0 +1,188 @@
+/* A página de um hábito, trazida do Pessoal do Homya (a janela do hábito, Constância e Desempenho), no visual Cromo:
+   o dia de hoje com o "+" e o "−" (hábito que se mede) ou o marcar; as últimas 4 semanas em bolinhas, sem sequência que zera;
+   dias no alvo, média e melhor dia; e "Como medir", para trocar a unidade e o alvo. Tudo com o que a pessoa anotou, nada inventado. */
+import { useLocalSearchParams } from 'expo-router';
+import { Minus, Plus } from 'lucide-react-native';
+import { useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
+import { Botao, Campo, Ficha, Marcar, Secao, Tela } from '../../../components/ui';
+import { curto, diaDaSemana, diasPorExtenso, entre, hoje, SEMANA_CURTA, somarDias } from '../../../dados/datas';
+import { chaveHabito, useLoja } from '../../../dados/loja';
+import { maisPasso, medidaDe, PRONTAS, progresso, valor as fmt } from '../../../dados/medidas';
+import { COR } from '../../../tema/cores';
+
+const SEMANAS = 4;
+
+export default function PaginaHabito() {
+  const { plano: planoId, id } = useLocalSearchParams<{ plano: string; id: string }>();
+  const { planos, feitos, registros, somar, marcar, mudarHabito } = useLoja();
+  const p = planos.find(x => x.id === planoId);
+  const h = p?.habitos.find(x => x.id === id);
+  const [alvoTexto, setAlvoTexto] = useState<string | null>(null);
+  const [erro, setErro] = useState('');
+
+  if (!p || !h)
+    return (
+      <Tela voltar="/" estreito>
+        <Text className="text-base text-apagado">Este hábito não existe mais.</Text>
+      </Tela>
+    );
+
+  const m = medidaDe(h);
+  const dia = hoje();
+  const chave = chaveHabito(dia, p.id, h.id);
+  const valor = registros[chave] ?? 0;
+  const vale = (d: string) => {
+    const n = entre(p.inicio, d);
+    return n >= 0 && n < p.semanas * 7 && h.dias.includes(diaDaSemana(d)) && p.status === 'ativo';
+  };
+  const hojeVale = vale(dia);
+  const feitoHoje = chave in feitos || (!!m && valor >= m.alvo);
+
+  /* as últimas 4 semanas, de domingo a sábado, terminando na semana de hoje */
+  const inicio = somarDias(dia, -diaDaSemana(dia) - (SEMANAS - 1) * 7);
+  const dias = Array.from({ length: SEMANAS * 7 }, (_, i) => somarDias(inicio, i));
+  const passados = dias.filter(d => d <= dia);
+  const previstos = passados.filter(d => vale(d) || chaveHabito(d, p.id, h.id) in feitos);
+  const noAlvo = previstos.filter(d => chaveHabito(d, p.id, h.id) in feitos).length;
+  const comValor = m ? passados.map(d => ({ d, v: registros[chaveHabito(d, p.id, h.id)] ?? 0 })).filter(x => x.v > 0) : [];
+  const media = comValor.length ? comValor.reduce((s, x) => s + x.v, 0) / comValor.length : 0;
+  const melhor = comValor.reduce<{ d: string; v: number } | null>((a, x) => (!a || x.v > a.v ? x : a), null);
+
+  const trocarMedida = (unidade: string | null) => {
+    setErro('');
+    setAlvoTexto(null);
+    if (!unidade) return mudarHabito(p.id, h.id, { medida: null });
+    const pr = PRONTAS.find(x => x.unidade === unidade)!;
+    mudarHabito(p.id, h.id, { medida: { unidade: pr.unidade, alvo: pr.alvo, passo: pr.passo } });
+  };
+  const salvarAlvo = () => {
+    if (!m || alvoTexto === null) return;
+    const n = Number(alvoTexto.replace(',', '.'));
+    if (!(n > 0 && n < 1e6)) return setErro('Use um número maior que zero, como 2000 ou 1,5.');
+    setErro('');
+    mudarHabito(p.id, h.id, { medida: { ...m, alvo: n, passo: Math.min(m.passo, n) } });
+    setAlvoTexto(null);
+  };
+
+  return (
+    <Tela voltar="/" estreito>
+      <Text className="text-sm text-apagado">{p.nome}</Text>
+      <Text className="mt-1 text-4xl font-titulo font-bold text-texto">{h.nome}</Text>
+      <Text className="mb-8 mt-1 text-base text-apagado">{[m ? `${fmt(m.alvo, m.unidade)} por dia` : h.alvo, diasPorExtenso(h.dias), h.hora].filter(Boolean).join(' · ')}</Text>
+
+      <Text className="text-sm font-semibold text-texto">{hojeVale ? 'Hoje' : 'Hoje não está no plano'}</Text>
+      {m ? (
+        <>
+          <Text className="mt-2 text-5xl font-titulo font-bold text-texto" accessibilityLiveRegion="polite">
+            {fmt(valor, m.unidade)}
+          </Text>
+          <Text className="mt-1 text-sm text-apagado">{feitoHoje ? 'Alvo do dia feito' : `Faltam ${fmt(Math.max(0, m.alvo - valor), m.unidade)}`}</Text>
+          <View className="mt-3 h-[3px] bg-borda">
+            <View className="h-[3px] bg-lima" style={{ width: `${Math.min(100, (valor / m.alvo) * 100)}%` }} />
+          </View>
+          <View className="mt-5 flex-row items-center gap-3">
+            <Pressable
+              onPress={() => somar(chave, -m.passo, m)}
+              disabled={valor <= 0}
+              accessibilityRole="button"
+              accessibilityLabel={`Tirar ${fmt(m.passo, m.unidade)}`}
+              className={`h-12 w-12 items-center justify-center rounded-full border border-borda ${valor <= 0 ? 'opacity-40' : 'hover:border-apagado'}`}
+            >
+              <Minus size={20} color={COR.texto} strokeWidth={1.8} />
+            </Pressable>
+            <Botao onPress={() => somar(chave, m.passo, m)}>{maisPasso(m)}</Botao>
+            {!feitoHoje ? (
+              <Botao tipo="secundario" onPress={() => somar(chave, m.alvo - valor, m)}>
+                Completar
+              </Botao>
+            ) : null}
+          </View>
+        </>
+      ) : (
+        <View className="mt-3 flex-row items-center gap-2">
+          <Marcar
+            feito={feitoHoje}
+            onPress={() => marcar({ tipo: 'habito', plano: p, habito: h, chave, feito: feitoHoje, atrasado: false, medida: null, valor: 0 })}
+            rotulo={`Marcar ${h.nome} como feito hoje`}
+          />
+          <Text className="text-base text-texto">{feitoHoje ? 'Feito hoje' : 'Marcar como feito'}</Text>
+        </View>
+      )}
+
+      <Secao>Últimas 4 semanas</Secao>
+      <View accessibilityLabel={`${noAlvo} de ${previstos.length} dias previstos feitos nas últimas 4 semanas`}>
+        <View className="mb-2 flex-row">
+          {SEMANA_CURTA.map(s => (
+            <Text key={s} className="flex-1 text-center text-xs text-apagado">
+              {s}
+            </Text>
+          ))}
+        </View>
+        {Array.from({ length: SEMANAS }, (_, w) => (
+          <View key={w} className="mb-2 flex-row">
+            {dias.slice(w * 7, w * 7 + 7).map(d => {
+              const k = chaveHabito(d, p.id, h.id);
+              const feito = k in feitos;
+              const parcial = !feito && (registros[k] ?? 0) > 0;
+              const cls = d > dia ? 'border border-linha' : feito ? 'bg-lima' : parcial ? 'border-2 border-texto' : vale(d) ? 'border border-apagado' : '';
+              return (
+                <View key={d} className="flex-1 items-center">
+                  <View className={`h-7 w-7 items-center justify-center rounded-full ${cls}`}>
+                    {!cls ? <View className="h-1 w-1 rounded-full bg-borda" /> : null}
+                    {d === dia ? <View className={`h-1.5 w-1.5 rounded-full ${feito ? 'bg-sobre-lima' : 'bg-texto'}`} /> : null}
+                  </View>
+                </View>
+              );
+            })}
+          </View>
+        ))}
+      </View>
+      <Text className="mt-1 text-sm text-apagado">Cheia: no alvo. Contorno laranja: começou. Contorno cinza: estava no plano.</Text>
+
+      <View className="mt-6 flex-row">
+        <Numero rotulo="Dias no alvo" valor={`${noAlvo} de ${previstos.length}`} />
+        {m && comValor.length ? <Numero rotulo="Média" valor={fmt(Math.round(media * 10) / 10, m.unidade)} /> : null}
+        {m && melhor ? <Numero rotulo={`Melhor, ${curto(melhor.d)}`} valor={fmt(melhor.v, m.unidade)} /> : null}
+      </View>
+
+      <Secao>Como medir</Secao>
+      <View className="flex-row flex-wrap gap-2">
+        <Ficha ativa={!m} onPress={() => trocarMedida(null)}>
+          Só marcar
+        </Ficha>
+        {PRONTAS.map(pr => (
+          <Ficha key={pr.unidade} ativa={m?.unidade === pr.unidade} onPress={() => trocarMedida(pr.unidade)}>
+            {pr.rotulo}
+          </Ficha>
+        ))}
+      </View>
+      {m ? (
+        <View className="mt-5">
+          <Campo
+            rotulo={`Alvo por dia (${m.unidade})`}
+            keyboardType="decimal-pad"
+            value={alvoTexto ?? String(m.alvo).replace('.', ',')}
+            onChangeText={setAlvoTexto}
+            onBlur={salvarAlvo}
+            onSubmitEditing={salvarAlvo}
+            returnKeyType="done"
+          />
+          {erro ? <Text className="-mt-2 mb-3 text-sm text-perigo">{erro}</Text> : null}
+          <Text className="text-sm text-apagado">
+            Cada toque no + soma {fmt(m.passo, m.unidade)}. Hoje: {progresso(valor, m)}.
+          </Text>
+        </View>
+      ) : null}
+    </Tela>
+  );
+}
+
+function Numero({ rotulo, valor }: { rotulo: string; valor: string }) {
+  return (
+    <View className="flex-1 pr-3">
+      <Text className="text-2xl font-titulo font-bold text-texto">{valor}</Text>
+      <Text className="mt-0.5 text-sm text-apagado">{rotulo}</Text>
+    </View>
+  );
+}

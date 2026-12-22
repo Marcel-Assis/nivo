@@ -9,7 +9,7 @@ Feito em **Expo (React Native) com TypeScript**, expo-router e NativeWind, no me
 
 ## Telas (versão 0.2)
 
-Visual **Cromo** (Marcel, 22/12/2026; direções em https://claude.ai/artifact/GHBrjLt2ry8ocbJBjbSJwR). Menu: Hoje · Planos · Evolução · Você. A IA não é uma aba: o campo de baixo (`CampoIA`, no layout das abas) abre a Conversa. Na web a letra é a Sora (Google Fonts, em `public/index.html`).
+Visual **papel, tinta e um degrau lima** (proposta v1 do Marcel, 22/12/2026; o Cromo saiu). Claro por padrão, escuro quando o aparelho está no escuro (as cores são variáveis CSS em `src/global.css`, geradas de `src/tema/cores.js`). Menu: Hoje · Planos · Você, numa pílula flutuando; a constância (dias com algum passo, sem sequência) e o placar dos planos moram em Você (`src/dados/constancia.ts`). A IA não é uma aba: o campo do alto de cada aba (`CampoIA`) abre a Conversa com a sugestão da tela. Letras na web: Bricolage Grotesque (títulos) e Instrument Sans (Google Fonts, em `public/index.html`). Símbolo: o N ao contrário liso (`Simbolo`, em `src/components/ui.tsx`).
 
 - **Hoje** (início, `src/app/(abas)/index.tsx`): o que os planos valendo pedem hoje, no alto o **Agora** (a próxima coisa, com Feito e "Hoje não dá"), o resto em linhas finas, "Adicionar tarefa para hoje"
   (tarefa avulsa, no plano escondido `avulsos`) e a **rotina do dia**. O que ficou para trás **não amontoa** no dia seguinte: fica recolhido
@@ -18,14 +18,18 @@ Visual **Cromo** (Marcel, 22/12/2026; direções em https://claude.ai/artifact/G
   "Começar este plano" cria tudo de uma vez; "Mudar algo" abre o campo para pedir a mudança. `?texto=` já deixa a frase no campo.
 - **Planos**: valendo, pausados e terminados. A página do plano (`/plano/[id]`) mostra hábitos, tarefas com data, rotina e dicas;
   Pausar, Retomar, Terminar e Apagar (com Desfazer).
+- **Hábito que se mede** (trazido do Pessoal do Homya, lote 1): água em ml, páginas, minutos, km, horas ou vezes (`src/dados/medidas.ts`,
+  `PRONTAS`). No Hoje a linha tem o "+" (+250 ml) e mostra "750 ml de 2 L"; chegou no alvo, o dia conta como feito. A página do hábito
+  (`/habito/[plano]/[id]`) tem o dia com − e +, "Completar", as últimas 4 semanas em bolinhas (sem sequência que zera), dias no alvo,
+  média e melhor dia, e "Como medir" para trocar a unidade e o alvo. Plano antigo com alvo em texto ("2 litros") vira medida sozinho.
 - **Evolução**: dias com algo feito nesta semana (sem sequência que zera) e, por plano, o feito sobre o previsto nos últimos 7 dias.
 - **Você**: a conta, "Já usa o Homya?" (exportação, em breve) e começar uma conversa nova.
 
 ## Dados
 
-- `src/dados/tipos.ts`: o Plano (`habitos` com dias da semana e hora, `tarefas` com o dia depois do início, `rotina`, `dicas`).
-- `src/dados/loja.tsx`: tudo fica no aparelho (AsyncStorage, funciona sem internet e sem conta). Com login, os planos aceitos e os feitos
-  sobem para o banco e, ao entrar em outro aparelho, o mais recente ganha. A conversa e as propostas não aceitas ficam só no aparelho.
+- `src/dados/tipos.ts`: o Plano (`habitos` com dias da semana, hora e `medida` opcional, `tarefas` com o dia depois do início, `rotina`, `dicas`).
+- `src/dados/loja.tsx`: tudo fica no aparelho (AsyncStorage, funciona sem internet e sem conta). Com login, os planos aceitos, os feitos e os registros
+  (quanto foi anotado no dia de um hábito que se mede) sobem para o banco e, ao entrar em outro aparelho, o mais recente ganha. A conversa e as propostas não aceitas ficam só no aparelho.
 - `src/dados/ia.ts`: com login chama a função `nivo-ia`; sem login responde a IA de demonstração (`src/dados/exemplo.ts`: corrida, estudo, sono, leitura).
 
 ## IA (função `nivo-ia`)
@@ -40,6 +44,7 @@ o app mostra o cartão. Escolha do Marcel (22/12/2026), pelo custo: cerca de R$ 
 
 O banco do Nivo de vagas foi limpo em 22/12/2026 (com o ok do Marcel). O esquema novo está em `supabase/migrations/20261222010000_nivo_pessoal.sql`:
 `planos` (o documento do plano aceito; chave `owner_id` + `id`), `feitos` (hábito por dia ou tarefa) e `privado.uso_ia` (mensagens por dia), tudo com RLS por `owner_id`.
+`20261222100000_nivo_registros.sql`: `registros` (o valor do dia de um hábito que se mede, pela chave do feito). Sem ela no banco, os registros ficam só no aparelho.
 
 ## Rodar
 

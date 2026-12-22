@@ -6,22 +6,27 @@
     <title>Nivo</title>
     <meta name="description" content="Conte o que quer mudar e a IA monta o seu plano: hábitos, tarefas e a rotina do dia." />
     <link rel="manifest" href="/manifest.json" />
-    <meta name="theme-color" content="#101012" />
+    <meta name="theme-color" content="#F4F2EC" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#100F0C" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="/favicon.png" type="image/png" />
     <link rel="apple-touch-icon" href="/icons/icon-180.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Nivo" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..700&display=swap" />
     <style id="expo-reset">
-      html, body { height: 100%; background-color: #101012; }
+      html, body { height: 100%; background-color: #F4F2EC; }
+      @media (prefers-color-scheme: dark) { html, body { background-color: #100F0C; } }
       body { overflow: hidden; overscroll-behavior: none; margin: 0; }
       #root { display: flex; height: 100%; flex: 1; }
-      /* a letra do Nivo (Cromo): Sora em tudo na web; no celular, a do sistema até entrar o expo-font */
-      #root, #root * { font-family: 'Sora', system-ui, -apple-system, sans-serif; }
+      /* as letras do Nivo: Instrument Sans no texto; os títulos usam a classe font-titulo (Bricolage Grotesque) */
+      #root, #root * { font-family: 'Instrument Sans', system-ui, -apple-system, sans-serif; }
+      #root .font-titulo, #root .font-titulo * { font-family: 'Bricolage Grotesque', system-ui, sans-serif; letter-spacing: -0.03em; }
+          /* o campo já fica dentro de uma pílula: sem o contorno azul do navegador; o foco do teclado segue no anel da pílula */
+      #root input:focus, #root textarea:focus { outline: none; }
     </style>
   </head>
   <body>
