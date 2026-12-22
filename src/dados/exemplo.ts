@@ -1,0 +1,113 @@
+/* A IA de demonstração: sem login (ou sem a função no ar), o Nivo responde daqui, para dar para usar e tirar prints.
+   Reconhece alguns assuntos comuns e propõe um plano pronto; o resto ganha uma resposta que explica como pedir. */
+import type { PropostaIA } from './tipos';
+
+const TODO_DIA = [0, 1, 2, 3, 4, 5, 6];
+const UTEIS = [1, 2, 3, 4, 5];
+
+const MODELOS: { chaves: string[]; texto: string; plano: PropostaIA }[] = [
+  {
+    chaves: ['corr', 'caminh', '5 km', '5km'],
+    texto: 'Boa! Para voltar a correr sem se machucar, o melhor é alternar corrida e caminhada e subir aos poucos. Montei 8 semanas até os 5 km:',
+    plano: {
+      nome: 'Voltar a correr: 5 km em 8 semanas',
+      objetivo: 'Correr 5 km sem parar',
+      semanas: 8,
+      habitos: [
+        { nome: 'Treino de corrida', alvo: '30 min (alterne 1 min correndo, 2 andando)', dias: [1, 3, 6], hora: '07:00' },
+        { nome: 'Alongar', alvo: '10 min', dias: TODO_DIA, hora: '21:30' },
+        { nome: 'Beber água', alvo: '2 litros', dias: TODO_DIA, hora: null },
+      ],
+      tarefas: [
+        { nome: 'Separar um tênis confortável', dia: 0 },
+        { nome: 'Escolher um percurso plano de 1 km', dia: 1 },
+        { nome: 'Teste: correr 10 min sem parar', dia: 27 },
+        { nome: 'Teste final: 5 km', dia: 55 },
+      ],
+      rotina: [
+        { hora: '06:45', nome: 'Acordar e beber um copo de água' },
+        { hora: '07:00', nome: 'Treino (seg, qua, sáb)' },
+        { hora: '22:30', nome: 'Dormir: o descanso conta como treino' },
+      ],
+      dicas: ['Dor que passa de 2 dias é sinal para pausar uma semana.', 'Se a semana foi difícil, repita a semana em vez de avançar.'],
+    },
+  },
+  {
+    chaves: ['estud', 'prova', 'concurso', 'vestibular', 'enem'],
+    texto: 'Dá para chegar bem preparado com blocos curtos todo dia e revisão no fim de semana. Montei um plano de 6 semanas:',
+    plano: {
+      nome: 'Estudar para a prova',
+      objetivo: 'Cobrir todo o conteúdo e revisar duas vezes',
+      semanas: 6,
+      habitos: [
+        { nome: 'Bloco de estudo', alvo: '2 × 50 min com pausa de 10', dias: UTEIS, hora: '19:00' },
+        { nome: 'Revisão da semana', alvo: '1 h', dias: [6], hora: '10:00' },
+        { nome: 'Questões de provas antigas', alvo: '20 questões', dias: [0], hora: '10:00' },
+      ],
+      tarefas: [
+        { nome: 'Listar os assuntos da prova', dia: 0 },
+        { nome: 'Dividir os assuntos pelas 6 semanas', dia: 1 },
+        { nome: 'Simulado completo', dia: 27 },
+        { nome: 'Simulado final', dia: 38 },
+      ],
+      rotina: [
+        { hora: '19:00', nome: 'Estudo (celular em outro cômodo)' },
+        { hora: '21:00', nome: 'Anotar o que ficou difícil' },
+      ],
+      dicas: ['Estude o que mais cai primeiro.', 'Errou uma questão? Anote o motivo, não só a resposta.'],
+    },
+  },
+  {
+    chaves: ['dorm', 'sono', 'insônia', 'cansad'],
+    texto: 'Sono melhora com horário fixo e menos tela à noite. Montei 4 semanas para ajustar a rotina:',
+    plano: {
+      nome: 'Dormir melhor',
+      objetivo: 'Dormir 7 h ou mais na maioria das noites',
+      semanas: 4,
+      habitos: [
+        { nome: 'Deitar no mesmo horário', alvo: '23:00', dias: TODO_DIA, hora: '23:00' },
+        { nome: 'Sem tela na cama', alvo: '30 min antes de dormir', dias: TODO_DIA, hora: '22:30' },
+        { nome: 'Sol pela manhã', alvo: '10 min', dias: TODO_DIA, hora: '08:00' },
+      ],
+      tarefas: [
+        { nome: 'Deixar o quarto escuro (cortina ou máscara)', dia: 0 },
+        { nome: 'Tirar o café depois das 16h', dia: 2 },
+      ],
+      rotina: [
+        { hora: '22:30', nome: 'Desligar as telas, luz baixa' },
+        { hora: '23:00', nome: 'Deitar' },
+        { hora: '07:00', nome: 'Acordar, mesmo no fim de semana' },
+      ],
+      dicas: ['Acordar sempre no mesmo horário ajuda mais do que deitar cedo.'],
+    },
+  },
+  {
+    chaves: ['ler', 'livro', 'leitura'],
+    texto: 'Ler vira hábito quando é pouco e todo dia. Montei 4 semanas:',
+    plano: {
+      nome: 'Ler todo dia',
+      objetivo: 'Terminar 2 livros no mês',
+      semanas: 4,
+      habitos: [{ nome: 'Ler', alvo: '20 páginas', dias: TODO_DIA, hora: '22:00' }],
+      tarefas: [
+        { nome: 'Escolher os 2 livros', dia: 0 },
+        { nome: 'Deixar o livro ao lado da cama', dia: 0 },
+      ],
+      rotina: [{ hora: '22:00', nome: 'Ler antes de dormir' }],
+      dicas: ['Não gostou do livro? Troque. O hábito importa mais que o título.'],
+    },
+  },
+];
+
+export function responderExemplo(texto: string): { texto: string; plano: PropostaIA | null } {
+  const t = texto.toLowerCase();
+  const m = MODELOS.find(x => x.chaves.some(c => t.includes(c)));
+  if (m) return { texto: m.texto, plano: m.plano };
+  return {
+    texto:
+      'Me conte o que você quer mudar e em quanto tempo, por exemplo "quero voltar a correr", "preciso estudar para uma prova em março" ou "quero dormir melhor". Eu monto o plano com hábitos, tarefas e a rotina do dia.',
+    plano: null,
+  };
+}
+
+export const SUGESTOES = ['Quero voltar a correr', 'Preciso estudar para uma prova', 'Quero dormir melhor', 'Quero ler mais'];

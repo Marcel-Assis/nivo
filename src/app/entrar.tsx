@@ -1,4 +1,4 @@
-/* Entrar ou criar conta com e-mail e senha. Ao entrar, o progresso do aparelho sobe para a conta. */
+/* Entrar ou criar conta com e-mail e senha. Ao entrar, os planos do aparelho sobem para a conta. */
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
@@ -18,7 +18,7 @@ export default function Entrar() {
   const [enviando, setEnviando] = useState(false);
 
   useEffect(() => {
-    if (usuario || !configurado) router.replace('/perfil');
+    if (usuario || !configurado) router.replace('/voce');
   }, [usuario]);
 
   const enviar = async () => {
@@ -41,8 +41,8 @@ export default function Entrar() {
   };
 
   return (
-    <Tela voltar="/perfil" estreito>
-      <Titulo sub="Com a conta, seu perfil, currículo, provas e cursos ficam guardados em qualquer aparelho.">
+    <Tela voltar="/voce" estreito>
+      <Titulo sub="Com a conta, seus planos e o que você já fez ficam guardados em qualquer aparelho, e a conversa usa a IA de verdade.">
         {modo === 'entrar' ? 'Entrar' : modo === 'criar' ? 'Criar conta' : 'Esqueci a senha'}
       </Titulo>
 
