@@ -6,17 +6,22 @@
     <title>Nivo</title>
     <meta name="description" content="Conte o que quer mudar e a IA monta o seu plano: hábitos, tarefas e a rotina do dia." />
     <link rel="manifest" href="/manifest.json" />
-    <meta name="theme-color" content="#0E1116" />
+    <meta name="theme-color" content="#101012" />
     <link rel="icon" href="/favicon.png" type="image/png" />
     <link rel="apple-touch-icon" href="/icons/icon-180.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Nivo" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600&display=swap" />
     <style id="expo-reset">
-      html, body { height: 100%; background-color: #0E1116; }
+      html, body { height: 100%; background-color: #101012; }
       body { overflow: hidden; overscroll-behavior: none; margin: 0; }
       #root { display: flex; height: 100%; flex: 1; }
+      /* a letra do Nivo (Cromo): Sora em tudo na web; no celular, a do sistema até entrar o expo-font */
+      #root, #root * { font-family: 'Sora', system-ui, -apple-system, sans-serif; }
     </style>
   </head>
   <body>

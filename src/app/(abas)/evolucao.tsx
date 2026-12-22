@@ -2,7 +2,7 @@
    Mostra só o que dá para medir com o que a pessoa marcou: dias com algo feito nesta semana e, por plano, quanto do previsto
    nos últimos 7 dias foi feito. Resultado de verdade (peso, nota, km) entra quando o plano tiver indicador próprio. */
 import { Text, View } from 'react-native';
-import { Botao, CampoIA, Cartao, Secao, Tela, Titulo } from '../../components/ui';
+import { Botao, Cartao, Secao, Tela, Titulo } from '../../components/ui';
 import { diaDaSemana, diaDe, entre, hoje, somarDias, SEMANA_CURTA } from '../../dados/datas';
 import { chaveHabito, chaveTarefa, useLoja, visivel } from '../../dados/loja';
 import type { Plano } from '../../dados/tipos';
@@ -41,11 +41,10 @@ export default function Evolucao() {
   return (
     <Tela estreito>
       <Titulo>Evolução</Titulo>
-      <CampoIA texto="Como foi a minha semana?" />
 
       {ativos.length === 0 && diasComFeito.size === 0 ? (
         <Cartao>
-          <Text className="text-xl font-bold text-texto">Aqui aparece o seu progresso</Text>
+          <Text className="text-xl font-semibold text-texto">Aqui aparece o seu progresso</Text>
           <Text className="mb-5 mt-1 text-base text-apagado">Comece um plano e marque o que fizer no Hoje. A Evolução mostra o que está indo bem e o que vale ajustar.</Text>
           <Botao href="/conversa">Pedir um plano</Botao>
         </Cartao>
@@ -53,7 +52,7 @@ export default function Evolucao() {
         <>
           <Cartao destaque>
             <Text className="text-base text-apagado">Dias com algo feito nesta semana</Text>
-            <Text className="mt-1 text-3xl font-bold text-texto">
+            <Text className="mt-1 text-4xl font-light tracking-tight text-texto">
               {ativosSemana} de 7
             </Text>
             <View className="mt-4 flex-row justify-between">

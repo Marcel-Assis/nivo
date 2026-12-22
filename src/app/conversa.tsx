@@ -60,7 +60,7 @@ export default function Conversa() {
           </Pressable>
           {vazia ? (
             <View className="mb-6 mt-6">
-              <Text className="text-3xl font-bold text-texto">O que você quer mudar?</Text>
+              <Text className="text-4xl font-light tracking-tight text-texto">O que você quer mudar?</Text>
               <Text className="mt-2 text-base text-apagado">
                 Conte em uma frase. Eu tiro as dúvidas, monto o plano com hábitos, tarefas e a rotina do dia, e ajusto com você.
               </Text>

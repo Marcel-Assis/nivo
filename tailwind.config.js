@@ -1,4 +1,4 @@
-/* As cores vêm de src/tema/cores.js (tema claro). Use só estes nomes. */
+/* As cores vêm de src/tema/cores.js (Cromo, escuro). Use só estes nomes. */
 const { COR } = require('./src/tema/cores');
 
 /** @type {import('tailwindcss').Config} */

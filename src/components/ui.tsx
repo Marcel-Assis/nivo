@@ -1,7 +1,7 @@
 /* As peças do Nivo. Use estas antes de criar outra. Toque com pelo menos 44 px.
    Montado primeiro para desktop (Marcel, 20/12/2026): useLargo() diz se a tela é larga (menu lateral, colunas). */
 import { Link, router, type Href } from 'expo-router';
-import { ArrowLeft, Check, Sparkles } from 'lucide-react-native';
+import { ArrowLeft, ArrowUp, Check } from 'lucide-react-native';
 import { useEffect, type ReactNode } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View, useWindowDimensions, type TextInputProps } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -13,12 +13,12 @@ export const useLargo = () => useWindowDimensions().width >= LARGO;
 export function Logo() {
   return (
     <View className="flex-row items-center gap-2.5">
-      <View className="h-8 w-8 flex-row items-end justify-center gap-[3px] rounded-lg border border-borda bg-cartao pb-[7px]">
+      <View className="h-8 w-8 flex-row items-end justify-center gap-[3px] rounded-full bg-texto pb-[8px]">
         {[7, 12, 17].map(h => (
-          <View key={h} className="w-[5px] rounded-sm bg-nivel" style={{ height: h }} />
+          <View key={h} className={`w-[4px] rounded-sm ${h === 17 ? 'bg-nivel' : 'bg-fundo'}`} style={{ height: h - 2 }} />
         ))}
       </View>
-      <Text className="text-2xl font-bold tracking-tight text-texto">Nivo</Text>
+      <Text className="text-2xl font-light tracking-tighter text-texto">Nivo</Text>
     </View>
   );
 }
@@ -30,7 +30,7 @@ export function Tela({ children, voltar, estreito }: { children: ReactNode; volt
     <SafeAreaView edges={largo ? [] : ['top']} className="flex-1 bg-fundo">
       <ScrollView
         className="flex-1"
-        contentContainerClassName={`w-full ${estreito ? 'max-w-2xl' : 'max-w-6xl'} self-center pb-16 ${largo ? 'px-12 pt-10' : 'px-5 pt-4'}`}
+        contentContainerClassName={`w-full ${estreito ? 'max-w-2xl' : 'max-w-6xl'} self-center pb-16 ${largo ? 'px-12 pt-10' : 'px-6 pt-8'}`}
       >
         {voltar ? <Voltar href={voltar} /> : null}
         {children}
@@ -55,14 +55,14 @@ function Voltar({ href }: { href: Href }) {
 export function Titulo({ children, sub }: { children: ReactNode; sub?: string }) {
   return (
     <View className="mb-6">
-      <Text className="text-3xl font-bold text-texto">{children}</Text>
+      <Text className="text-5xl font-light tracking-tighter text-texto">{children}</Text>
       {sub ? <Text className="mt-1 max-w-2xl text-base text-apagado">{sub}</Text> : null}
     </View>
   );
 }
 
 export function Secao({ children }: { children: ReactNode }) {
-  return <Text className="mb-3 mt-8 text-xs font-semibold uppercase tracking-widest text-apagado">{children}</Text>;
+  return <Text className="mb-2 mt-10 text-sm text-apagado">{children}</Text>;
 }
 
 /* colunas no desktop, uma embaixo da outra no celular; cada filho ocupa uma célula */
@@ -82,7 +82,7 @@ export function Grade({ children, colunas = 2 }: { children: ReactNode[]; coluna
 }
 
 export function Cartao({ children, href, destaque }: { children: ReactNode; href?: Href; destaque?: boolean }) {
-  const cls = `mb-4 rounded-2xl border p-5 ${destaque ? 'border-nivel-forte bg-nivel-suave' : 'border-borda bg-cartao'}`;
+  const cls = `mb-4 rounded-3xl p-5 ${destaque ? 'border border-borda bg-cartao' : 'bg-cartao'}`;
   if (!href) return <View className={cls}>{children}</View>;
   return (
     <Link href={href} asChild>
@@ -108,9 +108,9 @@ export function Botao({
   const cor = desligado
     ? 'bg-borda'
     : tipo === 'principal'
-      ? 'bg-nivel hover:opacity-90 active:opacity-80'
-      : 'border border-borda bg-cartao hover:border-apagado active:bg-fundo';
-  const texto = desligado ? 'text-apagado' : tipo === 'principal' ? 'text-sobre-nivel' : 'text-texto';
+      ? 'bg-texto hover:opacity-90 active:opacity-80'
+      : 'border border-borda hover:border-apagado active:bg-cartao';
+  const texto = desligado ? 'text-apagado' : tipo === 'principal' ? 'text-fundo' : 'text-texto';
   const corpo = (
     <Pressable className={`${base} ${cor}`} onPress={desligado ? undefined : onPress} disabled={desligado} accessibilityRole="button">
       <Text className={`text-base font-semibold ${texto}`}>{children}</Text>
@@ -137,9 +137,9 @@ export function Ficha({ children, ativa, onPress }: { children: ReactNode; ativa
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected: !!ativa }}
-      className={`min-h-[44px] justify-center rounded-full border px-4 py-2 ${ativa ? 'border-nivel-forte bg-nivel-suave' : 'border-borda bg-cartao hover:border-apagado'}`}
+      className={`min-h-[44px] justify-center rounded-full border px-4 py-2 ${ativa ? 'border-texto bg-texto' : 'border-borda hover:border-apagado'}`}
     >
-      <Text className={`text-sm ${ativa ? 'font-semibold text-texto' : 'text-apagado'}`}>{children}</Text>
+      <Text className={`text-sm ${ativa ? 'font-semibold text-fundo' : 'text-texto'}`}>{children}</Text>
     </Pressable>
   );
 }
@@ -164,7 +164,7 @@ export function Campo({ rotulo, multilinha, ...props }: TextInputProps & { rotul
 /* Aviso curto: erro (perigo) ou confirmação (nivel). */
 export function Aviso({ children, tipo = 'erro' }: { children: ReactNode; tipo?: 'erro' | 'ok' }) {
   return (
-    <View className={`mb-4 rounded-2xl border px-4 py-3 ${tipo === 'erro' ? 'border-perigo bg-cartao' : 'border-nivel-forte bg-nivel-suave'}`}>
+    <View className={`mb-4 rounded-2xl border px-4 py-3 ${tipo === 'erro' ? 'border-perigo bg-cartao' : 'border-borda bg-cartao'}`}>
       <Text className={`text-base ${tipo === 'erro' ? 'text-perigo' : 'text-texto'}`}>{children}</Text>
     </View>
   );
@@ -190,20 +190,26 @@ export function Desfazer({ texto, onDesfazer, onFim }: { texto: string; onDesfaz
 export function Marcar({ feito, onPress, rotulo }: { feito: boolean; onPress: () => void; rotulo: string }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="checkbox" accessibilityState={{ checked: feito }} accessibilityLabel={rotulo} className="h-11 w-11 items-center justify-center">
-      <View className={`h-7 w-7 items-center justify-center rounded-full border-2 ${feito ? 'border-nivel-forte bg-nivel' : 'border-apagado'}`}>
-        {feito ? <Check size={16} color={COR['sobre-nivel']} strokeWidth={3} /> : null}
+      <View className={`h-6 w-6 items-center justify-center rounded-full ${feito ? 'bg-nivel' : 'border-[1.5px] border-apagado'}`}>
+        {feito ? <Check size={14} color={COR['sobre-nivel']} strokeWidth={3} /> : null}
       </View>
     </Pressable>
   );
 }
 
-/* O campo da IA no alto de todas as abas: um toque abre a Conversa pronta para escrever. */
-export function CampoIA({ texto = 'Peça ou conte algo ao Nivo' }: { texto?: string }) {
+/* O campo do Nivo, embaixo, perto do polegar (Cromo): fica sobre o menu de baixo em todas as abas; um toque abre a Conversa. */
+export function CampoIA({ texto = 'Peça algo ao Nivo' }: { texto?: string }) {
   return (
     <Link href="/conversa" asChild>
-      <Pressable accessibilityRole="button" accessibilityLabel="Abrir a conversa com o Nivo" className="mb-6 min-h-toque flex-row items-center gap-3 rounded-full border border-borda bg-cartao px-4 py-3 active:opacity-80">
-        <Sparkles size={18} color={COR['nivel-forte']} />
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Abrir a conversa com o Nivo"
+        className="min-h-[54px] flex-row items-center gap-3 rounded-full border border-borda bg-cartao py-1.5 pl-5 pr-2 hover:border-apagado active:opacity-80"
+      >
         <Text className="flex-1 text-base text-apagado">{texto}</Text>
+        <View className="h-10 w-10 items-center justify-center rounded-full bg-nivel">
+          <ArrowUp size={18} color={COR['sobre-nivel']} strokeWidth={2.2} />
+        </View>
       </Pressable>
     </Link>
   );

@@ -1,6 +1,6 @@
 /* Você: a conta e as coisas raras (trazer do Homya, apagar a conversa). O progresso mora em Evolução. */
 import { Text, View } from 'react-native';
-import { Botao, CampoIA, Cartao, Secao, Tela, Titulo } from '../../components/ui';
+import { Botao, Cartao, Secao, Tela, Titulo } from '../../components/ui';
 import { useConta } from '../../dados/conta';
 import { useLoja } from '../../dados/loja';
 import { configurado } from '../../dados/supabase';
@@ -12,7 +12,6 @@ export default function Voce() {
   return (
     <Tela estreito>
       <Titulo>Você</Titulo>
-      <CampoIA />
 
       <Secao>Conta</Secao>
       <Cartao>
