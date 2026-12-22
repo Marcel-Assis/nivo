@@ -9,6 +9,7 @@ import { Pressable, Text, TextInput, View } from 'react-native';
 import { Botao, Marcar, Secao, Tela } from '../../components/ui';
 import { curto, hoje } from '../../dados/datas';
 import { useLoja, visivel, type ItemDoDia } from '../../dados/loja';
+import { maisPasso, progresso } from '../../dados/medidas';
 import { COR } from '../../tema/cores';
 
 const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
@@ -17,7 +18,7 @@ const nomeDe = (i: ItemDoDia) => (i.tipo === 'habito' ? i.habito.nome : i.tarefa
 const horaDe = (i: ItemDoDia) => (i.tipo === 'habito' ? i.habito.hora : null);
 
 export default function Hoje() {
-  const { doDia, atrasadas, alternar, paraODia, avulsa, planos } = useLoja();
+  const { doDia, atrasadas, alternar, marcar, somar, paraODia, avulsa, planos } = useLoja();
   const dia = hoje();
   const itens = doDia(dia);
   const atras = atrasadas(dia);
@@ -67,8 +68,13 @@ export default function Hoje() {
               <Text className="text-sm font-semibold text-nivel-forte">Agora{horaDe(agora) ? ` · ${horaDe(agora)}` : ''}</Text>
               <Text className="mt-2 text-3xl font-normal tracking-tight text-texto">{nomeDe(agora)}</Text>
               <Text className="mt-2 text-sm text-apagado">{detalheDe(agora)}</Text>
+              {agora.tipo === 'habito' && agora.medida ? <Barra valor={agora.valor} alvo={agora.medida.alvo} /> : null}
               <View className="mt-5 flex-row flex-wrap gap-3">
-                <Botao onPress={() => alternar(agora.chave)}>Feito</Botao>
+                {agora.tipo === 'habito' && agora.medida ? (
+                  <Botao onPress={() => agora.medida && somar(agora.chave, agora.medida.passo, agora.medida)}>{maisPasso(agora.medida)}</Botao>
+                ) : (
+                  <Botao onPress={() => marcar(agora)}>Feito</Botao>
+                )}
                 <Botao
                   tipo="secundario"
                   onPress={() => router.push({ pathname: '/conversa', params: { texto: `Hoje não dá para fazer "${nomeDe(agora)}". Me ajude a ajustar sem acumular.` } })}
@@ -91,7 +97,7 @@ export default function Hoje() {
 
           <View>
             {resto.map(i => (
-              <Linha key={i.chave} item={i} comPlano={ativos.length > 1} onMarcar={() => alternar(i.chave)} />
+              <Linha key={i.chave} item={i} comPlano={ativos.length > 1} onMarcar={() => marcar(i)} onSomar={() => i.tipo === 'habito' && i.medida && somar(i.chave, i.medida.passo, i.medida)} />
             ))}
             <View className="min-h-[60px] flex-row items-center gap-4 border-t border-linha pl-2.5">
               <Plus size={20} color={COR.apagado} strokeWidth={1.6} />
@@ -180,24 +186,61 @@ export default function Hoje() {
 }
 
 function detalheDe(item: ItemDoDia, comPlano = true) {
-  const partes = item.tipo === 'habito' ? [item.habito.alvo] : [visivel(item.plano) ? null : 'Tarefa avulsa'];
+  const partes =
+    item.tipo === 'habito' ? [item.medida ? progresso(item.valor, item.medida) : item.habito.alvo] : [visivel(item.plano) ? null : 'Tarefa avulsa'];
   if (comPlano && visivel(item.plano)) partes.push(item.plano.nome);
   return partes.filter(Boolean).join(' · ') || 'Hábito';
 }
 
-/* linha fina, como no Cromo: círculo, nome, um detalhe e a hora à direita. Com mais de um plano, o nome do plano entra no detalhe. */
-function Linha({ item, comPlano, onMarcar }: { item: ItemDoDia; comPlano: boolean; onMarcar: () => void }) {
+/* a barra fina do quanto falta no hábito que se mede */
+function Barra({ valor, alvo }: { valor: number; alvo: number }) {
+  return (
+    <View className="mt-3 h-[3px] bg-borda" accessibilityElementsHidden>
+      <View className="h-[3px] bg-nivel" style={{ width: `${Math.min(100, (valor / alvo) * 100)}%` }} />
+    </View>
+  );
+}
+
+/* linha fina, como no Cromo: círculo, nome, um detalhe e a hora à direita. Com mais de um plano, o nome do plano entra no detalhe.
+   O hábito que se mede tem o "+" na linha (+250 ml) e o nome abre a página dele, com o histórico. */
+function Linha({ item, comPlano, onMarcar, onSomar }: { item: ItemDoDia; comPlano: boolean; onMarcar: () => void; onSomar: () => void }) {
   const nome = nomeDe(item);
+  const medida = item.tipo === 'habito' ? item.medida : null;
+  const corpo = (
+    <>
+      <Text className={`text-base ${item.feito ? 'text-apagado line-through' : 'text-texto'}`}>{nome}</Text>
+      <Text className="text-sm text-apagado" numberOfLines={1}>
+        {detalheDe(item, comPlano)}
+      </Text>
+    </>
+  );
   return (
     <View className="min-h-[60px] flex-row items-center gap-1 border-t border-linha py-1.5">
       <Marcar feito={item.feito} onPress={onMarcar} rotulo={`Marcar ${nome} como feito`} />
-      <View className="flex-1 py-1">
-        <Text className={`text-base ${item.feito ? 'text-apagado line-through' : 'text-texto'}`}>{nome}</Text>
-        <Text className="text-sm text-apagado" numberOfLines={1}>
-          {detalheDe(item, comPlano)}
-        </Text>
-      </View>
-      {horaDe(item) ? <Text className="text-sm text-apagado">{horaDe(item)}</Text> : null}
+      {item.tipo === 'habito' ? (
+        <Pressable
+          onPress={() => router.push({ pathname: '/habito/[plano]/[id]', params: { plano: item.plano.id, id: item.habito.id } })}
+          accessibilityRole="link"
+          accessibilityLabel={`Abrir ${nome}`}
+          className="flex-1 py-1"
+        >
+          {corpo}
+        </Pressable>
+      ) : (
+        <View className="flex-1 py-1">{corpo}</View>
+      )}
+      {medida && !item.feito ? (
+        <Pressable
+          onPress={onSomar}
+          accessibilityRole="button"
+          accessibilityLabel={`Somar ${maisPasso(medida)} em ${nome}`}
+          className="min-h-toque justify-center rounded-full border border-borda px-3 hover:border-apagado"
+        >
+          <Text className="text-sm font-semibold text-texto">{maisPasso(medida)}</Text>
+        </Pressable>
+      ) : horaDe(item) ? (
+        <Text className="text-sm text-apagado">{horaDe(item)}</Text>
+      ) : null}
     </View>
   );
 }

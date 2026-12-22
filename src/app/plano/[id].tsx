@@ -2,11 +2,14 @@
    apagar tem Desfazer em vez de pedir confirmação. */
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { ChevronRight } from 'lucide-react-native';
+import { Pressable, Text, View } from 'react-native';
 import { Botao, Cartao, Desfazer, Marcar, Secao, Tela } from '../../components/ui';
 import { curto, diasPorExtenso, entre, hoje, somarDias } from '../../dados/datas';
 import { chaveTarefa, useLoja } from '../../dados/loja';
+import { medidaDe, valor } from '../../dados/medidas';
 import type { Plano } from '../../dados/tipos';
+import { COR } from '../../tema/cores';
 
 export default function PaginaPlano() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -55,12 +58,34 @@ export default function PaginaPlano() {
 
       <Secao>Hábitos</Secao>
       <View className="overflow-hidden rounded-2xl border border-borda bg-cartao">
-        {p.habitos.map((h, n) => (
-          <View key={h.id} className={`min-h-toque px-4 py-3 ${n ? 'border-t border-borda' : ''}`}>
-            <Text className="text-base text-texto">{h.nome}</Text>
-            <Text className="text-sm text-apagado">{[h.alvo, diasPorExtenso(h.dias), h.hora].filter(Boolean).join(' · ')}</Text>
-          </View>
-        ))}
+        {p.habitos.map((h, n) => {
+          const m = medidaDe(h);
+          const corpo = (
+            <>
+              <View className="flex-1">
+                <Text className="text-base text-texto">{h.nome}</Text>
+                <Text className="text-sm text-apagado">{[m ? `${valor(m.alvo, m.unidade)} por dia` : h.alvo, diasPorExtenso(h.dias), h.hora].filter(Boolean).join(' · ')}</Text>
+              </View>
+              {p.status !== 'proposta' ? <ChevronRight size={18} color={COR.apagado} /> : null}
+            </>
+          );
+          const cls = `min-h-toque flex-row items-center px-4 py-3 ${n ? 'border-t border-borda' : ''}`;
+          return p.status === 'proposta' ? (
+            <View key={h.id} className={cls}>
+              {corpo}
+            </View>
+          ) : (
+            <Pressable
+              key={h.id}
+              onPress={() => router.push({ pathname: '/habito/[plano]/[id]', params: { plano: p.id, id: h.id } })}
+              accessibilityRole="link"
+              accessibilityLabel={`Abrir ${h.nome}`}
+              className={`${cls} hover:bg-linha`}
+            >
+              {corpo}
+            </Pressable>
+          );
+        })}
       </View>
 
       {p.tarefas.length ? (

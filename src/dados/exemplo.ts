@@ -14,9 +14,9 @@ const MODELOS: { chaves: string[]; texto: string; plano: PropostaIA }[] = [
       objetivo: 'Correr 5 km sem parar',
       semanas: 8,
       habitos: [
-        { nome: 'Treino de corrida', alvo: '30 min (alterne 1 min correndo, 2 andando)', dias: [1, 3, 6], hora: '07:00' },
-        { nome: 'Alongar', alvo: '10 min', dias: TODO_DIA, hora: '21:30' },
-        { nome: 'Beber água', alvo: '2 litros', dias: TODO_DIA, hora: null },
+        { nome: 'Treino de corrida', alvo: '30 min (alterne 1 min correndo, 2 andando)', dias: [1, 3, 6], hora: '07:00', medida: { unidade: 'min', alvo: 30, passo: 10 } },
+        { nome: 'Alongar', alvo: '10 min', dias: TODO_DIA, hora: '21:30', medida: null },
+        { nome: 'Beber água', alvo: '2 litros', dias: TODO_DIA, hora: null, medida: { unidade: 'ml', alvo: 2000, passo: 250 } },
       ],
       tarefas: [
         { nome: 'Separar um tênis confortável', dia: 0 },
@@ -40,7 +40,7 @@ const MODELOS: { chaves: string[]; texto: string; plano: PropostaIA }[] = [
       objetivo: 'Cobrir todo o conteúdo e revisar duas vezes',
       semanas: 6,
       habitos: [
-        { nome: 'Bloco de estudo', alvo: '2 × 50 min com pausa de 10', dias: UTEIS, hora: '19:00' },
+        { nome: 'Bloco de estudo', alvo: '2 × 50 min com pausa de 10', dias: UTEIS, hora: '19:00', medida: { unidade: 'min', alvo: 100, passo: 50 } },
         { nome: 'Revisão da semana', alvo: '1 h', dias: [6], hora: '10:00' },
         { nome: 'Questões de provas antigas', alvo: '20 questões', dias: [0], hora: '10:00' },
       ],
@@ -65,8 +65,8 @@ const MODELOS: { chaves: string[]; texto: string; plano: PropostaIA }[] = [
       objetivo: 'Dormir 7 h ou mais na maioria das noites',
       semanas: 4,
       habitos: [
-        { nome: 'Deitar no mesmo horário', alvo: '23:00', dias: TODO_DIA, hora: '23:00' },
-        { nome: 'Sem tela na cama', alvo: '30 min antes de dormir', dias: TODO_DIA, hora: '22:30' },
+        { nome: 'Deitar no mesmo horário', alvo: '23:00', dias: TODO_DIA, hora: '23:00', medida: null },
+        { nome: 'Sem tela na cama', alvo: '30 min antes de dormir', dias: TODO_DIA, hora: '22:30', medida: null },
         { nome: 'Sol pela manhã', alvo: '10 min', dias: TODO_DIA, hora: '08:00' },
       ],
       tarefas: [

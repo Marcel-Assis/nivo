@@ -1,6 +1,9 @@
 /* O modelo do Nivo: tudo nasce de um Plano. A IA propõe, a pessoa aceita, e o plano vira os hábitos, as tarefas e a rotina do dia.
    Datas em texto AAAA-MM-DD, no fuso do aparelho. dias da semana: 0 = domingo … 6 = sábado. */
-export type Habito = { id: string; nome: string; alvo: string | null; dias: number[]; hora: string | null };
+/* Medida: o hábito que se mede (água em ml, leitura em páginas, estudo em minutos, corrida em km, sono em horas), como os hábitos
+   prontos do Pessoal do Homya. alvo = quanto por dia; passo = quanto soma cada toque no "+". Sem medida, o hábito só se marca. */
+export type Medida = { unidade: string; alvo: number; passo: number };
+export type Habito = { id: string; nome: string; alvo: string | null; dias: number[]; hora: string | null; medida?: Medida | null };
 export type Tarefa = { id: string; nome: string; dia: number }; // dia = quantos dias depois do início (0 = no primeiro dia)
 export type Bloco = { hora: string; nome: string };
 export type Status = 'proposta' | 'ativo' | 'pausado' | 'concluido';
@@ -24,7 +27,7 @@ export type PropostaIA = {
   nome: string;
   objetivo: string;
   semanas: number;
-  habitos: { nome: string; alvo: string | null; dias: number[]; hora: string | null }[];
+  habitos: { nome: string; alvo: string | null; dias: number[]; hora: string | null; medida?: Medida | null }[];
   tarefas: { nome: string; dia: number }[];
   rotina: Bloco[];
   dicas: string[];
