@@ -1,8 +1,8 @@
 /* As peças do Nivo. Use estas antes de criar outra. Toque com pelo menos 44 px.
    Montado primeiro para desktop (Marcel, 20/12/2026): useLargo() diz se a tela é larga (menu lateral, colunas). */
 import { Link, router, type Href } from 'expo-router';
-import { ArrowLeft } from 'lucide-react-native';
-import type { ReactNode } from 'react';
+import { ArrowLeft, Check } from 'lucide-react-native';
+import { useEffect, type ReactNode } from 'react';
 import { Pressable, ScrollView, Text, TextInput, View, useWindowDimensions, type TextInputProps } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { COR } from '../tema/cores';
@@ -130,10 +130,6 @@ export function Selo({ children, cor = 'neutro' }: { children: ReactNode; cor?: 
   return <Text className={`self-start overflow-hidden rounded-full px-2.5 py-1 text-xs font-semibold ${c}`}>{children}</Text>;
 }
 
-/* o salário da vaga por extenso; null (só em vaga externa) vira o aviso de que a empresa não informou */
-export const faixa = (s: [number, number] | null) =>
-  !s ? 'Salário não informado pela empresa' : s[0] === s[1] ? reais(s[0]) : `${reais(s[0])} a ${reais(s[1])}`;
-
 /* opção de filtro que liga e desliga */
 export function Ficha({ children, ativa, onPress }: { children: ReactNode; ativa?: boolean; onPress: () => void }) {
   return (
@@ -147,8 +143,6 @@ export function Ficha({ children, ativa, onPress }: { children: ReactNode; ativa
     </Pressable>
   );
 }
-
-export const reais = (n: number) => n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
 
 /* Campo de texto: letra de 17 px e 44 px de toque, com rótulo em cima. */
 export function Campo({ rotulo, multilinha, ...props }: TextInputProps & { rotulo: string; multilinha?: boolean }) {
@@ -173,5 +167,32 @@ export function Aviso({ children, tipo = 'erro' }: { children: ReactNode; tipo?:
     <View className={`mb-4 rounded-2xl border px-4 py-3 ${tipo === 'erro' ? 'border-perigo bg-cartao' : 'border-nivel-forte bg-nivel-suave'}`}>
       <Text className={`text-base ${tipo === 'erro' ? 'text-perigo' : 'text-texto'}`}>{children}</Text>
     </View>
+  );
+}
+
+/* Aviso de baixo com Desfazer (no lugar de pedir confirmação). Some sozinho em 5 s. */
+export function Desfazer({ texto, onDesfazer, onFim }: { texto: string; onDesfazer: () => void; onFim: () => void }) {
+  useEffect(() => {
+    const t = setTimeout(onFim, 5000);
+    return () => clearTimeout(t);
+  }, [onFim]);
+  return (
+    <View className="absolute bottom-6 left-5 right-5 flex-row items-center justify-between self-center rounded-2xl bg-texto px-5 py-3" style={{ maxWidth: 560 }}>
+      <Text className="flex-1 text-base text-cartao">{texto}</Text>
+      <Pressable onPress={onDesfazer} accessibilityRole="button" className="min-h-toque justify-center pl-4">
+        <Text className="text-base font-semibold text-nivel">Desfazer</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+/* Círculo de marcar feito, com 44 px de toque. */
+export function Marcar({ feito, onPress, rotulo }: { feito: boolean; onPress: () => void; rotulo: string }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="checkbox" accessibilityState={{ checked: feito }} accessibilityLabel={rotulo} className="h-11 w-11 items-center justify-center">
+      <View className={`h-7 w-7 items-center justify-center rounded-full border-2 ${feito ? 'border-nivel-forte bg-nivel' : 'border-apagado'}`}>
+        {feito ? <Check size={16} color={COR.texto} strokeWidth={3} /> : null}
+      </View>
+    </Pressable>
   );
 }

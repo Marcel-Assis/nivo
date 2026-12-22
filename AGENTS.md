@@ -1,11 +1,14 @@
 # AGENTS.md: instruções para qualquer IA no Nivo
 
+- O Nivo é o app pessoal com IA (Marcel, 22/12/2026): a pessoa conta o que quer mudar, a IA monta o **plano** (hábitos, tarefas com data,
+  rotina do dia) e ajusta com ela. Nasceu do Pessoal do Homya, que fica só com a casa. O Nivo de vagas saiu (código e banco limpos).
 - Tudo em pt-BR (código, comentários, textos, commits). Guia e histórico: [LEIA-ME.md](LEIA-ME.md).
 - Stack: Expo + expo-router + NativeWind; web publicada no Cloudflare Workers (`npm run build:web`). Mesmo esquema do Homya.
-- Desktop primeiro (`useLargo()` em `src/components/ui.tsx`), celular continua funcionando. Tema claro.
+- Funciona no celular e no computador (`useLargo()` em `src/components/ui.tsx`: menu lateral no largo, menu de baixo no estreito). Tema claro.
 - Cores só pelos nomes de `src/tema/cores.js` (fundo, cartao, borda, texto, apagado, nivel, nivel-suave, nivel-forte…); o verde-limão `nivel` é só preenchimento, texto verde é `nivel-forte`. Peças em `src/components/ui.tsx` antes de criar outra.
-  Ícones do Lucide. Toque com pelo menos 44 px. Campo com letra de 17 px.
+  Ícones do Lucide. Toque com pelo menos 44 px. Campo com letra de 17 px. Apagar tem Desfazer (`Desfazer`), não pergunta "tem certeza?".
+- Dados: `src/dados/loja.tsx` guarda no aparelho e, com login, sobe para o banco (`planos`, `feitos`). A proposta da IA e a conversa ficam só no aparelho.
+- IA: só pela função `supabase/functions/nivo-ia` (Claude, chave só lá, limite por dia em `usar_ia`). Sem login, `src/dados/exemplo.ts` responde.
 - O repositório é público: nada de segredo nem dado pessoal. Só a chave pública do Supabase, e só no `.env`.
-- Mudança no banco (Supabase `nivo`) ou em produção: só com o ok do Marcel.
-- Princípios do produto: transparência (endereço e salário à vista), sem destaque pago, IA que explica o motivo, resposta para todos,
-  competência portátil (a prova é da competência, não do curso).
+- Mudança no banco (Supabase `nivo`) ou em produção: só com o ok do Marcel. Layout novo: prints antes.
+- Princípios: a IA propõe e a pessoa decide (nada é criado sem "Começar este plano"); plano pequeno que dá para seguir; você contra você mesmo, sem ranking.

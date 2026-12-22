@@ -19,7 +19,7 @@ type Api = {
 };
 
 const Ctx = createContext<Api | null>(null);
-const volta = () => (Platform.OS === 'web' && typeof window !== 'undefined' ? `${window.location.origin}/perfil` : undefined);
+const volta = () => (Platform.OS === 'web' && typeof window !== 'undefined' ? `${window.location.origin}/voce` : undefined);
 
 export function ContaProvider({ children }: { children: ReactNode }) {
   const [sessao, setSessao] = useState<Session | null>(null);
@@ -61,7 +61,7 @@ export function ContaProvider({ children }: { children: ReactNode }) {
         return r.error ? { erro: traduzirErro(r.error.message) } : {};
       },
       sair: async () => {
-        await supabase.auth.signOut();
+        await supabase.auth.signOut({ scope: 'local' }); // sai só deste aparelho
       },
       recuperando,
       novaSenha: async senha => {

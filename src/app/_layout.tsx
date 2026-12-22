@@ -7,8 +7,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { Menu } from '../components/Menu';
 import { useLargo } from '../components/ui';
 import { ContaProvider } from '../dados/conta';
-import { ProgressoProvider } from '../dados/progresso';
-import { VagasDoBancoProvider } from '../dados/vagasDoBanco';
+import { LojaProvider } from '../dados/loja';
 import { COR } from '../tema/cores';
 
 export default function Raiz() {
@@ -16,8 +15,7 @@ export default function Raiz() {
   return (
     <SafeAreaProvider>
       <ContaProvider>
-      <VagasDoBancoProvider>
-      <ProgressoProvider>
+      <LojaProvider>
         <StatusBar style="dark" />
         <View className="flex-1 flex-row bg-fundo">
           {largo ? <Menu /> : null}
@@ -25,8 +23,7 @@ export default function Raiz() {
             <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: COR.fundo } }} />
           </View>
         </View>
-      </ProgressoProvider>
-      </VagasDoBancoProvider>
+      </LojaProvider>
       </ContaProvider>
     </SafeAreaProvider>
   );
