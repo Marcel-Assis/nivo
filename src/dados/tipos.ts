@@ -42,4 +42,4 @@ export type PropostaIA = {
   dicas: string[];
 };
 
-export type Mensagem = { id: string; quem: 'eu' | 'ia'; texto: string; plano?: string }; // plano = id da proposta mostrada no cartão
+export type Mensagem = { id: string; quem: 'eu' | 'ia'; texto: string; plano?: string; area?: string }; // plano = id da proposta mostrada no cartão; area = a conversa daquela área (sem area = a conversa geral)

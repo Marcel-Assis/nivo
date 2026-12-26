@@ -56,7 +56,8 @@ type Api = Dados & {
   definirValor: (chave: string, valor: number, m: Medida) => void;
   mudarHabito: (planoId: string, habitoId: string, patch: Partial<Habito>) => void;
   falar: (m: Mensagem) => void;
-  limparConversa: () => void;
+  /* sem área, limpa todas as conversas; com área, só a daquela área */
+  limparConversa: (area?: string) => void;
   doDia: (dia?: string) => ItemDoDia[];
   /* o que ficou para trás: não entra sozinho no dia seguinte (não amontoa); a pessoa traz para hoje ou pede para reorganizar */
   atrasadas: (dia?: string) => Extract<ItemDoDia, { tipo: 'tarefa' }>[];
@@ -292,8 +293,13 @@ export function LojaProvider({ children }: { children: ReactNode }) {
       },
       definirValor: (chave, v, m) => porValor(chave, v, m),
       mudarHabito: (planoId, habitoId, patch) => mudarPlano(planoId, p => ({ ...p, habitos: p.habitos.map(h => (h.id === habitoId ? { ...h, ...patch } : h)) })),
-      falar: m => setD(a => ({ ...a, conversa: [...a.conversa, m].slice(-200) })),
-      limparConversa: () => setD(a => ({ ...a, conversa: [], planos: a.planos.filter(p => p.status !== 'proposta') })),
+      falar: m => setD(a => ({ ...a, conversa: [...a.conversa, m].slice(-300) })),
+      limparConversa: area =>
+        setD(a => {
+          if (!area) return { ...a, conversa: [], planos: a.planos.filter(p => p.status !== 'proposta') };
+          const saem = new Set(a.conversa.filter(m => m.area === area).map(m => m.plano));
+          return { ...a, conversa: a.conversa.filter(m => m.area !== area), planos: a.planos.filter(p => p.status !== 'proposta' || !saem.has(p.id)) };
+        }),
       doDia: (dia = hoje()) => {
         const sem = diaDaSemana(dia);
         const itens: ItemDoDia[] = [];

@@ -6,7 +6,9 @@ import type { Area, Mensagem, Plano, PropostaIA } from './tipos';
 
 /* a área que o Ivo sugere para o plano: uma que existe (id) ou uma nova (nova = true, só o nome) */
 export type AreaSugerida = { id: string | null; nome: string; nova: boolean };
-export type Resposta = { texto: string; plano: PropostaIA | null; area?: AreaSugerida | null; erro?: string };
+/* o que o Ivo guardou em "O que o Ivo sabe de você" nesta resposta (a conversa mostra "Guardei: …" com Desfazer) */
+export type Lembrou = { id: string; texto: string; trocou: string | null };
+export type Resposta = { texto: string; plano: PropostaIA | null; area?: AreaSugerida | null; lembrou?: Lembrou[]; erro?: string };
 
 /* o plano proposto vai junto do texto da IA no histórico, para ela saber o que mudar quando a pessoa pedir */
 const comPlano = (m: Mensagem, planos: Plano[]) => {
@@ -34,5 +36,6 @@ export async function perguntar(historico: Mensagem[], logado: boolean, planos: 
   }
   const sug = data?.area as AreaSugerida | null | undefined;
   const valida = sug && typeof sug.nome === 'string' && (sug.nova || areas.some(a => a.id === sug.id)) ? sug : null;
-  return { texto: String(data?.texto ?? ''), plano: (data?.plano as PropostaIA) ?? null, area: valida };
+  const lembrou = Array.isArray(data?.lembrou) ? (data.lembrou as Lembrou[]).filter(l => typeof l?.id === 'string' && typeof l?.texto === 'string') : [];
+  return { texto: String(data?.texto ?? ''), plano: (data?.plano as PropostaIA) ?? null, area: valida, lembrou };
 }
