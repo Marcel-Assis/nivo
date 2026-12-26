@@ -6,13 +6,23 @@ import { diasPorExtenso } from '../dados/datas';
 import { useLoja } from '../dados/loja';
 import { medidaDe, valor } from '../dados/medidas';
 import type { Plano } from '../dados/tipos';
-import { EscolherArea } from './EscolherArea';
+import { CORES_AREA } from '../tema/useCores';
+import { EscolherArea, NOVA } from './EscolherArea';
 import { Acao, Botao, LinhaBloco } from './ui';
 
 export function CartaoPlano({ plano, area, onAceitar, onMudar }: { plano: Plano; area?: string; onAceitar?: (area: string) => void; onMudar?: () => void }) {
-  const { areas } = useLoja();
+  const { areas, criarArea } = useLoja();
   const proposta = plano.status === 'proposta';
-  const [escolhida, setEscolhida] = useState<string | undefined>(plano.area ?? area ?? (areas.length === 1 ? areas[0].id : undefined));
+  /* a área nova que o Ivo sugeriu entra marcada; só vira área de verdade no "Começar este plano" */
+  const sugerida = plano.areaSugerida && !areas.some(a => a.nome.toLowerCase() === plano.areaSugerida!.toLowerCase()) ? plano.areaSugerida : undefined;
+  const [escolhida, setEscolhida] = useState<string | undefined>(
+    plano.area ?? area ?? (sugerida ? NOVA : areas.find(a => a.nome.toLowerCase() === plano.areaSugerida?.toLowerCase())?.id ?? (areas.length === 1 ? areas[0].id : undefined)),
+  );
+  const comecar = () => {
+    if (!escolhida || !onAceitar) return;
+    if (escolhida === NOVA && sugerida) return onAceitar(criarArea(sugerida, CORES_AREA[areas.length % 4].k).id);
+    onAceitar(escolhida);
+  };
   const dias = [...new Set(plano.habitos.flatMap(h => h.dias))];
   return (
     <View>
@@ -31,9 +41,9 @@ export function CartaoPlano({ plano, area, onAceitar, onMudar }: { plano: Plano;
       </View>
       {proposta && onAceitar ? (
         <>
-          <EscolherArea valor={escolhida} onEscolher={setEscolhida} />
+          <EscolherArea valor={escolhida} onEscolher={setEscolhida} sugerida={sugerida} />
           <View className="mt-5 gap-1">
-            <Botao desligado={!escolhida} onPress={() => escolhida && onAceitar(escolhida)}>
+            <Botao desligado={!escolhida} onPress={comecar}>
               Começar este plano
             </Botao>
             {onMudar ? (

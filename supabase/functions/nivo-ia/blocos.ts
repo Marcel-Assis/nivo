@@ -1,0 +1,186 @@
+// Os blocos do Ivo: cada coisa que ele vê, cria ou muda no Nivo é um bloco registrado aqui (como a Mya faz no Homya).
+// Um bloco = nome, frase simples do que faz, esquema dos campos, as tabelas que toca e o que fazer quando é chamado.
+// As instruções do Ivo e o "o que você sabe fazer?" saem desta lista (instrucoes.ts): bloco novo entra sozinho.
+// Frente nova com tabela nova acrescenta o bloco dela aqui, ou um motivo em SEM_BLOCO (o teste de cobertura confere).
+// Os blocos gravam com o cliente da pessoa (o RLS do banco vale), nunca por fora.
+import type Anthropic from 'npm:@anthropic-ai/sdk';
+import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
+
+export type Assunto = 'rotina' | 'preferencia' | 'nao_funcionou' | 'cuidado' | 'outro';
+export const ASSUNTOS: Assunto[] = ['rotina', 'preferencia', 'nao_funcionou', 'cuidado', 'outro'];
+
+/* um item de "O que o Ivo sabe de você"; ref é o apelido curto (m1, m2…) que o Ivo usa, para não gastar com o id inteiro */
+export type ItemMemoria = { id: string; ref: string; texto: string; assunto: Assunto };
+
+/* o que a resposta leva para o app além do texto: o app mostra "Guardei: …" com Desfazer */
+export type Saida = {
+  lembrou: { id: string; texto: string; assunto: Assunto; trocou: string | null }[];
+  esqueceu: { id: string; texto: string; assunto: Assunto }[];
+  pedidoPlano: string | null;
+};
+
+export type Contexto = { db: SupabaseClient; memoria: ItemMemoria[]; saida: Saida; ativos: Bloco[] };
+
+export type Bloco = {
+  nome: string;
+  /* frase simples, em "eu", para a lista do que o Ivo alcança */
+  resumo: string;
+  descricao: string;
+  esquema: Anthropic.Tool['input_schema'];
+  /* ver = só lê; gravar = cria, muda ou apaga; passar = entrega a vez para o modelo que monta planos */
+  tipo: 'ver' | 'gravar' | 'passar';
+  tabelas: string[];
+  /* só aparece quando a tabela já existe no banco (a migração pode ainda não ter sido colada) */
+  precisaMemoria?: boolean;
+  /* quantas coisas o pedido apaga ou muda: 3 ou mais pedem confirmação antes (a regra é de todos os blocos) */
+  alcance?: (e: Record<string, unknown>) => number;
+  executar: (e: Record<string, unknown>, ctx: Contexto) => Promise<string>;
+};
+
+export const MUITAS = 3;
+export const MEMORIA_MAX = 80; // itens por pessoa (o banco também barra)
+
+const texto = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().replace(/\s+/g, ' ').slice(0, max) : '');
+const assunto = (v: unknown): Assunto => (ASSUNTOS.includes(v as Assunto) ? (v as Assunto) : 'outro');
+const porRef = (ctx: Contexto, ref: unknown) => ctx.memoria.find(m => m.ref === ref);
+
+const lembrar: Bloco = {
+  nome: 'lembrar',
+  resumo: 'guardo o que você me conta de você (rotina, horário em que rende, gostos, o que já não funcionou) para usar nos planos',
+  descricao:
+    'Guarda em "O que o Ivo sabe de você" um fato que a pessoa disse sobre ela mesma e que vale por mais tempo (rotina, escala, tempo livre, horário em que rende, gostos, o que já não funcionou, um limite de saúde). Use só com o que ela disse, nunca com um palpite seu. Para atualizar algo que já está guardado, passe o apelido dele em troca. Depois, diga numa frase curta o que guardou.',
+  tipo: 'gravar',
+  tabelas: ['memoria'],
+  precisaMemoria: true,
+  esquema: {
+    type: 'object',
+    additionalProperties: false,
+    required: ['texto', 'assunto', 'troca'],
+    properties: {
+      texto: { type: 'string', description: 'Em terceira pessoa e curto, até 160 caracteres. Ex.: "Rende mais de manhã, antes das 9h"' },
+      assunto: { type: 'string', enum: ASSUNTOS, description: 'rotina, preferencia, nao_funcionou, cuidado (saúde e limites) ou outro' },
+      troca: { type: ['string', 'null'], description: 'Apelido (m1, m2…) do item que este substitui, ou null' },
+    },
+  },
+  async executar(e, ctx) {
+    const t = texto(e.texto, 160);
+    if (!t) return 'Nada guardado: o texto veio vazio.';
+    const a = assunto(e.assunto);
+    const velho = e.troca ? porRef(ctx, e.troca) : undefined;
+    if (velho) {
+      const { error } = await ctx.db.from('memoria').update({ texto: t, assunto: a, atualizado_em: new Date().toISOString() }).eq('id', velho.id);
+      if (error) return 'Não consegui guardar agora.';
+      ctx.saida.lembrou.push({ id: velho.id, texto: t, assunto: a, trocou: velho.texto });
+      Object.assign(velho, { texto: t, assunto: a });
+      return `Trocado ${velho.ref}: ${t}`;
+    }
+    if (ctx.memoria.length >= MEMORIA_MAX) return `Não guardei: já há ${MEMORIA_MAX} coisas guardadas. Sugira à pessoa apagar o que não vale mais.`;
+    const { data, error } = await ctx.db.from('memoria').insert({ texto: t, assunto: a, origem: 'ivo' }).select('id').single();
+    if (error || !data) return 'Não consegui guardar agora.';
+    const ref = `m${ctx.memoria.length + 1}`;
+    ctx.memoria.push({ id: data.id, ref, texto: t, assunto: a });
+    ctx.saida.lembrou.push({ id: data.id, texto: t, assunto: a, trocou: null });
+    return `Guardado como ${ref}: ${t}`;
+  },
+};
+
+const esquecer: Bloco = {
+  nome: 'esquecer',
+  resumo: 'apago o que você pedir de "O que o Ivo sabe de você"',
+  descricao:
+    'Apaga itens de "O que o Ivo sabe de você" quando a pessoa pede, ou quando ela diz que algo guardado não vale mais. Com 3 ou mais itens, pergunte antes e só chame com confirmado true depois do sim dela.',
+  tipo: 'gravar',
+  tabelas: ['memoria'],
+  precisaMemoria: true,
+  alcance: e => (Array.isArray(e.itens) ? e.itens.length : 0),
+  esquema: {
+    type: 'object',
+    additionalProperties: false,
+    required: ['itens', 'confirmado'],
+    properties: {
+      itens: { type: 'array', items: { type: 'string' }, description: 'Apelidos (m1, m2…) dos itens' },
+      confirmado: { type: 'boolean', description: 'true só se a pessoa já disse sim para apagar tudo isso' },
+    },
+  },
+  async executar(e, ctx) {
+    const alvo = (Array.isArray(e.itens) ? e.itens : []).map(r => porRef(ctx, r)).filter((m): m is ItemMemoria => !!m);
+    if (!alvo.length) return 'Nada apagado: não achei esses itens.';
+    const { error } = await ctx.db.from('memoria').delete().in('id', alvo.map(m => m.id));
+    if (error) return 'Não consegui apagar agora.';
+    for (const m of alvo) ctx.saida.esqueceu.push({ id: m.id, texto: m.texto, assunto: m.assunto });
+    ctx.memoria = ctx.memoria.filter(m => !alvo.includes(m));
+    return `Apagado: ${alvo.map(m => m.ref).join(', ')}`;
+  },
+};
+
+const montarPlano: Bloco = {
+  nome: 'montar_plano',
+  resumo: 'monto um plano para qualquer objetivo (estudo, saúde, carreira, dinheiro, uma competência, mudar de vida) e refaço quando a vida aperta; você vê a prévia e só começa se quiser',
+  descricao:
+    'Passa para a montagem do plano. Use quando já souber o objetivo e o bastante para começar (ponto de partida, prazo ou tempo livre), ou quando a pessoa pedir para mudar ou refazer um plano. Não escreva o plano você mesmo.',
+  tipo: 'passar',
+  tabelas: ['planos'],
+  esquema: {
+    type: 'object',
+    additionalProperties: false,
+    required: ['pedido'],
+    properties: { pedido: { type: 'string', description: 'O que montar ou mudar, numa frase, com o que já se sabe (prazo, tempo livre, nível)' } },
+  },
+  async executar(e, ctx) {
+    ctx.saida.pedidoPlano = texto(e.pedido, 600) || 'Montar o plano da conversa';
+    return 'Ok, montando.';
+  },
+};
+
+const verCapacidades: Bloco = {
+  nome: 'ver_capacidades',
+  resumo: 'conto o que eu sei fazer no Nivo',
+  descricao: 'Lista o que você alcança no Nivo e o que ainda não faz. Use quando a pessoa perguntar o que você sabe fazer, ou antes de dizer que não dá.',
+  tipo: 'ver',
+  tabelas: [],
+  esquema: { type: 'object', additionalProperties: false, required: [], properties: {} },
+  async executar(_e, ctx) {
+    return capacidades(ctx.ativos.filter(b => b.nome !== 'ver_capacidades'));
+  },
+};
+
+export const BLOCOS: Bloco[] = [verCapacidades, montarPlano, lembrar, esquecer];
+
+/* o que o Ivo ainda não faz: ele diz que ainda não faz, sem inventar (cada frente tira daqui o que passa a ter bloco) */
+export const AINDA_NAO = [
+  'criar ou marcar por frase um hábito, uma tarefa, um gasto ou uma anotação (por enquanto, pelo + do app)',
+  'ver o que você já marcou hoje',
+  'pôr lembretes no celular',
+];
+
+/* fora do Nivo: o que é da casa fica no Homya */
+export const DA_CASA = 'compras da casa, contas da casa, tarefas de quem mora junto, ranking e liga da casa';
+
+/* tabelas do Nivo que nenhum bloco toca, com o motivo (o teste de cobertura exige bloco ou motivo para cada tabela) */
+export const SEM_BLOCO: Record<string, string> = {
+  areas: 'as áreas vão no contexto de cada conversa; a área de um plano novo o Ivo propõe na prévia (area), e o app cria quando a pessoa começa o plano',
+  feitos: 'marcar feito é à mão, no app; o bloco de marcar por frase vem com as frentes 02 e 03',
+  registros: 'somar no hábito que se mede é à mão, no app; o bloco vem com a frente 02',
+};
+
+export const capacidades = (bs: Bloco[]) =>
+  `O que eu faço no Nivo:\n${bs.map(b => `- ${b.resumo}`).join('\n')}\nAinda não faço:\n${AINDA_NAO.map(a => `- ${a}`).join('\n')}\nIsso fica no Homya: ${DA_CASA}.`;
+
+/* os blocos que valem nesta conversa, em ordem fixa (a ordem fixa deixa o cache do começo da conversa valer) */
+export const blocosAtivos = (memoriaOk: boolean) => BLOCOS.filter(b => !b.precisaMemoria || memoriaOk);
+
+export const ferramentas = (bs: Bloco[]): Anthropic.Tool[] =>
+  bs.map(b => ({ name: b.nome, description: b.descricao, strict: true, input_schema: b.esquema }));
+
+/* roda um bloco pedido pelo modelo; mudança grande sem confirmação volta como pergunta */
+export async function rodar(bs: Bloco[], nome: string, e: Record<string, unknown>, ctx: Contexto): Promise<{ texto: string; erro: boolean }> {
+  const b = bs.find(x => x.nome === nome);
+  if (!b) return { texto: `Não existe o bloco ${nome}.`, erro: true };
+  if (b.alcance && b.alcance(e) >= MUITAS && e.confirmado !== true)
+    return { texto: `Isso mexe em ${b.alcance(e)} coisas. Mostre à pessoa o que muda e pergunte antes; chame de novo com confirmado true depois do sim.`, erro: false };
+  try {
+    return { texto: await b.executar(e, ctx), erro: false };
+  } catch {
+    return { texto: 'Deu erro ao fazer isso agora.', erro: true };
+  }
+}
