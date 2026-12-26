@@ -14,7 +14,7 @@ Divisão aprovada pelo Gus em 26/12/2026 21:22Z. Situação: `livre` · `fazendo
 | 03 Tarefas, compromissos, projetos, remédios, anotações, listas | conta N | na main | `claude/project-thread-3vy510` | #10, #16, #18 | Tabela `itens`. Falta: lembretes no celular. |
 | 04 Dinheiro pessoal | conta H | livre | | | Telas depois da 01. |
 | 05 O Ivo e a memória | conta N | na main | `claude/project-thread-xc3k3i` | #9, #17, #21 | Memória, conversa por área, área sugerida, 3 caminhos para voltar, trava do Plus ligada. |
-| 06 Temas (Seda, Aparência, contraste) | conta H | PR aberto | `claude/project-thread-q072jk` | (este) | Seda claro/escuro nas 4 cores, fundo Vidro, Hanken, peças com variante de vidro (`Cartao`, linha com faixa e check à direita, menu de vidro), Você › Aparência, teste de contraste. |
+| 06 Temas (Seda, Aparência, contraste) | conta H | PR aberto | `claude/project-thread-q072jk` | #31 | Seda claro/escuro nas 4 cores, fundo Vidro, Hanken, peças com variante de vidro (`Cartao`, linha com faixa e check à direita, menu de vidro), Você › Aparência, teste de contraste. |
 | 07 Trazer do Homya, Abrir o Homya, Hoje junto | conta H | livre | | | Funções `homya-levar` e `homya-hoje` podem começar antes da 01 (sem telas). |
 | 08 Plus, limites, compras, painel | conta H | livre | | | Contadores no servidor podem começar antes da 01. |
 | 09 Conta, privacidade, builds e lojas | conta H | fazendo | `claude/project-thread-rjjy0v` | #27 | Lote 1: login sempre ligado (sem esperar domínio) e volta do e-mail no app (`nivo://voce`). Depois: Google e Apple, Excluir conta, Baixar o que é meu, aceite de saúde, links em Você › Conta, Sentry, workflow das lojas. Build de teste das lojas por último. |
