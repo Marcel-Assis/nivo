@@ -54,7 +54,7 @@ o app mostra o cartão. Escolha do Marcel (22/12/2026), pelo custo: cerca de R$ 
 O banco do Nivo de vagas foi limpo em 22/12/2026 (com o ok do Marcel). O esquema novo está em `supabase/migrations/20261222010000_nivo_pessoal.sql`:
 `planos` (o documento do plano aceito; chave `owner_id` + `id`), `feitos` (hábito por dia ou tarefa) e `privado.uso_ia` (mensagens por dia), tudo com RLS por `owner_id`.
 `20261222100000_nivo_registros.sql`: `registros` (o valor do dia de um hábito que se mede, pela chave do feito). Sem ela no banco, os registros ficam só no aparelho.
-`20261226220000_f01_areas.sql` (frente 01): `areas` (nome e cor; a área de cada plano fica no documento dele). Sem ela, as áreas ficam só no aparelho.
+`20261226215107_f01_areas.sql` (frente 01): `areas` (nome e cor; a área de cada plano fica no documento dele). Sem ela, as áreas ficam só no aparelho.
 Quem já tinha planos antes das áreas ganha uma área "Meus planos" com eles, para nada sumir.
 
 ## Rodar
