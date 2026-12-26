@@ -1,5 +1,5 @@
 /* O plano da pessoa (frente 08): grátis ou Plus, os limites e o quanto já usou no mês. Quem decide é o servidor (meu_plano(),
-   migração 20261226233000_f08_plus.sql); o app só mostra as travas antes, para a pessoa saber o que perde sem levar um erro.
+   migração 20261226235128_f08_plus.sql); o app só mostra as travas antes, para a pessoa saber o que perde sem levar um erro.
    Sem login vale o grátis. A última resposta fica no aparelho, para a trava aparecer também sem internet. */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useCallback, useEffect, useSyncExternalStore } from 'react';

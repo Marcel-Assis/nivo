@@ -36,7 +36,7 @@ Divisão aprovada pelo Gus em 26/12/2026 21:22Z. Situação: `livre` · `fazendo
 | `20261226224738_f01_funil.sql` | 01 | conta N | sim |
 | `20261226224938_f03_itens.sql` | 03 | conta N | sim |
 | `20261226225311_f05_ivo_plus.sql` | 05 | conta N | sim |
-| `20261226233000_f08_plus.sql` | 08 | conta H | aplicando |
+| `20261226235128_f08_plus.sql` | 08 | conta H | sim |
 
 ## Recados
 - 26/12/2026 21:40 · conta H: escrevi o guia `docs/dois-claudes.md`, este quadro, as referências de desenho em `docs/referencias/` e troquei o combinado pela v9. A divisão de frentes é proposta até o Gus dar o ok.
