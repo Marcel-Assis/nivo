@@ -92,7 +92,7 @@ function EntradaTela({ id }: { id: string }) {
           </View>
         ) : null}
         {!e.fonte ? <Campo rotulo="O que foi" value={e.nome} onChangeText={t => mudar({ ...e, nome: t })} placeholder="Venda do sofá" maxLength={60} /> : null}
-        <CampoValor rotulo="Quanto" valor={salva ? e.valor : null} onValor={v => (mudar({ ...e, valor: v ?? 0 }), setErro(''))} erro={erro} autoFocus={!salva} />
+        <CampoValor rotulo="Quanto" valor={salva ? e.valor : null} onValor={v => (v == null && salva ? undefined : mudar({ ...e, valor: v ?? 0 }), setErro(''))} erro={erro} autoFocus={!salva} />
         <Secao>Quando</Secao>
         <View className="flex-row gap-x-4">
           <Ficha ativa={e.dia === dia} onPress={() => mudar({ ...e, dia })}>Hoje</Ficha>

@@ -95,7 +95,7 @@ function ObjetivoTela({ id }: { id: string }) {
         ) : null}
 
         <Campo rotulo="Para quê" value={o.nome} onChangeText={t => (mudar({ ...o, nome: t }), setErro(''))} placeholder="Viagem de julho" maxLength={60} autoFocus={!salvo && !ehReserva} erro={!salvo ? erro : undefined} />
-        <CampoValor rotulo="Quanto quer juntar" valor={o.alvo || null} onValor={v => mudar({ ...o, alvo: v ?? 0 })} />
+        <CampoValor rotulo="Quanto quer juntar" valor={o.alvo || null} onValor={v => (v == null && salvo ? undefined : mudar({ ...o, alvo: v ?? 0 }))} />
         <Campo rotulo="Até quando (mês/ano, se tiver prazo)" value={prazoTexto} keyboardType="numbers-and-punctuation" placeholder="07/2027" onChangeText={t => {
           setPrazoTexto(t);
           mudar({ ...o, prazo: lerMes(t) });

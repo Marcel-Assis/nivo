@@ -29,7 +29,8 @@ export function CampoValor({
       onChangeText={x => {
         setT(x);
         const v = lerValor(x);
-        if (v != null || (vazioPode && !x.trim())) onValor(v);
+        /* vazio limpa o valor (o formulário barra o campo obrigatório); texto inválido não muda nada */
+        if (v != null || !x.trim()) onValor(v);
       }}
       placeholder={placeholder}
       keyboardType="decimal-pad"

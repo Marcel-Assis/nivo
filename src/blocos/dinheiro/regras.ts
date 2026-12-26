@@ -373,7 +373,9 @@ export function resumoDoMes(d: Dados04, mes: string, hoje: string) {
   const falta = faltaPagar(d, mes, hoje);
   const guardado = guardadoNoMes(d, mes);
   const previsto = soma(previstoPorTipo(d, mes));
-  return { renda, saiu, falta, guardado, previsto, sobra: renda - previsto - guardado };
+  /* o que foi pago de dívida também sai da sobra (no plano, conta no grupo Guardar) */
+  const dividas = pagoEmDividas(d, mes);
+  return { renda, saiu, falta, guardado, dividas, previsto, sobra: renda - previsto - guardado - dividas };
 }
 export const guardadoNoMes = (d: Pick<Dados04, 'objetivos' | 'dividas'>, mes: string) =>
   d.objetivos.reduce((s, o) => s + o.lancamentos.filter(l => mesDe(l.dia) === mes).reduce((x, l) => x + l.valor, 0), 0);
@@ -545,7 +547,7 @@ export function virada(d: Dados04, mesQueFechou: string): Partial<Record<TipoGas
   const saiu = saiuPorTipo(d, mesQueFechou);
   const lim = { ...d.plano.limites } as Record<TipoGasto, number>;
   const passaram = (Object.keys(lim) as TipoGasto[]).filter(k => (saiu[k] ?? 0) > lim[k]);
-  const sobraram = (Object.keys(lim) as TipoGasto[]).filter(k => (saiu[k] ?? 0) < lim[k]).map(k => ({ k, folga: arredondar(lim[k] - (saiu[k] ?? 0), 5000) })).filter(x => x.folga > 0);
+  const sobraram = (Object.keys(lim) as TipoGasto[]).filter(k => (saiu[k] ?? 0) < lim[k]).map(k => ({ k, folga: Math.floor((lim[k] - (saiu[k] ?? 0)) / 5000) * 5000 })).filter(x => x.folga > 0);
   let caixa = sobraram.reduce((s, x) => s + x.folga, 0);
   const novo: Partial<Record<TipoGasto, number>> = { ...lim };
   let usado = 0;

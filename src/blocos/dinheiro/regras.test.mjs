@@ -141,3 +141,13 @@ test('tipo pelo nome', () => {
   assert.equal(D.tipoPeloNome('Netflix'), 'assinaturas');
   assert.equal(D.tipoPeloNome('Presente da Ana'), 'compras');
 });
+
+test('virada não tira mais do que a folga real; a sobra desconta o pago de dívida', () => {
+  const plano = { ...D.planoVazio(), limites: { lazer: 10000, restaurante: 3000 } };
+  const n = D.virada(dados({ plano, gastos: [gasto({ tipo: 'lazer', valor: 15000, dia: '2026-11-03' })] }), '2026-11');
+  assert.ok(n.restaurante >= 0);
+  assert.equal(n.lazer + n.restaurante, 13000);
+  const sal = { id: 's', nome: 'Salário', valor: 500000, dia: 5, inicio: '2026-01', fim: null, atualizado: 0 };
+  const x = { id: 'a', nome: 'Cartão', saldo: 100000, desde: '2026-12-01', juros: null, minima: null, dia: null, pagamentos: [{ dia: '2026-12-02', valor: 50000 }], atualizado: 0 };
+  assert.equal(D.resumoDoMes(dados({ fontes: [sal], dividas: [x] }), '2026-12', '2026-12-10').sobra, 450000);
+});

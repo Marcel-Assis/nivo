@@ -82,7 +82,7 @@ function GastoTela() {
         {g.parcela ? <Nota>{`Parcela ${g.parcela.i} de ${g.parcela.n} de ${D.nomeSemParcela(g.nome)}.`}</Nota> : null}
 
         <Campo rotulo="O quê" value={g.nome} onChangeText={t => (mudar({ ...g, nome: t, tipo: tipoEscolhido ? g.tipo : D.tipoPeloNome(t) }), setErro(''))} placeholder="Almoço" maxLength={80} autoFocus={!salvo} erro={erro} />
-        <CampoValor rotulo={vezes > 1 ? 'Quanto foi (o total à vista)' : 'Quanto foi'} valor={salvo ? g.valor : null} onValor={v => (mudar({ ...g, valor: v ?? 0 }), setErroValor(''))} erro={erroValor} />
+        <CampoValor rotulo={vezes > 1 ? 'Quanto foi (o total à vista)' : 'Quanto foi'} valor={salvo ? g.valor : null} onValor={v => (v == null && salvo ? undefined : mudar({ ...g, valor: v ?? 0 }), setErroValor(''))} erro={erroValor} />
 
         <Secao>Quando</Secao>
         <View className="flex-row flex-wrap gap-x-4" accessibilityRole="radiogroup">

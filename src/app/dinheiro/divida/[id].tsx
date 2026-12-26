@@ -87,7 +87,7 @@ function DividaTela({ id }: { id: string }) {
         ) : null}
 
         <Campo rotulo="O que é" value={x.nome} onChangeText={t => (mudar({ ...x, nome: t }), setErro(''))} placeholder="Cartão do banco" maxLength={60} autoFocus={!salva} erro={!salva ? erro : undefined} />
-        <CampoValor rotulo={salva ? 'Quanto falta hoje' : 'Quanto falta pagar'} valor={salva ? saldo : null} onValor={v => mudar({ ...x, saldo: (v ?? 0) + jaPago })} />
+        <CampoValor rotulo={salva ? 'Quanto falta hoje' : 'Quanto falta pagar'} valor={salva ? saldo : null} onValor={v => (v == null && salva ? undefined : mudar({ ...x, saldo: (v ?? 0) + jaPago }))} />
         <Campo rotulo="Juros ao mês, em % (se souber)" value={jurosTexto} keyboardType="decimal-pad" placeholder="Ex.: 12" onChangeText={t => {
           setJurosTexto(t);
           mudar({ ...x, juros: lerJuros(t) });
