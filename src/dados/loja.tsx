@@ -72,6 +72,9 @@ type Api = Dados & {
   avulsa: (nome: string) => void;
   /* frente 05, "Você ficou N dias fora": empurra o começo (as tarefas e a chegada andam junto) e marca o dia em que a pessoa escolheu */
   refazer: (id: string, empurrar: number) => void;
+  /* frente 07, "Trazer do Homya": junta áreas, planos, feitos e registros que vieram do Homya (src/importar/mapear.ts). O id é o do
+     Homya: trazer de novo não duplica. O que a pessoa já tem ganha (hábito mexido aqui, feito e registro já anotados). */
+  trazer: (t: { areas: Area[]; planos: Plano[]; feitos: Record<string, number>; registros: Record<string, number> }) => void;
 };
 
 /* o que a pessoa preenche ao montar ou editar um plano à mão */
@@ -445,6 +448,28 @@ export function LojaProvider({ children }: { children: ReactNode }) {
           }
         }
         return lista.sort((a, b) => a.data.localeCompare(b.data));
+      },
+      trazer: t => {
+        t.areas.forEach(x => subir.current.areas.add(x.id));
+        t.planos.forEach(x => subir.current.planos.add(x.id));
+        setD(a => {
+          const areas = [...a.areas, ...t.areas.filter(x => !a.areas.some(y => y.id === x.id))];
+          const planos = [...a.planos];
+          for (const p of t.planos) {
+            const i = planos.findIndex(x => x.id === p.id);
+            if (i < 0) planos.push(p);
+            else {
+              const antes = planos[i];
+              const novos = p.habitos.filter(h => !antes.habitos.some(x => x.id === h.id));
+              planos[i] = { ...antes, habitos: [...antes.habitos, ...novos], atualizado: Date.now() };
+            }
+          }
+          const feitos = { ...a.feitos };
+          for (const [k, v] of Object.entries(t.feitos)) if (!(k in feitos)) (feitos[k] = v), subir.current.feitos.add(k);
+          const registros = { ...a.registros };
+          for (const [k, v] of Object.entries(t.registros)) if (!(k in registros)) (registros[k] = v), subir.current.registros.add(k);
+          return { ...a, areas, planos, feitos, registros };
+        });
       },
       paraODia: (planoId, tarefaId, dia) =>
         mudarPlano(planoId, p => ({ ...p, tarefas: p.tarefas.map(t => (t.id === tarefaId ? { ...t, dia: entre(p.inicio, dia) } : t)) })),

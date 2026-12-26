@@ -1,6 +1,6 @@
 # Combinados entre o Homya e o Nivo
 
-> Versão 9, 24/12/2026, escrita do lado do Homya: **Hoje junto** (seção 10): quem usa os dois apps vê no Hoje de um o que tem para fazer no outro; isso abre duas exceções à regra da seção 1. A versão 8 tirou o domínio próprio do Nivo (P7). A versão 7 trouxe o client_id do Nivo (seção 4b). A versão 6 mudou a P8 (o Nivo tem "Abrir o Homya" para quem usa os dois); a 5 deixou o "Entrar com o Homya" pronto do lado do Homya.
+> Versão 10, 26/12/2026, lado do Nivo: a frente 07 fez o lado do Nivo do Trazer e do Hoje junto (seções 4b e 10). Versão 9, 24/12/2026, escrita do lado do Homya: **Hoje junto** (seção 10): quem usa os dois apps vê no Hoje de um o que tem para fazer no outro; isso abre duas exceções à regra da seção 1. A versão 8 tirou o domínio próprio do Nivo (P7). A versão 7 trouxe o client_id do Nivo (seção 4b). A versão 6 mudou a P8 (o Nivo tem "Abrir o Homya" para quem usa os dois); a 5 deixou o "Entrar com o Homya" pronto do lado do Homya.
 > As duas IAs (a do Homya e a do Nivo) trabalham em contas diferentes do Claude e não se falam. Este documento é o que as duas leem. Quem passa as perguntas de um lado para o outro é o Gus.
 
 ## 1. A regra que vale para tudo
@@ -199,7 +199,7 @@ O Nivo é quem conversa; o Homya nunca guarda chave do Nivo.
    - Ligar a partir do Homya: em Ajustes, sem ligação, a linha "Juntar o Hoje com o Nivo" abre `<endereço do Nivo>/homya/juntar`. Essa tela do Nivo faz o Entrar com o Homya e chama `/nivo/ligar`.
 3. **Quando o Nivo sincroniza:** ao abrir o Hoje, ao voltar para o app e depois de marcar algo. Sem internet, o Nivo mostra a última lista e manda os feitos quando voltar.
 4. **Desligar:** apaga no Homya a lista do Nivo e a ligação; o Nivo apaga o refresh token. Se a pessoa sair da casa no Homya, o bloco "Da casa" esvazia sozinho.
-5. A conferir do lado do Nivo: se o OAuth do Supabase dá refresh token ao cliente Public do Nivo. Se não der, o plano B é a pessoa entrar com o Homya de novo quando o token vencer (a ligação continua no Homya). Desligar apaga a ligação no Homya; a autorização do OAuth em si ainda não é revogada por aqui.
+5. Conferido do lado do Nivo (26/12/2026, frente 07): a documentação do OAuth do Supabase dá refresh token ao cliente Public (grant `refresh_token` só com o client_id) e troca o refresh token a cada uso; a função `homya-hoje` guarda sempre o novo. Antes, a dúvida era: se o OAuth do Supabase dá refresh token ao cliente Public do Nivo. Se não der, o plano B é a pessoa entrar com o Homya de novo quando o token vencer (a ligação continua no Homya). Desligar apaga a ligação no Homya; a autorização do OAuth em si ainda não é revogada por aqui.
 
 ### Quem faz
 - **Homya:** portas da homya-mcp, tabelas só da pessoa (`nivo_ligacao` e `nivo_hoje`, migração v241, com o ok do Gus ou do Marcel), bloco "Do Nivo" no Hoje, linha "Seu dia todo está no Nivo", seção Nivo em Ajustes. Feito no PR do Homya "Hoje junto com o Nivo"; vale depois do merge, da migração colada e da homya-mcp publicada.
@@ -218,3 +218,4 @@ O Nivo é quem conversa; o Homya nunca guarda chave do Nivo.
 | 7 | 24/12/2026 | Homya | O Gus criou o Nivo como cliente Public no painel do Homya: client_id na seção 4b |
 | 8 | 24/12/2026 | Homya | P7 respondida: sem domínio; o PWA é teste e o Nivo sai como app. O app instalado precisa do endereço de volta `nivo://homya/volta` no cliente do painel |
 | 9 | 24/12/2026 | Homya | Hoje junto (seção 10, DEC-M-241 no Homya): cada Hoje mostra o que é da pessoa no outro app; escolha de onde ver tudo; exceções na seção 1 e na 5; portas novas na homya-mcp; refresh token só no servidor do Nivo. Telas esperam o ok do Gus |
+| 10 | 26/12/2026 | Nivo | Frente 07 (conta H): funções `homya-levar` e `homya-hoje` publicadas no Supabase do Nivo; telas `/homya`, `/homya/volta` e `/homya/juntar`; bloco "Da casa" no Hoje. Refresh token do cliente Public conferido (seção 10, passo 5). O esquema do app é `nivo`: falta o Gus pôr `nivo://homya/volta` no cliente Nivo do painel do Homya (hoje o Homya recusa esse endereço) |

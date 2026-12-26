@@ -1,3 +1,9 @@
 # só o que muda do padrão do Supabase CLI
 [functions.nivo-ia]
 verify_jwt = true
+
+[functions.homya-levar]
+verify_jwt = true
+
+[functions.homya-hoje]
+verify_jwt = true
