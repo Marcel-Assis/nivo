@@ -66,6 +66,8 @@ type Api = Dados & {
   atrasadas: (dia?: string) => Extract<ItemDoDia, { tipo: 'tarefa' }>[];
   paraODia: (planoId: string, tarefaId: string, dia: string) => void;
   avulsa: (nome: string) => void;
+  /* frente 05, "Você ficou N dias fora": empurra o começo (as tarefas e a chegada andam junto) e marca o dia em que a pessoa escolheu */
+  refazer: (id: string, empurrar: number) => void;
 };
 
 const Ctx = createContext<Api | null>(null);
@@ -309,6 +311,7 @@ export function LojaProvider({ children }: { children: ReactNode }) {
         }));
       },
       moverPlano: (id, area) => mudarPlano(id, p => ({ ...p, area })),
+      refazer: (id, empurrar) => mudarPlano(id, p => ({ ...p, inicio: somarDias(p.inicio, Math.max(0, empurrar)), revisto: hoje() })),
       proposta: (ia, area, areaSugerida) => {
         const p: Plano = {
           id: novoId(),

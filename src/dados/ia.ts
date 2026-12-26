@@ -31,6 +31,7 @@ export async function perguntar(historico: Mensagem[], logado: boolean, planos: 
   const { data, error } = await supabase.functions.invoke('nivo-ia', { body: { mensagens, area, areas: areas.map(a => ({ id: a.id, nome: a.nome })) } });
   if (error) {
     const st = (error as { context?: { status?: number } }).context?.status;
+    if (st === 402) return { texto: '', plano: null, erro: 'O Ivo é do Nivo Plus. Você pode montar os seus planos à mão, em Áreas.' };
     if (st === 429) return { texto: '', plano: null, erro: 'Você chegou ao limite de mensagens de hoje. Amanhã libera de novo.' };
     return { texto: '', plano: null, erro: 'Não consegui responder agora. Confira a internet e tente de novo.' };
   }
