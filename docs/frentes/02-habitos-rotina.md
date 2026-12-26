@@ -15,7 +15,8 @@ sem tela, sem banco e sem biblioteca nova. Depois, cada lote liga as regras a um
 | B2 | Base TACO (`src/blocos/habitos/taco.ts`, gerada do JSON do taco-br e conferida por amostra) e a tela da dieta (`/habito/dieta`, em Você › Dieta) | feito |
 | C | Telas: bloco Hábitos e bloco Rotina da área, página de cada tipo, criar hábito fácil com ideias prontas, rotina e escala, mudar um dia, linhas no Hoje | depois da 01, com prints antes |
 | D | Banco: tabela `dados02` (migração `20261226230432_f02_dados.sql`, aplicada), três documentos por pessoa (rotina, habitos, dieta); `src/blocos/habitos/fonte02.ts` e `Sincronizar02.tsx` sobem e descem, o mais novo ganha | feito |
-| E | Lembretes de hábito e widget do Hoje | depois do C; precisa de biblioteca nova (aviso no `status-frentes.md` antes) |
+| E | Serviço de avisos `src/blocos/avisos/` (expo-notifications no celular; no navegador, com o Nivo aberto): `definirAvisos(origem, lista)` troca os avisos de uma frente; limite por dia e silêncio da noite em Você › Avisos. Lembretes dos hábitos com hora já usam | feito |
+| E2 | Widget do Hoje | depois |
 | F | Bloco do Ivo para ver, criar e mudar hábitos e rotina (`supabase/functions/.../blocos/02`) | quando a 05 publicar o registro |
 
 ## Regras que ficam no código, não na IA

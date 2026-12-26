@@ -24,6 +24,7 @@ Divisão aprovada pelo Gus em 26/12/2026 21:22Z. Situação: `livre` · `fazendo
 | Data | Quem | Biblioteca | Frente |
 |---|---|---|---|
 | 26/12/2026 | conta N | `expo-splash-screen` (abertura do app) | 01 |
+| 26/12/2026 | conta N | `expo-notifications` (avisos no horário: hábitos, e o serviço `src/blocos/avisos/` que as outras frentes usam) | 02 |
 
 ## Migrações (nome `AAAAMMDDHHMMSS_fNN_nome.sql`, com a versão que o banco registrou; aplicada direto pelo Claude)
 | Arquivo | Frente | Quem | No banco? |
