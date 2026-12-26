@@ -7,8 +7,8 @@ import { Platform } from 'react-native';
 
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL ?? '';
 const chave = process.env.EXPO_PUBLIC_SUPABASE_KEY ?? '';
-/* Marcel 20/12/2026: o login fica desligado até o Nivo ter domínio próprio. Para religar, EXPO_PUBLIC_LOGIN=sim no .env e
-   nas variáveis de build do Cloudflare. Desligado, nada fala com o Supabase e tudo fica no aparelho. */
+/* O login liga com EXPO_PUBLIC_LOGIN=sim no .env e nas variáveis de build do Cloudflare. Está ligado no endereço de teste desde
+   22/12/2026 (confirmado pelo Marcel em 26/12). Desligado, nada fala com o Supabase e tudo fica no aparelho. */
 export const LOGIN_LIGADO = process.env.EXPO_PUBLIC_LOGIN === 'sim';
 export const configurado = !!url && !!chave && LOGIN_LIGADO;
 

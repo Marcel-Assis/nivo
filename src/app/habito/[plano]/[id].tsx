@@ -1,11 +1,11 @@
-/* A página de um hábito, trazida do Pessoal do Homya (a janela do hábito, Constância e Desempenho), no visual Cromo:
+/* A página de um hábito, trazida do Pessoal do Homya (a janela do hábito, Constância e Desempenho), no tema Caderno:
    o dia de hoje com o "+" e o "−" (hábito que se mede) ou o marcar; as últimas 4 semanas em bolinhas, sem sequência que zera;
    dias no alvo, média e melhor dia; e "Como medir", para trocar a unidade e o alvo. Tudo com o que a pessoa anotou, nada inventado. */
 import { useLocalSearchParams } from 'expo-router';
 import { Minus, Plus } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Botao, Campo, Ficha, Marcar, Secao, Tela } from '../../../components/ui';
+import { Botao, Campo, Ficha, Marcar, Secao, Tela, Titulo } from '../../../components/ui';
 import { curto, diaDaSemana, diasPorExtenso, entre, hoje, SEMANA_CURTA, somarDias } from '../../../dados/datas';
 import { chaveHabito, useLoja } from '../../../dados/loja';
 import { maisPasso, medidaDe, PRONTAS, progresso, valor as fmt } from '../../../dados/medidas';
@@ -15,7 +15,7 @@ const SEMANAS = 4;
 
 export default function PaginaHabito() {
   const { plano: planoId, id } = useLocalSearchParams<{ plano: string; id: string }>();
-  const { planos, feitos, registros, somar, marcar, mudarHabito } = useLoja();
+  const { planos, feitos, registros, areas, somar, marcar, mudarHabito } = useLoja();
   const p = planos.find(x => x.id === planoId);
   const h = p?.habitos.find(x => x.id === id);
   const [alvoTexto, setAlvoTexto] = useState<string | null>(null);
@@ -66,10 +66,11 @@ export default function PaginaHabito() {
   };
 
   return (
-    <Tela voltar="/" estreito>
-      <Text className="text-sm text-apagado">{p.nome}</Text>
-      <Text className="mt-1 text-4xl font-titulo font-bold text-texto">{h.nome}</Text>
-      <Text className="mb-8 mt-1 text-base text-apagado">{[m ? `${fmt(m.alvo, m.unidade)} por dia` : h.alvo, diasPorExtenso(h.dias), h.hora].filter(Boolean).join(' · ')}</Text>
+    <Tela voltar={`/plano/${p.id}`} estreito>
+      <Titulo sobre={p.nome} ponto={areas.find(a => a.id === p.area)?.cor}>
+        {h.nome}
+      </Titulo>
+      <Text className="-mt-1 mb-8 text-[17px] text-apagado">{[m ? `${fmt(m.alvo, m.unidade)} por dia` : h.alvo, diasPorExtenso(h.dias), h.hora].filter(Boolean).join(' · ')}</Text>
 
       <Text className="text-sm font-semibold text-texto">{hojeVale ? 'Hoje' : 'Hoje não está no plano'}</Text>
       {m ? (
@@ -78,8 +79,8 @@ export default function PaginaHabito() {
             {fmt(valor, m.unidade)}
           </Text>
           <Text className="mt-1 text-sm text-apagado">{feitoHoje ? 'Alvo do dia feito' : `Faltam ${fmt(Math.max(0, m.alvo - valor), m.unidade)}`}</Text>
-          <View className="mt-3 h-[3px] bg-borda">
-            <View className="h-[3px] bg-lima" style={{ width: `${Math.min(100, (valor / m.alvo) * 100)}%` }} />
+          <View className="mt-3 h-[3px] bg-fraco">
+            <View className="h-[3px] bg-texto" style={{ width: `${Math.min(100, (valor / m.alvo) * 100)}%` }} />
           </View>
           <View className="mt-5 flex-row items-center gap-3">
             <Pressable
@@ -87,7 +88,7 @@ export default function PaginaHabito() {
               disabled={valor <= 0}
               accessibilityRole="button"
               accessibilityLabel={`Tirar ${fmt(m.passo, m.unidade)}`}
-              className={`h-12 w-12 items-center justify-center rounded-full border border-borda ${valor <= 0 ? 'opacity-40' : 'hover:border-apagado'}`}
+              className={`h-12 w-12 items-center justify-center rounded-full border-[1.5px] border-anel ${valor <= 0 ? 'opacity-40' : 'hover:border-apagado'}`}
             >
               <Minus size={20} color={COR.texto} strokeWidth={1.8} />
             </Pressable>
@@ -125,12 +126,12 @@ export default function PaginaHabito() {
               const k = chaveHabito(d, p.id, h.id);
               const feito = k in feitos;
               const parcial = !feito && (registros[k] ?? 0) > 0;
-              const cls = d > dia ? 'border border-linha' : feito ? 'bg-lima' : parcial ? 'border-2 border-texto' : vale(d) ? 'border border-apagado' : '';
+              const cls = d > dia ? 'border border-linha' : feito ? 'bg-texto' : parcial ? 'border-2 border-texto' : vale(d) ? 'border-[1.5px] border-anel' : '';
               return (
                 <View key={d} className="flex-1 items-center">
                   <View className={`h-7 w-7 items-center justify-center rounded-full ${cls}`}>
-                    {!cls ? <View className="h-1 w-1 rounded-full bg-borda" /> : null}
-                    {d === dia ? <View className={`h-1.5 w-1.5 rounded-full ${feito ? 'bg-sobre-lima' : 'bg-texto'}`} /> : null}
+                    {!cls ? <View className="h-1 w-1 rounded-full bg-fraco" /> : null}
+                    {d === dia ? <View className={`h-1.5 w-1.5 rounded-full ${feito ? 'bg-lima' : 'bg-texto'}`} /> : null}
                   </View>
                 </View>
               );
@@ -138,7 +139,7 @@ export default function PaginaHabito() {
           </View>
         ))}
       </View>
-      <Text className="mt-1 text-sm text-apagado">Cheia: no alvo. Contorno laranja: começou. Contorno cinza: estava no plano.</Text>
+      <Text className="mt-1 text-sm text-apagado">Cheia: no alvo. Contorno escuro: começou. Contorno cinza: estava no plano.</Text>
 
       <View className="mt-6 flex-row">
         <Numero rotulo="Dias no alvo" valor={`${noAlvo} de ${previstos.length}`} />

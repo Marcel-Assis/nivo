@@ -4,12 +4,26 @@
   rotina do dia) e ajusta com ela. Nasceu do Pessoal do Homya, que fica só com a casa. O Nivo de vagas saiu (código e banco limpos).
 - Tudo em pt-BR (código, comentários, textos, commits). Guia e histórico: [LEIA-ME.md](LEIA-ME.md).
 - Stack: Expo + expo-router + NativeWind; web publicada no Cloudflare Workers (`npm run build:web`). Mesmo esquema do Homya.
-- Funciona no celular e no computador (`useLargo()` em `src/components/ui.tsx`: menu lateral no largo, menu de baixo no estreito). Identidade **papel, tinta e um degrau lima** (proposta de visual v1, Marcel, 22/12/2026; substitui o Cromo): claro é o padrão e o escuro (Noite) segue o aparelho; papel `#F4F2EC`, tinta `#15140F`, o lima `#D7FF3C` só no que avança (aba aberta, cartão principal do Hoje, nível atual, símbolo), sempre com tinta por cima; uma cor por plano (lilás, céu, pêssego, menta); títulos em Bricolage Grotesque, texto em Instrument Sans. Símbolo: o N ao contrário liso num quadrado lima (`Simbolo`). 3 abas: Hoje · Planos · Você (a constância mora em Você); o campo do assistente (`CampoIA`) fica no alto de cada aba, com a sugestão da tela; o menu é uma pílula de tinta flutuando. Sem sequência que zera e sem amontoar atrasadas.
-- Cores só pelos nomes de `src/tema/cores.js` (fundo, cartao, sup2, borda, linha, texto, apagado, lima, sobre-lima, acao, sobre-acao, p1–p4, ok, perigo), que viram variáveis CSS (`src/global.css`, claro e escuro); a cor de cada plano vem de `corDoPlano()`. Nunca texto lima sobre fundo claro. Peças em `src/components/ui.tsx` antes de criar outra.
+- Funciona no celular e no computador (`useLargo()` em `src/components/ui.tsx`: menu lateral no largo, menu de baixo no estreito).
+- Visual: tema **Caderno** (padrão oficial, Gus 24/12/2026; referência em `docs/referencias/caderno/`): quase só texto, **sem cartões, contornos nem sombras**;
+  a hierarquia vem do tamanho, do peso e do espaço; o secundário em cinza. O único destaque é o **marca-texto lima** (`Marca`: faixa lima atrás da palavra no claro,
+  a palavra em lima no escuro), só no que avança ou foi escolhido. Claro é o padrão (papel `#F4F2EC`, tinta `#15140F`) e o escuro segue o aparelho.
+  As áreas têm uma de 4 cores (Céu, Pêssego, Menta, Lilás), que aparece só como um ponto de 8 px. Títulos em Bricolage Grotesque, texto em Instrument Sans.
+  O botão cheio (pílula de tinta de 54 px) só no passo final de um fluxo; as outras ações são texto em negrito com seta ou com +.
+- Símbolo: a **escada de 3 degraus com o quadradinho no alto**, em lima sobre tinta; no nome "nivo", o quadradinho lima é o pingo do i (Marcel, 26/12/2026;
+  `Simbolo` e `Logo` em `ui.tsx`, ícones por `python3 tools/icones.py`).
+- Menu: três palavras, **Áreas · Hoje · Você**, com o Hoje no meio e como primeira tela. **As áreas organizam, o Hoje executa** (Gus, 24/12/2026):
+  cada área (Estudo, Saúde…) é um resumo em blocos (Planos, Hábitos…) do registro `src/blocos/registro.ts`; o Hoje junta o que é do dia, agrupado por área.
+  Bloco novo = uma entrada no fim de `BLOCOS` (as frentes só acrescentam). O assistente se chama **Ivo**: a linha "Pergunte ao Ivo" (`CampoIA`) fica no alto de cada tela,
+  com a sugestão dela. Sem sequência que zera e sem amontoar atrasadas.
+- Cores só pelos nomes de `src/tema/cores.js` (fundo, texto, apagado, fraco, anel, linha, lima, sobre-lima, acao, sobre-acao, a1–a4, ok, perigo), que viram
+  variáveis CSS em `src/global.css` (`node tools/cores-css.js` depois de mudar); `TEMAS` já prevê outros temas. A cor da área vem de `corVar()`.
+  Nunca texto lima sobre fundo claro. Peças em `src/components/ui.tsx` antes de criar outra.
   Ícones do Lucide. Toque com pelo menos 44 px. Campo com letra de 17 px. Apagar tem Desfazer (`Desfazer`), não pergunta "tem certeza?".
-- Dados: `src/dados/loja.tsx` guarda no aparelho e, com login, sobe para o banco (`planos`, `feitos`, `registros`). Hábito que se mede: `medida` (`src/dados/medidas.ts`); o que vem do Pessoal do Homya entra por lotes. A proposta da IA e a conversa ficam só no aparelho.
+- Dados: `src/dados/loja.tsx` guarda no aparelho e, com login, sobe para o banco (`areas`, `planos`, `feitos`, `registros`); a área de um plano fica no documento dele (`Plano.area`). Hábito que se mede: `medida` (`src/dados/medidas.ts`); o que vem do Pessoal do Homya entra por lotes. A proposta da IA e a conversa ficam só no aparelho.
 - IA: só pela função `supabase/functions/nivo-ia` (Haiku conversa, Sonnet monta o plano; chave só lá, limite por dia em `usar_ia`). Sem login, `src/dados/exemplo.ts` responde.
 - O repositório é público: nada de segredo nem dado pessoal. Só a chave pública do Supabase, e só no `.env`.
-- Mudança no banco (Supabase `nivo`) ou em produção: só com o ok do Marcel. Layout novo: prints antes.
+- Mudança no banco (Supabase `nivo`) ou em produção: só com o ok do Marcel ou do Gus (o mesmo peso, Marcel 26/12/2026). A migração é um arquivo
+  `supabase/migrations/AAAAMMDDHHMMSS_fNN_nome.sql`, que o Claude aplica direto no banco depois do ok (Marcel, 26/12/2026: sem colar no SQL Editor). Layout novo: prints antes.
 - Princípios: a IA propõe e a pessoa decide (nada é criado sem "Começar este plano"); plano pequeno que dá para seguir; você contra você mesmo, sem ranking.
-- Com o Homya: o combinado está em [docs/integracao-homya.md](docs/integracao-homya.md) (o do Nivo é o principal). No Nivo tudo é individual; nada da casa entra. Mudou algo do combinado: suba a versão e escreva no histórico.
+- Com o Homya: o combinado está em [docs/integracao-homya.md](docs/integracao-homya.md) (o do Nivo é o principal). No Nivo tudo é individual. Mudou algo do combinado: suba a versão e escreva no histórico.
