@@ -23,6 +23,8 @@ function Dinheiro() {
   const [verPagas, setVerPagas] = useState(false);
   const { avisar, aviso } = useDesfazer();
 
+  useEffect(() => f04.reler(), []); // eslint-disable-line react-hooks/exhaustive-deps
+
   /* veio de uma área e o dinheiro ainda não tem área: o bloco Dinheiro passa a aparecer nela */
   useEffect(() => {
     if (area && !f04.plano.area) f04.mudarPlano(p => ({ ...p, area }));

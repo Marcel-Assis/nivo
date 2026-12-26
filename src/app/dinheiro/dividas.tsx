@@ -91,12 +91,12 @@ function Dividas() {
             </View>
             <Nota>{f04.plano.ordem === 'juros' ? 'Paga menos juros no total.' : 'Uma acaba logo, e isso dá fôlego para seguir.'}</Nota>
 
-            <Secao>Na ordem</Secao>
+            <Secao>Na ordem: quanto falta e quando acaba</Secao>
             {vivas.map((x, i) => (
               <Linha
                 key={x.id}
                 texto={`${i + 1}. ${x.nome}`}
-                valor={D.nuncaAcaba(x) && i > 0 && s.meses == null ? `faltam ${D.reais(D.saldoDa(x))} · não acaba` : `faltam ${D.reais(D.saldoDa(x))}${s.quando[x.id] ? ` · ${curtoMes(D.mesLivre(mes, s.quando[x.id]))}` : ''}`}
+                valor={D.nuncaAcaba(x) && i > 0 && s.meses == null ? `${D.reais(D.saldoDa(x))} · não acaba` : `${D.reais(D.saldoDa(x))}${s.quando[x.id] ? ` · ${curtoMes(D.mesLivre(mes, s.quando[x.id]))}` : ''}`}
                 href={`/dinheiro/divida/${x.id}`}
               />
             ))}

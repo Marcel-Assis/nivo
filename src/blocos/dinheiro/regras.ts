@@ -23,9 +23,9 @@ export const TIPOS = [
 export type TipoGasto = (typeof TIPOS)[number]['k'];
 export const nomeDoTipo = (k: string) => TIPOS.find(t => t.k === k)?.nome ?? 'Outros';
 export const grupoDoTipo = (k: string): Grupo => TIPOS.find(t => t.k === k)?.grupo ?? 'desejos';
-export const NOME_GRUPO: Record<Grupo, string> = { necessidades: 'Essencial', desejos: 'Desejos', guardar: 'Guardar e dívidas' };
+export const NOME_GRUPO: Record<Grupo, string> = { necessidades: 'Essencial', desejos: 'Desejos', guardar: 'Guardar' };
 /* os tipos que a pessoa escolhe num gasto (o cartão é uma conta, não um tipo de gasto) */
-export const TIPOS_DE_GASTO = TIPOS.filter(t => t.k !== 'cartao');
+export const TIPOS_DE_GASTO = TIPOS.filter(t => t.k !== 'cartao' && t.k !== 'dividas');
 
 /* o tipo pelo nome, quando a pessoa não escolhe ("Uber" vira Transporte) */
 const PALAVRAS: [TipoGasto, RegExp][] = [
@@ -397,9 +397,10 @@ export function planoDoMes(d: Dados04, mes: string, hoje: string) {
 }
 export const pagoEmDividas = (d: Pick<Dados04, 'dividas'>, mes: string) =>
   d.dividas.reduce((s, x) => s + x.pagamentos.filter(p => mesDe(p.dia) === mes).reduce((a, p) => a + p.valor, 0), 0);
-/* sugestão de limite por tipo: a média dos meses fechados com gasto (até 3, de 50 em 50); sem gasto, nada */
+/* sugestão de limite por tipo: a média dos gastos do dia a dia nos meses fechados com gasto (até 3, de 50 em 50); as contas fixas
+   ficam fora (não há o que limitar nelas); sem gasto, nada */
 export function limiteSugerido(d: Pick<Dados04, 'contas' | 'gastos'>, tipo: TipoGasto, mes: string) {
-  const vals = [1, 2, 3].map(n => saiuPorTipo(d, somarMeses(mes, -n))[tipo] ?? 0).filter(v => v > 0);
+  const vals = [1, 2, 3].map(n => gastosDoMes(d.gastos, somarMeses(mes, -n)).filter(g => g.tipo === tipo).reduce((s, g) => s + g.valor, 0)).filter(v => v > 0);
   if (!vals.length) return null;
   return Math.max(5000, arredondar(vals.reduce((a, b) => a + b, 0) / vals.length));
 }
@@ -493,7 +494,7 @@ export function proximoPasso(d: Dados04, hoje: string): Passo | null {
   if (vivas.length) {
     const x = vivas[0];
     const pagouNoMes = x.pagamentos.some(p => mesDe(p.dia) === mes);
-    return { etapa: 1, texto: pagouNoMes ? `Dívida ${x.nome}: a deste mês já foi.` : `Pagar ${reais(minimaDa(x))} da dívida ${x.nome}.`, href: '/dinheiro/dividas' };
+    return { etapa: 1, texto: pagouNoMes ? 'As dívidas deste mês já foram. Ver quando você fica livre.' : `Pagar ${reais(minimaDa(x))} da dívida ${x.nome}.`, href: '/dinheiro/dividas' };
   }
   const r = reservaDe(d.objetivos);
   const ideal = reservaIdeal(d, mes);

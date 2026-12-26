@@ -29,7 +29,7 @@ function Plano() {
   const [editando, setEditando] = useState<D.TipoGasto | null>(null);
   const { avisar, aviso } = useDesfazer();
   const saiu = D.previstoPorTipo(f04, mes);
-  const tipos = D.TIPOS_DE_GASTO.filter(t => t.k !== 'dividas');
+  const tipos = D.TIPOS_DE_GASTO;
   const sugeridos = Object.fromEntries(tipos.map(t => [t.k, D.limiteSugerido(f04, t.k, mes)]).filter(([, v]) => v)) as Partial<Record<D.TipoGasto, number>>;
   const mudarLimite = (k: D.TipoGasto, v: number | null) =>
     f04.mudarPlano(p => {

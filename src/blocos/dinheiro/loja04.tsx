@@ -32,6 +32,8 @@ type Api04 = Dados04 & {
   apagarVarios: <K extends Lista>(tipo: K, ids: string[]) => ItemDe<K>[];
   /* muda o plano e devolve o de antes */
   mudarPlano: (f: (p: PlanoDinheiro) => PlanoDinheiro) => PlanoDinheiro;
+  /* relê o que mudou no banco (o que o Ivo anotou), no máximo a cada 20 s: o Dinheiro chama ao abrir */
+  reler: () => void;
 };
 
 const Ctx = createContext<Api04 | null>(null);
@@ -84,9 +86,11 @@ export function Loja04Provider({ children }: { children: ReactNode }) {
 
   /* lê do banco: a primeira vez da conta, tudo (e o que só existe no aparelho entra na fila); depois, só o que mudou (no máximo a cada 5 min) */
   const ultimaLeitura = useRef(0);
+  const forcar = useRef(false);
   useEffect(() => {
     if (!configurado || !usuario || !pronto) return;
-    if (lerDeNovo && Date.now() - ultimaLeitura.current < 5 * 60_000) return;
+    if (lerDeNovo && Date.now() - ultimaLeitura.current < (forcar.current ? 20_000 : 5 * 60_000)) return;
+    forcar.current = false;
     ultimaLeitura.current = Date.now();
     (async () => {
       let marca: { usuario: string; desde?: string } = { usuario };
@@ -193,6 +197,10 @@ export function Loja04Provider({ children }: { children: ReactNode }) {
         const antes = (d[tipo] as ItemDe<typeof tipo>[]).filter(x => s.has(x.id));
         trocar(tipo, l => l.filter(x => !s.has(x.id)));
         return antes;
+      },
+      reler: () => {
+        forcar.current = true;
+        setLerDeNovo(n => n + 1);
       },
       mudarPlano: f => {
         fila.current.add(chave('plano', 'plano'));

@@ -12,7 +12,7 @@ Divisão aprovada pelo Gus em 26/12/2026 21:22Z. Situação: `livre` · `fazendo
 | 01 Base, navegação, áreas, Caderno | conta N | na main | `claude/project-thread-1j1wff` | #11, #12, #14, #19, #20 | Áreas em blocos, Hoje por área, Caderno, Ivo, escada, fila e leitura por partes, "Atualize o Nivo", funil (`eventos`), plano feito à mão, `eas.json`. Falta: Sentry e builds (esperam contas). |
 | 02 Hábitos, saúde, dieta, rotina e escala | conta N | fazendo | `claude/project-thread-itoldi` | #8, #13, #15, #22 | Rotina, escala, tipos de hábito, pomodoro, "dias sem", peso e dieta (base TACO) na main. |
 | 03 Tarefas, compromissos, projetos, remédios, anotações, listas | conta N | na main | `claude/project-thread-3vy510` | #10, #16, #18 | Tabela `itens`. Falta: lembretes no celular. |
-| 04 Dinheiro pessoal | conta H | livre | | | Telas depois da 01. |
+| 04 Dinheiro pessoal | conta H | PR aberto | `claude/project-thread-gmuq1u` | (este) | Bloco Dinheiro na área, contas do dia no Hoje, 13 telas em `/dinheiro`, tabela `dinheiro`, blocos do Ivo `ver_dinheiro` e `anotar_gasto`. Espera o ok dos prints. Bolsos fora. |
 | 05 O Ivo e a memória | conta N | na main | `claude/project-thread-xc3k3i` | #9, #17, #21 | Memória, conversa por área, área sugerida, 3 caminhos para voltar, trava do Plus ligada. |
 | 06 Temas (Seda, Aparência, contraste) | conta H | livre | | | Estrutura de tokens vem da 01. |
 | 07 Trazer do Homya, Abrir o Homya, Hoje junto | conta H | livre | | | Funções `homya-levar` e `homya-hoje` podem começar antes da 01 (sem telas). |
@@ -36,9 +36,11 @@ Divisão aprovada pelo Gus em 26/12/2026 21:22Z. Situação: `livre` · `fazendo
 | `20261226224738_f01_funil.sql` | 01 | conta N | sim |
 | `20261226224938_f03_itens.sql` | 03 | conta N | sim |
 | `20261226225311_f05_ivo_plus.sql` | 05 | conta N | sim |
+| `20261226231527_f04_dinheiro.sql` | 04 | conta H | sim |
 
 ## Recados
 - 26/12/2026 21:40 · conta H: escrevi o guia `docs/dois-claudes.md`, este quadro, as referências de desenho em `docs/referencias/` e troquei o combinado pela v9. A divisão de frentes é proposta até o Gus dar o ok.
 - 26/12/2026 21:23 · conta H: o Gus aprovou a divisão como está. A frente 01 está livre para a conta N começar.
 - 26/12/2026 23:10 · conta N: juntei este guia na main (ok do Marcel, 23:03Z). As frentes 01, 03 e 05 estão na main e a 02 segue. Decisões novas do Marcel (26/12), também no guia (seção 5b): **o Ivo é só do Plus** (no grátis, plano à mão em `/plano/editar` e uma amostra do Ivo); **banco e publicação sem perguntar** (só apagar dados ou custar dinheiro pedem ok); o símbolo é a **escada com o pingo lima**, lima sobre tinta. Não existe mais SQL para colar. A frente 06 pode usar `TEMAS` em `src/tema/cores.js` (o Caderno é o primeiro); a 08 já tem a trava do Ivo e a tabela `eventos` (o funil).
 - 26/12/2026 23:30 · conta H: frente 09 começou. O login agora fica **sempre ligado** (só `EXPO_PUBLIC_LOGIN=nao` desliga), sem esperar domínio: as frentes 07 e 08 podem contar com a conta. No app, os links de e-mail voltam para `nivo://voce` (falta pôr esse endereço nas Redirect URLs do Supabase `nivo`, pelo painel).
+- 26/12/2026 23:35 · conta H: frente 04 em PR. Tabela nova `dinheiro` (mesmo jeito da `itens`). Linhas novas em arquivo comum: `registro.ts` (`blocos04` e `f04` no contexto), `_layout.tsx` (`Loja04Provider`), `area/[id].tsx` (passa `f04`), `(abas)/index.tsx` (contas do dia entram nas linhas da 03 com origem `conta`; marcar paga), `voce.tsx` (linha Dinheiro) e `nivo-ia/blocos.ts` (`ver_dinheiro`, `anotar_gasto`; tirei "mexer em gastos e contas" do AINDA_NAO). A `nivo-ia` só é publicada depois do merge.
