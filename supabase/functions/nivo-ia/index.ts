@@ -13,6 +13,16 @@ import { SISTEMA_PLANO, contextoDaPessoa, sistemaConversa } from './instrucoes.t
 const CONVERSA = 'claude-haiku-5-5';
 const PLANOS = 'claude-sonnet-5-6';
 const LIMITE_DIA = 30; // mensagens por pessoa por dia (o contador por mês do Plus é da frente 08)
+const LIMITE_AMOSTRA = 10;
+
+type Acesso = { nivel: 'livre' | 'amostra' | 'fechado'; restam: number | null };
+/* quem pode usar o Ivo agora; sem a função no banco (ou com erro), livre, para não tirar o Ivo de ninguém por engano */
+async function lerAcesso(db: SupabaseClient): Promise<Acesso> {
+  const { data, error } = await db.rpc('acesso_ia');
+  const a = data as Partial<Acesso> | null;
+  if (error || !a || !['livre', 'amostra', 'fechado'].includes(a.nivel as string)) return { nivel: 'livre', restam: null };
+  return { nivel: a.nivel as Acesso['nivel'], restam: typeof a.restam === 'number' ? a.restam : null };
+}
 const VOLTAS = 4; // quantas vezes o Haiku pode usar blocos numa mensagem
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -142,7 +152,11 @@ Deno.serve(async req => {
   while (mensagens.length && mensagens[0].role !== 'user') mensagens.shift();
   if (!mensagens.length) return json({ erro: 'sem mensagem' }, 400);
 
-  const { data: cabe, error: e } = await db.rpc('usar_ia', { p_limite: LIMITE_DIA });
+  /* o Ivo é do Plus (Marcel, 26/12/2026): no grátis, só a amostra (um plano, com até 2 ajustes) e menos mensagens por dia.
+     A trava fica no banco (acesso_ia, privado.ia_config.so_plus); sem a função, segue livre, como antes. */
+  const acesso = await lerAcesso(db);
+  if (acesso.nivel === 'fechado') return json({ erro: 'plus' }, 402);
+  const { data: cabe, error: e } = await db.rpc('usar_ia', { p_limite: acesso.nivel === 'amostra' ? LIMITE_AMOSTRA : LIMITE_DIA });
   if (e) return json({ erro: 'limite' }, 500);
   if (!cabe) return json({ erro: 'limite do dia' }, 429);
 
@@ -153,7 +167,7 @@ Deno.serve(async req => {
   const ctx: Contexto = { db, memoria: memoria ?? [], saida: { lembrou: [], esqueceu: [], pedidoPlano: null }, ativos: bs };
   const hoje = hojeSP();
   const resposta = (texto: string, plano: unknown = null, extra: Record<string, unknown> = {}) =>
-    json({ texto, plano, lembrou: ctx.saida.lembrou, esqueceu: ctx.saida.esqueceu, ...extra });
+    json({ texto, plano, lembrou: ctx.saida.lembrou, esqueceu: ctx.saida.esqueceu, acesso, ...extra });
 
   const claude = new Anthropic({ apiKey: Deno.env.get('ANTHROPIC_API_KEY') });
   /* o começo fixo fica no cache; a memória e o dia vêm depois, num bloco que também guarda o cache da pessoa entre mensagens */
@@ -233,6 +247,10 @@ Deno.serve(async req => {
       }
       if (!plano) return resposta(texto.trim() || textoConversa);
       /* datas no código: as semanas do plano são a soma das etapas, e a chegada conta a partir de hoje */
+      if (acesso.nivel === 'amostra') {
+        await db.rpc('gastar_amostra_ia');
+        acesso.restam = Math.max(0, (acesso.restam ?? 1) - 1);
+      }
       const semanas = semanasDoPlano(plano as { semanas?: unknown; etapas?: { semanas?: unknown }[] });
       plano = { ...plano, semanas };
       return resposta(texto.trim() || textoConversa, plano, {
