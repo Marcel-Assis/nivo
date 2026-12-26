@@ -1,0 +1,85 @@
+/* Nova área (ou Editar, com ?id=): o nome e uma das 4 cores (Céu, Pêssego, Menta, Lilás), escolhidas em linhas de texto, a escolhida
+   em negrito com o marca-texto. O botão cheio só no fim. Na edição, "Apagar área" com Desfazer: os planos dela vão para "Sem área". */
+import { router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
+import { View } from 'react-native';
+import { Acao, Botao, Campo, Desfazer, Escolha, Secao, Tela, Titulo } from '../../components/ui';
+import { useLoja } from '../../dados/loja';
+import type { Area } from '../../dados/tipos';
+import { CORES_AREA, type CorArea } from '../../tema/useCores';
+
+const SUGESTOES = ['Estudo', 'Saúde', 'Leitura', 'Trabalho'];
+
+export default function NovaArea() {
+  const { id } = useLocalSearchParams<{ id?: string }>();
+  const { areas, criarArea, mudarArea, apagarArea, restaurarArea } = useLoja();
+  const atual = areas.find(a => a.id === id);
+  const [nome, setNome] = useState(atual?.nome ?? '');
+  const [cor, setCor] = useState<CorArea>(atual?.cor ?? CORES_AREA[areas.length % 4].k);
+  const [erro, setErro] = useState('');
+  const [apagada, setApagada] = useState<{ area: Area; planos: string[] } | null>(null);
+
+  const salvar = () => {
+    if (!nome.trim()) return setErro('Dê um nome à área, como Estudo ou Saúde.');
+    if (atual) {
+      mudarArea(atual.id, { nome, cor });
+      router.back();
+    } else {
+      const a = criarArea(nome, cor);
+      router.replace(`/area/${a.id}`);
+    }
+  };
+
+  return (
+    <Tela voltar="/areas" estreito>
+      <Titulo>{atual ? 'Editar área' : 'Nova área'}</Titulo>
+      <Campo
+        rotulo="Nome"
+        value={nome}
+        onChangeText={t => {
+          setNome(t);
+          setErro('');
+        }}
+        placeholder={SUGESTOES.find(s => !areas.some(a => a.nome === s)) ?? 'Estudo'}
+        maxLength={40}
+        autoFocus={!atual}
+        returnKeyType="done"
+        onSubmitEditing={salvar}
+        erro={erro}
+      />
+      <Secao>Cor</Secao>
+      <View accessibilityRole="radiogroup">
+        {CORES_AREA.map(c => (
+          <Escolha key={c.k} ativa={cor === c.k} onPress={() => setCor(c.k)}>
+            {c.nome}
+          </Escolha>
+        ))}
+      </View>
+      <View className="mt-6">
+        <Botao onPress={salvar}>{atual ? 'Salvar' : 'Criar área'}</Botao>
+      </View>
+      {atual && !apagada ? (
+        <View className="mt-4">
+          <Acao
+            onPress={() => {
+              const r = apagarArea(atual.id);
+              if (r) setApagada(r);
+            }}
+          >
+            Apagar área
+          </Acao>
+        </View>
+      ) : null}
+      {apagada ? (
+        <Desfazer
+          texto="Área apagada. Os planos foram para Sem área."
+          onDesfazer={() => {
+            restaurarArea(apagada);
+            setApagada(null);
+          }}
+          onFim={() => router.replace('/areas')}
+        />
+      ) : null}
+    </Tela>
+  );
+}

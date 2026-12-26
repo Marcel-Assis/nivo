@@ -1,0 +1,67 @@
+/* O registro de blocos (frente 01). Uma área por dentro é um resumo em blocos (Planos, Hábitos…); cada bloco entra aqui com uma
+   linha e diz o que mostra na área. O Hoje lê os itens do dia pela loja (doDia), agrupados por área.
+   As frentes 02 a 04 só ACRESCENTAM blocos no fim da lista BLOCOS (arquivo comum: só linhas novas, nunca reescrita).
+   Bloco sem nada naquela área não aparece (Caderno: bloco que a pessoa não usa não aparece), menos o Planos, que é o começo de tudo. */
+import type { Href } from 'expo-router';
+import { diasPorExtenso } from '../dados/datas';
+import { visivel } from '../dados/loja';
+import { medidaDe, valor } from '../dados/medidas';
+import type { Area, Plano } from '../dados/tipos';
+import { semanaDoPlano } from '../dados/constancia';
+import { hoje } from '../dados/datas';
+
+export type LinhaBloco = { id: string; nome: string; estado?: string; href?: Href; destaque?: boolean };
+/* o que um bloco recebe para montar as linhas da área (os dados da loja que importam) */
+export type ContextoBloco = { area: Area; planos: Plano[] };
+export type Bloco = {
+  id: string;
+  nome: string;
+  /* as linhas do bloco nesta área */
+  linhas: (c: ContextoBloco) => LinhaBloco[];
+  /* o + do bloco: para onde vai (criar ali) */
+  novo?: (c: ContextoBloco) => Href;
+  /* mostra o bloco mesmo vazio (o Planos, para a pessoa saber por onde começar) */
+  sempre?: boolean;
+};
+
+const planosDa = (c: ContextoBloco) => c.planos.filter(p => visivel(p) && p.area === c.area.id && p.status !== 'proposta');
+
+const ESTADO: Record<string, string> = { pausado: 'pausado', concluido: 'terminado' };
+
+export const BLOCOS: Bloco[] = [
+  {
+    id: 'planos',
+    nome: 'Planos',
+    sempre: true,
+    linhas: c =>
+      planosDa(c).map(p => ({
+        id: p.id,
+        nome: p.nome,
+        estado: ESTADO[p.status] ?? `semana ${semanaDoPlano(p, hoje())} de ${p.semanas}`,
+        href: `/plano/${p.id}`,
+      })),
+    novo: c => ({ pathname: '/conversa', params: { area: c.area.id, sugestao: `Quero um plano de ${c.area.nome.toLowerCase()}` } }),
+  },
+  {
+    id: 'habitos',
+    nome: 'Hábitos',
+    linhas: c =>
+      planosDa(c)
+        .filter(p => p.status === 'ativo')
+        .flatMap(p =>
+          p.habitos.map(h => {
+            const m = medidaDe(h);
+            return {
+              id: `${p.id}:${h.id}`,
+              nome: h.nome,
+              estado: m ? `${valor(m.alvo, m.unidade)} por dia` : diasPorExtenso(h.dias),
+              href: { pathname: '/habito/[plano]/[id]', params: { plano: p.id, id: h.id } } as Href,
+            };
+          }),
+        ),
+  },
+  // frentes 02 a 04: acrescente os blocos abaixo desta linha (Rotina, Tarefas, Listas, Anotações, Dinheiro…)
+];
+
+export const blocosDa = (c: ContextoBloco) =>
+  BLOCOS.map(b => ({ bloco: b, linhas: b.linhas(c) })).filter(x => x.bloco.sempre || x.linhas.length);

@@ -42,9 +42,10 @@ export default function Entrar() {
 
   return (
     <Tela voltar="/voce" estreito>
-      <Titulo sub="Com a conta, seus planos e o que você já fez ficam guardados em qualquer aparelho, e a conversa usa a IA de verdade.">
+      <Titulo>
         {modo === 'entrar' ? 'Entrar' : modo === 'criar' ? 'Criar conta' : 'Esqueci a senha'}
       </Titulo>
+      <Text className="-mt-1 mb-5 text-[17px] leading-6 text-apagado">Com a conta, seus planos e o que você já fez ficam guardados em qualquer aparelho, e o Ivo responde de verdade.</Text>
 
       <View className="max-w-md">
         {erro ? <Aviso>{erro}</Aviso> : null}
