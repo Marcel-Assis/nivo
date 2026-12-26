@@ -33,6 +33,7 @@ No tema Caderno, dentro de uma área, cada coisa é um bloco com o seu + (Tarefa
 Telas: `src/app/tarefa/[id]`, `src/app/nota/[id]` (abre na leitura, Editar no alto), `src/app/lista/[id]`, e as janelas de compromisso, projeto e remédio. Prints antes, só do pedaço que muda.
 
 ## Lote 3: o banco e o Ivo
+- Feito (26/12/2026, ok do Marcel): a tabela `itens` (migração `f03_itens`), uma só para as seis coisas, com o item inteiro em `documento` e `apagado` para o outro aparelho saber. `loja03.tsx` sobe pela fila e lê por partes, como a loja da 01.
 - Uma tabela por coisa (`tarefas`, `compromissos`, `projetos`, `remedios`, `notas`, `listas`), RLS por `owner_id`, no mesmo formato de sincronia que a 01 escolher (fila e leitura por partes). SQL pronto para colar (`AAAAMMDDHHMMSS_f03_*.sql`), só com o ok do Marcel ou do Gus.
 - Os blocos do Ivo para ver, criar e mudar cada coisa (no formato da 05). Remédio é dado de saúde: só vai para o Ivo com o aceite (frente 09).
 
