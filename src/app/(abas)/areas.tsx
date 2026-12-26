@@ -7,6 +7,8 @@ import { Pressable, Text, View } from 'react-native';
 import { Acao, CampoIA, Frase, LinhaBloco, Ponto, Secao, Tela, Titulo } from '../../components/ui';
 import { useLoja, visivel } from '../../dados/loja';
 import type { Area, Plano } from '../../dados/tipos';
+import { TravaAreas } from '../../plus/Trava';
+import { cabeArea, usePlano } from '../../plus/plano';
 import { COR } from '../../tema/cores';
 
 /* o resumo da linha: quantos planos andando e quantos hábitos */
@@ -22,6 +24,7 @@ function resumo(a: Area, planos: Plano[]) {
 
 export default function Areas() {
   const { areas, planos } = useLoja();
+  const plus = usePlano();
   const semArea = planos.filter(p => visivel(p) && p.status !== 'proposta' && !areas.some(a => a.id === p.area));
   return (
     <Tela estreito>
@@ -53,9 +56,13 @@ export default function Areas() {
       ))}
 
       <View className="mt-3">
-        <Acao href="/area/nova" mais destaque={areas.length === 0}>
-          Nova área
-        </Acao>
+        {cabeArea(plus, areas.length) ? (
+          <Acao href="/area/nova" mais destaque={areas.length === 0}>
+            Nova área
+          </Acao>
+        ) : (
+          <TravaAreas />
+        )}
       </View>
 
       {semArea.length ? (

@@ -7,6 +7,8 @@ import { Acao, Botao, Campo, Desfazer, Escolha, Secao, Tela, Titulo } from '../.
 import { useLoja } from '../../dados/loja';
 import type { Area } from '../../dados/tipos';
 import { CORES_AREA, type CorArea } from '../../tema/useCores';
+import { TravaAreas } from '../../plus/Trava';
+import { cabeArea, usePlano } from '../../plus/plano';
 
 const SUGESTOES = ['Estudo', 'Saúde', 'Leitura', 'Trabalho'];
 
@@ -18,6 +20,16 @@ export default function NovaArea() {
   const [cor, setCor] = useState<CorArea>(atual?.cor ?? CORES_AREA[areas.length % 4].k);
   const [erro, setErro] = useState('');
   const [apagada, setApagada] = useState<{ area: Area; planos: string[] } | null>(null);
+  const plus = usePlano();
+
+  /* frente 08: no grátis, 2 áreas; chegou aqui por um link com as 2 já criadas, mostra o que o Plus libera */
+  if (!atual && !cabeArea(plus, areas.length))
+    return (
+      <Tela voltar="/areas" estreito>
+        <Titulo>Nova área</Titulo>
+        <TravaAreas />
+      </Tela>
+    );
 
   const salvar = () => {
     if (!nome.trim()) return setErro('Dê um nome à área, como Estudo ou Saúde.');

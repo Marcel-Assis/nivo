@@ -10,8 +10,24 @@ export type AreaSugerida = { id: string | null; nome: string; nova: boolean };
 export type Lembrou = { id: string; texto: string; trocou: string | null };
 /* a frase do 402 (o Ivo é do Plus); a conversa mostra junto o caminho para o plano feito à mão */
 export const PLUS = 'O Ivo é do Nivo Plus. Você pode montar o seu plano à mão.';
+/* frente 08: acabaram as conversas do mês (o texto vem pronto de limiteDoMes, com o número real) */
+export const LIMITE_MES = 'limite do mês';
+export function limiteDoMes(limite: number | null, plus: boolean) {
+  return plus
+    ? `Você usou as ${limite ?? ''} conversas deste mês com o Ivo. No dia 1º libera de novo. Até lá, tudo à mão segue igual.`
+    : `Você usou as ${limite ?? ''} conversas da amostra do Ivo. No Plus são 100 no primeiro mês e 50 nos outros.`;
+}
 
-export type Resposta = { texto: string; plano: PropostaIA | null; area?: AreaSugerida | null; lembrou?: Lembrou[]; erro?: string };
+export type Resposta = {
+  texto: string;
+  plano: PropostaIA | null;
+  area?: AreaSugerida | null;
+  lembrou?: Lembrou[];
+  erro?: string;
+  /* frente 08: conversas usadas no mês, para mostrar quantas faltam; tipoErro = LIMITE_MES quando acabaram */
+  conversas?: { usadas: number; limite: number | null };
+  tipoErro?: typeof LIMITE_MES;
+};
 
 /* o plano proposto vai junto do texto da IA no histórico, para ela saber o que mudar quando a pessoa pedir */
 const comPlano = (m: Mensagem, planos: Plano[]) => {
@@ -35,11 +51,19 @@ export async function perguntar(historico: Mensagem[], logado: boolean, planos: 
   if (error) {
     const st = (error as { context?: { status?: number } }).context?.status;
     if (st === 402) return { texto: '', plano: null, erro: PLUS };
-    if (st === 429) return { texto: '', plano: null, erro: 'Você chegou ao limite de mensagens de hoje. Amanhã libera de novo.' };
+    if (st === 429) {
+      /* frente 08: o limite do mês vem com o número; o do dia é só a guarda contra abuso */
+      const corpo = await (error as { context?: Response }).context?.json?.().catch(() => null);
+      if (corpo?.erro === LIMITE_MES)
+        return { texto: '', plano: null, erro: limiteDoMes(typeof corpo.limite === 'number' ? corpo.limite : null, corpo.acesso?.plus === true), tipoErro: LIMITE_MES };
+      return { texto: '', plano: null, erro: 'Você chegou ao limite de mensagens de hoje. Amanhã libera de novo.' };
+    }
     return { texto: '', plano: null, erro: 'Não consegui responder agora. Confira a internet e tente de novo.' };
   }
   const sug = data?.area as AreaSugerida | null | undefined;
   const valida = sug && typeof sug.nome === 'string' && (sug.nova || areas.some(a => a.id === sug.id)) ? sug : null;
   const lembrou = Array.isArray(data?.lembrou) ? (data.lembrou as Lembrou[]).filter(l => typeof l?.id === 'string' && typeof l?.texto === 'string') : [];
-  return { texto: String(data?.texto ?? ''), plano: (data?.plano as PropostaIA) ?? null, area: valida, lembrou };
+  const c = data?.uso?.conversas;
+  const conversas = c && typeof c.usadas === 'number' ? { usadas: c.usadas, limite: typeof c.limite === 'number' ? c.limite : null } : undefined;
+  return { texto: String(data?.texto ?? ''), plano: (data?.plano as PropostaIA) ?? null, area: valida, lembrou, conversas };
 }

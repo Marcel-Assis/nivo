@@ -11,6 +11,7 @@ import { useConta } from '../../dados/conta';
 import { useLoja, visivel } from '../../dados/loja';
 import { configurado } from '../../dados/supabase';
 import { COR } from '../../tema/cores';
+import { usePlano } from '../../plus/plano';
 
 export default function Voce() {
   const { email, sair } = useConta();
@@ -22,6 +23,7 @@ export default function Voce() {
   const total = grade.flat().filter(d => comFeito.has(d)).length;
   const ativos = planos.filter(p => p.status === 'ativo' && visivel(p));
   const memoria = useMemoria();
+  const plus = usePlano();
 
   return (
     <Tela estreito>
@@ -79,6 +81,14 @@ export default function Voce() {
         onPress={() => router.push('/memoria')}
       />
       {conversa.length ? <Linha texto="Começar as conversas do zero" onPress={() => limparConversa()} /> : null}
+
+      {/* frente 08: o Plus numa linha (grátis ou até quando) e, para quem é admin, o painel */}
+      <Linha
+        texto="Nivo Plus"
+        valor={plus.plus ? (plus.ate ? `até ${new Date(plus.ate).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' })}` : 'ativo') : 'grátis'}
+        onPress={() => router.push('/plus')}
+      />
+      {plus.admin ? <Linha texto="Painel do admin" onPress={() => router.push('/plus/admin')} /> : null}
 
       <Secao>Conta e mais</Secao>
       {!email && configurado ? <Linha texto="Entrar ou criar conta" onPress={() => router.push('/entrar')} /> : null}

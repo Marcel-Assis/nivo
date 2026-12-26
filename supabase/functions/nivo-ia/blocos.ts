@@ -17,6 +17,8 @@ export type Saida = {
   lembrou: { id: string; texto: string; assunto: Assunto; trocou: string | null }[];
   esqueceu: { id: string; texto: string; assunto: Assunto }[];
   pedidoPlano: string | null;
+  /* frente 08: o pedido é para mudar um plano que já existe (conta no "refazer" do mês, não nos planos novos) */
+  refazer?: boolean;
 };
 
 export type Contexto = { db: SupabaseClient; memoria: ItemMemoria[]; saida: Saida; ativos: Bloco[] };
@@ -123,11 +125,15 @@ const montarPlano: Bloco = {
   esquema: {
     type: 'object',
     additionalProperties: false,
-    required: ['pedido'],
-    properties: { pedido: { type: 'string', description: 'O que montar ou mudar, numa frase, com o que já se sabe (prazo, tempo livre, nível)' } },
+    required: ['pedido', 'refazer'],
+    properties: {
+      pedido: { type: 'string', description: 'O que montar ou mudar, numa frase, com o que já se sabe (prazo, tempo livre, nível)' },
+      refazer: { type: 'boolean', description: 'true quando é para mudar ou refazer um plano que já existe ou que acabou de ser proposto; false para um plano novo' },
+    },
   },
   async executar(e, ctx) {
     ctx.saida.pedidoPlano = texto(e.pedido, 600) || 'Montar o plano da conversa';
+    ctx.saida.refazer = e.refazer === true;
     return 'Ok, montando.';
   },
 };

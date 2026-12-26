@@ -14,7 +14,8 @@ import { Acao, Aviso, Desfazer, Ponto, Simbolo, useLargo } from '../components/u
 import { useConta } from '../dados/conta';
 import { novoId } from '../dados/datas';
 import { desfazerLembrou } from '../assistente/memoria';
-import { type Lembrou, PLUS, perguntar } from '../dados/ia';
+import { type Lembrou, LIMITE_MES, PLUS, perguntar } from '../dados/ia';
+import { anotarConversas, restam, usePlano } from '../plus/plano';
 import { useLoja } from '../dados/loja';
 import { COR } from '../tema/cores';
 
@@ -34,6 +35,9 @@ export default function Conversa() {
   const [texto, setTexto] = useState(inicial ?? '');
   const [pensando, setPensando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
+  const [semConversas, setSemConversas] = useState(false); // frente 08: acabaram as conversas do mês
+  const plano = usePlano();
+  const faltam = usuario ? restam(plano.conversas) : null;
   const [guardou, setGuardou] = useState<Lembrou[]>([]);
   const daArea = areas.find(a => a.id === area);
   /* só as mensagens desta conversa: as da área de onde a pessoa veio, ou as gerais */
@@ -52,6 +56,8 @@ export default function Conversa() {
     setPensando(true);
     const r = await perguntar([...conversa, minha], !!usuario, planos, areas, area);
     setPensando(false);
+    setSemConversas(r.tipoErro === LIMITE_MES);
+    if (r.conversas) anotarConversas(r.conversas);
     if (r.erro) return setErro(r.erro);
     /* a área de onde a pessoa veio vale primeiro; senão a que o Ivo sugeriu (a nova só é criada ao começar o plano) */
     const sug = r.area;
@@ -153,7 +159,8 @@ export default function Conversa() {
           })}
           {pensando ? <Text className="mb-4 text-[17px] text-apagado">Pensando…</Text> : null}
           {erro ? <Aviso>{erro}</Aviso> : null}
-          {erro === PLUS ? <Acao href={{ pathname: '/plano/editar', params: area ? { area } : {} }}>Montar o plano eu mesmo</Acao> : null}
+          {erro === PLUS || semConversas ? <Acao href={{ pathname: '/plano/editar', params: area ? { area } : {} }}>Montar o plano eu mesmo</Acao> : null}
+          {(erro === PLUS || semConversas) && !plano.plus ? <Acao href="/plus">Conhecer o Plus</Acao> : null}
         </ScrollView>
 
         <View className={`w-full max-w-2xl self-center pb-3 ${largo ? 'px-12 pb-8' : 'px-[26px]'}`}>
@@ -183,6 +190,13 @@ export default function Conversa() {
             </Pressable>
           </View>
           {!usuario ? <Text className="mt-2 text-center text-sm text-apagado">Sem conta, o Ivo responde com planos de exemplo.</Text> : null}
+          {/* frente 08: quando faltam poucas conversas no mês, avisa antes, com o número real e sem bronca */}
+          {faltam !== null && faltam > 0 && faltam <= 3 ? (
+            <Text className="mt-2 text-center text-sm text-apagado">
+              {faltam === 1 ? 'Falta 1 conversa' : `Faltam ${faltam} conversas`} este mês.{' '}
+              {plano.plus ? 'No dia 1º libera de novo.' : `No Plus são ${plano.noPlus.conversasMes}.`}
+            </Text>
+          ) : null}
         </View>
       </KeyboardAvoidingView>
       {guardou.length ? (
