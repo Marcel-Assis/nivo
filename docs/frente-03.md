@@ -22,7 +22,13 @@ Testes: só o Node, sem biblioteca nova:
 `node --experimental-strip-types --no-warnings --import ./src/blocos/tarefas/carregar-ts.mjs --test 'src/blocos/*/*.test.mjs'`
 (quando a 01 criar o CI, esta linha entra nele).
 
-## Lote 2: as telas (depois da 01 na main)
+## Lote 2: as telas de Tarefas, Listas e Anotações (feito, falta o ok nos prints)
+- Os dados ficam no aparelho, numa chave própria (`nivo-f03-v1`, `src/blocos/tarefas/loja03.tsx`); subir para o banco é o lote 3.
+- Blocos na área em `src/blocos/tarefas/blocos03.ts` (uma linha em `registro.ts`); bloco sem nada na área some e a área mostra "+ Nova tarefa", "+ Nova lista", "+ Nova anotação" no fim (campo `criar` do bloco).
+- O Hoje recebe as linhas da 03 em cada grupo de área, conta as que se marcam na frase e junta as tarefas atrasadas em "Ficou para trás".
+- Telas: `src/app/tarefa/[id].tsx`, `src/app/lista/[id].tsx`, `src/app/nota/[id].tsx`. Compromissos, projetos e remédios ficam para o lote seguinte.
+
+### Plano original
 No tema Caderno, dentro de uma área, cada coisa é um bloco com o seu + (Tarefas, Agenda, Projetos, Remédios, Anotações, Listas), registrado no registro de blocos da 01; o Hoje recebe os `noHoje` de cada um, agrupados por área.
 Telas: `src/app/tarefa/[id]`, `src/app/nota/[id]` (abre na leitura, Editar no alto), `src/app/lista/[id]`, e as janelas de compromisso, projeto e remédio. Prints antes, só do pedaço que muda.
 

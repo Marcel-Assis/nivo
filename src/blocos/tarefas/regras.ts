@@ -153,3 +153,9 @@ export function deFora(x: Record<string, unknown>, area: string | null, plano: D
     passos: Array.isArray(x.passos) ? x.passos.filter((p): p is string => typeof p === 'string' && !!p.trim()).slice(0, 30).map(p => ({ id: novoId(), nome: p.trim(), feito: false })) : [],
   });
 }
+
+/* desmarcar no Hoje a que foi feita hoje (sem o Desfazer à mão): volta a abrir e, se repete, volta para hoje */
+export function desmarcarHoje(t: Tarefa, hoje: string): Tarefa {
+  if (!t.feitas.includes(hoje)) return t;
+  return mudou(t, { feita: null, feitas: t.feitas.filter(x => x !== hoje), ...(t.repetir ? { dia: hoje } : {}) });
+}

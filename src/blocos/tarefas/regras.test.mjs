@@ -104,3 +104,15 @@ test('de fora (Ivo ou Homya): confere os campos', () => {
   assert.equal(t.plano, 'p1');
   assert.equal(T.deFora({ nome: 'x', repetir: { tipo: 'ano' } }, null).repetir, null); // sem data não repete
 });
+
+import { lerDia, lerHora, mostrarDia } from './campos.ts';
+test('campos: data e hora como a pessoa escreve', () => {
+  assert.equal(lerDia('12/3', '2026-12-26'), '2027-03-12');
+  assert.equal(lerDia('28/12', '2026-12-26'), '2026-12-28');
+  assert.equal(lerDia('31/02/2027', '2026-12-26'), null);
+  assert.equal(lerDia('1/1/27', '2026-12-26'), '2027-01-01');
+  assert.equal(mostrarDia('2027-03-12'), '12/03/2027');
+  assert.equal(lerHora('9'), '09:00');
+  assert.equal(lerHora('9h30'), '09:30');
+  assert.equal(lerHora('25:00'), null);
+});

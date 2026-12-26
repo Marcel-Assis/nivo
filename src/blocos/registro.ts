@@ -9,10 +9,14 @@ import { medidaDe, valor } from '../dados/medidas';
 import type { Area, Plano } from '../dados/tipos';
 import { semanaDoPlano } from '../dados/constancia';
 import { hoje } from '../dados/datas';
+import { blocos03, type Dados03 } from './tarefas/blocos03';
 
 export type LinhaBloco = { id: string; nome: string; estado?: string; href?: Href; destaque?: boolean };
 /* o que um bloco recebe para montar as linhas da área (os dados da loja que importam) */
-export type ContextoBloco = { area: Area; planos: Plano[] };
+export type ContextoBloco = { area: Area; planos: Plano[];
+  /* frente 03: tarefas, anotações e listas (src/blocos/tarefas/loja03.tsx) */
+  f03?: Dados03;
+};
 export type Bloco = {
   id: string;
   nome: string;
@@ -22,6 +26,8 @@ export type Bloco = {
   novo?: (c: ContextoBloco) => Href;
   /* mostra o bloco mesmo vazio (o Planos, para a pessoa saber por onde começar) */
   sempre?: boolean;
+  /* sem nada na área o bloco não aparece; com criar, a área mostra "+ criar" no fim para começar ("Nova tarefa") */
+  criar?: string;
 };
 
 const planosDa = (c: ContextoBloco) => c.planos.filter(p => visivel(p) && p.area === c.area.id && p.status !== 'proposta');
@@ -61,6 +67,7 @@ export const BLOCOS: Bloco[] = [
         ),
   },
   // frentes 02 a 04: acrescente os blocos abaixo desta linha (Rotina, Tarefas, Listas, Anotações, Dinheiro…)
+  ...blocos03, // frente 03: Tarefas, Listas e Anotações
 ];
 
 export const blocosDa = (c: ContextoBloco) =>
