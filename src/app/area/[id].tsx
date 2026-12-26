@@ -3,13 +3,15 @@
    Os blocos vêm de src/blocos/registro.ts: cada frente acrescenta os seus lá, sem mexer nesta tela. */
 import { Link, useLocalSearchParams } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
-import { blocosDa } from '../../blocos/registro';
+import { BLOCOS, blocosDa } from '../../blocos/registro';
+import { useLoja03 } from '../../blocos/tarefas/loja03';
 import { Acao, BlocoCab, CampoIA, LinhaBloco, Tela, Titulo } from '../../components/ui';
 import { useLoja } from '../../dados/loja';
 
 export default function AreaPorDentro() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { areas, planos, pronto } = useLoja();
+  const f03 = useLoja03(); // frente 03: tarefas, listas e anotações
   const area = areas.find(a => a.id === id);
   if (!area)
     return (
@@ -34,9 +36,9 @@ export default function AreaPorDentro() {
       <Titulo sobre="Área" ponto={area.cor}>
         {area.nome}
       </Titulo>
-      {blocosDa({ area, planos }).map(({ bloco, linhas }) => (
+      {blocosDa({ area, planos, f03 }).map(({ bloco, linhas }) => (
         <View key={bloco.id} className="mt-5">
-          <BlocoCab titulo={bloco.nome} novo={bloco.novo?.({ area, planos })} />
+          <BlocoCab titulo={bloco.nome} novo={bloco.novo?.({ area, planos, f03 })} />
           {linhas.length ? (
             linhas.map(l => <LinhaBloco key={l.id} nome={l.nome} estado={l.estado} href={l.href} destaque={l.destaque} />)
           ) : (
@@ -44,6 +46,14 @@ export default function AreaPorDentro() {
           )}
         </View>
       ))}
+      {/* os blocos que ainda não têm nada nesta área: "+ Nova tarefa", "+ Nova lista"… para começar */}
+      <View className="mt-6">
+        {BLOCOS.filter(b => b.criar && b.novo && !blocosDa({ area, planos, f03 }).some(x => x.bloco.id === b.id)).map(b => (
+          <Acao key={b.id} mais href={b.novo!({ area, planos, f03 })}>
+            {b.criar!}
+          </Acao>
+        ))}
+      </View>
     </Tela>
   );
 }

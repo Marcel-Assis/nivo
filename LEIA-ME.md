@@ -85,6 +85,12 @@ npm run build:web    # gera a pasta dist (o site publicado)
 npm run tipos        # confere os tipos
 ```
 
+## Funil
+
+`src/lib/funil.ts` conta, uma vez por dia por pessoa, só o tipo da ação: `abriu`, `criou_area`, `plano_proposto`, `plano_comecado`,
+`marcou_passo`, `conversou`. Nunca o conteúdo. Fica no aparelho e sobe junto com a fila, só com login, para a tabela `eventos`
+(migração `20261226224738_f01_funil.sql`: cada pessoa só grava os seus e não lê nenhum; o painel lê com a service_role).
+
 ## Versão e "Atualize o Nivo"
 
 A versão fica em `public/versao.json` (`versao` e `minima`; suba junto `app.json` e `package.json`). O app compara a sua com a do site ao abrir e

@@ -4,6 +4,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Text, View } from 'react-native';
+import { DIAS_FORA, chegadaDe, diasFora, pedidoMaisLeve } from '../../assistente/refazer';
 import { EscolherArea } from '../../components/EscolherArea';
 import { Acao, BlocoCab, Botao, Desfazer, Frase, Item, LinhaBloco, Tela, Titulo } from '../../components/ui';
 import { curto, diasPorExtenso, entre, hoje, somarDias } from '../../dados/datas';
@@ -13,7 +14,7 @@ import type { Plano } from '../../dados/tipos';
 
 export default function PaginaPlano() {
   const { id, area: areaParam } = useLocalSearchParams<{ id: string; area?: string }>();
-  const { planos, feitos, areas, aceitar, mudarStatus, apagar, restaurar, alternar, moverPlano } = useLoja();
+  const { planos, feitos, areas, aceitar, mudarStatus, apagar, restaurar, alternar, moverPlano, refazer } = useLoja();
   const [apagado, setApagado] = useState<Plano | null>(null);
   const [mudando, setMudando] = useState(false);
   const p = planos.find(x => x.id === id);
@@ -49,6 +50,7 @@ export default function PaginaPlano() {
       </Titulo>
       <Text className="-mt-1 mb-2 text-[17px] text-apagado">{ritmo}</Text>
       {p.objetivo ? <Frase>{p.objetivo}</Frase> : null}
+      <Fora plano={p} dias={diasFora(p, feitos)} refazer={refazer} />
 
       <View className="mt-3">
         <BlocoCab titulo="Hábitos" />
@@ -141,5 +143,26 @@ export default function PaginaPlano() {
         <Acao onPress={() => setApagado(apagar(p.id) ?? null)}>Apagar</Acao>
       </View>
     </Tela>
+  );
+}
+
+/* "Você ficou N dias fora. Tudo bem." e os 3 caminhos, cada um com a data de chegada (calculada no código) */
+function Fora({ plano: p, dias, refazer }: { plano: Plano; dias: number; refazer: (id: string, empurrar: number) => void }) {
+  if (dias < DIAS_FORA) return null;
+  return (
+    <View className="mb-2 mt-4">
+      <Frase>Você ficou {dias} dias fora. Tudo bem.</Frase>
+      <Text className="-mt-3 mb-1 text-[17px] text-apagado">Escolha como seguir:</Text>
+      <Acao onPress={() => refazer(p.id, dias)}>{`Continuar de onde parei, chegando em ${curto(chegadaDe(p, dias))}`}</Acao>
+      <Acao
+        onPress={() => {
+          refazer(p.id, 0);
+          router.push({ pathname: '/conversa', params: { texto: pedidoMaisLeve(p, dias), substitui: p.id, ...(p.area ? { area: p.area } : null) } });
+        }}
+      >
+        Uma versão mais leve, com o Ivo
+      </Acao>
+      <Acao onPress={() => refazer(p.id, 0)}>{`Seguir como está, chegando em ${curto(chegadaDe(p))}`}</Acao>
+    </View>
   );
 }

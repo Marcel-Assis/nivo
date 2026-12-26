@@ -21,10 +21,12 @@
   Nunca texto lima sobre fundo claro. Peças em `src/components/ui.tsx` antes de criar outra.
   Ícones do Lucide. Toque com pelo menos 44 px. Campo com letra de 17 px. Apagar tem Desfazer (`Desfazer`), não pergunta "tem certeza?".
 - Dados: `src/dados/loja.tsx` guarda no aparelho e, com login, sobe para o banco (`areas`, `planos`, `feitos`, `registros`); a área de um plano fica no documento dele (`Plano.area`). Toda gravação passa pela fila (`src/dados/fila.ts`: guardada no aparelho, tenta de novo sozinha) e a leitura pede só o que mudou. Hábito que se mede: `medida` (`src/dados/medidas.ts`); o que vem do Pessoal do Homya entra por lotes. A proposta da IA e a conversa ficam só no aparelho.
+  Tarefas, anotações e listas (frente 03) ficam em `src/blocos/tarefas/loja03.tsx` e sobem para a tabela `itens` (uma linha por item, documento inteiro).
 - Versão em `public/versao.json` (`versao`, `minima`): publicar sobe a `versao`; a `minima` só quando o app velho não pode mais ser usado (abre "Atualize o Nivo").
 - IA: só pela função `supabase/functions/nivo-ia` (Haiku conversa, Sonnet monta o plano; chave só lá, limite por dia em `usar_ia`). Sem login, `src/dados/exemplo.ts` responde.
 - O repositório é público: nada de segredo nem dado pessoal. Só a chave pública do Supabase, e só no `.env`.
-- Mudança no banco (Supabase `nivo`) ou em produção: só com o ok do Marcel ou do Gus (o mesmo peso, Marcel 26/12/2026). A migração é um arquivo
-  `supabase/migrations/AAAAMMDDHHMMSS_fNN_nome.sql`, que o Claude aplica direto no banco depois do ok (Marcel, 26/12/2026: sem colar no SQL Editor). Layout novo: prints antes.
+- Banco (Supabase `nivo`) e publicação: **o Claude aplica e publica sem perguntar** e avisa depois (Marcel, 26/12/2026, 19:48). Pergunta antes só o que **apaga dados**
+  ou **custa dinheiro**. A migração é um arquivo `supabase/migrations/AAAAMMDDHHMMSS_fNN_nome.sql` (com a versão que o banco registrou), aplicada direto no banco;
+  sem `drop` no SQL quando der (o conector do Supabase pede confirmação na tela da pessoa). Layout novo: prints antes.
 - Princípios: a IA propõe e a pessoa decide (nada é criado sem "Começar este plano"); plano pequeno que dá para seguir; você contra você mesmo, sem ranking.
 - Com o Homya: o combinado está em [docs/integracao-homya.md](docs/integracao-homya.md) (o do Nivo é o principal). No Nivo tudo é individual. Mudou algo do combinado: suba a versão e escreva no histórico.
