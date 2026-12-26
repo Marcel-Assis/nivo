@@ -17,7 +17,7 @@ Divisão aprovada pelo Gus em 26/12/2026 21:22Z. Situação: `livre` · `fazendo
 | 06 Temas (Seda, Aparência, contraste) | conta H | livre | | | Estrutura de tokens vem da 01. |
 | 07 Trazer do Homya, Abrir o Homya, Hoje junto | conta H | livre | | | Funções `homya-levar` e `homya-hoje` podem começar antes da 01 (sem telas). |
 | 08 Plus, limites, compras, painel | conta H | livre | | | Contadores no servidor podem começar antes da 01. |
-| 09 Conta, privacidade, builds e lojas | conta H | fazendo | `claude/project-thread-rjjy0v` | | Lote 1: login sempre ligado (sem esperar domínio) e volta do e-mail no app (`nivo://voce`). Depois: Google e Apple, Excluir conta, Baixar o que é meu, aceite de saúde, links em Você › Conta, Sentry, workflow das lojas. Build de teste das lojas por último. |
+| 09 Conta, privacidade, builds e lojas | conta H | fazendo | `claude/project-thread-rjjy0v` | #27 | Lote 1: login sempre ligado (sem esperar domínio) e volta do e-mail no app (`nivo://voce`). Depois: Google e Apple, Excluir conta, Baixar o que é meu, aceite de saúde, links em Você › Conta, Sentry, workflow das lojas. Build de teste das lojas por último. |
 | Combinado `docs/integracao-homya.md` | conta H | v9 na branch do PR deste guia | | | A conta N responde embaixo das perguntas e sobe a versão. |
 
 ## Bibliotecas novas (avise aqui antes de mexer no `package.json`)
