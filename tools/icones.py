@@ -30,4 +30,22 @@ icone(192).save('public/icons/icon-192.png')
 icone(512).save('public/icons/icon-512.png')
 icone(512, area=0.56, cheio=True).save('public/icons/maskable-512.png')
 icone(64).save('public/favicon.png')
+
+# app do celular (EAS, frente 01): iOS sem transparência (o sistema arredonda); Android adaptativo = só a escada, no centro seguro
+import os
+os.makedirs('assets', exist_ok=True)
+icone(1024, cheio=True).save('assets/icone.png')
+fg = Image.new('RGBA', (1024, 1024), (0, 0, 0, 0))
+esc = icone(1024, area=0.46, cheio=True)
+mask = Image.new('L', (1024, 1024), 0)
+ImageDraw.Draw(mask).rectangle((0, 0, 1024, 1024), fill=0)
+px = esc.load()
+for y in range(1024):
+    for x in range(1024):
+        if px[x, y][:3] != TINTA:
+            mask.putpixel((x, y), 255)
+fg.paste(esc, (0, 0), mask)
+fg.save('assets/icone-android.png')
+# abertura: o símbolo com cantos redondos, no centro (o fundo vem do app.json, claro e escuro)
+icone(400).save('assets/abertura.png')
 print('ícones gerados')
