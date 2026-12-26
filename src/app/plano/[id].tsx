@@ -5,8 +5,9 @@ import { Link, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { DIAS_FORA, chegadaDe, diasFora, pedidoMaisLeve } from '../../assistente/refazer';
+import { pedidoRevisao, semanaDo, temRevisao } from '../../assistente/revisao';
 import { EscolherArea } from '../../components/EscolherArea';
-import { Acao, BlocoCab, Botao, Desfazer, Frase, Item, LinhaBloco, Tela, Titulo } from '../../components/ui';
+import { Acao, BlocoCab, Botao, Desfazer, Frase, Item, LinhaBloco, Secao, Tela, Titulo } from '../../components/ui';
 import { curto, diasPorExtenso, entre, hoje, somarDias } from '../../dados/datas';
 import { chaveTarefa, useLoja } from '../../dados/loja';
 import { medidaDe, valor } from '../../dados/medidas';
@@ -14,7 +15,7 @@ import type { Plano } from '../../dados/tipos';
 
 export default function PaginaPlano() {
   const { id, area: areaParam } = useLocalSearchParams<{ id: string; area?: string }>();
-  const { planos, feitos, areas, aceitar, mudarStatus, apagar, restaurar, alternar, moverPlano, refazer } = useLoja();
+  const { planos, feitos, registros, areas, aceitar, mudarStatus, apagar, restaurar, alternar, moverPlano, refazer } = useLoja();
   const [apagado, setApagado] = useState<Plano | null>(null);
   const [mudando, setMudando] = useState(false);
   const p = planos.find(x => x.id === id);
@@ -62,7 +63,11 @@ export default function PaginaPlano() {
       </Titulo>
       <Text className="-mt-1 mb-2 text-[17px] text-apagado">{ritmo}</Text>
       {p.objetivo ? <Frase>{p.objetivo}</Frase> : null}
-      <Fora plano={p} dias={diasFora(p, feitos)} refazer={refazer} />
+      {diasFora(p, feitos) >= DIAS_FORA ? (
+        <Fora plano={p} dias={diasFora(p, feitos)} refazer={refazer} />
+      ) : temRevisao(p) ? (
+        <Revisao plano={p} feitos={feitos} registros={registros} />
+      ) : null}
 
       <View className="mt-3">
         <BlocoCab titulo="Hábitos" />
@@ -175,6 +180,21 @@ function Fora({ plano: p, dias, refazer }: { plano: Plano; dias: number; refazer
         Uma versão mais leve, com o Ivo
       </Acao>
       <Acao onPress={() => refazer(p.id, 0)}>{`Seguir como está, chegando em ${curto(chegadaDe(p))}`}</Acao>
+    </View>
+  );
+}
+
+/* "Sua semana": a conta dos últimos 7 dias (no código) e a revisão com o Ivo, na conversa da área */
+function Revisao({ plano: p, feitos, registros }: { plano: Plano; feitos: Record<string, number>; registros: Record<string, number> }) {
+  const s = semanaDo(p, feitos, registros);
+  if (!s.previstos) return null;
+  return (
+    <View className="mb-2 mt-4">
+      <Secao>Sua semana</Secao>
+      <Text className="mb-1 text-[17px] leading-6 text-texto">
+        Nos últimos 7 dias, você fez {s.feitos} de {s.previstos} passos.
+      </Text>
+      <Acao href={{ pathname: '/conversa', params: { texto: pedidoRevisao(p, s), ...(p.area ? { area: p.area } : null) } }}>Revisar a semana com o Ivo</Acao>
     </View>
   );
 }

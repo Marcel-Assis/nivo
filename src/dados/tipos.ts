@@ -44,4 +44,6 @@ export type PropostaIA = {
   dicas: string[];
 };
 
-export type Mensagem = { id: string; quem: 'eu' | 'ia'; texto: string; plano?: string; area?: string }; // plano = id da proposta mostrada no cartão; area = a conversa daquela área (sem area = a conversa geral)
+export type Mensagem = { id: string; quem: 'eu' | 'ia'; texto: string; plano?: string; area?: string; criar?: CriarPorFrase[] };
+/* o que o Ivo preparou para criar por frase (prévia com Criar); criado = a pessoa já tocou em Criar */
+export type CriarPorFrase = { tipo: 'tarefa' | 'anotacao' | 'compra'; nome: string; dia: string | null; hora: string | null; area: string | null; criado?: boolean }; // plano = id da proposta mostrada no cartão; area = a conversa daquela área (sem area = a conversa geral)
