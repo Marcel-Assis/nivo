@@ -3,6 +3,8 @@
    registros: quanto a pessoa anotou num dia de um hábito que se mede (500 ml de 2000); ao chegar no alvo, o dia vira feito. */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { AppState, Platform } from 'react-native';
+import { aPartir, espera, filaVazia, guardarFila, guardarMarca, lerFila, lerMarca, maiorHora, naoRepete, tamanho, type Fila, type Tabela } from './fila';
 import { useConta } from './conta';
 import { diaDaSemana, entre, hoje, novoId, somarDias } from './datas';
 import { configurado, supabase } from './supabase';
@@ -70,32 +72,65 @@ export function LojaProvider({ children }: { children: ReactNode }) {
   const { usuario } = useConta();
   const [d, setD] = useState<Dados>(VAZIO);
   const [pronto, setPronto] = useState(false);
-  const subir = useRef<{ areas: Set<string>; planos: Set<string>; feitos: Set<string>; registros: Set<string> }>({ areas: new Set(), planos: new Set(), feitos: new Set(), registros: new Set() });
+  /* a fila de gravações (src/dados/fila.ts): o que mudou e ainda não subiu; guardada no aparelho junto com os dados */
+  const subir = useRef<Fila>(filaVazia());
+  const enviando = useRef(false);
+  const tentativa = useRef(0);
+  const [cutucar, setCutucar] = useState(0);
+  const [lerDeNovo, setLerDeNovo] = useState(0);
 
   useEffect(() => {
-    AsyncStorage.getItem(CHAVE).then(t => {
+    Promise.all([AsyncStorage.getItem(CHAVE), lerFila()]).then(([t, fila]) => {
+      subir.current = fila;
       if (t) {
         const lido = comAreas({ ...VAZIO, ...JSON.parse(t) });
-        lido.areas.forEach(a => subir.current.areas.add(a.id));
-        lido.planos.forEach(p => p.area && subir.current.planos.add(p.id));
+        /* quem tinha planos antes das áreas: a área nova e os planos que entraram nela sobem */
+        lido.areas.forEach(a => fila.areas.add(a.id));
+        lido.planos.forEach(p => p.area && fila.planos.add(p.id));
         setD(lido);
       }
       setPronto(true);
     });
   }, []);
   useEffect(() => {
-    if (pronto) AsyncStorage.setItem(CHAVE, JSON.stringify(d));
+    if (!pronto) return;
+    AsyncStorage.setItem(CHAVE, JSON.stringify(d));
+    guardarFila(subir.current);
   }, [d, pronto]);
 
-  /* ao entrar: junta o que está no banco com o que está no aparelho (o mais recente ganha) e sobe o resto */
+  /* a internet voltou ou o app voltou para a frente: tenta subir a fila e relê o que mudou (só o que mudou: leitura por partes) */
+  useEffect(() => {
+    const voltou = () => {
+      tentativa.current = 0;
+      setCutucar(n => n + 1);
+      setLerDeNovo(n => n + 1);
+    };
+    const s = AppState.addEventListener('change', e => e === 'active' && voltou());
+    const web = Platform.OS === 'web' && typeof window !== 'undefined';
+    if (web) window.addEventListener('online', voltou);
+    return () => {
+      s.remove();
+      if (web) window.removeEventListener('online', voltou);
+    };
+  }, []);
+
+  /* Junta o que está no banco com o que está no aparelho (o mais recente ganha). A primeira leitura da conta é completa e sobe o que só
+     existe no aparelho; as seguintes pedem só o que mudou desde a última (fila.ts, aPartir). Relê ao voltar para o app, no máximo a cada 5 min. */
+  const ultimaLeitura = useRef(0);
   useEffect(() => {
     if (!configurado || !usuario || !pronto) return;
+    if (lerDeNovo && Date.now() - ultimaLeitura.current < 5 * 60_000) return;
+    ultimaLeitura.current = Date.now();
     (async () => {
+      const marca = await lerMarca(usuario);
+      const completa = !marca.desde.planos;
+      const desde = (t: Tabela) => aPartir(marca.desde[t]);
+      const pedir = <Q extends { gt: (c: string, v: string) => Q }>(q: Q, t: Tabela, coluna: string) => (desde(t) ? q.gt(coluna, desde(t)!) : q);
       const [p, f, rg, ar] = await Promise.all([
-        supabase.from('planos').select('id, documento, atualizado_em'),
-        supabase.from('feitos').select('chave, feito_em'),
-        supabase.from('registros').select('chave, valor'),
-        supabase.from('areas').select('id, nome, cor, criada_em, atualizado_em'),
+        pedir(supabase.from('planos').select('id, documento, atualizado_em'), 'planos', 'atualizado_em'),
+        pedir(supabase.from('feitos').select('chave, feito_em'), 'feitos', 'feito_em'),
+        pedir(supabase.from('registros').select('chave, valor, atualizado_em'), 'registros', 'atualizado_em'),
+        pedir(supabase.from('areas').select('id, nome, cor, criada_em, atualizado_em'), 'areas', 'atualizado_em'),
       ]);
       if (p.error || f.error) return;
       setD(atual => {
@@ -107,18 +142,22 @@ export function LojaProvider({ children }: { children: ReactNode }) {
         }
         const feitos = { ...atual.feitos };
         for (const r of f.data) feitos[r.chave] = Date.parse(r.feito_em);
-        const remotos = new Set(p.data.map(r => r.id));
-        atual.planos.forEach(x => x.status !== 'proposta' && !remotos.has(x.id) && subir.current.planos.add(x.id));
-        const remotosF = new Set(f.data.map(r => r.chave));
-        Object.keys(atual.feitos).forEach(k => !remotosF.has(k) && subir.current.feitos.add(k));
-        /* registros: o banco ganha (a soma de dois aparelhos fica com o último que gravou); sem a tabela ainda, ficam só no aparelho */
+        if (completa) {
+          const remotos = new Set(p.data.map(r => r.id));
+          atual.planos.forEach(x => x.status !== 'proposta' && !remotos.has(x.id) && subir.current.planos.add(x.id));
+          const remotosF = new Set(f.data.map(r => r.chave));
+          Object.keys(atual.feitos).forEach(k => !remotosF.has(k) && subir.current.feitos.add(k));
+        }
+        /* registros: o banco ganha (a soma de dois aparelhos fica com o último que gravou), menos o que ainda está na fila deste aparelho */
         const registros = { ...atual.registros };
         if (!rg.error) {
-          for (const r of rg.data) registros[r.chave] = Number(r.valor);
-          const remotosR = new Set(rg.data.map(r => r.chave));
-          Object.keys(atual.registros).forEach(k => !remotosR.has(k) && subir.current.registros.add(k));
+          for (const r of rg.data) if (!subir.current.registros.has(r.chave)) registros[r.chave] = Number(r.valor);
+          if (completa) {
+            const remotosR = new Set(rg.data.map(r => r.chave));
+            Object.keys(atual.registros).forEach(k => !remotosR.has(k) && subir.current.registros.add(k));
+          }
         }
-        /* áreas: o mais recente ganha; sem a tabela ainda (SQL da frente 01 não colado), ficam só no aparelho */
+        /* áreas: o mais recente ganha */
         let areas = atual.areas;
         if (!ar.error) {
           const porArea = new Map(atual.areas.map(x => [x.id, x]));
@@ -127,56 +166,86 @@ export function LojaProvider({ children }: { children: ReactNode }) {
             const local = porArea.get(r.id);
             if (!local || local.atualizado < doc.atualizado) porArea.set(r.id, doc);
           }
-          const remotosA = new Set(ar.data.map(r => r.id));
-          atual.areas.forEach(x => !remotosA.has(x.id) && subir.current.areas.add(x.id));
+          if (completa) {
+            const remotosA = new Set(ar.data.map(r => r.id));
+            atual.areas.forEach(x => !remotosA.has(x.id) && subir.current.areas.add(x.id));
+          }
           areas = [...porArea.values()].sort((a, b) => a.criada - b.criada);
         }
         return comAreas({ ...atual, areas, planos: [...porId.values()], feitos, registros });
       });
+      guardarMarca({
+        usuario,
+        desde: {
+          planos: maiorHora(p.data.map(r => r.atualizado_em), marca.desde.planos ?? new Date(0).toISOString()),
+          feitos: maiorHora(f.data.map(r => r.feito_em), marca.desde.feitos),
+          registros: rg.error ? marca.desde.registros : maiorHora(rg.data.map(r => r.atualizado_em), marca.desde.registros),
+          areas: ar.error ? marca.desde.areas : maiorHora(ar.data.map(r => r.atualizado_em), marca.desde.areas),
+        },
+      });
+      setCutucar(n => n + 1);
     })();
-  }, [usuario, pronto]);
+  }, [usuario, pronto, lerDeNovo]);
 
-  /* envia o que mudou (proposta não sobe: só o plano aceito); sem internet, tenta de novo na próxima mudança */
+  /* Sobe a fila (proposta não sobe: só o plano aceito). Um envio por vez; o que falha volta para a fila e tenta de novo com espera crescente.
+     dRef: o envio lê os dados de agora, não os da hora em que começou. */
+  const dRef = useRef(d);
+  dRef.current = d;
   useEffect(() => {
-    if (!configurado || !usuario) return;
-    const as = [...subir.current.areas];
-    const ps = [...subir.current.planos];
-    const fs = [...subir.current.feitos];
-    const rs = [...subir.current.registros];
-    if (!as.length && !ps.length && !fs.length && !rs.length) return;
-    subir.current = { areas: new Set(), planos: new Set(), feitos: new Set(), registros: new Set() };
+    if (!configurado || !usuario || !pronto || enviando.current || !tamanho(subir.current)) return;
+    const fila = subir.current;
+    subir.current = filaVazia();
+    enviando.current = true;
     (async () => {
-      for (const id of as) {
-        const a = d.areas.find(x => x.id === id);
+      let falhou = false;
+      const devolver = (t: Tabela, id: string, codigo?: string) => {
+        if (naoRepete(codigo)) return;
+        subir.current[t].add(id);
+        falhou = true;
+      };
+      for (const id of fila.areas) {
+        const a = dRef.current.areas.find(x => x.id === id);
         const r = a
           ? await supabase.from('areas').upsert({ id, owner_id: usuario, nome: a.nome, cor: a.cor, criada_em: new Date(a.criada).toISOString(), atualizado_em: new Date(a.atualizado).toISOString() }, { onConflict: 'owner_id,id' })
           : await supabase.from('areas').delete().eq('id', id);
-        /* sem a tabela (código 42P01 ou PGRST205), não tenta de novo a cada mudança: a área fica no aparelho até o SQL ser colado */
-        if (r.error && !/42P01|PGRST205/.test(r.error.code ?? '')) subir.current.areas.add(id);
+        if (r.error) devolver('areas', id, r.error.code);
       }
-      for (const id of ps) {
-        const pl = d.planos.find(x => x.id === id);
+      for (const id of fila.planos) {
+        const pl = dRef.current.planos.find(x => x.id === id);
+        if (pl?.status === 'proposta') continue;
         const r = pl
           ? await supabase.from('planos').upsert({ id, owner_id: usuario, nome: pl.nome, status: pl.status, documento: pl, atualizado_em: new Date(pl.atualizado).toISOString() }, { onConflict: 'owner_id,id' })
           : await supabase.from('planos').delete().eq('id', id);
-        if (r.error) subir.current.planos.add(id);
+        if (r.error) devolver('planos', id, r.error.code);
       }
-      for (const k of fs) {
+      for (const k of fila.feitos) {
+        const fd = dRef.current.feitos;
         const r =
-          k in d.feitos
-            ? await supabase.from('feitos').upsert({ owner_id: usuario, chave: k, feito_em: new Date(d.feitos[k]).toISOString() }, { onConflict: 'owner_id,chave' })
+          k in fd
+            ? await supabase.from('feitos').upsert({ owner_id: usuario, chave: k, feito_em: new Date(fd[k]).toISOString() }, { onConflict: 'owner_id,chave' })
             : await supabase.from('feitos').delete().eq('chave', k);
-        if (r.error) subir.current.feitos.add(k);
+        if (r.error) devolver('feitos', k, r.error.code);
       }
-      for (const k of rs) {
+      for (const k of fila.registros) {
+        const rd = dRef.current.registros;
         const r =
-          k in d.registros
-            ? await supabase.from('registros').upsert({ owner_id: usuario, chave: k, valor: d.registros[k], atualizado_em: new Date().toISOString() }, { onConflict: 'owner_id,chave' })
+          k in rd
+            ? await supabase.from('registros').upsert({ owner_id: usuario, chave: k, valor: rd[k], atualizado_em: new Date().toISOString() }, { onConflict: 'owner_id,chave' })
             : await supabase.from('registros').delete().eq('chave', k);
-        if (r.error) subir.current.registros.add(k);
+        if (r.error) devolver('registros', k, r.error.code);
+      }
+      enviando.current = false;
+      guardarFila(subir.current);
+      if (falhou) {
+        tentativa.current += 1;
+        setTimeout(() => setCutucar(n => n + 1), espera(tentativa.current));
+      } else {
+        tentativa.current = 0;
+        /* o que entrou na fila durante o envio sobe agora */
+        if (tamanho(subir.current)) setCutucar(n => n + 1);
       }
     })();
-  }, [d, usuario]);
+  }, [d, usuario, pronto, cutucar]);
 
   const api = useMemo<Api>(() => {
     const mudarPlano = (id: string, f: (p: Plano) => Plano) => {

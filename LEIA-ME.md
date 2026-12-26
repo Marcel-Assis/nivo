@@ -39,6 +39,11 @@ Símbolo: a escada de 3 degraus com o quadradinho no alto, lima sobre tinta; no 
 - `src/dados/tipos.ts`: a Área (nome e cor) e o Plano (`area`, `habitos` com dias da semana, hora e `medida` opcional, `tarefas` com o dia depois do início, `rotina`, `dicas`).
 - `src/dados/loja.tsx`: tudo fica no aparelho (AsyncStorage, funciona sem internet e sem conta). Com login, as áreas, os planos aceitos, os feitos e os registros
   (quanto foi anotado no dia de um hábito que se mede) sobem para o banco e, ao entrar em outro aparelho, o mais recente ganha. A conversa e as propostas não aceitas ficam só no aparelho.
+- `src/dados/fila.ts`: a **fila de gravações**. O que muda entra na fila (tabela + id), que fica guardada no aparelho e sobe um envio por vez;
+  o que falha volta e tenta de novo com espera crescente (2 s até 1 min), quando a internet volta e quando o app volta para a frente.
+  Erro que não adianta repetir (tabela que não existe, dado recusado) sai da fila e o dado fica no aparelho.
+  **Leitura por partes**: a primeira leitura da conta é completa; as seguintes pedem só o que mudou desde a última (com 1 dia de folga,
+  porque a hora vem do relógio de cada aparelho), ao abrir e ao voltar para o app, no máximo a cada 5 min.
 - `src/dados/ia.ts`: com login chama a função `nivo-ia`; sem login responde a IA de demonstração (`src/dados/exemplo.ts`: corrida, estudo, sono, leitura).
 
 ## IA (função `nivo-ia`)
@@ -65,6 +70,17 @@ npm run web          # abre no navegador
 npm run build:web    # gera a pasta dist (o site publicado)
 npm run tipos        # confere os tipos
 ```
+
+## Versão e "Atualize o Nivo"
+
+A versão fica em `public/versao.json` (`versao` e `minima`; suba junto `app.json` e `package.json`). O app compara a sua com a do site ao abrir e
+ao voltar para a frente, no máximo a cada 30 min (`src/lib/versao.ts`): versão nova mostra a linha "Versão nova do Nivo · Atualizar" no alto;
+abaixo da `minima` (quando o banco mudou e o app velho não funciona mais), a tela inteira "Atualize o Nivo" (`src/components/Atualize.tsx`).
+
+## App do celular (EAS)
+
+`eas.json` (perfis `desenvolvimento`, `teste` e `loja`), ícones e abertura em `assets/` (gerados por `python3 tools/icones.py`), `app.json` com
+`app.nivo` e o tema que segue o aparelho. Falta a conta: ver o PR da frente 01 (Expo, Apple e Google).
 
 ## PWA
 

@@ -4,19 +4,29 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { LinhaVersaoNova, TelaAtualize } from '../components/Atualize';
 import { Menu } from '../components/Menu';
 import { useLargo } from '../components/ui';
 import { ContaProvider } from '../dados/conta';
 import { LojaProvider } from '../dados/loja';
+import { useVersao } from '../lib/versao';
 import { COR } from '../tema/cores';
 
 export default function Raiz() {
   const largo = useLargo();
+  const versao = useVersao();
+  if (versao === 'obrigatoria')
+    return (
+      <SafeAreaProvider>
+        <TelaAtualize />
+      </SafeAreaProvider>
+    );
   return (
     <SafeAreaProvider>
       <ContaProvider>
       <LojaProvider>
         <StatusBar style="auto" />
+        {versao === 'nova' ? <LinhaVersaoNova /> : null}
         <View className="flex-1 flex-row bg-fundo">
           {largo ? <Menu /> : null}
           <View className="flex-1">

@@ -3,14 +3,46 @@
     "name": "Nivo",
     "slug": "nivo",
     "scheme": "nivo",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "orientation": "portrait",
-    "userInterfaceStyle": "dark",
+    "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
-    "ios": { "bundleIdentifier": "app.nivo", "supportsTablet": true },
-    "android": { "package": "app.nivo" },
-    "web": { "bundler": "metro", "output": "single", "favicon": "./public/favicon.png" },
-    "plugins": ["expo-router"],
-    "experiments": { "typedRoutes": false }
+    "ios": {
+      "bundleIdentifier": "app.nivo",
+      "supportsTablet": true,
+      "icon": "./assets/icone.png"
+    },
+    "android": {
+      "package": "app.nivo",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icone-android.png",
+        "backgroundColor": "#15140F"
+      }
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single",
+      "favicon": "./public/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/abertura.png",
+          "imageWidth": 120,
+          "resizeMode": "contain",
+          "backgroundColor": "#F4F2EC",
+          "dark": {
+            "image": "./assets/abertura.png",
+            "backgroundColor": "#100F0C"
+          }
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": false
+    },
+    "icon": "./assets/icone.png"
   }
 }
