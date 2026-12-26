@@ -28,6 +28,8 @@ export type Plano = {
   area?: string;
   /* área nova que o Ivo sugeriu para a proposta (só o nome): o app cria quando a pessoa começa o plano */
   areaSugerida?: string;
+  /* frente 05: o último dia em que a pessoa escolheu um caminho no "Você ficou N dias fora" (conta os dias fora a partir dele) */
+  revisto?: string;
   atualizado: number;
 };
 
