@@ -1,0 +1,61 @@
+/* Nivo minimalista (v2, Gus 24/12): quase só texto, nada de contorno, sombra ou cartão. A hierarquia vem do tamanho da letra e do espaço. */
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Sans:wght@400..700&display=block');
+*{box-sizing:border-box}
+body{margin:0;background:#E6E3DB;font-family:'Instrument Sans',sans-serif;color:#15140F}
+svg.lucide{width:20px;height:20px;stroke-width:2;flex:none}
+.board{width:1300px;padding:40px 44px 44px;background:#ECE9E1}
+.board>h1{font-family:'Bricolage Grotesque';font-size:34px;font-weight:700;letter-spacing:-.03em;margin:0 0 6px}
+.board>.lead{font-size:18px;color:#4F4D45;margin:0 0 28px;max-width:1060px;line-height:1.45}
+.tag{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#15140F;background:#D7FF3C;border-radius:999px;padding:5px 11px;margin-bottom:14px}
+.row{display:flex;gap:40px;align-items:flex-start;justify-content:center}
+.col{display:flex;flex-direction:column;align-items:center}
+.cap{font-size:15px;color:#4F4D45;margin:12px 4px 0;text-align:center;max-width:360px;line-height:1.4}.cap b{color:#15140F}
+/* o app */
+.f{--fundo:#F4F2EC;--tx:#15140F;--ts:#5C5A52;--fraco:#E4E1D8;--lima:#D7FF3C;--acao:#15140F;--acaotx:#FFFFFF;
+ --p1:#8A6CF0;--p2:#3D8BDB;--p3:#E07A3A;--p4:#3FA866;
+ width:360px;height:780px;border-radius:40px;overflow:hidden;position:relative;color:var(--tx);background:var(--fundo);font-size:17px;line-height:1.35;
+ box-shadow:0 0 0 9px #15140F,0 20px 50px #15140F40;padding:0 26px}
+.f.noite{--fundo:#100F0C;--tx:#F2F0E8;--ts:#A9A699;--fraco:#24231F;--acao:#F2F0E8;--acaotx:#100F0C}
+.status{height:46px;display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:600;padding:6px 4px 0}
+.status i{display:flex;gap:5px}.status svg.lucide{width:16px;height:16px}
+.d{font-family:'Bricolage Grotesque';letter-spacing:-.03em}
+/* marca-texto lima: o único destaque */
+.m{background:linear-gradient(transparent 60%,var(--lima) 60%,var(--lima) 96%,transparent 96%);padding:0 2px;color:inherit}
+.noite .m{background:none;color:var(--lima)}
+/* o assistente: uma linha de texto, sem caixa */
+.pergunte{display:flex;align-items:center;gap:10px;height:48px;color:var(--ts);font-size:17px;margin:4px 0 18px}
+.pergunte span:not(.faisca){flex:1}
+.faisca{width:22px;height:22px;border-radius:6px;background:var(--lima);display:grid;place-items:center;flex:none}
+.dia{font-size:15px;color:var(--ts)}
+.h{font-family:'Bricolage Grotesque';font-size:40px;font-weight:700;letter-spacing:-.04em;line-height:1;margin:2px 0 14px}
+.frase{font-family:'Bricolage Grotesque';font-size:26px;font-weight:600;letter-spacing:-.025em;line-height:1.15;margin:0 0 26px}
+.rot{font-size:14px;color:var(--ts);margin:0 0 4px}
+/* item de lista: só texto; o círculo de marcar é cheio e suave, sem contorno */
+.it{display:flex;align-items:center;gap:12px;padding:12px 0}
+.it .tx{flex:1}.it b{display:block;font-weight:600;font-size:18px}
+.it small{font-size:15px;color:var(--ts);display:flex;align-items:center;gap:6px}
+.pt{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+.chk{width:44px;height:44px;border-radius:50%;background:var(--fraco);display:grid;place-items:center;flex:none;color:transparent}
+.chk.ok{background:var(--acao);color:var(--acaotx)}
+.it.ok b{color:var(--ts);text-decoration:line-through}
+.seta{color:var(--ts)}
+/* menu de baixo: três palavras */
+.menu{position:absolute;left:26px;right:26px;bottom:26px;display:flex;justify-content:space-between;font-size:17px;color:var(--ts)}
+.menu a{height:44px;display:flex;align-items:center}
+.menu a.on{color:var(--tx);font-weight:700}
+/* ação principal: texto em negrito com seta, ou um botão cheio quando é o passo final */
+.acao{display:flex;align-items:center;gap:8px;font-weight:700;font-size:18px;height:44px}
+.btn{position:absolute;left:26px;right:26px;bottom:28px;height:54px;border-radius:999px;background:var(--acao);color:var(--acaotx);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:17px}
+.topo{display:flex;justify-content:space-between;align-items:center;height:48px;color:var(--ts);font-size:15px}
+.opc{padding:13px 0;font-size:20px;display:flex;justify-content:space-between;align-items:center;color:var(--ts)}
+.opc.on{color:var(--tx);font-weight:700}
+.eu{font-size:18px;font-weight:600;margin:6px 0 18px;text-align:right}
+.ele{font-size:18px;margin:0 0 14px}
+.menu a.on span{background:linear-gradient(transparent 60%,var(--lima) 60%,var(--lima) 96%,transparent 96%);padding:0 2px}
+.noite .menu a.on span{background:none;color:var(--lima)}
+.bloco{margin:0 0 22px}
+.bloco .cab{display:flex;justify-content:space-between;align-items:center;height:44px}
+.bloco .cab b{font-family:'Bricolage Grotesque';font-size:22px;font-weight:700;letter-spacing:-.02em}
+.bloco .cab i{color:var(--ts)}
+.ln{display:flex;justify-content:space-between;gap:10px;padding:7px 0;font-size:17px}.ln span:last-child{color:var(--ts);white-space:nowrap}
+.grupo{font-size:14px;color:var(--ts);margin:16px 0 0;display:flex;align-items:center;gap:6px}
