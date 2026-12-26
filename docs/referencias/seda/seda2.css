@@ -1,0 +1,49 @@
+/* Nivo · tema Seda v2 (24/12): a cara do Homya Seda (cartões de vidro, faixa colorida, check à direita, menu de vidro) com as telas do Nivo */
+.v2{padding:0 18px}
+.vidro{background:#1414149E;backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);border:1px solid #FFFFFF14;border-top-color:#FFFFFF24;border-radius:19px;padding:14px 16px;margin:0 0 12px}
+.claro .vidro{background:#FFFFFFB3;border-color:#0000000F;border-top-color:#FFFFFF}
+.v2 .campo{display:flex;align-items:center;gap:10px;height:44px;border-radius:999px;padding:0 14px 0 12px;margin:4px 0 14px;color:var(--ts);font-size:15px}
+.v2 .campo span:not(.faisca){flex:1}
+.v2 .h{font-size:32px;margin:0 0 12px}
+.v2 .dia{font-size:13px;margin:0 0 2px}
+.v2 .frase{font-size:22px;margin:0 0 10px}
+.barra{height:6px;border-radius:3px;background:#2E2E2E;overflow:hidden}.claro .barra{background:#E6E6E9}
+.barra i{display:block;height:100%;width:40%;background:var(--tx);border-radius:3px}
+.cab2{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:600;margin:0 0 4px}
+.cab2 i{color:var(--ts)}
+.cab2 .sub{display:inline;margin:0}
+.lag{display:flex;align-items:stretch;gap:12px;padding:9px 0;min-height:44px}
+.lag .fx{width:3px;border-radius:3px;flex:none}
+.lag .tx{flex:1;display:flex;flex-direction:column;justify-content:center}
+.lag b{font-weight:500;font-size:16px}.lag small{font-size:13px;color:var(--ts)}
+.lag .ck{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--ts);align-self:center;display:grid;place-items:center;color:transparent;margin-right:-2px}
+.lag .ck svg{width:15px;height:15px}
+.lag.ok b{color:var(--ts);text-decoration:line-through}.lag.ok .ck{background:var(--tx);border-color:var(--tx);color:var(--acaotx)}
+.lag .vl{align-self:center;font-size:14px;color:var(--ts)}
+.pil{font-size:12px;font-weight:600;border-radius:999px;padding:3px 9px;align-self:center}
+.menu2{position:absolute;left:16px;right:16px;bottom:18px;height:62px;border-radius:30px;display:flex;justify-content:space-around;align-items:center;
+ background:#1E1E1EB8;backdrop-filter:blur(20px);border:1px solid #FFFFFF14;border-top-color:#FFFFFF24}
+.claro .menu2{background:#FFFFFFC7;border-color:#0000000F}
+.menu2 a{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--ts);width:64px}
+.menu2 a.on{color:var(--tx);font-weight:600}
+.menu2 .meio{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;border:1px solid #FFFFFF14;background:#1E1E1E;margin-top:-14px}
+.menu2 a.on .meio{background:var(--acao);color:var(--acaotx)}
+.menu2 svg.lucide{width:22px;height:22px}
+.claro .menu2 .meio{background:#FFFFFF;border-color:#0000000F}
+.cores2{display:flex;justify-content:space-between;padding:4px 0}
+.cores2 div{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;color:var(--ts);width:62px}
+.cores2 span{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#0D0D0D}
+.cores2 div.on{color:var(--tx);font-weight:600}
+.cores2 div.on span{box-shadow:0 0 0 2px #050607,0 0 0 4px var(--tx)}
+.chave{display:flex;border-radius:999px;border:1px solid #FFFFFF14;padding:3px;margin-top:6px}
+.claro .chave{border-color:#0000001A}
+.chave span{flex:1;height:38px;display:grid;place-items:center;border-radius:999px;font-size:14px;color:var(--ts)}
+.chave span.on{background:var(--acao);color:var(--acaotx);font-weight:600}
+.opc2{display:flex;justify-content:space-between;align-items:center;min-height:44px;font-size:16px;border-bottom:1px solid #FFFFFF12;padding:4px 0}
+.claro .opc2{border-color:#00000012}
+.opc2:last-child{border:0}
+.opc2 .sub{font-size:13px}
+.opc2 .ck{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--ts)}
+.opc2.on .ck{border:0;background:var(--tx);color:var(--acaotx);display:grid;place-items:center}
+.opc2.on .ck svg{width:15px;height:15px}
+.pts2{display:flex;justify-content:space-between;margin-top:10px}
