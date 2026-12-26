@@ -65,6 +65,8 @@ type Api = Dados & {
   falar: (m: Mensagem) => void;
   /* sem área, limpa todas as conversas; com área, só a daquela área */
   limparConversa: (area?: string) => void;
+  /* marca na mensagem do Ivo que a coisa da prévia já foi criada (ou não, no Desfazer) */
+  marcarCriado: (mensagem: string, i: number, criado: boolean) => void;
   doDia: (dia?: string) => ItemDoDia[];
   /* o que ficou para trás: não entra sozinho no dia seguinte (não amontoa); a pessoa traz para hoje ou pede para reorganizar */
   atrasadas: (dia?: string) => Extract<ItemDoDia, { tipo: 'tarefa' }>[];
@@ -404,6 +406,11 @@ export function LojaProvider({ children }: { children: ReactNode }) {
       definirValor: (chave, v, m) => porValor(chave, v, m),
       mudarHabito: (planoId, habitoId, patch) => mudarPlano(planoId, p => ({ ...p, habitos: p.habitos.map(h => (h.id === habitoId ? { ...h, ...patch } : h)) })),
       falar: m => (m.quem === 'eu' && evento('conversou'), setD(a => ({ ...a, conversa: [...a.conversa, m].slice(-300) }))),
+      marcarCriado: (mensagem, i, criado) =>
+        setD(a => ({
+          ...a,
+          conversa: a.conversa.map(m => (m.id === mensagem && m.criar ? { ...m, criar: m.criar.map((c, j) => (j === i ? { ...c, criado } : c)) } : m)),
+        })),
       limparConversa: area =>
         setD(a => {
           if (!area) return { ...a, conversa: [], planos: a.planos.filter(p => p.status !== 'proposta') };
