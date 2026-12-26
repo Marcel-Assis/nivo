@@ -8,6 +8,9 @@ import type { Area, Mensagem, Plano, PropostaIA } from './tipos';
 export type AreaSugerida = { id: string | null; nome: string; nova: boolean };
 /* o que o Ivo guardou em "O que o Ivo sabe de você" nesta resposta (a conversa mostra "Guardei: …" com Desfazer) */
 export type Lembrou = { id: string; texto: string; trocou: string | null };
+/* a frase do 402 (o Ivo é do Plus); a conversa mostra junto o caminho para o plano feito à mão */
+export const PLUS = 'O Ivo é do Nivo Plus. Você pode montar o seu plano à mão.';
+
 export type Resposta = { texto: string; plano: PropostaIA | null; area?: AreaSugerida | null; lembrou?: Lembrou[]; erro?: string };
 
 /* o plano proposto vai junto do texto da IA no histórico, para ela saber o que mudar quando a pessoa pedir */
@@ -31,7 +34,7 @@ export async function perguntar(historico: Mensagem[], logado: boolean, planos: 
   const { data, error } = await supabase.functions.invoke('nivo-ia', { body: { mensagens, area, areas: areas.map(a => ({ id: a.id, nome: a.nome })) } });
   if (error) {
     const st = (error as { context?: { status?: number } }).context?.status;
-    if (st === 402) return { texto: '', plano: null, erro: 'O Ivo é do Nivo Plus. Você pode montar os seus planos à mão, em Áreas.' };
+    if (st === 402) return { texto: '', plano: null, erro: PLUS };
     if (st === 429) return { texto: '', plano: null, erro: 'Você chegou ao limite de mensagens de hoje. Amanhã libera de novo.' };
     return { texto: '', plano: null, erro: 'Não consegui responder agora. Confira a internet e tente de novo.' };
   }
