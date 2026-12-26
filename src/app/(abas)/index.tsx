@@ -1,17 +1,17 @@
-/* Hoje: a tela inicial. Só o próximo passo de cada plano (proposta de visual v1, 22/12/2026): no alto, o campo do assistente
-   ("Hoje estou sem tempo…": a pessoa conta como está o dia e o Nivo ajusta); o cartão lima responde "quanto falta?" (feitos e minutos)
-   com 3 degraus que escurecem; depois "Seus passos", um cartão por passo, com a cor do plano à esquerda e o marcar à direita.
-   O feito vai para o fim. O que ficou para trás não amontoa no dia: fica recolhido, com "Hoje" em cada linha e "Reorganizar com o Nivo". */
+/* Hoje: a tela inicial e a do meio (Caderno, Gus 24/12/2026). As áreas organizam, o Hoje executa: junta o que cada área manda para
+   o dia, agrupado por área (o nome da área em cinza com o ponto da cor dela, depois as linhas). No alto, a linha do Ivo; a frase
+   grande responde "quanto falta?" no lugar do cartão. O feito fica riscado no lugar. O que ficou para trás não amontoa no dia:
+   fica recolhido, com "Hoje" em cada linha e "Reorganizar com o Ivo". Depois, a rotina do dia. */
 import { router } from 'expo-router';
 import { ChevronDown, ChevronRight, Plus } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
-import { Botao, CampoIA, Escada, Passo, Secao, Tela } from '../../components/ui';
+import { Acao, CampoIA, Frase, Item, Marca, Pequena, Secao, Tela, Titulo } from '../../components/ui';
 import { curto, hoje } from '../../dados/datas';
 import { useLoja, visivel, type ItemDoDia } from '../../dados/loja';
 import { maisPasso, progresso } from '../../dados/medidas';
+import type { Area } from '../../dados/tipos';
 import { COR } from '../../tema/cores';
-import { corDoPlano } from '../../tema/useCores';
 
 const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -25,10 +25,18 @@ function minutosDe(i: ItemDoDia) {
   const m = i.habito.alvo?.match(/(\d+)\s*(min|h)\b/);
   return m ? Number(m[1]) * (m[2] === 'h' ? 60 : 1) : 0;
 }
-const tempo = (min: number) => (min >= 60 ? `${Math.floor(min / 60)} h${min % 60 ? ` ${min % 60} min` : ''}` : `${min} min`);
+/* com espaço que não quebra, para "2 h 50 min" ficar numa linha só */
+const tempo = (min: number) => (min >= 60 ? `${Math.floor(min / 60)}\u00a0h${min % 60 ? `\u00a0${min % 60}\u00a0min` : ''}` : `${min}\u00a0min`);
+
+/* os itens do dia agrupados pela área do plano, na ordem das áreas; o que não tem área (passos soltos) fica no fim, sem rótulo */
+export function porArea(itens: ItemDoDia[], areas: Area[]) {
+  const grupos = areas.map(a => ({ area: a as Area | undefined, itens: itens.filter(i => i.plano.area === a.id) }));
+  const soltos = itens.filter(i => !areas.some(a => a.id === i.plano.area));
+  return [...grupos, { area: undefined, itens: soltos }].filter(g => g.itens.length);
+}
 
 export default function Hoje() {
-  const { doDia, atrasadas, alternar, marcar, somar, paraODia, avulsa, planos } = useLoja();
+  const { doDia, atrasadas, alternar, marcar, somar, paraODia, avulsa, planos, areas } = useLoja();
   const dia = hoje();
   const itens = doDia(dia);
   const atras = atrasadas(dia);
@@ -42,74 +50,64 @@ export default function Hoje() {
   const data = `${DIAS[d.getDay()]}, ${d.getDate()} de ${MESES[d.getMonth()]}`;
   const faltaMin = itens.reduce((s, i) => s + minutosDe(i), 0);
   const falta = itens.length - feitos;
-  const degraus = itens.length ? Math.round((feitos / itens.length) * 3) : 0;
 
   return (
     <Tela estreito>
       <CampoIA texto={vazio ? 'Quero começar um plano…' : 'Hoje estou sem tempo…'} />
-      <Text className="text-[15px] font-semibold text-apagado">{data}</Text>
-      <Text className="mb-4 font-titulo text-[34px] font-bold leading-[38px] text-texto">Hoje</Text>
+      <Titulo sobre={data}>Hoje</Titulo>
 
       {vazio ? (
-        <View className="rounded-3xl bg-lima p-5">
-          <Text className="font-titulo text-[28px] font-bold leading-8 text-sobre-lima">Aonde você quer chegar?</Text>
-          <Text className="mb-5 mt-2 text-base text-sobre-lima">Conte numa frase, como "quero voltar a correr". O Nivo monta o caminho em passos pequenos e eles aparecem aqui.</Text>
-          <View className="self-start">
-            <Botao href="/conversa">Começar um plano</Botao>
-          </View>
-        </View>
+        <>
+          <Frase>Aonde você quer chegar?</Frase>
+          <Text className="-mt-3 mb-5 text-[17px] leading-6 text-apagado">
+            Conte numa frase, como "quero voltar a correr". O Ivo monta o caminho em passos pequenos e eles aparecem aqui.
+          </Text>
+          <Acao href="/conversa" destaque>
+            Começar um plano
+          </Acao>
+        </>
       ) : (
         <>
-          <View
-            className="flex-row items-center gap-4 rounded-3xl bg-lima p-4 pl-5"
-            accessibilityLabel={`${feitos} de ${itens.length} feitos hoje${falta ? `, faltam ${faltaMin ? tempo(faltaMin) : falta}` : ''}`}
-          >
-            <View className="flex-1">
-              <Text className="font-titulo text-[30px] font-bold leading-[32px] text-sobre-lima">
-                {itens.length ? `${feitos} de ${itens.length}` : 'Dia livre'}
-              </Text>
-              <Text className="mt-1 text-[15px] text-sobre-lima">
-                {!itens.length
-                  ? 'Nada marcado nos seus planos hoje'
-                  : falta === 0
-                    ? 'feitos · o dia está em dia'
-                    : `feitos · faltam ${faltaMin ? tempo(faltaMin) : falta === 1 ? '1 passo' : `${falta} passos`}`}
-              </Text>
-            </View>
-            <View style={{ width: 70 }}>
-              <Escada total={3} feitos={degraus} altura={52} sobreCor />
-            </View>
-          </View>
+          <Frase>
+            {!itens.length ? (
+              'Dia livre nos seus planos.'
+            ) : falta === 0 ? (
+              <>
+                Tudo feito. <Marca>O dia está em dia.</Marca>
+              </>
+            ) : (
+              <>
+                {feitos} de {itens.length} feitos. Falta <Marca>{faltaMin ? tempo(faltaMin) : falta === 1 ? '1 passo' : `${falta} passos`}</Marca>.
+              </>
+            )}
+          </Frase>
 
-          {itens.length ? <Secao>Seus passos</Secao> : null}
-          {itens.map(i => {
-            const cor = corDoPlano(planos, i.plano.id).valor;
-            const medida = i.tipo === 'habito' ? i.medida : null;
-            return (
-              <Passo
-                key={i.chave}
-                titulo={nomeDe(i)}
-                detalhe={detalheDe(i)}
-                cor={cor}
-                feito={i.feito}
-                onMarcar={() => marcar(i)}
-                onAbrir={i.tipo === 'habito' ? () => router.push({ pathname: '/habito/[plano]/[id]', params: { plano: i.plano.id, id: i.habito.id } }) : undefined}
-                direita={
-                  medida && !i.feito ? (
-                    <Pressable
-                      onPress={() => somar(i.chave, medida.passo, medida)}
-                      accessibilityRole="button"
-                      accessibilityLabel={`Somar ${maisPasso(medida)} em ${nomeDe(i)}`}
-                      className="min-h-toque justify-center rounded-full bg-sup2 px-3 hover:opacity-80"
-                    >
-                      <Text className="text-sm font-semibold text-texto">{maisPasso(medida)}</Text>
-                    </Pressable>
-                  ) : null
-                }
-              />
-            );
-          })}
-          <View className="mt-1 min-h-[60px] flex-row items-center gap-3 rounded-[20px] border border-dashed border-borda px-4">
+          {porArea(itens, areas).map(g => (
+            <View key={g.area?.id ?? 'soltos'}>
+              <Secao ponto={g.area?.cor}>{g.area?.nome ?? 'Passos soltos'}</Secao>
+              {g.itens.map(i => {
+                const medida = i.tipo === 'habito' ? i.medida : null;
+                return (
+                  <Item
+                    key={i.chave}
+                    titulo={nomeDe(i)}
+                    detalhe={detalheDe(i)}
+                    feito={i.feito}
+                    onMarcar={() => marcar(i)}
+                    onAbrir={i.tipo === 'habito' ? () => router.push({ pathname: '/habito/[plano]/[id]', params: { plano: i.plano.id, id: i.habito.id } }) : undefined}
+                    direita={
+                      medida && !i.feito ? (
+                        <Pequena onPress={() => somar(i.chave, medida.passo, medida)} rotulo={`Somar ${maisPasso(medida)} em ${nomeDe(i)}`}>
+                          {maisPasso(medida)}
+                        </Pequena>
+                      ) : null
+                    }
+                  />
+                );
+              })}
+            </View>
+          ))}
+          <View className="mt-1 min-h-[56px] flex-row items-center gap-3">
             <Plus size={20} color={COR.apagado} strokeWidth={2} />
             <TextInput
               value={nova}
@@ -136,38 +134,28 @@ export default function Hoje() {
                 className="mt-6 min-h-toque flex-row items-center gap-2"
               >
                 {abrirAtras ? <ChevronDown size={18} color={COR.apagado} /> : <ChevronRight size={18} color={COR.apagado} />}
-                <Text className="flex-1 text-sm font-semibold text-apagado">Ficou para trás ({atras.length})</Text>
+                <Text className="flex-1 text-sm text-apagado">Ficou para trás ({atras.length})</Text>
               </Pressable>
               {abrirAtras ? (
                 <>
                   {atras.map(i => (
-                    <Passo
+                    <Item
                       key={i.chave}
                       titulo={i.tarefa.nome}
                       detalhe={`Era para ${curto(i.data)}${visivel(i.plano) ? ` · ${i.plano.nome}` : ''}`}
-                      cor={corDoPlano(planos, i.plano.id).valor}
+                      ponto={areas.find(a => a.id === i.plano.area)?.cor}
                       onMarcar={() => alternar(i.chave)}
                       direita={
-                        <Pressable
-                          onPress={() => paraODia(i.plano.id, i.tarefa.id, dia)}
-                          accessibilityRole="button"
-                          accessibilityLabel={`Trazer ${i.tarefa.nome} para hoje`}
-                          className="min-h-toque justify-center rounded-full bg-sup2 px-3"
-                        >
-                          <Text className="text-sm font-semibold text-texto">Hoje</Text>
-                        </Pressable>
+                        <Pequena onPress={() => paraODia(i.plano.id, i.tarefa.id, dia)} rotulo={`Trazer ${i.tarefa.nome} para hoje`}>
+                          Hoje
+                        </Pequena>
                       }
                     />
                   ))}
-                  <Text className="mt-1 text-sm text-apagado">Nada disso entra sozinho no seu dia. Traga o que couber, ou peça ao Nivo para redistribuir.</Text>
-                  <View className="mt-3 self-start">
-                    <Botao
-                      tipo="secundario"
-                      onPress={() => router.push({ pathname: '/conversa', params: { texto: `Ficaram ${atras.length} passos para trás. Reorganize sem me sobrecarregar.` } })}
-                    >
-                      Reorganizar com o Nivo
-                    </Botao>
-                  </View>
+                  <Text className="mb-2 mt-1 text-[15px] text-apagado">Nada disso entra sozinho no seu dia. Traga o que couber, ou peça ao Ivo para redistribuir.</Text>
+                  <Acao onPress={() => router.push({ pathname: '/conversa', params: { texto: `Ficaram ${atras.length} passos para trás. Reorganize sem me sobrecarregar.` } })}>
+                    Reorganizar com o Ivo
+                  </Acao>
                 </>
               ) : null}
             </>
@@ -176,14 +164,12 @@ export default function Hoje() {
           {rotina.length ? (
             <>
               <Secao>Rotina do dia</Secao>
-              <View className="rounded-3xl border border-linha bg-cartao px-4 py-1">
-                {rotina.map((b, n) => (
-                  <View key={`${b.hora}${b.nome}`} className={`min-h-[52px] flex-row items-center gap-4 py-2.5 ${n ? 'border-t border-linha' : ''}`}>
-                    <Text className="w-12 text-sm font-semibold text-apagado">{b.hora}</Text>
-                    <Text className="flex-1 text-base text-texto">{b.nome}</Text>
-                  </View>
-                ))}
-              </View>
+              {rotina.map(b => (
+                <View key={`${b.hora}${b.nome}`} className="min-h-toque flex-row items-center gap-4 py-1.5">
+                  <Text className="w-12 text-[15px] text-apagado">{b.hora}</Text>
+                  <Text className="flex-1 text-[17px] text-texto">{b.nome}</Text>
+                </View>
+              ))}
             </>
           ) : null}
         </>
@@ -192,7 +178,7 @@ export default function Hoje() {
   );
 }
 
-/* "Plano · tempo": de qual plano vem e quanto leva (ou quanto já foi, no hábito que se mede). Hábito sem plano diz "Hábito". */
+/* "Plano · quanto": de qual plano vem e quanto leva (ou quanto já foi, no hábito que se mede). A área já está no rótulo do grupo. */
 function detalheDe(i: ItemDoDia) {
   const origem = visivel(i.plano) ? i.plano.nome : i.tipo === 'habito' ? 'Hábito' : 'Passo solto';
   const quanto = i.tipo === 'habito' ? (i.medida ? progresso(i.valor, i.medida) : i.habito.alvo) : null;

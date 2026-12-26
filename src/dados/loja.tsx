@@ -1,5 +1,5 @@
-/* Os dados da pessoa: planos, o que já fez e a conversa. Ficam no aparelho (funciona sem internet e sem conta) e,
-   com login, sobem para o banco (tabelas planos, feitos e registros, RLS: cada pessoa só vê o que é dela). A conversa fica só no aparelho.
+/* Os dados da pessoa: áreas, planos, o que já fez e a conversa. Ficam no aparelho (funciona sem internet e sem conta) e,
+   com login, sobem para o banco (tabelas areas, planos, feitos e registros, RLS: cada pessoa só vê o que é dela). A conversa fica só no aparelho.
    registros: quanto a pessoa anotou num dia de um hábito que se mede (500 ml de 2000); ao chegar no alvo, o dia vira feito. */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -7,11 +7,20 @@ import { useConta } from './conta';
 import { diaDaSemana, entre, hoje, novoId, somarDias } from './datas';
 import { configurado, supabase } from './supabase';
 import { limpar, medidaDe } from './medidas';
-import type { Habito, Medida, Mensagem, Plano, PropostaIA, Status, Tarefa } from './tipos';
+import type { CorArea } from '../tema/useCores';
+import type { Area, Habito, Medida, Mensagem, Plano, PropostaIA, Status, Tarefa } from './tipos';
 
 const CHAVE = 'nivo-dados-v1';
-type Dados = { planos: Plano[]; feitos: Record<string, number>; registros: Record<string, number>; conversa: Mensagem[] };
-const VAZIO: Dados = { planos: [], feitos: {}, registros: {}, conversa: [] };
+type Dados = { areas: Area[]; planos: Plano[]; feitos: Record<string, number>; registros: Record<string, number>; conversa: Mensagem[] };
+const VAZIO: Dados = { areas: [], planos: [], feitos: {}, registros: {}, conversa: [] };
+
+/* Quem já usava antes das áreas (até 26/12/2026): os planos guardados vão para uma área "Meus planos", para nada sumir. */
+function comAreas(d: Dados): Dados {
+  const soltos = d.planos.filter(p => p.id !== AVULSOS && p.status !== 'proposta' && !p.area);
+  if (!soltos.length || d.areas.length) return d;
+  const area: Area = { id: novoId(), nome: 'Meus planos', cor: 'a1', criada: Date.now(), atualizado: Date.now() };
+  return { ...d, areas: [area], planos: d.planos.map(p => (soltos.includes(p) ? { ...p, area: area.id, atualizado: Date.now() } : p)) };
+}
 
 /* chave do feito: hábito = dia + plano + hábito (um por dia); tarefa = plano + tarefa (uma vez) */
 export const chaveHabito = (dia: string, p: string, h: string) => `h:${dia}:${p}:${h}`;
@@ -27,8 +36,15 @@ export type ItemDoDia =
 
 type Api = Dados & {
   pronto: boolean;
-  proposta: (p: PropostaIA) => Plano;
-  aceitar: (id: string) => void;
+  criarArea: (nome: string, cor: CorArea) => Area;
+  mudarArea: (id: string, patch: Partial<Pick<Area, 'nome' | 'cor'>>) => void;
+  /* apaga a área e tira os planos dela (eles ficam em "Sem área"); devolve o que precisa para o Desfazer */
+  apagarArea: (id: string) => { area: Area; planos: string[] } | undefined;
+  restaurarArea: (a: { area: Area; planos: string[] }) => void;
+  proposta: (p: PropostaIA, area?: string) => Plano;
+  /* começa o plano, na área escolhida */
+  aceitar: (id: string, area?: string) => void;
+  moverPlano: (id: string, area: string) => void;
   mudarStatus: (id: string, s: Status) => void;
   apagar: (id: string) => Plano | undefined;
   restaurar: (p: Plano) => void;
@@ -54,11 +70,16 @@ export function LojaProvider({ children }: { children: ReactNode }) {
   const { usuario } = useConta();
   const [d, setD] = useState<Dados>(VAZIO);
   const [pronto, setPronto] = useState(false);
-  const subir = useRef<{ planos: Set<string>; feitos: Set<string>; registros: Set<string> }>({ planos: new Set(), feitos: new Set(), registros: new Set() });
+  const subir = useRef<{ areas: Set<string>; planos: Set<string>; feitos: Set<string>; registros: Set<string> }>({ areas: new Set(), planos: new Set(), feitos: new Set(), registros: new Set() });
 
   useEffect(() => {
     AsyncStorage.getItem(CHAVE).then(t => {
-      if (t) setD({ ...VAZIO, ...JSON.parse(t) });
+      if (t) {
+        const lido = comAreas({ ...VAZIO, ...JSON.parse(t) });
+        lido.areas.forEach(a => subir.current.areas.add(a.id));
+        lido.planos.forEach(p => p.area && subir.current.planos.add(p.id));
+        setD(lido);
+      }
       setPronto(true);
     });
   }, []);
@@ -70,10 +91,11 @@ export function LojaProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!configurado || !usuario || !pronto) return;
     (async () => {
-      const [p, f, rg] = await Promise.all([
+      const [p, f, rg, ar] = await Promise.all([
         supabase.from('planos').select('id, documento, atualizado_em'),
         supabase.from('feitos').select('chave, feito_em'),
         supabase.from('registros').select('chave, valor'),
+        supabase.from('areas').select('id, nome, cor, criada_em, atualizado_em'),
       ]);
       if (p.error || f.error) return;
       setD(atual => {
@@ -96,7 +118,20 @@ export function LojaProvider({ children }: { children: ReactNode }) {
           const remotosR = new Set(rg.data.map(r => r.chave));
           Object.keys(atual.registros).forEach(k => !remotosR.has(k) && subir.current.registros.add(k));
         }
-        return { ...atual, planos: [...porId.values()], feitos, registros };
+        /* áreas: o mais recente ganha; sem a tabela ainda (SQL da frente 01 não colado), ficam só no aparelho */
+        let areas = atual.areas;
+        if (!ar.error) {
+          const porArea = new Map(atual.areas.map(x => [x.id, x]));
+          for (const r of ar.data) {
+            const doc: Area = { id: r.id, nome: r.nome, cor: r.cor as CorArea, criada: Date.parse(r.criada_em), atualizado: Date.parse(r.atualizado_em) };
+            const local = porArea.get(r.id);
+            if (!local || local.atualizado < doc.atualizado) porArea.set(r.id, doc);
+          }
+          const remotosA = new Set(ar.data.map(r => r.id));
+          atual.areas.forEach(x => !remotosA.has(x.id) && subir.current.areas.add(x.id));
+          areas = [...porArea.values()].sort((a, b) => a.criada - b.criada);
+        }
+        return comAreas({ ...atual, areas, planos: [...porId.values()], feitos, registros });
       });
     })();
   }, [usuario, pronto]);
@@ -104,12 +139,21 @@ export function LojaProvider({ children }: { children: ReactNode }) {
   /* envia o que mudou (proposta não sobe: só o plano aceito); sem internet, tenta de novo na próxima mudança */
   useEffect(() => {
     if (!configurado || !usuario) return;
+    const as = [...subir.current.areas];
     const ps = [...subir.current.planos];
     const fs = [...subir.current.feitos];
     const rs = [...subir.current.registros];
-    if (!ps.length && !fs.length && !rs.length) return;
-    subir.current = { planos: new Set(), feitos: new Set(), registros: new Set() };
+    if (!as.length && !ps.length && !fs.length && !rs.length) return;
+    subir.current = { areas: new Set(), planos: new Set(), feitos: new Set(), registros: new Set() };
     (async () => {
+      for (const id of as) {
+        const a = d.areas.find(x => x.id === id);
+        const r = a
+          ? await supabase.from('areas').upsert({ id, owner_id: usuario, nome: a.nome, cor: a.cor, criada_em: new Date(a.criada).toISOString(), atualizado_em: new Date(a.atualizado).toISOString() }, { onConflict: 'owner_id,id' })
+          : await supabase.from('areas').delete().eq('id', id);
+        /* sem a tabela (código 42P01 ou PGRST205), não tenta de novo a cada mudança: a área fica no aparelho até o SQL ser colado */
+        if (r.error && !/42P01|PGRST205/.test(r.error.code ?? '')) subir.current.areas.add(id);
+      }
       for (const id of ps) {
         const pl = d.planos.find(x => x.id === id);
         const r = pl
@@ -154,10 +198,44 @@ export function LojaProvider({ children }: { children: ReactNode }) {
         return { ...a, registros, feitos };
       });
     };
+    const mudarAreaDe = (id: string, f: (a: Area) => Area) => {
+      subir.current.areas.add(id);
+      setD(a => ({ ...a, areas: a.areas.map(x => (x.id === id ? { ...f(x), atualizado: Date.now() } : x)) }));
+    };
     return {
       ...d,
       pronto,
-      proposta: ia => {
+      criarArea: (nome, cor) => {
+        const a: Area = { id: novoId(), nome: nome.trim().slice(0, 40) || 'Nova área', cor, criada: Date.now(), atualizado: Date.now() };
+        subir.current.areas.add(a.id);
+        setD(x => ({ ...x, areas: [...x.areas, a] }));
+        return a;
+      },
+      mudarArea: (id, patch) => mudarAreaDe(id, a => ({ ...a, ...patch, nome: (patch.nome ?? a.nome).trim().slice(0, 40) || a.nome })),
+      apagarArea: id => {
+        const area = d.areas.find(x => x.id === id);
+        if (!area) return undefined;
+        const planos = d.planos.filter(p => p.area === id).map(p => p.id);
+        subir.current.areas.add(id);
+        planos.forEach(p => subir.current.planos.add(p));
+        setD(a => ({
+          ...a,
+          areas: a.areas.filter(x => x.id !== id),
+          planos: a.planos.map(p => (p.area === id ? { ...p, area: undefined, atualizado: Date.now() } : p)),
+        }));
+        return { area, planos };
+      },
+      restaurarArea: ({ area, planos }) => {
+        subir.current.areas.add(area.id);
+        planos.forEach(p => subir.current.planos.add(p));
+        setD(a => ({
+          ...a,
+          areas: [...a.areas.filter(x => x.id !== area.id), { ...area, atualizado: Date.now() }].sort((x, y) => x.criada - y.criada),
+          planos: a.planos.map(p => (planos.includes(p.id) ? { ...p, area: area.id, atualizado: Date.now() } : p)),
+        }));
+      },
+      moverPlano: (id, area) => mudarPlano(id, p => ({ ...p, area })),
+      proposta: (ia, area) => {
         const p: Plano = {
           id: novoId(),
           nome: ia.nome,
@@ -169,12 +247,13 @@ export function LojaProvider({ children }: { children: ReactNode }) {
           tarefas: ia.tarefas.map(t => ({ ...t, id: novoId(), dia: Math.max(0, Math.round(t.dia)) })),
           rotina: ia.rotina,
           dicas: ia.dicas,
+          area,
           atualizado: Date.now(),
         };
         setD(a => ({ ...a, planos: [...a.planos, p] }));
         return p;
       },
-      aceitar: id => mudarPlano(id, p => ({ ...p, status: 'ativo', inicio: hoje() })),
+      aceitar: (id, area) => mudarPlano(id, p => ({ ...p, status: 'ativo', inicio: hoje(), area: area ?? p.area })),
       mudarStatus: (id, s) => mudarPlano(id, p => ({ ...p, status: s })),
       apagar: id => {
         const p = d.planos.find(x => x.id === id);
