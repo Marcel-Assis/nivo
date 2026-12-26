@@ -9,12 +9,17 @@ import { Menu } from '../components/Menu';
 import { useLargo } from '../components/ui';
 import { ContaProvider } from '../dados/conta';
 import { LojaProvider } from '../dados/loja';
+import { evento } from '../lib/funil';
 import { useVersao } from '../lib/versao';
+import { useEffect } from 'react';
 import { COR } from '../tema/cores';
 
 export default function Raiz() {
   const largo = useLargo();
   const versao = useVersao();
+  useEffect(() => {
+    evento('abriu');
+  }, []);
   if (versao === 'obrigatoria')
     return (
       <SafeAreaProvider>

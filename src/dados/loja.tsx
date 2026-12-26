@@ -4,6 +4,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AppState, Platform } from 'react-native';
+import { evento, enviarFunil } from '../lib/funil';
 import { aPartir, espera, filaVazia, guardarFila, guardarMarca, lerFila, lerMarca, maiorHora, naoRepete, tamanho, type Fila, type Tabela } from './fila';
 import { useConta } from './conta';
 import { diaDaSemana, entre, hoje, novoId, somarDias } from './datas';
@@ -185,6 +186,7 @@ export function LojaProvider({ children }: { children: ReactNode }) {
         },
       });
       setCutucar(n => n + 1);
+      enviarFunil(usuario);
     })();
   }, [usuario, pronto, lerDeNovo]);
 
@@ -242,6 +244,7 @@ export function LojaProvider({ children }: { children: ReactNode }) {
         setTimeout(() => setCutucar(n => n + 1), espera(tentativa.current));
       } else {
         tentativa.current = 0;
+        enviarFunil(usuario);
         /* o que entrou na fila durante o envio sobe agora */
         if (tamanho(subir.current)) setCutucar(n => n + 1);
       }
@@ -278,6 +281,7 @@ export function LojaProvider({ children }: { children: ReactNode }) {
       criarArea: (nome, cor) => {
         const a: Area = { id: novoId(), nome: nome.trim().slice(0, 40) || 'Nova área', cor, criada: Date.now(), atualizado: Date.now() };
         subir.current.areas.add(a.id);
+        evento('criou_area');
         setD(x => ({ ...x, areas: [...x.areas, a] }));
         return a;
       },
@@ -321,10 +325,11 @@ export function LojaProvider({ children }: { children: ReactNode }) {
           ...(areaSugerida && !area ? { areaSugerida } : {}),
           atualizado: Date.now(),
         };
+        evento('plano_proposto');
         setD(a => ({ ...a, planos: [...a.planos, p] }));
         return p;
       },
-      aceitar: (id, area) => mudarPlano(id, p => ({ ...p, status: 'ativo', inicio: hoje(), area: area ?? p.area, areaSugerida: undefined })),
+      aceitar: (id, area) => (evento('plano_comecado'), mudarPlano(id, p => ({ ...p, status: 'ativo', inicio: hoje(), area: area ?? p.area, areaSugerida: undefined }))),
       mudarStatus: (id, s) => mudarPlano(id, p => ({ ...p, status: s })),
       apagar: id => {
         const p = d.planos.find(x => x.id === id);
@@ -337,6 +342,7 @@ export function LojaProvider({ children }: { children: ReactNode }) {
         setD(a => ({ ...a, planos: [...a.planos.filter(x => x.id !== p.id), { ...p, atualizado: Date.now() }] }));
       },
       alternar: chave => {
+        if (!(chave in d.feitos)) evento('marcou_passo');
         subir.current.feitos.add(chave);
         setD(a => {
           const feitos = { ...a.feitos };
@@ -346,6 +352,7 @@ export function LojaProvider({ children }: { children: ReactNode }) {
         });
       },
       marcar: i => {
+        if (!i.feito) evento('marcou_passo');
         if (i.tipo === 'habito' && i.medida) return porValor(i.chave, i.feito ? 0 : i.medida.alvo, i.medida);
         subir.current.feitos.add(i.chave);
         setD(a => {
@@ -357,12 +364,13 @@ export function LojaProvider({ children }: { children: ReactNode }) {
       },
       somar: (chave, delta, m) => {
         const antes = d.registros[chave] ?? 0;
+        if (delta > 0) evento('marcou_passo');
         porValor(chave, antes + delta, m);
         return antes;
       },
       definirValor: (chave, v, m) => porValor(chave, v, m),
       mudarHabito: (planoId, habitoId, patch) => mudarPlano(planoId, p => ({ ...p, habitos: p.habitos.map(h => (h.id === habitoId ? { ...h, ...patch } : h)) })),
-      falar: m => setD(a => ({ ...a, conversa: [...a.conversa, m].slice(-300) })),
+      falar: m => (m.quem === 'eu' && evento('conversou'), setD(a => ({ ...a, conversa: [...a.conversa, m].slice(-300) }))),
       limparConversa: area =>
         setD(a => {
           if (!area) return { ...a, conversa: [], planos: a.planos.filter(p => p.status !== 'proposta') };
