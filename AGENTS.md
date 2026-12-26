@@ -13,3 +13,4 @@
 - Mudança no banco (Supabase `nivo`) ou em produção: só com o ok do Marcel. Layout novo: prints antes.
 - Princípios: a IA propõe e a pessoa decide (nada é criado sem "Começar este plano"); plano pequeno que dá para seguir; você contra você mesmo, sem ranking.
 - Com o Homya: o combinado está em [docs/integracao-homya.md](docs/integracao-homya.md) (o do Nivo é o principal). No Nivo tudo é individual; nada da casa entra. Mudou algo do combinado: suba a versão e escreva no histórico.
+- **Duas contas do Claude fazem o Nivo ao mesmo tempo** (Gus, 26/12/2026): antes de começar, leia [docs/dois-claudes.md](docs/dois-claudes.md) (todas as decisões, inclusive temas e design, e como dividir o trabalho) e [docs/status-frentes.md](docs/status-frentes.md). Onde este arquivo e o guia discordarem, vale o guia até este arquivo ser corrigido.
