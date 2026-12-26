@@ -6,7 +6,7 @@ import { router } from 'expo-router';
 import { ChevronDown, ChevronRight, Plus } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
-import { Acao, CampoIA, Frase, Item, Marca, Pequena, Secao, Tela, Titulo } from '../../components/ui';
+import { Acao, Cartao, CampoIA, Frase, Item, Marca, Pequena, Secao, Tela, Titulo } from '../../components/ui';
 import { curto, hoje } from '../../dados/datas';
 import { useLoja, visivel, type ItemDoDia } from '../../dados/loja';
 import { maisPasso, progresso } from '../../dados/medidas';
@@ -80,7 +80,9 @@ export default function Hoje() {
         </>
       ) : (
         <>
-          <Frase>
+          {/* frente 06: no Seda, a frase vai no cartão principal, com a barra do que já foi feito; no Caderno, Cartao não tem caixa */}
+          <Cartao>
+          <Frase barra={total ? feitosTodos / total : undefined}>
             {!total ? (
               'Dia livre nos seus planos.'
             ) : falta === 0 ? (
@@ -93,9 +95,10 @@ export default function Hoje() {
               </>
             )}
           </Frase>
+          </Cartao>
 
           {porArea(itens, areas, itens03).map(g => (
-            <View key={g.area?.id ?? 'soltos'}>
+            <Cartao key={g.area?.id ?? 'soltos'} cor={g.area?.cor}>
               <Secao ponto={g.area?.cor}>{g.area?.nome ?? 'Passos soltos'}</Secao>
               {g.itens.map(i => {
                 const medida = i.tipo === 'habito' ? i.medida : null;
@@ -127,7 +130,7 @@ export default function Hoje() {
                   onAbrir={() => router.push(abrir03(i))}
                 />
               ))}
-            </View>
+            </Cartao>
           ))}
           <View className="mt-1 min-h-[56px] flex-row items-center gap-3">
             <Plus size={20} color={COR.apagado} strokeWidth={2} />

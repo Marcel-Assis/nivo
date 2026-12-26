@@ -16,7 +16,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..700&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..700&family=Hanken+Grotesk:wght@400..800&display=swap" />
     <style id="expo-reset">
       html, body { height: 100%; background-color: #F4F2EC; }
       @media (prefers-color-scheme: dark) { html, body { background-color: #100F0C; } }
@@ -25,6 +25,9 @@
       /* as letras do Nivo: Instrument Sans no texto; os títulos usam a classe font-titulo (Bricolage Grotesque) */
       #root, #root * { font-family: 'Instrument Sans', system-ui, -apple-system, sans-serif; }
       #root .font-titulo, #root .font-titulo * { font-family: 'Bricolage Grotesque', system-ui, sans-serif; letter-spacing: -0.03em; }
+      /* tema Seda (frente 06): Hanken Grotesk em tudo, título com -0,035em; o html ganha a classe tema-seda (src/tema/aparencia.tsx) */
+      html.tema-seda #root, html.tema-seda #root * { font-family: 'Hanken Grotesk', system-ui, -apple-system, sans-serif; }
+      html.tema-seda #root .font-titulo, html.tema-seda #root .font-titulo * { font-family: 'Hanken Grotesk', system-ui, sans-serif; letter-spacing: -0.035em; }
           /* o campo já fica dentro de uma pílula: sem o contorno azul do navegador; o foco do teclado segue no anel da pílula */
       #root input:focus, #root textarea:focus { outline: none; }
     </style>

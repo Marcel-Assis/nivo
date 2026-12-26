@@ -1,9 +1,10 @@
-/* As cores do tema de agora, em hexadecimal, para ícones e estilos (as classes já trocam sozinhas pelas variáveis CSS). */
-import { useColorScheme } from 'react-native';
-import { CLARO, ESCURO } from './cores';
+/* As cores do tema de agora, em hexadecimal, para ícones e estilos (as classes já trocam sozinhas pelas variáveis CSS).
+   O tema vem da Aparência (src/tema/aparencia.tsx, frente 06): Caderno claro/escuro ou Seda. useSeda() diz se as peças usam o vidro. */
+import { useAparencia } from './aparencia';
 
-export const useCores = () => (useColorScheme() === 'dark' ? ESCURO : CLARO);
-export const useEscuro = () => useColorScheme() === 'dark';
+export const useCores = () => useAparencia().cores;
+export const useEscuro = () => useAparencia().escuro;
+export const useSeda = () => useAparencia().seda;
 
 /* as 4 cores de área, na ordem em que aparecem para escolher: Céu, Pêssego, Menta, Lilás */
 export const CORES_AREA = [
