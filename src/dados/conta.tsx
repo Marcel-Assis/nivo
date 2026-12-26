@@ -1,6 +1,7 @@
 /* A conta: login por e-mail e senha no Supabase. Sem login, o Nivo continua funcionando com o progresso no aparelho. */
 import type { Session } from '@supabase/supabase-js';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import * as Linking from 'expo-linking';
 import { Platform } from 'react-native';
 import { configurado, supabase, traduzirErro } from './supabase';
 
@@ -19,7 +20,18 @@ type Api = {
 };
 
 const Ctx = createContext<Api | null>(null);
-const volta = () => (Platform.OS === 'web' && typeof window !== 'undefined' ? `${window.location.origin}/voce` : undefined);
+/* Para onde o link do e-mail (confirmar, nova senha) volta: na web, o próprio endereço; no app, nivo://voce
+   (precisa estar na lista "Redirect URLs" do Supabase). */
+const volta = () =>
+  Platform.OS === 'web' ? (typeof window !== 'undefined' ? `${window.location.origin}/voce` : undefined) : Linking.createURL('voce');
+
+/* No app, o link volta com ?code=… (PKCE): troca o código pela sessão. Na web o Supabase já faz isso (detectSessionInUrl). */
+async function trocarCodigo(url: string | null) {
+  if (!url || Platform.OS === 'web') return;
+  const { queryParams } = Linking.parse(url);
+  const codigo = typeof queryParams?.code === 'string' ? queryParams.code : null;
+  if (codigo) await supabase.auth.exchangeCodeForSession(codigo);
+}
 
 export function ContaProvider({ children }: { children: ReactNode }) {
   const [sessao, setSessao] = useState<Session | null>(null);
@@ -36,7 +48,12 @@ export function ContaProvider({ children }: { children: ReactNode }) {
       setSessao(s);
       if (evento === 'PASSWORD_RECOVERY') setRecuperando(true);
     });
-    return () => data.subscription.unsubscribe();
+    Linking.getInitialURL().then(trocarCodigo);
+    const link = Linking.addEventListener('url', ({ url }) => void trocarCodigo(url));
+    return () => {
+      data.subscription.unsubscribe();
+      link.remove();
+    };
   }, []);
 
   const api = useMemo<Api>(

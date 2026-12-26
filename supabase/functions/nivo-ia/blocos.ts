@@ -5,6 +5,8 @@
 // Os blocos gravam com o cliente da pessoa (o RLS do banco vale), nunca por fora.
 import type Anthropic from 'npm:@anthropic-ai/sdk';
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
+import type { Area } from './areas.ts';
+import { type Criar, type DoDia, type Marcou, criar, marcar } from './acoes.ts';
 
 export type Assunto = 'rotina' | 'preferencia' | 'nao_funcionou' | 'cuidado' | 'outro';
 export const ASSUNTOS: Assunto[] = ['rotina', 'preferencia', 'nao_funcionou', 'cuidado', 'outro'];
@@ -17,11 +19,24 @@ export type Saida = {
   lembrou: { id: string; texto: string; assunto: Assunto; trocou: string | null }[];
   esqueceu: { id: string; texto: string; assunto: Assunto }[];
   pedidoPlano: string | null;
+  /* o que o app aplica: marcar (na hora, com Desfazer) e criar (prévia com Criar) */
+  marcou: Marcou[];
+  criar: Criar[];
   /* frente 08: o pedido é para mudar um plano que já existe (conta no "refazer" do mês, não nos planos novos) */
   refazer?: boolean;
 };
 
-export type Contexto = { db: SupabaseClient; memoria: ItemMemoria[]; saida: Saida; ativos: Bloco[] };
+export type Contexto = {
+  db: SupabaseClient;
+  memoria: ItemMemoria[];
+  saida: Saida;
+  ativos: Bloco[];
+  /* o dia da pessoa (o app manda), as áreas e a de esta conversa, e hoje em AAAA-MM-DD (São Paulo) */
+  doDia: DoDia[];
+  areas: Area[];
+  daConversa: Area | null;
+  hoje: string;
+};
 
 export type Bloco = {
   nome: string;
@@ -150,12 +165,12 @@ const verCapacidades: Bloco = {
   },
 };
 
-export const BLOCOS: Bloco[] = [verCapacidades, montarPlano, lembrar, esquecer];
+export const BLOCOS: Bloco[] = [verCapacidades, montarPlano, lembrar, esquecer, marcar, criar];
 
 /* o que o Ivo ainda não faz: ele diz que ainda não faz, sem inventar (cada frente tira daqui o que passa a ter bloco) */
 export const AINDA_NAO = [
-  'criar ou marcar por frase um hábito, uma tarefa, um gasto ou uma anotação (por enquanto, pelo + do app)',
-  'ver o que você já marcou hoje',
+  'criar hábito solto (hábito novo entra num plano) ou remédio (pelo + do app)',
+  'mexer em gastos e contas',
   'pôr lembretes no celular',
 ];
 
@@ -165,8 +180,7 @@ export const DA_CASA = 'compras da casa, contas da casa, tarefas de quem mora ju
 /* tabelas do Nivo que nenhum bloco toca, com o motivo (o teste de cobertura exige bloco ou motivo para cada tabela) */
 export const SEM_BLOCO: Record<string, string> = {
   areas: 'as áreas vão no contexto de cada conversa; a área de um plano novo o Ivo propõe na prévia (area), e o app cria quando a pessoa começa o plano',
-  feitos: 'marcar feito é à mão, no app; o bloco de marcar por frase vem com as frentes 02 e 03',
-  registros: 'somar no hábito que se mede é à mão, no app; o bloco vem com a frente 02',
+  dados02: 'rotina, escala e o jeito de cada hábito (frente 02): o Ivo recebe o dia já montado pelo app, sem ler a tabela',
 };
 
 export const capacidades = (bs: Bloco[]) =>

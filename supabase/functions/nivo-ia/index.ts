@@ -7,6 +7,7 @@ import Anthropic from 'npm:@anthropic-ai/sdk';
 import { type SupabaseClient, createClient } from 'npm:@supabase/supabase-js@2';
 import { type Assunto, type Contexto, type ItemMemoria, ASSUNTOS, MEMORIA_MAX, blocosAtivos, ferramentas, rodar } from './blocos.ts';
 import { type Area, areaDoPlano } from './areas.ts';
+import { limparDoDia } from './acoes.ts';
 import { chegada, hojeSP, semanasDoPlano } from './datas.ts';
 import { SISTEMA_PLANO, contextoDaPessoa, sistemaConversa } from './instrucoes.ts';
 
@@ -163,7 +164,7 @@ Deno.serve(async req => {
   const { data: u } = await db.auth.getUser();
   if (!u.user) return json({ erro: 'entre na conta' }, 401);
 
-  let corpo: { mensagens?: { role: string; content: string }[]; area?: unknown; areas?: unknown };
+  let corpo: { mensagens?: { role: string; content: string }[]; area?: unknown; areas?: unknown; doDia?: unknown };
   try {
     corpo = await req.json();
   } catch {
@@ -191,12 +192,32 @@ Deno.serve(async req => {
   const areas = await lerAreas(db, corpo.areas);
   const daConversa = areas.find(a => a.id === corpo.area) ?? null;
   const bs = blocosAtivos(memoria !== null);
-  const ctx: Contexto = { db, memoria: memoria ?? [], saida: { lembrou: [], esqueceu: [], pedidoPlano: null }, ativos: bs };
   const hoje = hojeSP();
-  /* toda resposta que sai conta uma conversa do mês e leva o uso, para o app mostrar quantas faltam */
+  const doDia = limparDoDia(corpo.doDia);
+  const ctx: Contexto = {
+    db,
+    memoria: memoria ?? [],
+    saida: { lembrou: [], esqueceu: [], pedidoPlano: null, marcou: [], criar: [] },
+    ativos: bs,
+    doDia,
+    areas,
+    daConversa,
+    hoje: hoje.dia,
+  };
+  /* toda resposta que sai conta uma conversa do mês e leva o uso, para o app mostrar quantas faltam (frente 08) */
   const resposta = async (texto: string, plano: unknown = null, extra: Record<string, unknown> = {}) => {
     const uso = await usarMes(db, 'conversa', true);
-    return json({ texto, plano, lembrou: ctx.saida.lembrou, esqueceu: ctx.saida.esqueceu, acesso, uso: { conversas: { usadas: uso.usadas, limite: uso.limite } }, ...extra });
+    return json({
+      texto,
+      plano,
+      lembrou: ctx.saida.lembrou,
+      esqueceu: ctx.saida.esqueceu,
+      marcou: ctx.saida.marcou,
+      criar: ctx.saida.criar,
+      acesso,
+      uso: { conversas: { usadas: uso.usadas, limite: uso.limite } },
+      ...extra,
+    });
   };
 
   const claude = new Anthropic({ apiKey: Deno.env.get('ANTHROPIC_API_KEY') });
@@ -221,7 +242,7 @@ Deno.serve(async req => {
           model: CONVERSA,
           max_tokens: 4000,
           output_config: { effort: 'low' },
-          system: sistema(fixo, contextoDaPessoa(memoria && ctx.memoria, hoje.dia, hoje.semana, undefined, areas, daConversa)),
+          system: sistema(fixo, contextoDaPessoa(memoria && ctx.memoria, hoje.dia, hoje.semana, undefined, areas, daConversa, ctx.doDia)),
           tools,
           messages: conversa,
         },
