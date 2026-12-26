@@ -1,0 +1,86 @@
+# Build das lojas do Nivo pelo GitHub (frente 09; igual ao do Homya: o Gus usa um Mac antigo, sem eas-cli nem Xcode).
+# Actions › Build das lojas › Run workflow. O build roda nos servidores da Expo com as credenciais guardadas lá.
+# Precisa, em Settings › Secrets and variables › Actions:
+#   - segredo EXPO_TOKEN (expo.dev › Account settings › Access tokens, da conta que vai ser dona do app);
+#   - variáveis SUPABASE_URL e SUPABASE_KEY (o endereço e a chave PÚBLICA do Supabase "nivo"; nada de service_role).
+# O workflow cria o projeto "nivo" no expo.dev se ainda não existir e copia as duas variáveis para o ambiente "production" de lá
+# (o .env não sobe para a Expo). Com "enviar", o arquivo vai ao TestFlight interno e ao teste fechado da Play (eas.json › submit.loja).
+# O envio do Android usa a chave da conta de serviço do Google guardada no expo.dev (Credentials › Android › app.nivo).
+name: Build das lojas
+on:
+  workflow_dispatch:
+    inputs:
+      plataforma:
+        description: Qual plataforma
+        type: choice
+        options: [all, ios, android]
+        default: all
+      enviar:
+        description: Enviar ao TestFlight e ao teste fechado da Play quando terminar
+        type: boolean
+        default: true
+      so_enviar:
+        description: Só enviar o último build pronto (sem fazer outro), por exemplo quando o envio falhou
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: lojas
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Confere o que precisa
+        env:
+          URL: ${{ vars.SUPABASE_URL }}
+          CHAVE: ${{ vars.SUPABASE_KEY }}
+        run: |
+          falta=""
+          [ -z "$EXPO_TOKEN" ] && falta="$falta segredo EXPO_TOKEN;"
+          [ -z "$URL" ] && falta="$falta variável SUPABASE_URL;"
+          [ -z "$CHAVE" ] && falta="$falta variável SUPABASE_KEY;"
+          case "$CHAVE" in *service_role*|sb_secret_*) echo "::error::SUPABASE_KEY tem de ser a chave pública."; exit 1;; esac
+          if [ -n "$falta" ]; then echo "::error::Falta em Settings › Secrets and variables › Actions:$falta"; exit 1; fi
+      - run: npm ci --no-audit --no-fund
+      - name: Liga o projeto no expo.dev (cria na primeira vez)
+        run: |
+          if ! grep -q '"projectId"' app.json; then
+            npx --yes eas-cli@latest init --non-interactive --force
+            id=$(node -e "console.log(require('./app.json').expo.extra?.eas?.projectId ?? '')")
+            echo "### Projeto do expo.dev: \`$id\`. Ponha em app.json › expo.extra.eas.projectId num PR para fixar." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Copia o Supabase para o ambiente production da Expo
+        if: ${{ !inputs.so_enviar }}
+        env:
+          URL: ${{ vars.SUPABASE_URL }}
+          CHAVE: ${{ vars.SUPABASE_KEY }}
+        run: |
+          npx --yes eas-cli@latest env:create --name EXPO_PUBLIC_SUPABASE_URL --value "$URL" --environment production --visibility plaintext --force --non-interactive
+          npx --yes eas-cli@latest env:create --name EXPO_PUBLIC_SUPABASE_KEY --value "$CHAVE" --environment production --visibility plaintext --force --non-interactive
+      - name: Envia o último build pronto
+        if: ${{ inputs.so_enviar }}
+        env:
+          PLATAFORMA: ${{ inputs.plataforma }}
+        run: |
+          npx --yes eas-cli@latest submit --platform "$PLATAFORMA" --profile loja --latest --non-interactive --no-wait
+          echo "### Envio pedido. Acompanhe em https://expo.dev (Nivo › Submissions)." >> "$GITHUB_STEP_SUMMARY"
+      - name: Pede o build à Expo
+        if: ${{ !inputs.so_enviar }}
+        env:
+          PLATAFORMA: ${{ inputs.plataforma }}
+          ENVIAR: ${{ inputs.enviar }}
+        run: |
+          extra=""
+          if [ "$ENVIAR" = "true" ]; then extra="--auto-submit"; fi
+          npx --yes eas-cli@latest build --platform "$PLATAFORMA" --profile loja --non-interactive --no-wait $extra
+          echo "### Build pedido. Acompanhe em https://expo.dev (Nivo › Builds)." >> "$GITHUB_STEP_SUMMARY"
