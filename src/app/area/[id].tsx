@@ -1,0 +1,49 @@
+/* A área por dentro (Caderno, prancha m5): "● Área" em cinza, o nome grande e os blocos do registro (Planos, Hábitos…), cada um com
+   o título e o + que cria ali; as linhas dizem o nome e o estado em cinza. "Editar" no alto, à direita, muda o nome e a cor.
+   Os blocos vêm de src/blocos/registro.ts: cada frente acrescenta os seus lá, sem mexer nesta tela. */
+import { Link, useLocalSearchParams } from 'expo-router';
+import { Pressable, Text, View } from 'react-native';
+import { blocosDa } from '../../blocos/registro';
+import { Acao, BlocoCab, CampoIA, LinhaBloco, Tela, Titulo } from '../../components/ui';
+import { useLoja } from '../../dados/loja';
+
+export default function AreaPorDentro() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { areas, planos, pronto } = useLoja();
+  const area = areas.find(a => a.id === id);
+  if (!area)
+    return (
+      <Tela voltar="/areas" estreito>
+        <Titulo>{pronto ? 'Esta área não existe mais' : ''}</Titulo>
+        {pronto ? <Acao href="/areas">Ver as áreas</Acao> : null}
+      </Tela>
+    );
+  return (
+    <Tela
+      voltar="/areas"
+      estreito
+      direita={
+        <Link href={{ pathname: '/area/nova', params: { id: area.id } }} asChild>
+          <Pressable accessibilityRole="button" className="-mr-1 min-h-toque justify-center px-1 active:opacity-70">
+            <Text className="text-[17px] font-semibold text-texto">Editar</Text>
+          </Pressable>
+        </Link>
+      }
+    >
+      <CampoIA texto={`O que falta em ${area.nome.toLowerCase()}?`} area={area.id} />
+      <Titulo sobre="Área" ponto={area.cor}>
+        {area.nome}
+      </Titulo>
+      {blocosDa({ area, planos }).map(({ bloco, linhas }) => (
+        <View key={bloco.id} className="mt-5">
+          <BlocoCab titulo={bloco.nome} novo={bloco.novo?.({ area, planos })} />
+          {linhas.length ? (
+            linhas.map(l => <LinhaBloco key={l.id} nome={l.nome} estado={l.estado} href={l.href} destaque={l.destaque} />)
+          ) : (
+            <Text className="py-1.5 text-[17px] text-apagado">Nenhum ainda. Toque no + e conte ao Ivo aonde quer chegar.</Text>
+          )}
+        </View>
+      ))}
+    </Tela>
+  );
+}
