@@ -14,5 +14,3 @@ alter table public.areas enable row level security;
 drop policy if exists "areas: só o dono" on public.areas;
 create policy "areas: só o dono" on public.areas for all to authenticated
   using (owner_id = (select auth.uid())) with check (owner_id = (select auth.uid()));
--- o aviso do Supabase sobre privado.uso_ia: liga o RLS (sem política; o esquema privado já não tem acesso de anon nem authenticated)
-alter table privado.uso_ia enable row level security;
