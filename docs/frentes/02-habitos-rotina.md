@@ -11,7 +11,7 @@ sem tela, sem banco e sem biblioteca nova. Depois, cada lote liga as regras a um
 | Lote | O quê | Situação |
 |---|---|---|
 | A | Regras puras: escala (5x2, 12x36, 24x48, 6x1, 5x1, 4x4, turnos que giram, plantão que vira a noite), histórico de escala que não reescreve o passado, mudar um dia (folga, plantão extra, trocar dois dias, atrasar, desfazer), tipos de dia do acordar ao dormir, rotina do dia, buracos livres para o Ivo pôr hábitos e tarefas; tipos de hábito com os nomes do Homya e as contas de água, sono, leitura, pomodoro, treino, corrida, parar de, peso e ciclo; `Origem` (plano e etapa do Ivo) | este PR |
-| B | Dieta: refeições do dia, base de alimentos com medidas caseiras e kcal, "Comi isto" com gramas e macros, calorias de hoje (meta, comeu, gastou no treino, resta), custo | depois do A |
+| B | Dieta (regras em `src/blocos/habitos/dieta.ts`; a base de alimentos depois): refeições do dia, base de alimentos com medidas caseiras e kcal, "Comi isto" com gramas e macros, calorias de hoje (meta, comeu, gastou no treino, resta), custo | regras neste PR |
 | C | Telas: bloco Hábitos e bloco Rotina da área, página de cada tipo, criar hábito fácil com ideias prontas, rotina e escala, mudar um dia, linhas no Hoje | depois da 01, com prints antes |
 | D | Banco: onde guardar rotina, escala e mudanças do dia (migração `*_f02_*`, SQL para colar) | junto com o C |
 | E | Lembretes de hábito e widget do Hoje | depois do C; precisa de biblioteca nova (aviso no `status-frentes.md` antes) |
@@ -24,9 +24,9 @@ sem tela, sem banco e sem biblioteca nova. Depois, cada lote liga as regras a um
 - Nada zera: "parar de" guarda a melhor marca e o total; recomeçar não apaga nada.
 - Ciclo e peso são dados de saúde: na tela, só depois do aceite da frente 09.
 
-## Para decidir (Marcel ou Gus)
-- Jejum intermitente e Respirar não têm nome de tipo no Homya. Proposta: `fast` e `breathe`, só no Nivo, até o Homya ter os dele.
-- Fonte da base de alimentos da dieta (lote B). Proposta: a tabela TACO (Unicamp, pública), só os alimentos mais comuns, guardada no app.
+## Escolhas (fáceis de mudar)
+- Jejum intermitente e Respirar: tipos `fast` e `breathe`, só no Nivo, até o Homya ter nomes para eles.
+- Base de alimentos da dieta: a tabela TACO, 4ª edição (NEPA/Unicamp, 2011). A obra diz "É permitida a reprodução parcial ou total desta obra, desde que citada a fonte" e não restringe uso comercial: citar a fonte na tela da dieta e na Ajuda.
 
 ## Testes
 `node --import ./testes/frente-02/ts.mjs --test testes/frente-02/*.test.mjs` (Node 22.18 ou mais novo; sem biblioteca nova).

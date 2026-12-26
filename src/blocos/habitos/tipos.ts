@@ -1,10 +1,11 @@
 /* Frente 02 · Hábitos: os tipos prontos e as contas de cada um, sem tela e sem banco.
    Os nomes dos tipos são os mesmos do Homya (water, sleep, read, gym, run, study, steps, quit, cycle, habit, rotina), para o
    "Trazer do Homya" gravar sem traduzir. "numero" é o peso e as medidas (habitos.numero no Homya).
+   "fast" (jejum) e "breathe" (respirar) existem só no Nivo, até o Homya ter nomes para eles.
    As medidas (alvo e passo) seguem src/dados/medidas.ts, que continua sendo o jeito de mostrar o número. */
 import type { Medida } from '../../dados/tipos';
 
-export type TipoHabito = 'water' | 'sleep' | 'read' | 'gym' | 'run' | 'study' | 'steps' | 'quit' | 'cycle' | 'numero' | 'habit' | 'rotina';
+export type TipoHabito = 'water' | 'sleep' | 'read' | 'gym' | 'run' | 'study' | 'steps' | 'quit' | 'cycle' | 'numero' | 'fast' | 'breathe' | 'habit' | 'rotina';
 
 /* de onde o hábito nasceu: um plano do Ivo e, dentro dele, a etapa (o hábito continua da pessoa se o plano acabar) */
 export type Origem = { plano: string; etapa?: string };
@@ -22,6 +23,8 @@ export const CATALOGO: Catalogo[] = [
   { tipo: 'quit', nome: 'Parar de…', medida: null, sobre: 'Os dias sem, contados desde a última vez.' },
   { tipo: 'cycle', nome: 'Ciclo menstrual', medida: null, saude: true, sobre: 'Os dias da menstruação e a previsão do próximo ciclo.' },
   { tipo: 'numero', nome: 'Peso e medidas', medida: null, saude: true, sobre: 'Um número que você anota de vez em quando, como o peso.' },
+  { tipo: 'fast', nome: 'Jejum intermitente', medida: { unidade: 'h', alvo: 14, passo: 1 }, sobre: 'As horas sem comer, da última refeição até a próxima.' },
+  { tipo: 'breathe', nome: 'Respirar', medida: { unidade: 'min', alvo: 3, passo: 1 }, sobre: 'Uns minutos de respiração guiada para acalmar.' },
   { tipo: 'habit', nome: 'Hábito', medida: { unidade: 'vezes', alvo: 1, passo: 1 }, sobre: 'Qualquer coisa que você quer fazer com constância.' },
   { tipo: 'rotina', nome: 'Rotina', medida: null, sobre: 'Os horários do seu dia, do acordar ao dormir.' },
 ];
@@ -132,3 +135,7 @@ export function previsaoDoCiclo(inicios: string[], duracoes: number[] = []) {
   const proximo = new Date(dia(ord[ord.length - 1]) + ciclo * 864e5).toISOString().slice(0, 10);
   return { ciclo, menstruacao, proximo, comBase: ciclos.length };
 }
+
+/* ---------- jejum: horas desde a última refeição (passa da meia-noite) e a hora em que o jejum fecha ---------- */
+export const horasDeJejum = (ultima: string, agora: string) => horasDeSono(ultima, agora);
+export const fimDoJejum = (ultima: string, horas: number) => horaDeDeitar(ultima, -horas);

@@ -5,6 +5,9 @@ import * as H from '../../src/blocos/habitos/tipos.ts';
 test('os tipos têm os nomes do Homya e o desconhecido vira hábito', () => {
   for (const t of ['water', 'sleep', 'read', 'gym', 'run', 'study', 'steps', 'quit', 'cycle', 'habit', 'rotina']) assert.equal(H.tipoValido(t), t);
   assert.equal(H.tipoValido('mood'), 'habit');
+  assert.equal(H.tipoValido('fast'), 'fast');
+  assert.equal(H.fimDoJejum('20:00', 16), '12:00');
+  assert.equal(H.horasDeJejum('20:00', '08:30'), 12.5);
 });
 test('água pelo peso', () => {
   assert.equal(H.aguaPeloPeso(70), 2500);
