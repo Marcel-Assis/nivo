@@ -14,7 +14,7 @@ import { Acao, Aviso, Desfazer, Ponto, Simbolo, useLargo } from '../components/u
 import { useConta } from '../dados/conta';
 import { novoId } from '../dados/datas';
 import { desfazerLembrou } from '../assistente/memoria';
-import { type Lembrou, perguntar } from '../dados/ia';
+import { type Lembrou, PLUS, perguntar } from '../dados/ia';
 import { useLoja } from '../dados/loja';
 import { COR } from '../tema/cores';
 
@@ -153,6 +153,7 @@ export default function Conversa() {
           })}
           {pensando ? <Text className="mb-4 text-[17px] text-apagado">Pensando…</Text> : null}
           {erro ? <Aviso>{erro}</Aviso> : null}
+          {erro === PLUS ? <Acao href={{ pathname: '/plano/editar', params: area ? { area } : {} }}>Montar o plano eu mesmo</Acao> : null}
         </ScrollView>
 
         <View className={`w-full max-w-2xl self-center pb-3 ${largo ? 'px-12 pb-8' : 'px-[26px]'}`}>
