@@ -25,7 +25,7 @@ const IDEIAS: { texto: string; frase: string }[] = [
 export default function Conversa() {
   const largo = useLargo();
   const { usuario } = useConta();
-  const { conversa, planos, falar, proposta, aceitar } = useLoja();
+  const { conversa, planos, areas, falar, proposta, aceitar } = useLoja();
   const { texto: inicial, sugestao, area } = useLocalSearchParams<{ texto?: string; sugestao?: string; area?: string }>();
   const [texto, setTexto] = useState(inicial ?? '');
   const [pensando, setPensando] = useState(false);
@@ -41,10 +41,12 @@ export default function Conversa() {
     const minha = { id: novoId(), quem: 'eu' as const, texto: msg };
     falar(minha);
     setPensando(true);
-    const r = await perguntar([...conversa, minha], !!usuario, planos);
+    const r = await perguntar([...conversa, minha], !!usuario, planos, areas, area);
     setPensando(false);
     if (r.erro) return setErro(r.erro);
-    const p = r.plano ? proposta(r.plano, area) : null;
+    /* a área de onde a pessoa veio vale primeiro; senão a que o Ivo sugeriu (a nova só é criada ao começar o plano) */
+    const sug = r.area;
+    const p = r.plano ? proposta(r.plano, area ?? (sug && !sug.nova ? (sug.id ?? undefined) : undefined), sug?.nova ? sug.nome : undefined) : null;
     falar({ id: novoId(), quem: 'ia', texto: r.texto, plano: p?.id });
   };
 

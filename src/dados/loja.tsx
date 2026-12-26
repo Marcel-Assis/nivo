@@ -41,7 +41,7 @@ type Api = Dados & {
   /* apaga a área e tira os planos dela (eles ficam em "Sem área"); devolve o que precisa para o Desfazer */
   apagarArea: (id: string) => { area: Area; planos: string[] } | undefined;
   restaurarArea: (a: { area: Area; planos: string[] }) => void;
-  proposta: (p: PropostaIA, area?: string) => Plano;
+  proposta: (p: PropostaIA, area?: string, areaSugerida?: string) => Plano;
   /* começa o plano, na área escolhida */
   aceitar: (id: string, area?: string) => void;
   moverPlano: (id: string, area: string) => void;
@@ -235,7 +235,7 @@ export function LojaProvider({ children }: { children: ReactNode }) {
         }));
       },
       moverPlano: (id, area) => mudarPlano(id, p => ({ ...p, area })),
-      proposta: (ia, area) => {
+      proposta: (ia, area, areaSugerida) => {
         const p: Plano = {
           id: novoId(),
           nome: ia.nome,
@@ -248,12 +248,13 @@ export function LojaProvider({ children }: { children: ReactNode }) {
           rotina: ia.rotina,
           dicas: ia.dicas,
           area,
+          ...(areaSugerida && !area ? { areaSugerida } : {}),
           atualizado: Date.now(),
         };
         setD(a => ({ ...a, planos: [...a.planos, p] }));
         return p;
       },
-      aceitar: (id, area) => mudarPlano(id, p => ({ ...p, status: 'ativo', inicio: hoje(), area: area ?? p.area })),
+      aceitar: (id, area) => mudarPlano(id, p => ({ ...p, status: 'ativo', inicio: hoje(), area: area ?? p.area, areaSugerida: undefined })),
       mudarStatus: (id, s) => mudarPlano(id, p => ({ ...p, status: s })),
       apagar: id => {
         const p = d.planos.find(x => x.id === id);

@@ -26,6 +26,8 @@ export type Plano = {
   dicas: string[];
   /* a área onde o plano mora; sem área, aparece em "Sem área" (os planos antigos ganham uma ao abrir, ver loja.tsx) */
   area?: string;
+  /* área nova que o Ivo sugeriu para a proposta (só o nome): o app cria quando a pessoa começa o plano */
+  areaSugerida?: string;
   atualizado: number;
 };
 

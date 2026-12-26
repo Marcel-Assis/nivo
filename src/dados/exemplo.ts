@@ -5,9 +5,10 @@ import type { PropostaIA } from './tipos';
 const TODO_DIA = [0, 1, 2, 3, 4, 5, 6];
 const UTEIS = [1, 2, 3, 4, 5];
 
-const MODELOS: { chaves: string[]; texto: string; plano: PropostaIA }[] = [
+/* area: a área que o Ivo de demonstração sugere (como a função nivo-ia faz) */
+const MODELOS: { chaves: string[]; area: string; texto: string; plano: PropostaIA }[] = [
   {
-    chaves: ['corr', 'caminh', '5 km', '5km'],
+    chaves: ['corr', 'caminh', '5 km', '5km'], area: 'Saúde',
     texto: 'Boa! Para voltar a correr sem se machucar, o melhor é alternar corrida e caminhada e subir aos poucos. Montei 8 semanas até os 5 km:',
     plano: {
       nome: 'Voltar a correr: 5 km em 8 semanas',
@@ -33,7 +34,7 @@ const MODELOS: { chaves: string[]; texto: string; plano: PropostaIA }[] = [
     },
   },
   {
-    chaves: ['estud', 'prova', 'concurso', 'vestibular', 'enem'],
+    chaves: ['estud', 'prova', 'concurso', 'vestibular', 'enem'], area: 'Estudo',
     texto: 'Dá para chegar bem preparado com blocos curtos todo dia e revisão no fim de semana. Montei um plano de 6 semanas:',
     plano: {
       nome: 'Estudar para a prova',
@@ -58,7 +59,7 @@ const MODELOS: { chaves: string[]; texto: string; plano: PropostaIA }[] = [
     },
   },
   {
-    chaves: ['dorm', 'sono', 'insônia', 'cansad'],
+    chaves: ['dorm', 'sono', 'insônia', 'cansad'], area: 'Saúde',
     texto: 'Sono melhora com horário fixo e menos tela à noite. Montei 4 semanas para ajustar a rotina:',
     plano: {
       nome: 'Dormir melhor',
@@ -82,7 +83,7 @@ const MODELOS: { chaves: string[]; texto: string; plano: PropostaIA }[] = [
     },
   },
   {
-    chaves: ['ler', 'livro', 'leitura'],
+    chaves: ['ler', 'livro', 'leitura'], area: 'Leitura',
     texto: 'Ler vira hábito quando é pouco e todo dia. Montei 4 semanas:',
     plano: {
       nome: 'Ler todo dia',
@@ -99,10 +100,10 @@ const MODELOS: { chaves: string[]; texto: string; plano: PropostaIA }[] = [
   },
 ];
 
-export function responderExemplo(texto: string): { texto: string; plano: PropostaIA | null } {
+export function responderExemplo(texto: string): { texto: string; plano: PropostaIA | null; area?: { id: null; nome: string; nova: true } } {
   const t = texto.toLowerCase();
   const m = MODELOS.find(x => x.chaves.some(c => t.includes(c)));
-  if (m) return { texto: m.texto, plano: m.plano };
+  if (m) return { texto: m.texto, plano: m.plano, area: { id: null, nome: m.area, nova: true } };
   return {
     texto:
       'Me conte o que você quer mudar e em quanto tempo, por exemplo "quero voltar a correr", "preciso estudar para uma prova em março" ou "quero dormir melhor". Eu monto o plano com hábitos, tarefas e a rotina do dia.',
