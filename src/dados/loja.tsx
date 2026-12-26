@@ -49,6 +49,10 @@ type Api = Dados & {
   aceitar: (id: string, area?: string) => void;
   moverPlano: (id: string, area: string) => void;
   mudarStatus: (id: string, s: Status) => void;
+  /* o plano montado à mão (o grátis, sem o Ivo; Marcel 26/12/2026): nasce já valendo, na área escolhida */
+  criarPlano: (p: PlanoManual) => Plano;
+  /* muda o que a pessoa editou num plano que já existe (nome, objetivo, área, semanas, hábitos, tarefas) */
+  editarPlano: (id: string, p: PlanoManual) => void;
   apagar: (id: string) => Plano | undefined;
   restaurar: (p: Plano) => void;
   alternar: (chave: string) => void;
@@ -69,6 +73,24 @@ type Api = Dados & {
   /* frente 05, "Você ficou N dias fora": empurra o começo (as tarefas e a chegada andam junto) e marca o dia em que a pessoa escolheu */
   refazer: (id: string, empurrar: number) => void;
 };
+
+/* o que a pessoa preenche ao montar ou editar um plano à mão */
+export type PlanoManual = Pick<Plano, 'nome' | 'objetivo' | 'semanas' | 'habitos' | 'tarefas'> & { area?: string };
+function limparManual(m: PlanoManual) {
+  const semanas = Math.max(1, Math.min(52, Math.round(m.semanas || 4)));
+  return {
+    nome: m.nome.trim().slice(0, 80) || 'Meu plano',
+    objetivo: m.objetivo.trim().slice(0, 200),
+    semanas,
+    area: m.area,
+    habitos: m.habitos
+      .filter(h => h.nome.trim())
+      .map(h => ({ ...h, id: h.id || novoId(), nome: h.nome.trim().slice(0, 80), dias: [...new Set(h.dias.filter(x => x >= 0 && x <= 6))].sort() })),
+    tarefas: m.tarefas
+      .filter(t => t.nome.trim())
+      .map(t => ({ ...t, id: t.id || novoId(), nome: t.nome.trim().slice(0, 80), dia: Math.max(0, Math.min(semanas * 7 - 1, Math.round(t.dia))) })),
+  };
+}
 
 const Ctx = createContext<Api | null>(null);
 
@@ -334,6 +356,14 @@ export function LojaProvider({ children }: { children: ReactNode }) {
       },
       aceitar: (id, area) => (evento('plano_comecado'), mudarPlano(id, p => ({ ...p, status: 'ativo', inicio: hoje(), area: area ?? p.area, areaSugerida: undefined }))),
       mudarStatus: (id, s) => mudarPlano(id, p => ({ ...p, status: s })),
+      criarPlano: m => {
+        const p: Plano = { id: novoId(), status: 'ativo', inicio: hoje(), rotina: [], dicas: [], ...limparManual(m), atualizado: Date.now() };
+        evento('plano_comecado');
+        subir.current.planos.add(p.id);
+        setD(a => ({ ...a, planos: [...a.planos, p] }));
+        return p;
+      },
+      editarPlano: (id, m) => mudarPlano(id, p => ({ ...p, ...limparManual(m) })),
       apagar: id => {
         const p = d.planos.find(x => x.id === id);
         subir.current.planos.add(id);
