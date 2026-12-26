@@ -10,6 +10,7 @@ import { useLargo } from '../components/ui';
 import { ContaProvider } from '../dados/conta';
 import { LojaProvider } from '../dados/loja';
 import { Loja03Provider } from '../blocos/tarefas/loja03';
+import { Sincronizar02 } from '../blocos/habitos/Sincronizar02';
 import { evento } from '../lib/funil';
 import { useVersao } from '../lib/versao';
 import { useEffect } from 'react';
@@ -33,6 +34,7 @@ export default function Raiz() {
       <LojaProvider>
       <Loja03Provider>
         <StatusBar style="auto" />
+        <Sincronizar02 />
         {versao === 'nova' ? <LinhaVersaoNova /> : null}
         <View className="flex-1 flex-row bg-fundo">
           {largo ? <Menu /> : null}

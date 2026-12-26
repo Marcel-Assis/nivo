@@ -3,6 +3,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useSyncExternalStore } from 'react';
 import { ROTINA_INICIAL, type ConfigRotina, type TipoDeDia } from './dias';
+import { mudou, registrarFonte } from '../habitos/fonte02';
 import { desfazerDia, trocarDias, trocarEscala, type Escala, type Mudanca } from './escala';
 
 const CHAVE = 'nivo-rotina-v1';
@@ -13,21 +14,25 @@ let lido = false;
 const ouvintes = new Set<() => void>();
 const avisar = () => ouvintes.forEach(f => f());
 
-function gravar(novo: ConfigRotina) {
+function gravar(novo: ConfigRotina, daPessoa = true) {
   estado = novo;
   avisar();
+  if (daPessoa) mudou('rotina');
   AsyncStorage.setItem(CHAVE, JSON.stringify(novo)).catch(() => {});
 }
 
-async function ler() {
-  if (lido) return;
+let leitura: Promise<void> | null = null;
+function ler() {
+  if (leitura) return leitura;
   lido = true;
-  try {
-    const t = await AsyncStorage.getItem(CHAVE);
-    if (t) estado = { ...ROTINA_VAZIA, ...JSON.parse(t) };
-  } catch {}
-  avisar();
+  leitura = AsyncStorage.getItem(CHAVE)
+    .then(t => { if (t) estado = { ...ROTINA_VAZIA, ...JSON.parse(t) }; })
+    .catch(() => {})
+    .then(avisar);
+  return leitura;
 }
+/* sobe e desce pelo banco (frente 02, tabela dados02) */
+registrarFonte('rotina', { pronta: ler, ler: () => estado, aplicar: v => gravar({ ...ROTINA_VAZIA, ...(v as ConfigRotina) }, false) });
 
 export function useRotina() {
   useEffect(() => { ler(); }, []);

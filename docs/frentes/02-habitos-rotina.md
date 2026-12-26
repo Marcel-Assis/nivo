@@ -14,7 +14,7 @@ sem tela, sem banco e sem biblioteca nova. Depois, cada lote liga as regras a um
 | B | Dieta (regras em `src/blocos/habitos/dieta.ts`; a base de alimentos depois): refeições do dia, base de alimentos com medidas caseiras e kcal, "Comi isto" com gramas e macros, calorias de hoje (meta, comeu, gastou no treino, resta), custo | regras neste PR |
 | B2 | Base TACO (`src/blocos/habitos/taco.ts`, gerada do JSON do taco-br e conferida por amostra) e a tela da dieta (`/habito/dieta`, em Você › Dieta) | feito |
 | C | Telas: bloco Hábitos e bloco Rotina da área, página de cada tipo, criar hábito fácil com ideias prontas, rotina e escala, mudar um dia, linhas no Hoje | depois da 01, com prints antes |
-| D | Banco: onde guardar rotina, escala e mudanças do dia (migração `*_f02_*`, SQL para colar) | junto com o C |
+| D | Banco: tabela `dados02` (migração `20261226230432_f02_dados.sql`, aplicada), três documentos por pessoa (rotina, habitos, dieta); `src/blocos/habitos/fonte02.ts` e `Sincronizar02.tsx` sobem e descem, o mais novo ganha | feito |
 | E | Lembretes de hábito e widget do Hoje | depois do C; precisa de biblioteca nova (aviso no `status-frentes.md` antes) |
 | F | Bloco do Ivo para ver, criar e mudar hábitos e rotina (`supabase/functions/.../blocos/02`) | quando a 05 publicar o registro |
 
