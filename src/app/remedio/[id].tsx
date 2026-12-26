@@ -11,6 +11,7 @@ import { NaoExiste, Pronta, useItem } from '../../blocos/tarefas/telaItem';
 import { Acao, Botao, Campo, Desfazer, Ficha, Item, Pequena, Secao, Tela, Titulo } from '../../components/ui';
 import { entre, hoje } from '../../dados/datas';
 import { COR } from '../../tema/cores';
+import { usePortaoSaude } from '../../conta/aceiteSaude';
 
 const SEMANA: [number, string][] = [[1, 'seg'], [2, 'ter'], [3, 'qua'], [4, 'qui'], [5, 'sex'], [6, 'sáb'], [0, 'dom']];
 
@@ -26,6 +27,8 @@ function RemedioTela({ id, area }: { id: string; area: string | null }) {
   const [dias, setDias] = useState(r.ate ? String(entre(r.inicio, r.ate) + 1) : '');
   const [erro, setErro] = useState('');
   const [apagado, setApagado] = useState<R.Remedio | null>(null);
+  const portao = usePortaoSaude('os remédios', it.voltar); // aceite de dados de saúde (frente 09)
+  if (portao) return portao;
 
   if (apagado)
     return (

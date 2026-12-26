@@ -24,6 +24,7 @@ Divisão aprovada pelo Gus em 26/12/2026 21:22Z. Situação: `livre` · `fazendo
 | Data | Quem | Biblioteca | Frente |
 |---|---|---|---|
 | 26/12/2026 | conta N | `expo-splash-screen` (abertura do app) | 01 |
+| 26/12/2026 | conta H | `expo-apple-authentication` (entrar com a Apple no iPhone), `expo-file-system` e `expo-sharing` (Baixar o que é meu) | 09 |
 | 26/12/2026 | conta N | `expo-notifications` (avisos no horário: hábitos, e o serviço `src/blocos/avisos/` que as outras frentes usam) | 02 |
 
 ## Migrações (nome `AAAAMMDDHHMMSS_fNN_nome.sql`, com a versão que o banco registrou; aplicada direto pelo Claude)
@@ -36,6 +37,7 @@ Divisão aprovada pelo Gus em 26/12/2026 21:22Z. Situação: `livre` · `fazendo
 | `20261226224738_f01_funil.sql` | 01 | conta N | sim |
 | `20261226224938_f03_itens.sql` | 03 | conta N | sim |
 | `20261226225311_f05_ivo_plus.sql` | 05 | conta N | sim |
+| `PENDENTE_f09_conta.sql` (aceites, conta_baixar, conta_apagar_dados) | 09 | conta H | não: o Supabase pediu confirmação na tela do Gus |
 
 ## Recados
 - 26/12/2026 21:40 · conta H: escrevi o guia `docs/dois-claudes.md`, este quadro, as referências de desenho em `docs/referencias/` e troquei o combinado pela v9. A divisão de frentes é proposta até o Gus dar o ok.

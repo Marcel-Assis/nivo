@@ -10,7 +10,8 @@
     "ios": {
       "bundleIdentifier": "app.nivo",
       "supportsTablet": true,
-      "icon": "./assets/icone.png"
+      "icon": "./assets/icone.png",
+      "usesAppleSignIn": true
     },
     "android": {
       "package": "app.nivo",
@@ -38,7 +39,9 @@
             "backgroundColor": "#100F0C"
           }
         }
-      ]
+      ],
+      "expo-sharing",
+      "expo-apple-authentication"
     ],
     "experiments": {
       "typedRoutes": false

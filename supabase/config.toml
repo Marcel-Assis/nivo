@@ -1,3 +1,6 @@
 # só o que muda do padrão do Supabase CLI
 [functions.nivo-ia]
 verify_jwt = true
+
+[functions.nivo-conta]
+verify_jwt = true

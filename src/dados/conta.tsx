@@ -3,6 +3,7 @@ import type { Session } from '@supabase/supabase-js';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import * as Linking from 'expo-linking';
 import { Platform } from 'react-native';
+import { juntarAceiteComConta } from '../conta/aceiteSaude';
 import { configurado, supabase, traduzirErro } from './supabase';
 
 type Api = {
@@ -55,6 +56,12 @@ export function ContaProvider({ children }: { children: ReactNode }) {
       link.remove();
     };
   }, []);
+
+  /* com login, o aceite de dados de saúde do aparelho e o da conta se juntam (frente 09) */
+  const usuarioId = sessao?.user.id ?? null;
+  useEffect(() => {
+    if (usuarioId) void juntarAceiteComConta(usuarioId);
+  }, [usuarioId]);
 
   const api = useMemo<Api>(
     () => ({

@@ -86,6 +86,7 @@ export default function Voce() {
       <Linha texto="Dieta" onPress={() => router.push('/habito/dieta')} />
       <Linha texto="Avisos" onPress={() => router.push('/habito/avisos')} />
       <Linha texto="Trazer do Homya" valor="em breve" />
+      <Linha texto="Conta e privacidade" onPress={() => router.push('/conta' as never)} />
       {email ? <Linha texto="Sair deste aparelho" onPress={sair} /> : null}
       {!email ? (
         <Text className="mb-4 mt-2 text-[15px] text-apagado">
