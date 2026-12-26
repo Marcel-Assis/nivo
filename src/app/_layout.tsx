@@ -10,6 +10,8 @@ import { ContaProvider } from '../dados/conta';
 import { LojaProvider } from '../dados/loja';
 import { Loja03Provider } from '../blocos/tarefas/loja03';
 import { Sincronizar02 } from '../blocos/habitos/Sincronizar02';
+import { Avisos02 } from '../blocos/avisos/Avisos02';
+import { Avisos03 } from '../blocos/tarefas/Avisos03';
 import { evento } from '../lib/funil';
 import { useVersao } from '../lib/versao';
 import { useEffect } from 'react';
@@ -36,6 +38,8 @@ export default function Raiz() {
       <Loja03Provider>
         <BarraDoCelular />
         <Sincronizar02 />
+        <Avisos02 />
+        <Avisos03 />
         {versao === 'nova' ? <LinhaVersaoNova /> : null}
         <View className="flex-1 flex-row bg-fundo">
           {largo ? <Menu /> : null}

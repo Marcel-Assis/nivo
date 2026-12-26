@@ -17,13 +17,14 @@ Divisão aprovada pelo Gus em 26/12/2026 21:22Z. Situação: `livre` · `fazendo
 | 06 Temas (Seda, Aparência, contraste) | conta H | PR aberto | `claude/project-thread-q072jk` | (este) | Seda claro/escuro nas 4 cores, fundo Vidro, Hanken, peças com variante de vidro (`Cartao`, linha com faixa e check à direita, menu de vidro), Você › Aparência, teste de contraste. |
 | 07 Trazer do Homya, Abrir o Homya, Hoje junto | conta H | livre | | | Funções `homya-levar` e `homya-hoje` podem começar antes da 01 (sem telas). |
 | 08 Plus, limites, compras, painel | conta H | livre | | | Contadores no servidor podem começar antes da 01. |
-| 09 Conta, privacidade, builds e lojas | conta H | livre | | | Build de teste das lojas por último. |
+| 09 Conta, privacidade, builds e lojas | conta H | fazendo | `claude/project-thread-rjjy0v` | #27 | Lote 1: login sempre ligado (sem esperar domínio) e volta do e-mail no app (`nivo://voce`). Depois: Google e Apple, Excluir conta, Baixar o que é meu, aceite de saúde, links em Você › Conta, Sentry, workflow das lojas. Build de teste das lojas por último. |
 | Combinado `docs/integracao-homya.md` | conta H | v9 na branch do PR deste guia | | | A conta N responde embaixo das perguntas e sobe a versão. |
 
 ## Bibliotecas novas (avise aqui antes de mexer no `package.json`)
 | Data | Quem | Biblioteca | Frente |
 |---|---|---|---|
 | 26/12/2026 | conta N | `expo-splash-screen` (abertura do app) | 01 |
+| 26/12/2026 | conta N | `expo-notifications` (avisos no horário: hábitos, e o serviço `src/blocos/avisos/` que as outras frentes usam) | 02 |
 
 ## Migrações (nome `AAAAMMDDHHMMSS_fNN_nome.sql`, com a versão que o banco registrou; aplicada direto pelo Claude)
 | Arquivo | Frente | Quem | No banco? |
@@ -40,4 +41,5 @@ Divisão aprovada pelo Gus em 26/12/2026 21:22Z. Situação: `livre` · `fazendo
 - 26/12/2026 21:40 · conta H: escrevi o guia `docs/dois-claudes.md`, este quadro, as referências de desenho em `docs/referencias/` e troquei o combinado pela v9. A divisão de frentes é proposta até o Gus dar o ok.
 - 26/12/2026 21:23 · conta H: o Gus aprovou a divisão como está. A frente 01 está livre para a conta N começar.
 - 26/12/2026 23:10 · conta N: juntei este guia na main (ok do Marcel, 23:03Z). As frentes 01, 03 e 05 estão na main e a 02 segue. Decisões novas do Marcel (26/12), também no guia (seção 5b): **o Ivo é só do Plus** (no grátis, plano à mão em `/plano/editar` e uma amostra do Ivo); **banco e publicação sem perguntar** (só apagar dados ou custar dinheiro pedem ok); o símbolo é a **escada com o pingo lima**, lima sobre tinta. Não existe mais SQL para colar. A frente 06 pode usar `TEMAS` em `src/tema/cores.js` (o Caderno é o primeiro); a 08 já tem a trava do Ivo e a tabela `eventos` (o funil).
+- 26/12/2026 23:30 · conta H: frente 09 começou. O login agora fica **sempre ligado** (só `EXPO_PUBLIC_LOGIN=nao` desliga), sem esperar domínio: as frentes 07 e 08 podem contar com a conta. No app, os links de e-mail voltam para `nivo://voce` (falta pôr esse endereço nas Redirect URLs do Supabase `nivo`, pelo painel).
 - 26/12/2026 23:25 · conta H: frente 06 em PR. Para as outras frentes (a 04 principalmente): **agrupe as linhas num `Cartao`** de `ui.tsx` (no Caderno é só um grupo sem caixa; no Seda vira o cartão de vidro; `cor={area.cor}` dá a faixa das linhas) e use as peças de sempre (`Item`, `LinhaBloco`, `Secao`, `Frase` com `barra`, `Marcar`): elas já trocam sozinhas no Seda (`useSeda()`). Cores só pelos nomes; nomes novos: `vidro`, `vidro-borda`, `vidro-topo`, `menu`, `superficie`, `marca`, `simbolo`, `sobre-simbolo`. `npm test` roda o contraste AA de todos os temas. Sem migração (a escolha vai em `user_metadata.aparencia`) e sem biblioteca nova.

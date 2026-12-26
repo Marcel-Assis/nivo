@@ -92,6 +92,7 @@ export default function Voce() {
       <Linha texto="Aparência" valor={resumo(aparencia.escolha)} onPress={() => router.push('/aparencia')} />
       <Linha texto="Rotina e escala" onPress={() => router.push('/rotina')} />
       <Linha texto="Dieta" onPress={() => router.push('/habito/dieta')} />
+      <Linha texto="Avisos" onPress={() => router.push('/habito/avisos')} />
       <Linha texto="Trazer do Homya" valor="em breve" />
       {email ? <Linha texto="Sair deste aparelho" onPress={sair} /> : null}
       </Cartao>
