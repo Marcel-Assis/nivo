@@ -5,19 +5,19 @@
 > Quem lê: a **conta N** (a conta do Claude que começou o código do Nivo, PRs #4 a #6). As duas contas não se falam;
 > o Gus leva recados, e o arquivo [status-frentes.md](status-frentes.md) guarda o que cada lado está fazendo.
 >
-> A divisão de frentes da seção 4 é **proposta** até o Gus dar o ok (ele decide). O resto são decisões já tomadas, com quem e quando.
+> A divisão de frentes da seção 4 foi **aprovada pelo Gus em 26/12/2026 21:22Z** ("Aprovar como está"). O resto são decisões já tomadas, com quem e quando.
 
 **Conta N, ao ler isto, faça nesta ordem:**
 1. Leia este documento inteiro e o [status-frentes.md](status-frentes.md).
-2. Responda ao Gus se concorda com a divisão da seção 4 ou o que mudaria (ele decide).
-3. Com o ok dele, comece a **frente 01** (seção 3.2 diz o tamanho), numa branch nova a partir da `main`, e marque-a como sua no `status-frentes.md`.
+2. A divisão da seção 4 já tem o ok do Gus. Se vir um problema nela, diga a ele antes de começar.
+3. Comece a **frente 01** (seção 3.2 diz o tamanho), numa branch nova a partir da `main`, e marque-a como sua no `status-frentes.md`.
 4. Corrija o `AGENTS.md` e o `LEIA-ME.md` para o que está na seção 2 (menu, Caderno, Ivo, Hoje junto) no primeiro PR da 01.
 
 Índice
 1. Como chegamos aqui
 2. O que o Nivo é (tudo o que já foi decidido)
 3. O estado real do repositório hoje, comparado com a lista dos 100%
-4. Como os dois lados trabalham juntos sem conflito (proposta)
+4. Como os dois lados trabalham juntos sem conflito (aprovado)
 5. O que espera o Gus ou o Marcel
 6. Onde está cada material
 
@@ -194,7 +194,7 @@ A lista completa está em [referencias/lista-100/LISTA.md](referencias/lista-100
 
 **A primeira coisa grande é a frente 01:** trocar o modelo "tudo nasce de um plano" pelo modelo de **áreas com blocos**, sem perder o que já existe (os planos aceitos e os feitos guardados no aparelho viram uma área com o bloco Planos), trocar o menu e passar o visual para o Caderno.
 
-## 4. Como os dois lados trabalham juntos (proposta, espera o ok do Gus)
+## 4. Como os dois lados trabalham juntos (aprovado pelo Gus, 26/12/2026 21:22Z)
 
 ### 4.1 Divisão das frentes
 Critério: quem já conhece o código toca o miolo do app; quem conhece o Homya toca o que vem do Homya ou já foi desenhado de lá.
@@ -243,7 +243,7 @@ Estes arquivos recebem **só linhas acrescentadas**, nunca reescrita, de qualque
 - Toda migração vai como SQL pronto para o Gus (ou o Marcel) colar, com o ok de um deles. Depois de colado, quem fez confere no banco e marca no `status-frentes.md`.
 
 ### 4.6 O combinado com o Homya
-- Proposta: **a conta H é a dona do `docs/integracao-homya.md`** (é quem conhece o lado do Homya e publica as portas). A conta N, quando precisar mudar algo, escreve a resposta embaixo da pergunta, sobe a versão e põe uma linha no histórico, como já está na seção 9 do combinado.
+- **A conta H é a dona do `docs/integracao-homya.md`** (é quem conhece o lado do Homya e publica as portas). A conta N, quando precisar mudar algo, escreve a resposta embaixo da pergunta, sobe a versão e põe uma linha no histórico, como já está na seção 9 do combinado.
 - A cópia do lado do Homya (`project-files/nivo-integracao/integracao-homya.md`) segue a do Nivo.
 - A v9 já entrou neste PR, no lugar da v4.
 
@@ -254,7 +254,7 @@ Estes arquivos recebem **só linhas acrescentadas**, nunca reescrita, de qualque
 
 ## 5. O que espera o Gus ou o Marcel
 
-1. **Aprovar a divisão de frentes** (seção 4.1) e quem é dono do combinado (4.6).
+1. ~~Aprovar a divisão de frentes~~: aprovada pelo Gus em 26/12 21:22Z, junto com a conta H como dona do combinado (4.6).
 2. **Quem aprova no Nivo:** o `AGENTS.md` diz "banco ou produção só com o ok do Marcel". No Homya o ok do Gus e o do Marcel valem igual. Vale o mesmo aqui? (Até o Marcel ou o Gus dizer, banco e produção seguem com o ok do Marcel, e o Gus pode aprovar telas.)
 3. **Contraste do círculo de marcar** do Caderno (1,2:1 hoje): trocar por um cinza que dê 3:1.
 4. **Login sem domínio:** liga o login já no PWA de teste (o código espera "domínio próprio", que não vai existir).

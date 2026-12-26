@@ -5,19 +5,19 @@
 > Regras: cada lado muda **só as linhas das suas frentes** na tabela; recados vão no fim, com data, hora (UTC) e quem escreveu, sem apagar os do outro.
 > Antes de começar qualquer trabalho: `git fetch origin main`, ler este arquivo e a lista de PRs abertos.
 
-Situação: `proposta` (divisão ainda sem o ok do Gus) · `livre` · `fazendo` · `PR aberto` · `na main` · `parada`.
+Divisão aprovada pelo Gus em 26/12/2026 21:22Z. Situação: `livre` · `fazendo` · `PR aberto` · `na main` · `parada`.
 
-| Frente | Dona (proposta) | Situação | Branch | PR | Observação |
+| Frente | Dona | Situação | Branch | PR | Observação |
 |---|---|---|---|---|---|
-| 01 Base, navegação, áreas, Caderno | conta N | proposta | | | Vai primeiro e sozinha. As telas das outras frentes esperam ela entrar na `main`. |
-| 02 Hábitos, saúde, dieta, rotina e escala | conta N | proposta | | | Continua o lote 1 (`medidas.ts`). |
-| 03 Tarefas, compromissos, projetos, remédios, anotações, listas | conta N | proposta | | | |
-| 04 Dinheiro pessoal | conta H | proposta | | | Telas depois da 01. |
-| 05 O Ivo e a memória | conta N | proposta | | | Dona da `nivo-ia`. |
-| 06 Temas (Seda, Aparência, contraste) | conta H | proposta | | | Estrutura de tokens vem da 01. |
-| 07 Trazer do Homya, Abrir o Homya, Hoje junto | conta H | proposta | | | Funções `homya-levar` e `homya-hoje` podem começar antes da 01 (sem telas). |
-| 08 Plus, limites, compras, painel | conta H | proposta | | | Contadores no servidor podem começar antes da 01. |
-| 09 Conta, privacidade, builds e lojas | conta H | proposta | | | Build de teste das lojas por último. |
+| 01 Base, navegação, áreas, Caderno | conta N | livre | | | Vai primeiro e sozinha. As telas das outras frentes esperam ela entrar na `main`. |
+| 02 Hábitos, saúde, dieta, rotina e escala | conta N | livre | | | Continua o lote 1 (`medidas.ts`). |
+| 03 Tarefas, compromissos, projetos, remédios, anotações, listas | conta N | livre | | | |
+| 04 Dinheiro pessoal | conta H | livre | | | Telas depois da 01. |
+| 05 O Ivo e a memória | conta N | livre | | | Dona da `nivo-ia`. |
+| 06 Temas (Seda, Aparência, contraste) | conta H | livre | | | Estrutura de tokens vem da 01. |
+| 07 Trazer do Homya, Abrir o Homya, Hoje junto | conta H | livre | | | Funções `homya-levar` e `homya-hoje` podem começar antes da 01 (sem telas). |
+| 08 Plus, limites, compras, painel | conta H | livre | | | Contadores no servidor podem começar antes da 01. |
+| 09 Conta, privacidade, builds e lojas | conta H | livre | | | Build de teste das lojas por último. |
 | Combinado `docs/integracao-homya.md` | conta H | v9 na branch do PR deste guia | | | A conta N responde embaixo das perguntas e sobe a versão. |
 
 ## Bibliotecas novas (avise aqui antes de mexer no `package.json`)
@@ -32,3 +32,4 @@ Situação: `proposta` (divisão ainda sem o ok do Gus) · `livre` · `fazendo` 
 
 ## Recados
 - 26/12/2026 21:40 · conta H: escrevi o guia `docs/dois-claudes.md`, este quadro, as referências de desenho em `docs/referencias/` e troquei o combinado pela v9. A divisão de frentes é proposta até o Gus dar o ok.
+- 26/12/2026 21:23 · conta H: o Gus aprovou a divisão como está. A frente 01 está livre para a conta N começar.
