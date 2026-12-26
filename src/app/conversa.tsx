@@ -15,6 +15,7 @@ import { useConta } from '../dados/conta';
 import { novoId } from '../dados/datas';
 import { desfazerLembrou } from '../assistente/memoria';
 import { type Lembrou, PLUS, perguntar } from '../dados/ia';
+import { quandoCurto, tipoCurto, usePorFrase } from '../assistente/porFrase';
 import { useLoja } from '../dados/loja';
 import { COR } from '../tema/cores';
 
@@ -28,7 +29,10 @@ const IDEIAS: { texto: string; frase: string }[] = [
 export default function Conversa() {
   const largo = useLargo();
   const { usuario } = useConta();
-  const { conversa: todas, planos, areas, falar, proposta, aceitar, mudarStatus } = useLoja();
+  const { conversa: todas, planos, areas, falar, proposta, aceitar, mudarStatus, marcarCriado } = useLoja();
+  /* criar e marcar por frase: o dia vai para o Ivo, e o que ele devolve o app aplica (marcar na hora, criar com o toque em Criar) */
+  const porFrase = usePorFrase();
+  const [aviso, setAviso] = useState<{ texto: string; desfazer: () => void } | null>(null);
   /* substitui: o plano que a versão mais leve troca ("Você ficou N dias fora"): ao começar a nova, o antigo fica pausado */
   const { texto: inicial, sugestao, area, substitui } = useLocalSearchParams<{ texto?: string; sugestao?: string; area?: string; substitui?: string }>();
   const [texto, setTexto] = useState(inicial ?? '');
@@ -50,14 +54,19 @@ export default function Conversa() {
     const minha = { id: novoId(), quem: 'eu' as const, texto: msg, ...naArea };
     falar(minha);
     setPensando(true);
-    const r = await perguntar([...conversa, minha], !!usuario, planos, areas, area);
+    const r = await perguntar([...conversa, minha], !!usuario, planos, areas, area, porFrase.paraOIvo);
     setPensando(false);
     if (r.erro) return setErro(r.erro);
     /* a área de onde a pessoa veio vale primeiro; senão a que o Ivo sugeriu (a nova só é criada ao começar o plano) */
     const sug = r.area;
     const p = r.plano ? proposta(r.plano, area ?? (sug && !sug.nova ? (sug.id ?? undefined) : undefined), sug?.nova ? sug.nome : undefined) : null;
-    falar({ id: novoId(), quem: 'ia', texto: r.texto, plano: p?.id, ...naArea });
+    falar({ id: novoId(), quem: 'ia', texto: r.texto, plano: p?.id, ...(r.criar?.length ? { criar: r.criar } : {}), ...naArea });
     if (r.lembrou?.length) setGuardou(r.lembrou);
+    const volta = r.marcou?.length ? porFrase.aplicar(r.marcou) : null;
+    if (volta && r.marcou) {
+      const n = r.marcou.length;
+      setAviso({ texto: n === 1 ? `Marquei: ${r.marcou[0].titulo}` : `Marquei ${n} coisas de hoje`, desfazer: volta });
+    }
   };
 
   const vazia = conversa.length === 0;
@@ -133,6 +142,31 @@ export default function Conversa() {
                     <Text className="flex-1 text-[17px] leading-6 text-texto">{m.texto}</Text>
                   </View>
                 ) : null}
+                {m.criar?.map((c, i) =>
+                  c.criado ? (
+                    <Text key={i} className="mb-3 text-[17px] text-apagado">
+                      Criado: {c.nome}
+                    </Text>
+                  ) : (
+                    <View key={i} className="mb-2">
+                      <Text className="text-[15px] text-apagado">{[tipoCurto(c), quandoCurto(c)].filter(Boolean).join(' · ')}</Text>
+                      <Acao
+                        mais
+                        onPress={() => {
+                          const desfazer = porFrase.criar(c);
+                          marcarCriado(m.id, i, true);
+                          setAviso({
+                            texto: `Criei: ${c.nome}`,
+                            desfazer: () => {
+                              desfazer();
+                              marcarCriado(m.id, i, false);
+                            },
+                          });
+                        }}
+                      >{`Criar “${c.nome}”`}</Acao>
+                    </View>
+                  ),
+                )}
                 {p ? (
                   <CartaoPlano
                     plano={p}
@@ -185,7 +219,16 @@ export default function Conversa() {
           {!usuario ? <Text className="mt-2 text-center text-sm text-apagado">Sem conta, o Ivo responde com planos de exemplo.</Text> : null}
         </View>
       </KeyboardAvoidingView>
-      {guardou.length ? (
+      {aviso ? (
+        <Desfazer
+          texto={aviso.texto}
+          onDesfazer={() => {
+            aviso.desfazer();
+            setAviso(null);
+          }}
+          onFim={() => setAviso(null)}
+        />
+      ) : guardou.length ? (
         <Desfazer
           texto={guardou.length === 1 ? `Guardei: ${guardou[0].texto}` : `Guardei ${guardou.length} coisas sobre você`}
           onDesfazer={() => {
