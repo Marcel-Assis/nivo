@@ -7,9 +7,12 @@ import { COR } from '../tema/cores';
 import { CORES_AREA } from '../tema/useCores';
 import { Acao, Escolha, Secao } from './ui';
 
-export function EscolherArea({ valor, onEscolher }: { valor?: string; onEscolher: (area: string) => void }) {
+/* valor NOVA = a área nova que o Ivo sugeriu (sugerida), ainda não criada: quem chama cria ao começar o plano */
+export const NOVA = '__nova__';
+
+export function EscolherArea({ valor, onEscolher, sugerida }: { valor?: string; onEscolher: (area: string) => void; sugerida?: string }) {
   const { areas, criarArea } = useLoja();
-  const [nova, setNova] = useState(areas.length === 0);
+  const [nova, setNova] = useState(areas.length === 0 && !sugerida);
   const [nome, setNome] = useState('');
   const criar = () => {
     if (!nome.trim()) return;
@@ -21,6 +24,11 @@ export function EscolherArea({ valor, onEscolher }: { valor?: string; onEscolher
   return (
     <View accessibilityRole="radiogroup">
       <Secao>Em qual área?</Secao>
+      {sugerida ? (
+        <Escolha ativa={valor === NOVA} onPress={() => onEscolher(NOVA)}>
+          {`${sugerida} (nova)`}
+        </Escolha>
+      ) : null}
       {areas.map(a => (
         <Escolha key={a.id} ativa={valor === a.id} onPress={() => onEscolher(a.id)}>
           {a.nome}
@@ -47,7 +55,7 @@ export function EscolherArea({ valor, onEscolher }: { valor?: string; onEscolher
           Nova área
         </Acao>
       )}
-      {areas.length === 0 ? <Text className="mt-1 text-[15px] text-apagado">As áreas guardam seus planos: Saúde, Estudo, Leitura…</Text> : null}
+      {areas.length === 0 && !sugerida ? <Text className="mt-1 text-[15px] text-apagado">As áreas guardam seus planos: Saúde, Estudo, Leitura…</Text> : null}
     </View>
   );
 }

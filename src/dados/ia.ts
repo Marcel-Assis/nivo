@@ -2,9 +2,13 @@
    sem login, responde a IA de demonstração (exemplo.ts). Erro vira uma frase que diz o que fazer. */
 import { responderExemplo } from './exemplo';
 import { configurado, supabase } from './supabase';
-import type { Mensagem, Plano, PropostaIA } from './tipos';
+import type { Area, Mensagem, Plano, PropostaIA } from './tipos';
 
-export type Resposta = { texto: string; plano: PropostaIA | null; erro?: string };
+/* a área que o Ivo sugere para o plano: uma que existe (id) ou uma nova (nova = true, só o nome) */
+export type AreaSugerida = { id: string | null; nome: string; nova: boolean };
+/* o que o Ivo guardou em "O que o Ivo sabe de você" nesta resposta (a conversa mostra "Guardei: …" com Desfazer) */
+export type Lembrou = { id: string; texto: string; trocou: string | null };
+export type Resposta = { texto: string; plano: PropostaIA | null; area?: AreaSugerida | null; lembrou?: Lembrou[]; erro?: string };
 
 /* o plano proposto vai junto do texto da IA no histórico, para ela saber o que mudar quando a pessoa pedir */
 const comPlano = (m: Mensagem, planos: Plano[]) => {
@@ -14,15 +18,24 @@ const comPlano = (m: Mensagem, planos: Plano[]) => {
   return `${m.texto}\n\n[plano proposto] ${JSON.stringify({ nome, objetivo, semanas, habitos: habitos.map(({ id: _i, ...h }) => h), tarefas: tarefas.map(({ id: _i, ...t }) => t), rotina, dicas })}`;
 };
 
-export async function perguntar(historico: Mensagem[], logado: boolean, planos: Plano[] = []): Promise<Resposta> {
+/* area = a área de onde a pessoa veio (a conversa daquela área); areas vai junto para o Ivo sugerir onde o plano entra */
+export async function perguntar(historico: Mensagem[], logado: boolean, planos: Plano[] = [], areas: Area[] = [], area?: string): Promise<Resposta> {
   const ultima = historico.at(-1)?.texto ?? '';
-  if (!configurado || !logado) return responderExemplo(ultima);
+  if (!configurado || !logado) {
+    /* a demonstração sugere a área pelo nome: se a pessoa já tem uma com esse nome, vale a dela */
+    const r = responderExemplo(ultima);
+    const igual = r.area && areas.find(x => x.nome.toLowerCase() === r.area!.nome.toLowerCase());
+    return { ...r, area: igual ? { id: igual.id, nome: igual.nome, nova: false } : (r.area ?? null) };
+  }
   const mensagens = historico.slice(-20).map(m => ({ role: m.quem === 'eu' ? 'user' : 'assistant', content: m.quem === 'ia' ? comPlano(m, planos) : m.texto }));
-  const { data, error } = await supabase.functions.invoke('nivo-ia', { body: { mensagens } });
+  const { data, error } = await supabase.functions.invoke('nivo-ia', { body: { mensagens, area, areas: areas.map(a => ({ id: a.id, nome: a.nome })) } });
   if (error) {
     const st = (error as { context?: { status?: number } }).context?.status;
     if (st === 429) return { texto: '', plano: null, erro: 'Você chegou ao limite de mensagens de hoje. Amanhã libera de novo.' };
     return { texto: '', plano: null, erro: 'Não consegui responder agora. Confira a internet e tente de novo.' };
   }
-  return { texto: String(data?.texto ?? ''), plano: (data?.plano as PropostaIA) ?? null };
+  const sug = data?.area as AreaSugerida | null | undefined;
+  const valida = sug && typeof sug.nome === 'string' && (sug.nova || areas.some(a => a.id === sug.id)) ? sug : null;
+  const lembrou = Array.isArray(data?.lembrou) ? (data.lembrou as Lembrou[]).filter(l => typeof l?.id === 'string' && typeof l?.texto === 'string') : [];
+  return { texto: String(data?.texto ?? ''), plano: (data?.plano as PropostaIA) ?? null, area: valida, lembrou };
 }
