@@ -49,6 +49,19 @@ e o **Sonnet** (`claude-sonnet-5-6`, esforço médio, reserva automático em cas
 o app mostra o cartão. Escolha do Marcel (22/12/2026), pelo custo: cerca de R$ 2 por assinante por mês no uso moderado. A chave fica só na função:
 `supabase secrets set ANTHROPIC_API_KEY=...` e `supabase functions deploy nivo-ia`.
 
+**O Ivo (frente 05, 26/12/2026).** O assistente se chama Ivo nos textos. A função está em partes:
+- `blocos.ts`: os **blocos** do Ivo, cada coisa que ele vê, cria ou muda (hoje: `ver_capacidades`, `montar_plano`, `lembrar`, `esquecer`), com o esquema e as tabelas que toca.
+  As instruções e o "o que você sabe fazer?" saem desta lista. Frente que cria tabela acrescenta o bloco dela, ou um motivo em `SEM_BLOCO`; o teste de cobertura confere.
+  Apagar ou mudar 3 ou mais coisas pede o sim da pessoa antes (regra de todos os blocos). O que ainda não faz fica em `AINDA_NAO`; o que é da casa responde "isso fica no Homya".
+- `instrucoes.ts`: o começo fixo (no cache) e a parte de cada pessoa (memória e o dia), depois dele.
+- `datas.ts`: datas no código: hoje em São Paulo, as semanas do plano pela soma das etapas e a data de chegada.
+- O plano agora tem `etapas` (nome, o "cheguei" e as semanas) e `usou` (onde usou o que o Ivo sabe da pessoa). A resposta traz ainda `chegada`, `lembrou` e `esqueceu`
+  (para o app mostrar "Guardei: …" com Desfazer). O app de hoje ignora os campos novos; as telas vêm depois da frente 01.
+- Memória ("O que o Ivo sabe de você"): tabela `memoria` (`20261226220000_f05_memoria.sql`, até 80 itens por pessoa). Sem a tabela no banco, o Ivo conversa sem memória.
+- Áreas: o app manda `area` (a área da conversa) e `areas` ([{ id, nome }]); sem a lista, a função lê a tabela `areas`. A resposta traz `area` { id, nome, nova } para a prévia já vir marcada; área nova o app cria só no "Começar este plano".
+- Parar: o app cancela o pedido e a geração para junto (`signal`).
+- Testes sem rede nem banco: `deno test -A --node-modules-dir=none supabase/functions/nivo-ia`.
+
 ## Banco (Supabase `nivo`)
 
 O banco do Nivo de vagas foi limpo em 22/12/2026 (com o ok do Marcel). O esquema novo está em `supabase/migrations/20261222010000_nivo_pessoal.sql`:
@@ -56,6 +69,7 @@ O banco do Nivo de vagas foi limpo em 22/12/2026 (com o ok do Marcel). O esquema
 `20261222100000_nivo_registros.sql`: `registros` (o valor do dia de um hábito que se mede, pela chave do feito). Sem ela no banco, os registros ficam só no aparelho.
 `20261226215107_f01_areas.sql` (frente 01): `areas` (nome e cor; a área de cada plano fica no documento dele). Sem ela, as áreas ficam só no aparelho.
 Quem já tinha planos antes das áreas ganha uma área "Meus planos" com eles, para nada sumir.
+`20261226220000_f05_memoria.sql`: `memoria` ("O que o Ivo sabe de você": texto, assunto, quem escreveu), RLS por `owner_id`.
 
 ## Rodar
 

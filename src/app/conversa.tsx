@@ -1,17 +1,20 @@
 /* Conversa com o Ivo (Caderno: sem balões): abre pela linha do Ivo no alto das telas. Vazia, é o Começar: "Aonde você quer chegar?"
    com ideias prontas em linhas de texto. As falas da pessoa ficam em negrito, à direita; as do Ivo, em texto corrido, com o símbolo.
    O Ivo tira dúvidas e propõe um plano; "Começar este plano" cria tudo de uma vez, na área escolhida (o Hoje passa a mostrar).
-   ?texto= já deixa a frase no campo; ?sugestao= é a dica da linha de onde veio; ?area= é a área de onde a pessoa veio. */
+   ?texto= já deixa a frase no campo; ?sugestao= é a dica da linha de onde veio; ?area= é a área de onde a pessoa veio.
+   Cada área tem a sua conversa, como uma thread (Marcel, 26/12/2026): vinda de uma área, a conversa é só dela; das outras telas,
+   é a conversa geral, onde um objetivo novo vira uma área. O que o Ivo sabe de você vale para todas. */
 import { router, useLocalSearchParams } from 'expo-router';
 import { ArrowUp, ChevronLeft } from 'lucide-react-native';
 import { useRef, useState, type ComponentRef } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CartaoPlano } from '../components/CartaoPlano';
-import { Acao, Aviso, Simbolo, useLargo } from '../components/ui';
+import { Acao, Aviso, Desfazer, Ponto, Simbolo, useLargo } from '../components/ui';
 import { useConta } from '../dados/conta';
 import { novoId } from '../dados/datas';
-import { perguntar } from '../dados/ia';
+import { desfazerLembrou } from '../assistente/memoria';
+import { type Lembrou, perguntar } from '../dados/ia';
 import { useLoja } from '../dados/loja';
 import { COR } from '../tema/cores';
 
@@ -25,11 +28,16 @@ const IDEIAS: { texto: string; frase: string }[] = [
 export default function Conversa() {
   const largo = useLargo();
   const { usuario } = useConta();
-  const { conversa, planos, falar, proposta, aceitar } = useLoja();
+  const { conversa: todas, planos, areas, falar, proposta, aceitar } = useLoja();
   const { texto: inicial, sugestao, area } = useLocalSearchParams<{ texto?: string; sugestao?: string; area?: string }>();
   const [texto, setTexto] = useState(inicial ?? '');
   const [pensando, setPensando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
+  const [guardou, setGuardou] = useState<Lembrou[]>([]);
+  const daArea = areas.find(a => a.id === area);
+  /* só as mensagens desta conversa: as da área de onde a pessoa veio, ou as gerais */
+  const conversa = todas.filter(m => (m.area ?? '') === (daArea?.id ?? ''));
+  const naArea = daArea ? { area: daArea.id } : {};
   const rolagem = useRef<ComponentRef<typeof ScrollView>>(null);
   const campo = useRef<ComponentRef<typeof TextInput>>(null);
 
@@ -38,14 +46,17 @@ export default function Conversa() {
     if (!msg || pensando) return;
     setTexto('');
     setErro(null);
-    const minha = { id: novoId(), quem: 'eu' as const, texto: msg };
+    const minha = { id: novoId(), quem: 'eu' as const, texto: msg, ...naArea };
     falar(minha);
     setPensando(true);
-    const r = await perguntar([...conversa, minha], !!usuario, planos);
+    const r = await perguntar([...conversa, minha], !!usuario, planos, areas, area);
     setPensando(false);
     if (r.erro) return setErro(r.erro);
-    const p = r.plano ? proposta(r.plano, area) : null;
-    falar({ id: novoId(), quem: 'ia', texto: r.texto, plano: p?.id });
+    /* a área de onde a pessoa veio vale primeiro; senão a que o Ivo sugeriu (a nova só é criada ao começar o plano) */
+    const sug = r.area;
+    const p = r.plano ? proposta(r.plano, area ?? (sug && !sug.nova ? (sug.id ?? undefined) : undefined), sug?.nova ? sug.nome : undefined) : null;
+    falar({ id: novoId(), quem: 'ia', texto: r.texto, plano: p?.id, ...naArea });
+    if (r.lembrou?.length) setGuardou(r.lembrou);
   };
 
   const vazia = conversa.length === 0;
@@ -71,10 +82,26 @@ export default function Conversa() {
             <View className="flex-row items-center gap-2">
               <Simbolo />
               <Text className="text-[17px] font-semibold text-texto">Ivo</Text>
+              {daArea ? (
+                <>
+                  <Text className="text-[17px] text-apagado">·</Text>
+                  <Ponto cor={daArea.cor} />
+                  <Text className="text-[17px] text-apagado" numberOfLines={1}>
+                    {daArea.nome}
+                  </Text>
+                </>
+              ) : null}
             </View>
             <View className="w-11" />
           </View>
-          {vazia ? (
+          {vazia && daArea ? (
+            <View className="mb-6 mt-2">
+              <Text className="font-titulo text-[40px] font-bold leading-[42px] tracking-tighter text-texto">O que falta em {daArea.nome.toLowerCase()}?</Text>
+              <Text className="mt-3 text-[17px] leading-6 text-apagado">
+                Esta conversa é só de {daArea.nome}. Peça um plano novo, ajuste o que está difícil ou tire uma dúvida.
+              </Text>
+            </View>
+          ) : vazia ? (
             <View className="mb-6 mt-2">
               <Text className="font-titulo text-[40px] font-bold leading-[42px] tracking-tighter text-texto">Aonde você quer chegar?</Text>
               <Text className="mt-3 text-[17px] leading-6 text-apagado">Conte em uma frase. Eu monto o caminho em passos pequenos e ajusto quando a vida mudar.</Text>
@@ -153,6 +180,16 @@ export default function Conversa() {
           {!usuario ? <Text className="mt-2 text-center text-sm text-apagado">Sem conta, o Ivo responde com planos de exemplo.</Text> : null}
         </View>
       </KeyboardAvoidingView>
+      {guardou.length ? (
+        <Desfazer
+          texto={guardou.length === 1 ? `Guardei: ${guardou[0].texto}` : `Guardei ${guardou.length} coisas sobre você`}
+          onDesfazer={() => {
+            guardou.forEach(l => desfazerLembrou(l));
+            setGuardou([]);
+          }}
+          onFim={() => setGuardou([])}
+        />
+      ) : null}
     </SafeAreaView>
   );
 }

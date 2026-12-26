@@ -41,7 +41,7 @@ type Api = Dados & {
   /* apaga a área e tira os planos dela (eles ficam em "Sem área"); devolve o que precisa para o Desfazer */
   apagarArea: (id: string) => { area: Area; planos: string[] } | undefined;
   restaurarArea: (a: { area: Area; planos: string[] }) => void;
-  proposta: (p: PropostaIA, area?: string) => Plano;
+  proposta: (p: PropostaIA, area?: string, areaSugerida?: string) => Plano;
   /* começa o plano, na área escolhida */
   aceitar: (id: string, area?: string) => void;
   moverPlano: (id: string, area: string) => void;
@@ -56,7 +56,8 @@ type Api = Dados & {
   definirValor: (chave: string, valor: number, m: Medida) => void;
   mudarHabito: (planoId: string, habitoId: string, patch: Partial<Habito>) => void;
   falar: (m: Mensagem) => void;
-  limparConversa: () => void;
+  /* sem área, limpa todas as conversas; com área, só a daquela área */
+  limparConversa: (area?: string) => void;
   doDia: (dia?: string) => ItemDoDia[];
   /* o que ficou para trás: não entra sozinho no dia seguinte (não amontoa); a pessoa traz para hoje ou pede para reorganizar */
   atrasadas: (dia?: string) => Extract<ItemDoDia, { tipo: 'tarefa' }>[];
@@ -235,7 +236,7 @@ export function LojaProvider({ children }: { children: ReactNode }) {
         }));
       },
       moverPlano: (id, area) => mudarPlano(id, p => ({ ...p, area })),
-      proposta: (ia, area) => {
+      proposta: (ia, area, areaSugerida) => {
         const p: Plano = {
           id: novoId(),
           nome: ia.nome,
@@ -248,12 +249,13 @@ export function LojaProvider({ children }: { children: ReactNode }) {
           rotina: ia.rotina,
           dicas: ia.dicas,
           area,
+          ...(areaSugerida && !area ? { areaSugerida } : {}),
           atualizado: Date.now(),
         };
         setD(a => ({ ...a, planos: [...a.planos, p] }));
         return p;
       },
-      aceitar: (id, area) => mudarPlano(id, p => ({ ...p, status: 'ativo', inicio: hoje(), area: area ?? p.area })),
+      aceitar: (id, area) => mudarPlano(id, p => ({ ...p, status: 'ativo', inicio: hoje(), area: area ?? p.area, areaSugerida: undefined })),
       mudarStatus: (id, s) => mudarPlano(id, p => ({ ...p, status: s })),
       apagar: id => {
         const p = d.planos.find(x => x.id === id);
@@ -291,8 +293,13 @@ export function LojaProvider({ children }: { children: ReactNode }) {
       },
       definirValor: (chave, v, m) => porValor(chave, v, m),
       mudarHabito: (planoId, habitoId, patch) => mudarPlano(planoId, p => ({ ...p, habitos: p.habitos.map(h => (h.id === habitoId ? { ...h, ...patch } : h)) })),
-      falar: m => setD(a => ({ ...a, conversa: [...a.conversa, m].slice(-200) })),
-      limparConversa: () => setD(a => ({ ...a, conversa: [], planos: a.planos.filter(p => p.status !== 'proposta') })),
+      falar: m => setD(a => ({ ...a, conversa: [...a.conversa, m].slice(-300) })),
+      limparConversa: area =>
+        setD(a => {
+          if (!area) return { ...a, conversa: [], planos: a.planos.filter(p => p.status !== 'proposta') };
+          const saem = new Set(a.conversa.filter(m => m.area === area).map(m => m.plano));
+          return { ...a, conversa: a.conversa.filter(m => m.area !== area), planos: a.planos.filter(p => p.status !== 'proposta' || !saem.has(p.id)) };
+        }),
       doDia: (dia = hoje()) => {
         const sem = diaDaSemana(dia);
         const itens: ItemDoDia[] = [];

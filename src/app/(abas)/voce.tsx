@@ -6,6 +6,7 @@ import { Pressable, Text, View } from 'react-native';
 import { Acao, CampoIA, Frase, Marca, Ponto, Secao, Tela, Titulo } from '../../components/ui';
 import { diasComFeito, placar, semanas } from '../../dados/constancia';
 import { hoje, SEMANA_CURTA, somarDias } from '../../dados/datas';
+import { useMemoria } from '../../assistente/memoria';
 import { useConta } from '../../dados/conta';
 import { useLoja, visivel } from '../../dados/loja';
 import { configurado } from '../../dados/supabase';
@@ -20,6 +21,7 @@ export default function Voce() {
   const nesta = grade[4].filter(d => comFeito.has(d)).length;
   const total = grade.flat().filter(d => comFeito.has(d)).length;
   const ativos = planos.filter(p => p.status === 'ativo' && visivel(p));
+  const memoria = useMemoria();
 
   return (
     <Tela estreito>
@@ -70,11 +72,18 @@ export default function Voce() {
         </>
       ) : null}
 
+      <Secao>Ivo</Secao>
+      <Linha
+        texto="O que o Ivo sabe de você"
+        valor={memoria.pronto ? (memoria.itens.length ? String(memoria.itens.length) : 'nada ainda') : undefined}
+        onPress={() => router.push('/memoria')}
+      />
+      {conversa.length ? <Linha texto="Começar as conversas do zero" onPress={() => limparConversa()} /> : null}
+
       <Secao>Conta e mais</Secao>
       {!email && configurado ? <Linha texto="Entrar ou criar conta" onPress={() => router.push('/entrar')} /> : null}
       <Linha texto="Rotina e escala" onPress={() => router.push('/rotina')} />
       <Linha texto="Trazer do Homya" valor="em breve" />
-      {conversa.length ? <Linha texto="Começar uma conversa nova com o Ivo" onPress={limparConversa} /> : null}
       {email ? <Linha texto="Sair deste aparelho" onPress={sair} /> : null}
       {!email ? (
         <Text className="mb-4 mt-2 text-[15px] text-apagado">
