@@ -223,6 +223,6 @@ function detalheDe(i: ItemDoDia) {
 /* frente 03: onde abre cada linha do Hoje (a tarefa, a anotação ou a lista) */
 function abrir03(i: ItemHoje) {
   const [origem, id] = i.id.split(':');
-  const pathname = origem === 'nota' ? '/nota/[id]' : origem === 'lista' ? '/lista/[id]' : '/tarefa/[id]';
+  const pathname = ({ nota: '/nota/[id]', lista: '/lista/[id]', compromisso: '/compromisso/[id]', projeto: '/projeto/[id]', remedio: '/remedio/[id]' } as const)[origem as 'nota'] ?? '/tarefa/[id]';
   return { pathname, params: { id } } as const;
 }

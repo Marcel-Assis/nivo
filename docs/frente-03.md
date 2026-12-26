@@ -32,6 +32,9 @@ Testes: só o Node, sem biblioteca nova:
 No tema Caderno, dentro de uma área, cada coisa é um bloco com o seu + (Tarefas, Agenda, Projetos, Remédios, Anotações, Listas), registrado no registro de blocos da 01; o Hoje recebe os `noHoje` de cada um, agrupados por área.
 Telas: `src/app/tarefa/[id]`, `src/app/nota/[id]` (abre na leitura, Editar no alto), `src/app/lista/[id]`, e as janelas de compromisso, projeto e remédio. Prints antes, só do pedaço que muda.
 
+## Lote 4: compromissos, projetos e remédios
+- Telas `src/app/compromisso/[id].tsx`, `projeto/[id].tsx`, `remedio/[id].tsx` (o comum em `src/blocos/tarefas/telaItem.tsx`), blocos Compromissos, Projetos e Remédios na área e as linhas no Hoje (a dose do remédio e a etapa do projeto se marcam ali). Remédio não vai para o Ivo.
+
 ## Lote 3: o banco e o Ivo
 - Feito (26/12/2026, ok do Marcel): a tabela `itens` (migração `f03_itens`), uma só para as seis coisas, com o item inteiro em `documento` e `apagado` para o outro aparelho saber. `loja03.tsx` sobe pela fila e lê por partes, como a loja da 01.
 - Uma tabela por coisa (`tarefas`, `compromissos`, `projetos`, `remedios`, `notas`, `listas`), RLS por `owner_id`, no mesmo formato de sincronia que a 01 escolher (fila e leitura por partes). SQL pronto para colar (`AAAAMMDDHHMMSS_f03_*.sql`), só com o ok do Marcel ou do Gus.
