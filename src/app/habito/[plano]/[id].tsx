@@ -10,7 +10,8 @@ import { curto, diaDaSemana, diasPorExtenso, entre, hoje, SEMANA_CURTA, somarDia
 import { chaveHabito, useLoja } from '../../../dados/loja';
 import { maisPasso, medidaDe, PRONTAS, progresso, valor as fmt } from '../../../dados/medidas';
 import { COR } from '../../../tema/cores';
-import { PorTipo } from '../../../blocos/habitos/PorTipo';
+import { PorTipo, SemMedida, type TipoSemMedida } from '../../../blocos/habitos/PorTipo';
+import { useExtras } from '../../../blocos/habitos/guardar';
 
 const SEMANAS = 4;
 
@@ -21,6 +22,7 @@ export default function PaginaHabito() {
   const h = p?.habitos.find(x => x.id === id);
   const [alvoTexto, setAlvoTexto] = useState<string | null>(null);
   const [erro, setErro] = useState('');
+  const extras = useExtras();
 
   if (!p || !h)
     return (
@@ -30,6 +32,9 @@ export default function PaginaHabito() {
     );
 
   const m = medidaDe(h);
+  /* parar de e peso não têm medida: o tipo fica guardado junto com os dados deles (frente 02) */
+  const tipoExtra = String(extras.de(`${p.id}:${h.id}`).tipo ?? '');
+  const semMedida: TipoSemMedida | null = !m && (tipoExtra === 'quit' || tipoExtra === 'numero') ? tipoExtra : null;
   const dia = hoje();
   const chave = chaveHabito(dia, p.id, h.id);
   const valor = registros[chave] ?? 0;
@@ -50,7 +55,8 @@ export default function PaginaHabito() {
   const media = comValor.length ? comValor.reduce((s, x) => s + x.v, 0) / comValor.length : 0;
   const melhor = comValor.reduce<{ d: string; v: number } | null>((a, x) => (!a || x.v > a.v ? x : a), null);
 
-  const trocarMedida = (unidade: string | null) => {
+  const trocarMedida = (unidade: string | null, tipo = '') => {
+    extras.gravar(`${p.id}:${h.id}`, { tipo });
     setErro('');
     setAlvoTexto(null);
     if (!unidade) return mudarHabito(p.id, h.id, { medida: null });
@@ -106,9 +112,14 @@ export default function PaginaHabito() {
             m={m}
             valor={valor}
             definir={v => definirValor(chave, v, m)}
+            somar={d => somar(chave, d, m)}
             mudarAlvo={alvo => mudarHabito(p.id, h.id, { medida: { ...m, alvo, passo: Math.min(m.passo, alvo) } })}
           />
         </>
+      ) : semMedida ? (
+        <View className="mt-2">
+          <SemMedida tipo={semMedida} habito={`${p.id}:${h.id}`} dia={dia} />
+        </View>
       ) : (
         <View className="mt-3 flex-row items-center gap-2">
           <Marcar
@@ -120,6 +131,8 @@ export default function PaginaHabito() {
         </View>
       )}
 
+      {!semMedida ? (
+        <>
       <Secao>Últimas 4 semanas</Secao>
       <View accessibilityLabel={`${noAlvo} de ${previstos.length} dias previstos feitos nas últimas 4 semanas`}>
         <View className="mb-2 flex-row">
@@ -156,10 +169,19 @@ export default function PaginaHabito() {
         {m && melhor ? <Numero rotulo={`Melhor, ${curto(melhor.d)}`} valor={fmt(melhor.v, m.unidade)} /> : null}
       </View>
 
+        </>
+      ) : null}
+
       <Secao>Como medir</Secao>
       <View className="flex-row flex-wrap gap-2">
-        <Ficha ativa={!m} onPress={() => trocarMedida(null)}>
+        <Ficha ativa={!m && !semMedida} onPress={() => trocarMedida(null)}>
           Só marcar
+        </Ficha>
+        <Ficha ativa={semMedida === 'quit'} onPress={() => trocarMedida(null, 'quit')}>
+          Dias sem
+        </Ficha>
+        <Ficha ativa={semMedida === 'numero'} onPress={() => trocarMedida(null, 'numero')}>
+          Peso
         </Ficha>
         {PRONTAS.map(pr => (
           <Ficha key={pr.unidade} ativa={m?.unidade === pr.unidade} onPress={() => trocarMedida(pr.unidade)}>

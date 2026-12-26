@@ -1,15 +1,16 @@
 /* Frente 02 · a parte de cada tipo na página do hábito, logo abaixo do número de hoje. O tipo vem da unidade da medida
    (ml = água, km = corrida, h = sono, páginas = leitura, min = estudo). Caderno: texto, campos e uma ação com seta; nada de cartão.
    As contas estão em src/blocos/habitos/tipos.ts. */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
-import { Acao, Campo, Secao } from '../../components/ui';
+import { Acao, Campo, Desfazer, Frase, Marca, Secao } from '../../components/ui';
 import type { Medida } from '../../dados/tipos';
 import { valor as fmt } from '../../dados/medidas';
-import { aguaPeloPeso, coposQueFaltam, focosPara, horasDeSono, lerNumero, lerTempo, paginasPorDia, pomodoro, ritmoTexto } from './tipos';
+import { aguaPeloPeso, coposQueFaltam, diasSem, focosPara, horasDeSono, lerNumero, lerTempo, mediaDe7, paginasPorDia, pomodoro, registrarVez, ritmoTexto, variacao, type Anotacao, type Parar } from './tipos';
+import { curto } from '../../dados/datas';
 import { useExtras } from './guardar';
 
-type Props = { habito: string; dia: string; m: Medida; valor: number; definir: (v: number) => void; mudarAlvo: (alvo: number) => void };
+type Props = { habito: string; dia: string; m: Medida; valor: number; definir: (v: number) => void; somar: (delta: number) => void; mudarAlvo: (alvo: number) => void };
 const HORA = /^([01]?\d|2[0-3]):[0-5]\d$/;
 const Nota = ({ children }: { children: string }) => <Text className="-mt-2 mb-2 text-[15px] text-apagado">{children}</Text>;
 
@@ -104,13 +105,132 @@ function Leitura({ habito, m, mudarAlvo }: Props) {
   );
 }
 
-function Estudo({ m }: Props) {
+/* o pomodoro de verdade: começa, pausa e segue sozinho de uma fase para a outra; cada foco que termina soma os minutos no dia.
+   O fim de cada fase fica guardado (hora em que acaba), então sair da página e voltar não perde a contagem. */
+function Estudo({ habito, dia, m, somar }: Props) {
+  const { de, gravar } = useExtras();
+  const k = `${habito}:pomodoro`;
   const fases = pomodoro(focosPara(m.alvo));
+  const x = de(k);
+  const fase = Number(x.fase ?? 0);
+  const fim = Number(x.fim ?? 0); // hora (ms) em que a fase acaba; 0 = parado
+  const resta = Number(x.resta ?? fases[0]?.minutos * 60); // segundos que faltam, quando parado
+  const [agora, setAgora] = useState(Date.now());
+  useEffect(() => {
+    if (!fim) return;
+    const t = setInterval(() => setAgora(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [fim]);
+  const seg = fim ? Math.max(0, Math.round((fim - agora) / 1000)) : resta;
+  useEffect(() => {
+    if (!fim || agora < fim || x.dia !== dia) return;
+    const f = fases[fase];
+    if (f?.tipo === 'foco') somar(f.minutos);
+    const prox = fase + 1;
+    if (typeof navigator !== 'undefined' && 'vibrate' in navigator) (navigator as Navigator).vibrate?.(400);
+    if (prox >= fases.length) gravar(k, { fase: 0, fim: 0, resta: fases[0].minutos * 60, dia, acabou: 1 });
+    else gravar(k, { fase: prox, fim: Date.now() + fases[prox].minutos * 60000, resta: 0, dia, acabou: 0 });
+  }, [agora, fim]);
+  const atual = fases[fase] ?? fases[0];
+  const mm = `${Math.floor(seg / 60)}:${String(seg % 60).padStart(2, '0')}`;
+  const focosFeitos = fases.slice(0, fase).filter(f => f.tipo === 'foco').length;
+  const totalFocos = fases.filter(f => f.tipo === 'foco').length;
   return (
     <>
       <Secao>Pomodoro</Secao>
-      <Text className="text-[17px] text-texto">{fases.map(f => (f.tipo === 'foco' ? `foco ${f.minutos}` : `${f.tipo} ${f.minutos}`)).join(' · ')}</Text>
-      <Text className="mt-1 text-[15px] text-apagado">Em minutos. O cronômetro com aviso vem na próxima parte.</Text>
+      <Text className="font-titulo text-[40px] font-bold text-texto" accessibilityLiveRegion="polite">{mm}</Text>
+      <Text className="text-[15px] text-apagado">
+        {x.acabou && !fim ? 'Terminou. Bom trabalho.' : `${atual.tipo === 'foco' ? 'Foco' : atual.tipo === 'pausa' ? 'Pausa' : 'Pausa longa'} · ${focosFeitos} de ${totalFocos} focos`}
+      </Text>
+      {fim ? (
+        <Acao onPress={() => gravar(k, { fim: 0, resta: seg, dia })}>Pausar</Acao>
+      ) : (
+        <Acao destaque onPress={() => gravar(k, { fase, fim: Date.now() + seg * 1000, resta: 0, dia, acabou: 0 })}>{seg < atual.minutos * 60 ? 'Continuar' : 'Começar'}</Acao>
+      )}
+      {fim || fase ? <Acao onPress={() => gravar(k, { fase: 0, fim: 0, resta: fases[0].minutos * 60, dia, acabou: 0 })}>Recomeçar</Acao> : null}
+      <Text className="mt-1 text-[15px] text-apagado">{`Cada foco de ${fases[0].minutos} min que termina entra no dia.`}</Text>
+    </>
+  );
+}
+
+/* ---------- sem medida: parar de (dias sem) e peso ---------- */
+export type TipoSemMedida = 'quit' | 'numero';
+const lerJson = <T,>(v: unknown, padrao: T): T => { try { return v ? (JSON.parse(String(v)) as T) : padrao; } catch { return padrao; } };
+const kgTexto = (n: number) => `${n.toFixed(1).replace('.', ',')} kg`;
+
+export function SemMedida({ tipo, habito, dia }: { tipo: TipoSemMedida; habito: string; dia: string }) {
+  const { pronto } = useExtras();
+  if (!pronto) return null;
+  return tipo === 'quit' ? <PararDe habito={habito} dia={dia} /> : <Peso habito={habito} dia={dia} />;
+}
+
+function PararDe({ habito, dia }: { habito: string; dia: string }) {
+  const { de, gravar } = useExtras();
+  const [antes, setAntes] = useState<Parar>();
+  const p = lerJson<Parar>(de(habito).parar, { desde: dia, vezes: [] });
+  const r = diasSem(p, dia);
+  const salvar = (n: Parar) => gravar(habito, { parar: JSON.stringify(n) });
+  return (
+    <>
+      <Frase>
+        <Marca>{`${r.agora} ${r.agora === 1 ? 'dia' : 'dias'}`}</Marca> sem.
+      </Frase>
+      <Text className="-mt-4 mb-2 text-[15px] text-apagado">
+        {`Desde ${curto(p.desde)}: ${r.total} ${r.total === 1 ? 'dia' : 'dias'} sem, no total.${r.melhor > r.agora ? ` A melhor marca foi ${r.melhor} dias.` : ''}`}
+      </Text>
+      {p.vezes.includes(dia) ? (
+        <Text className="text-[17px] text-texto">Anotado hoje. Amanhã é um dia novo.</Text>
+      ) : (
+        <Acao onPress={() => (setAntes(p), salvar(registrarVez(p, dia)))}>Aconteceu hoje</Acao>
+      )}
+      <Text className="mt-1 text-[15px] text-apagado">Nada se apaga: a contagem recomeça e a melhor marca fica guardada.</Text>
+      {antes ? <Desfazer texto="Anotado." onDesfazer={() => (salvar(antes), setAntes(undefined))} onFim={() => setAntes(undefined)} /> : null}
+    </>
+  );
+}
+
+function Peso({ habito, dia }: { habito: string; dia: string }) {
+  const { de, gravar } = useExtras();
+  const lista = lerJson<Anotacao[]>(de(habito).pesos, []);
+  const [texto, setTexto] = useState('');
+  const [erro, setErro] = useState<string>();
+  const v = variacao(lista, dia);
+  const media = mediaDe7(lista, dia);
+  const anotar = () => {
+    const n = lerNumero(texto);
+    if (!(n > 20 && n < 400)) return setErro('Use o peso em kg, como 72,5.');
+    gravar(habito, { pesos: JSON.stringify([...lista.filter(a => a.dia !== dia), { dia, valor: n }]) });
+    setTexto('');
+    setErro(undefined);
+  };
+  const sinal = (n: number) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${kgTexto(Math.abs(n))}`;
+  return (
+    <>
+      {media !== null ? (
+        <Frase>
+          <Marca>{kgTexto(media)}</Marca> na média dos últimos 7 dias.
+        </Frase>
+      ) : (
+        <Frase>Anote o peso de vez em quando. A média de 7 dias tira o sobe e desce do dia a dia.</Frase>
+      )}
+      {v ? (
+        <Text className="-mt-4 mb-4 text-[15px] text-apagado">
+          {`${sinal(v.desdeOComeco)} desde o começo${v.naSemana !== null ? ` · ${sinal(v.naSemana)} na semana` : ''}`}
+        </Text>
+      ) : null}
+      <Campo rotulo="Peso de hoje (kg)" inputMode="decimal" value={texto} onChangeText={t => (setTexto(t), setErro(undefined))} onSubmitEditing={anotar} placeholder="72,5" erro={erro} />
+      <Acao onPress={anotar}>Anotar</Acao>
+      {lista.length ? (
+        <>
+          <Secao>Anotações</Secao>
+          {[...lista].sort((a, b) => (a.dia < b.dia ? 1 : -1)).slice(0, 6).map(a => (
+            <View key={a.dia} className="min-h-toque flex-row items-center justify-between">
+              <Text className="text-[17px] text-texto">{curto(a.dia)}</Text>
+              <Text className="text-[17px] text-apagado">{kgTexto(a.valor)}</Text>
+            </View>
+          ))}
+        </>
+      ) : null}
     </>
   );
 }
