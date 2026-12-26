@@ -12,7 +12,7 @@ Divisão aprovada pelo Gus em 26/12/2026 21:22Z. Situação: `livre` · `fazendo
 | 01 Base, navegação, áreas, Caderno | conta N | na main | `claude/project-thread-1j1wff` | #11, #12, #14, #19, #20 | Áreas em blocos, Hoje por área, Caderno, Ivo, escada, fila e leitura por partes, "Atualize o Nivo", funil (`eventos`), plano feito à mão, `eas.json`. Falta: Sentry e builds (esperam contas). |
 | 02 Hábitos, saúde, dieta, rotina e escala | conta N | fazendo | `claude/project-thread-itoldi` | #8, #13, #15, #22 | Rotina, escala, tipos de hábito, pomodoro, "dias sem", peso e dieta (base TACO) na main. |
 | 03 Tarefas, compromissos, projetos, remédios, anotações, listas | conta N | na main | `claude/project-thread-3vy510` | #10, #16, #18 | Tabela `itens`. Falta: lembretes no celular. |
-| 04 Dinheiro pessoal | conta H | PR aberto | `claude/project-thread-gmuq1u` | (este) | Bloco Dinheiro na área, contas do dia no Hoje, 13 telas em `/dinheiro`, tabela `dinheiro`, blocos do Ivo `ver_dinheiro` e `anotar_gasto`. Espera o ok dos prints. Bolsos fora. |
+| 04 Dinheiro pessoal | conta H | PR aberto | `claude/project-thread-gmuq1u` | #32 | Bloco Dinheiro na área, contas do dia no Hoje, 13 telas em `/dinheiro`, tabela `dinheiro`, blocos do Ivo `ver_dinheiro` e `anotar_gasto`. Espera o ok dos prints. Bolsos fora. |
 | 05 O Ivo e a memória | conta N | na main | `claude/project-thread-xc3k3i` | #9, #17, #21 | Memória, conversa por área, área sugerida, 3 caminhos para voltar, trava do Plus ligada. |
 | 06 Temas (Seda, Aparência, contraste) | conta H | livre | | | Estrutura de tokens vem da 01. |
 | 07 Trazer do Homya, Abrir o Homya, Hoje junto | conta H | livre | | | Funções `homya-levar` e `homya-hoje` podem começar antes da 01 (sem telas). |
