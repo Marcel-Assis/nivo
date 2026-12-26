@@ -16,7 +16,7 @@ Tudo em `src/blocos/`, só funções puras (recebem o item e devolvem o item nov
 | `projetos/regras.ts` | projeto com etapas em ordem (prazo e o que conta como "cheguei"); no Hoje só a etapa de agora com prazo vencido, uma por projeto |
 | `remedios/regras.ts` | horários, dias, prazo ("por 7 dias"), tomar a dose, parar e retomar; uma linha por dose no Hoje |
 | `notas/regras.ts` | pasta, fixar, arquivar, itens marcáveis (as linhas `- [ ] leite` viram itens), data e lembrete, busca sem acento |
-| `listas/regras.ts` | listas (compras, desejos, para assistir, para ler, outra) com preço, link (só http/https), feito e "repetir a cada X dias" (volta sozinho), total do que falta |
+| `listas/regras.ts` | listas (compras, desejos, para ler, outra) com preço, link (só http/https), feito e "repetir a cada X dias" (volta sozinho), total do que falta |
 
 Testes: só o Node, sem biblioteca nova:
 `node --experimental-strip-types --no-warnings --import ./src/blocos/tarefas/carregar-ts.mjs --test 'src/blocos/*/*.test.mjs'`
@@ -30,5 +30,5 @@ Telas: `src/app/tarefa/[id]`, `src/app/nota/[id]` (abre na leitura, Editar no al
 - Uma tabela por coisa (`tarefas`, `compromissos`, `projetos`, `remedios`, `notas`, `listas`), RLS por `owner_id`, no mesmo formato de sincronia que a 01 escolher (fila e leitura por partes). SQL pronto para colar (`AAAAMMDDHHMMSS_f03_*.sql`), só com o ok do Marcel ou do Gus.
 - Os blocos do Ivo para ver, criar e mudar cada coisa (no formato da 05). Remédio é dado de saúde: só vai para o Ivo com o aceite (frente 09).
 
-## Para decidir
-- "Para assistir" entra na 1.0? Aqui ele é só um tipo de lista (sem busca de filme); sai sem custo se a decisão for não.
+## Decidido
+- "Para assistir" (filmes e séries) fica fora da 1.0 (Marcel, 26/12/2026).

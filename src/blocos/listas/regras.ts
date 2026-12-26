@@ -1,10 +1,10 @@
-/* Listas pessoais da frente 03: compras só suas, desejos, filmes e séries, livros, o que quiser.
+/* Listas pessoais da frente 03: compras só suas, desejos, livros, o que quiser.
    Cada item pode ter preço, link, feito e "repetir a cada X dias" (volta sozinho para a lista, como o remédio de uso
    contínuo ou a ração nas outras listas do Homya). */
 import { novoId, somarDias } from '../../dados/datas';
 import type { ItemHoje } from '../tarefas/comum';
 
-export type TipoLista = 'compras' | 'desejos' | 'assistir' | 'ler' | 'outra';
+export type TipoLista = 'compras' | 'desejos' | 'ler' | 'outra';
 export type ItemLista = {
   id: string;
   nome: string;
@@ -16,7 +16,7 @@ export type ItemLista = {
 };
 export type Lista = { id: string; area: string | null; nome: string; tipo: TipoLista; itens: ItemLista[]; arquivada: boolean; atualizado: number };
 
-export const TIPOS: [TipoLista, string][] = [['compras', 'Compras'], ['desejos', 'Desejos'], ['assistir', 'Para assistir'], ['ler', 'Para ler'], ['outra', 'Outra']];
+export const TIPOS: [TipoLista, string][] = [['compras', 'Compras'], ['desejos', 'Desejos'], ['ler', 'Para ler'], ['outra', 'Outra']];
 
 export const nova = (nome: string, tipo: TipoLista = 'outra', o: Partial<Lista> = {}): Lista => ({
   id: novoId(), area: null, nome: nome.trim(), tipo, itens: [], arquivada: false, atualizado: Date.now(), ...o,
