@@ -59,7 +59,8 @@ export function janelasLivres(r: RotinaDoDia, minimo = 20): { inicio: string; fi
   }).sort((a, b) => a[0] - b[0]);
   const out: { inicio: string; fim: string; minutos: number }[] = [];
   let cursor = acordar;
-  for (const [i, f] of ocupado) {
+  for (const [i0, f] of ocupado) {
+    const i = Math.min(i0, dormir); // o que começa depois de dormir não abre buraco depois da hora de dormir
     if (i - cursor >= minimo) out.push({ inicio: hora(cursor), fim: hora(i), minutos: i - cursor });
     cursor = Math.max(cursor, f);
   }

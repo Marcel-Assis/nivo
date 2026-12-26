@@ -77,3 +77,10 @@ test('rotina do dia segue a escala e acha os buracos livres', () => {
   assert.equal(rotinaDoDia(c, '2026-12-27').tipo.id, 'folga');
   assert.equal(rotinaDoDia({ ...c, porDia: { '2026-12-27': 'util' } }, '2026-12-27').tipo.id, 'util');
 });
+
+test('buraco livre não passa da hora de dormir', () => {
+  const tipos = [{ id: 'p', nome: 'Plantão', acordar: '09:00', dormir: '17:00', blocos: [] }];
+  const noite = { id: 'n', nome: 'Plantão', inicio: '19:00', fim: '07:00' };
+  const c = { tipos, escalas: [{ desde: '2026-01-01', escala: { tipo: 'semana', dias: [0, 1, 2, 3, 4, 5, 6], turno: noite } }], mudancas: {}, trabalho: 'p' };
+  assert.deepEqual(janelasLivres(rotinaDoDia(c, '2026-12-28')), [{ inicio: '09:00', fim: '17:00', minutos: 480 }]);
+});
