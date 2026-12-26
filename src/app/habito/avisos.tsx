@@ -7,7 +7,7 @@ import { horaValida } from '../../blocos/avisos/regras';
 import { Campo, CampoIA, Escolha, Ficha, LinhaBloco, Secao, Tela, Titulo } from '../../components/ui';
 import { diasPorExtenso } from '../../dados/datas';
 
-const NOMES: Record<string, string> = { habitos: 'Hábitos', tarefas: 'Tarefas', remedios: 'Remédios', compromissos: 'Compromissos' };
+const NOMES: Record<string, string> = { habitos: 'Hábitos', tarefas: 'Tarefas', remedios: 'Remédios', compromissos: 'Compromissos', notas: 'Anotações' };
 
 export default function Avisos() {
   const { prefs, porOrigem, vale, fora } = useAvisos();
