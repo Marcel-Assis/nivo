@@ -26,6 +26,8 @@ export type Plano = {
   dicas: string[];
   /* a área onde o plano mora; sem área, aparece em "Sem área" (os planos antigos ganham uma ao abrir, ver loja.tsx) */
   area?: string;
+  /* área nova que o Ivo sugeriu para a proposta (só o nome): o app cria quando a pessoa começa o plano */
+  areaSugerida?: string;
   atualizado: number;
 };
 
@@ -40,4 +42,4 @@ export type PropostaIA = {
   dicas: string[];
 };
 
-export type Mensagem = { id: string; quem: 'eu' | 'ia'; texto: string; plano?: string }; // plano = id da proposta mostrada no cartão
+export type Mensagem = { id: string; quem: 'eu' | 'ia'; texto: string; plano?: string; area?: string }; // plano = id da proposta mostrada no cartão; area = a conversa daquela área (sem area = a conversa geral)

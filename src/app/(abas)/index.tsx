@@ -88,7 +88,7 @@ export default function Hoje() {
               </>
             ) : (
               <>
-                {feitosTodos} de {total} feitos. Falta <Marca>{faltaMin ? tempo(faltaMin) : falta === 1 ? '1 passo' : `${falta} passos`}</Marca>.
+                {feitosTodos} de {total} feitos. {(faltaMin ? faltaMin === 1 : falta === 1) ? 'Falta' : 'Faltam'} <Marca>{faltaMin ? tempo(faltaMin) : falta === 1 ? '1 passo' : `${falta} passos`}</Marca>.
               </>
             )}
           </Frase>
