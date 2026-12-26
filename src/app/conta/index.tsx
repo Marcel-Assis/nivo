@@ -28,7 +28,7 @@ export default function Conta() {
     if (r.erro) setErro(r.erro);
   };
   /* tirar o aceite: as telas de saúde voltam a pedir antes de anotar; o que já foi anotado se apaga em cada tela ou com Excluir conta */
-  const tirarAceite = () => void tirarAceiteSaude(usuario);
+  const tirarAceite = () => void tirarAceiteSaude();
 
   return (
     <Tela voltar="/voce" estreito>

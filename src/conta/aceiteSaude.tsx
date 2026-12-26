@@ -8,53 +8,83 @@ import { router, type Href } from 'expo-router';
 import { useEffect, useState, type ReactNode } from 'react';
 import { Linking, Text, View } from 'react-native';
 import { Botao, Tela, Titulo } from '../components/ui';
-import { useConta } from '../dados/conta';
 import { configurado, supabase } from '../dados/supabase';
 import { LINKS } from './links';
 
-const CHAVE = 'nivo-aceite-saude-v1';
-let aceitoEm: string | null | undefined; // undefined = ainda não leu
+/* No aparelho: a data do aceite (ou null), quando mudou e se a mudança ainda não subiu para a conta. Aceitar e tirar valem pela
+   hora em que mudaram: entre o aparelho e a conta, a mudança mais nova ganha (tirar num aparelho não volta por causa de outro).
+   Mudança que não subiu (sem internet) fica pendente e tenta de novo com espera crescente, ao entrar e ao abrir o app. */
+const CHAVE = 'nivo-aceite-saude-v2';
+type Estado = { em: string | null; mudou: string | null; pendente: boolean };
+let estado: Estado | undefined; // undefined = ainda não leu
+let usuarioAtual: string | null = null;
+let tentativa = 0;
+let relogio: ReturnType<typeof setTimeout> | null = null;
 const ouvintes = new Set<(v: string | null) => void>();
-const avisar = () => ouvintes.forEach(f => f(aceitoEm ?? null));
+const avisar = () => ouvintes.forEach(f => f(estado?.em ?? null));
 
-async function lerLocal() {
-  if (aceitoEm === undefined) aceitoEm = (await AsyncStorage.getItem(CHAVE).catch(() => null)) ?? null;
-  return aceitoEm;
+async function lerLocal(): Promise<Estado> {
+  if (!estado) {
+    try {
+      estado = JSON.parse((await AsyncStorage.getItem(CHAVE)) ?? 'null') as Estado | null ?? undefined;
+    } catch {
+      estado = undefined;
+    }
+    estado ??= { em: null, mudou: null, pendente: false };
+  }
+  return estado;
 }
-async function guardar(v: string | null) {
-  aceitoEm = v;
-  if (v) await AsyncStorage.setItem(CHAVE, v).catch(() => {});
-  else await AsyncStorage.removeItem(CHAVE).catch(() => {});
+async function guardar(e: Estado) {
+  estado = e;
+  await AsyncStorage.setItem(CHAVE, JSON.stringify(e)).catch(() => {});
   avisar();
 }
 
-/* com login: junta o do aparelho com o da conta (o que tiver data ganha; a conta guarda o do aparelho se ainda não tem) */
+/* sobe a mudança pendente; falhou, tenta de novo depois (2 s, 4 s… até 1 min) */
+async function subir() {
+  const e = await lerLocal();
+  if (!configurado || !usuarioAtual || !e.pendente || !e.mudou) return;
+  const { error } = await supabase.from('aceites').upsert({ owner_id: usuarioAtual, saude_em: e.em, atualizado_em: e.mudou });
+  if (!error) {
+    tentativa = 0;
+    if (estado?.mudou === e.mudou) await guardar({ ...e, pendente: false });
+    return;
+  }
+  tentativa += 1;
+  if (relogio) clearTimeout(relogio);
+  relogio = setTimeout(() => void subir(), Math.min(60_000, 2000 * 2 ** (tentativa - 1)));
+}
+
+async function mudar(em: string | null) {
+  await guardar({ em, mudou: new Date().toISOString(), pendente: true });
+  void subir();
+}
+
+/* com login: junta o do aparelho com o da conta pela hora da mudança (a mais nova ganha) e sobe o que estiver pendente */
 export async function juntarAceiteComConta(usuario: string) {
+  usuarioAtual = usuario;
   if (!configurado) return;
   const local = await lerLocal();
-  const { data, error } = await supabase.from('aceites').select('saude_em').eq('owner_id', usuario).maybeSingle();
-  if (error) return;
-  const daConta = (data?.saude_em as string | null) ?? null;
-  if (daConta && !local) await guardar(daConta);
-  else if (local && !daConta) await supabase.from('aceites').upsert({ owner_id: usuario, saude_em: local, atualizado_em: new Date().toISOString() });
+  const { data, error } = await supabase.from('aceites').select('saude_em, atualizado_em').eq('owner_id', usuario).maybeSingle();
+  if (error) return void subir();
+  const conta = data as { saude_em: string | null; atualizado_em: string } | null;
+  const localMaisNovo = !!local.mudou && (!conta || local.mudou > conta.atualizado_em);
+  if (localMaisNovo) {
+    if (!local.pendente) await guardar({ ...local, pendente: true });
+    return void subir();
+  }
+  if (conta) await guardar({ em: conta.saude_em, mudou: conta.atualizado_em, pendente: false });
 }
 
-export async function aceitarSaude(usuario: string | null) {
-  const agora = new Date().toISOString();
-  await guardar(agora);
-  if (configurado && usuario) await supabase.from('aceites').upsert({ owner_id: usuario, saude_em: agora, atualizado_em: agora });
-}
-
-export async function tirarAceiteSaude(usuario: string | null) {
-  await guardar(null);
-  if (configurado && usuario) await supabase.from('aceites').upsert({ owner_id: usuario, saude_em: null, atualizado_em: new Date().toISOString() });
-}
+export const aceitarSaude = () => mudar(new Date().toISOString());
+/* tirar o aceite: as telas de saúde voltam a pedir antes de anotar */
+export const tirarAceiteSaude = () => mudar(null);
 
 export function useAceiteSaude() {
-  const [v, setV] = useState<string | null | undefined>(aceitoEm);
+  const [v, setV] = useState<string | null | undefined>(estado ? estado.em : undefined);
   useEffect(() => {
     ouvintes.add(setV);
-    lerLocal().then(setV);
+    lerLocal().then(e => setV(e.em));
     return () => void ouvintes.delete(setV);
   }, []);
   return v; // undefined: lendo; null: não aceitou; texto: a data do aceite
@@ -62,7 +92,7 @@ export function useAceiteSaude() {
 
 /* Para fluxos que criam algo de saúde fora de uma tela de saúde: leva à tela do aceite e responde se pode seguir */
 export async function comAceiteSaude(): Promise<boolean> {
-  if (await lerLocal()) return true;
+  if ((await lerLocal()).em) return true;
   router.push('/conta/saude' as Href);
   return false;
 }
@@ -75,7 +105,6 @@ const PONTOS = [
 
 /* a tela do pedido (também usada como rota em /conta/saude) */
 export function PedidoAceiteSaude({ assunto, voltar }: { assunto?: string; voltar?: Href }) {
-  const { usuario } = useConta();
   const sair = () => (router.canGoBack() ? router.back() : router.replace((voltar ?? '/voce') as Href));
   return (
     <Tela voltar={voltar ?? '/voce'} estreito>
@@ -91,7 +120,7 @@ export function PedidoAceiteSaude({ assunto, voltar }: { assunto?: string; volta
           </View>
         ))}
       </View>
-      <Botao onPress={() => void aceitarSaude(usuario)}>Concordo e continuar</Botao>
+      <Botao onPress={() => void aceitarSaude()}>Concordo e continuar</Botao>
       <Botao tipo="secundario" onPress={sair}>
         Agora não
       </Botao>
