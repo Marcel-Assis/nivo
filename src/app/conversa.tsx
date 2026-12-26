@@ -28,8 +28,9 @@ const IDEIAS: { texto: string; frase: string }[] = [
 export default function Conversa() {
   const largo = useLargo();
   const { usuario } = useConta();
-  const { conversa: todas, planos, areas, falar, proposta, aceitar } = useLoja();
-  const { texto: inicial, sugestao, area } = useLocalSearchParams<{ texto?: string; sugestao?: string; area?: string }>();
+  const { conversa: todas, planos, areas, falar, proposta, aceitar, mudarStatus } = useLoja();
+  /* substitui: o plano que a versão mais leve troca ("Você ficou N dias fora"): ao começar a nova, o antigo fica pausado */
+  const { texto: inicial, sugestao, area, substitui } = useLocalSearchParams<{ texto?: string; sugestao?: string; area?: string; substitui?: string }>();
   const [texto, setTexto] = useState(inicial ?? '');
   const [pensando, setPensando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
@@ -138,6 +139,7 @@ export default function Conversa() {
                     area={area}
                     onAceitar={a => {
                       aceitar(p.id, a);
+                      if (substitui && substitui !== p.id) mudarStatus(substitui, 'pausado');
                       router.replace('/');
                     }}
                     onMudar={() => {
