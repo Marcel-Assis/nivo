@@ -12,6 +12,9 @@ import { useLoja, visivel, type ItemDoDia } from '../../dados/loja';
 import { maisPasso, progresso } from '../../dados/medidas';
 import type { Area } from '../../dados/tipos';
 import { COR } from '../../tema/cores';
+import type { ItemHoje } from '../../blocos/tarefas/comum';
+import { hojeDa03, useLoja03 } from '../../blocos/tarefas/loja03';
+import { adiar, ficouParaTras } from '../../blocos/tarefas/regras';
 
 const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -29,10 +32,11 @@ function minutosDe(i: ItemDoDia) {
 const tempo = (min: number) => (min >= 60 ? `${Math.floor(min / 60)}\u00a0h${min % 60 ? `\u00a0${min % 60}\u00a0min` : ''}` : `${min}\u00a0min`);
 
 /* os itens do dia agrupados pela área do plano, na ordem das áreas; o que não tem área (passos soltos) fica no fim, sem rótulo */
-export function porArea(itens: ItemDoDia[], areas: Area[]) {
-  const grupos = areas.map(a => ({ area: a as Area | undefined, itens: itens.filter(i => i.plano.area === a.id) }));
+export function porArea(itens: ItemDoDia[], areas: Area[], itens03: ItemHoje[] = []) {
+  const grupos = areas.map(a => ({ area: a as Area | undefined, itens: itens.filter(i => i.plano.area === a.id), itens03: itens03.filter(i => i.area === a.id) }));
   const soltos = itens.filter(i => !areas.some(a => a.id === i.plano.area));
-  return [...grupos, { area: undefined, itens: soltos }].filter(g => g.itens.length);
+  const soltos03 = itens03.filter(i => !areas.some(a => a.id === i.area));
+  return [...grupos, { area: undefined, itens: soltos, itens03: soltos03 }].filter(g => g.itens.length || g.itens03.length);
 }
 
 export default function Hoje() {
@@ -40,16 +44,23 @@ export default function Hoje() {
   const dia = hoje();
   const itens = doDia(dia);
   const atras = atrasadas(dia);
+  /* frente 03: tarefas, anotações e listas do dia (as que se marcam entram na conta da frase) */
+  const f03 = useLoja03();
+  const itens03 = hojeDa03(f03, dia);
+  const marc03 = itens03.filter(i => i.marcavel);
+  const atras03 = ficouParaTras(f03.tarefas, dia);
   const feitos = itens.filter(i => i.feito).length;
   const ativos = planos.filter(p => p.status === 'ativo' && visivel(p));
   const rotina = ativos.flatMap(p => p.rotina.map(b => ({ ...b, plano: p.nome }))).sort((a, b) => a.hora.localeCompare(b.hora));
   const [abrirAtras, setAbrirAtras] = useState(false);
   const [nova, setNova] = useState('');
-  const vazio = ativos.length === 0 && itens.length === 0 && atras.length === 0;
+  const vazio = ativos.length === 0 && itens.length === 0 && atras.length === 0 && itens03.length === 0 && atras03.length === 0;
   const d = new Date();
   const data = `${DIAS[d.getDay()]}, ${d.getDate()} de ${MESES[d.getMonth()]}`;
   const faltaMin = itens.reduce((s, i) => s + minutosDe(i), 0);
-  const falta = itens.length - feitos;
+  const total = itens.length + marc03.length;
+  const feitosTodos = feitos + marc03.filter(i => i.feito).length;
+  const falta = total - feitosTodos;
 
   return (
     <Tela estreito>
@@ -69,7 +80,7 @@ export default function Hoje() {
       ) : (
         <>
           <Frase>
-            {!itens.length ? (
+            {!total ? (
               'Dia livre nos seus planos.'
             ) : falta === 0 ? (
               <>
@@ -77,12 +88,12 @@ export default function Hoje() {
               </>
             ) : (
               <>
-                {feitos} de {itens.length} feitos. {(faltaMin ? faltaMin === 1 : falta === 1) ? 'Falta' : 'Faltam'} <Marca>{faltaMin ? tempo(faltaMin) : falta === 1 ? '1 passo' : `${falta} passos`}</Marca>.
+                {feitosTodos} de {total} feitos. {(faltaMin ? faltaMin === 1 : falta === 1) ? 'Falta' : 'Faltam'} <Marca>{faltaMin ? tempo(faltaMin) : falta === 1 ? '1 passo' : `${falta} passos`}</Marca>.
               </>
             )}
           </Frase>
 
-          {porArea(itens, areas).map(g => (
+          {porArea(itens, areas, itens03).map(g => (
             <View key={g.area?.id ?? 'soltos'}>
               <Secao ponto={g.area?.cor}>{g.area?.nome ?? 'Passos soltos'}</Secao>
               {g.itens.map(i => {
@@ -105,6 +116,16 @@ export default function Hoje() {
                   />
                 );
               })}
+              {g.itens03.map(i => (
+                <Item
+                  key={i.id}
+                  titulo={i.titulo}
+                  detalhe={i.detalhe ?? undefined}
+                  feito={i.feito}
+                  onMarcar={i.marcavel ? () => f03.marcarHoje(i, dia) : undefined}
+                  onAbrir={() => router.push(abrir03(i))}
+                />
+              ))}
             </View>
           ))}
           <View className="mt-1 min-h-[56px] flex-row items-center gap-3">
@@ -125,7 +146,7 @@ export default function Hoje() {
             />
           </View>
 
-          {atras.length ? (
+          {atras.length + atras03.length ? (
             <>
               <Pressable
                 onPress={() => setAbrirAtras(a => !a)}
@@ -134,7 +155,7 @@ export default function Hoje() {
                 className="mt-6 min-h-toque flex-row items-center gap-2"
               >
                 {abrirAtras ? <ChevronDown size={18} color={COR.apagado} /> : <ChevronRight size={18} color={COR.apagado} />}
-                <Text className="flex-1 text-sm text-apagado">Ficou para trás ({atras.length})</Text>
+                <Text className="flex-1 text-sm text-apagado">Ficou para trás ({atras.length + atras03.length})</Text>
               </Pressable>
               {abrirAtras ? (
                 <>
@@ -152,8 +173,22 @@ export default function Hoje() {
                       }
                     />
                   ))}
+                  {atras03.map(t => (
+                    <Item
+                      key={t.id}
+                      titulo={t.nome}
+                      detalhe={`Era para ${curto(t.dia!)}`}
+                      ponto={areas.find(a => a.id === t.area)?.cor}
+                      onAbrir={() => router.push({ pathname: '/tarefa/[id]', params: { id: t.id } })}
+                      direita={
+                        <Pequena onPress={() => f03.gravar('tarefas', adiar(t, dia))} rotulo={`Trazer ${t.nome} para hoje`}>
+                          Hoje
+                        </Pequena>
+                      }
+                    />
+                  ))}
                   <Text className="mb-2 mt-1 text-[15px] text-apagado">Nada disso entra sozinho no seu dia. Traga o que couber, ou peça ao Ivo para redistribuir.</Text>
-                  <Acao onPress={() => router.push({ pathname: '/conversa', params: { texto: `Ficaram ${atras.length} passos para trás. Reorganize sem me sobrecarregar.` } })}>
+                  <Acao onPress={() => router.push({ pathname: '/conversa', params: { texto: `Ficaram ${atras.length + atras03.length} passos para trás. Reorganize sem me sobrecarregar.` } })}>
                     Reorganizar com o Ivo
                   </Acao>
                 </>
@@ -183,4 +218,11 @@ function detalheDe(i: ItemDoDia) {
   const origem = visivel(i.plano) ? i.plano.nome : i.tipo === 'habito' ? 'Hábito' : 'Passo solto';
   const quanto = i.tipo === 'habito' ? (i.medida ? progresso(i.valor, i.medida) : i.habito.alvo) : null;
   return [origem, quanto].filter(Boolean).join(' · ');
+}
+
+/* frente 03: onde abre cada linha do Hoje (a tarefa, a anotação ou a lista) */
+function abrir03(i: ItemHoje) {
+  const [origem, id] = i.id.split(':');
+  const pathname = origem === 'nota' ? '/nota/[id]' : origem === 'lista' ? '/lista/[id]' : '/tarefa/[id]';
+  return { pathname, params: { id } } as const;
 }
