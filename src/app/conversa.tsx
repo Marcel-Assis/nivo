@@ -111,6 +111,8 @@ export default function Conversa() {
                   {t}
                 </Acao>
               ))}
+              <Text className="mb-1 mt-6 text-sm text-apagado">Prefere fazer do seu jeito?</Text>
+              <Acao href={{ pathname: '/plano/editar', params: area ? { area } : {} }}>Montar o plano eu mesmo</Acao>
             </View>
           ) : null}
 

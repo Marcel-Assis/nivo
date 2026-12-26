@@ -1,9 +1,9 @@
 /* A página de um plano (Caderno): "● Área" em cinza, o nome grande, o ritmo e o caminho (hábitos, tarefas com data, rotina, dicas),
    tudo em texto. Na proposta, "Em qual área?" e o botão cheio "Começar este plano" no fim. Pausar, retomar, terminar, mudar de área
    e apagar ficam no fim, em texto; apagar tem Desfazer em vez de pedir confirmação. */
-import { router, useLocalSearchParams } from 'expo-router';
+import { Link, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { EscolherArea } from '../../components/EscolherArea';
 import { Acao, BlocoCab, Botao, Desfazer, Frase, Item, LinhaBloco, Tela, Titulo } from '../../components/ui';
 import { curto, diasPorExtenso, entre, hoje, somarDias } from '../../dados/datas';
@@ -43,7 +43,19 @@ export default function PaginaPlano() {
         : 'Terminado';
 
   return (
-    <Tela voltar={area ? `/area/${area.id}` : '/areas'} estreito>
+    <Tela
+      voltar={area ? `/area/${area.id}` : '/areas'}
+      estreito
+      direita={
+        proposta ? undefined : (
+          <Link href={{ pathname: '/plano/editar', params: { id: p.id } }} asChild>
+            <Pressable accessibilityRole="button" className="-mr-1 min-h-toque justify-center px-1 active:opacity-70">
+              <Text className="text-[17px] font-semibold text-texto">Editar</Text>
+            </Pressable>
+          </Link>
+        )
+      }
+    >
       <Titulo sobre={proposta ? 'Plano proposto' : (area?.nome ?? 'Sem área')} ponto={area?.cor}>
         {p.nome}
       </Titulo>

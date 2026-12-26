@@ -71,11 +71,12 @@ export default function Hoje() {
         <>
           <Frase>Aonde você quer chegar?</Frase>
           <Text className="-mt-3 mb-5 text-[17px] leading-6 text-apagado">
-            Conte numa frase, como "quero voltar a correr". O Ivo monta o caminho em passos pequenos e eles aparecem aqui.
+            Monte um plano com o que você quer repetir e o que quer fazer uma vez. Os passos de cada dia aparecem aqui.
           </Text>
-          <Acao href="/conversa" destaque>
-            Começar um plano
+          <Acao href="/plano/editar" destaque>
+            Montar um plano
           </Acao>
+          <Acao href="/conversa">Ou peça ao Ivo para montar</Acao>
         </>
       ) : (
         <>
@@ -88,7 +89,7 @@ export default function Hoje() {
               </>
             ) : (
               <>
-                {feitosTodos} de {total} feitos. {(faltaMin ? faltaMin === 1 : falta === 1) ? 'Falta' : 'Faltam'} <Marca>{faltaMin ? tempo(faltaMin) : falta === 1 ? '1 passo' : `${falta} passos`}</Marca>.
+                {feitosTodos} de {total} feitos. {(faltaMin ? faltaMin === 1 : falta === 1) ? 'Falta' : 'Faltam'} <Marca>{faltaMin ? tempo(faltaMin) : falta === 1 ? '1\u00a0passo' : `${falta}\u00a0passos`}</Marca>.
               </>
             )}
           </Frase>

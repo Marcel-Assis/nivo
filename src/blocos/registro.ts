@@ -46,7 +46,8 @@ export const BLOCOS: Bloco[] = [
         estado: ESTADO[p.status] ?? `semana ${semanaDoPlano(p, hoje())} de ${p.semanas}`,
         href: `/plano/${p.id}`,
       })),
-    novo: c => ({ pathname: '/conversa', params: { area: c.area.id, sugestao: `Quero um plano de ${c.area.nome.toLowerCase()}` } }),
+    /* o + monta o plano à mão (o grátis); o Ivo fica na linha do alto da área e no fim da tela de montar */
+    novo: c => ({ pathname: '/plano/editar', params: { area: c.area.id } }),
   },
   {
     id: 'habitos',

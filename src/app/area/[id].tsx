@@ -42,7 +42,7 @@ export default function AreaPorDentro() {
           {linhas.length ? (
             linhas.map(l => <LinhaBloco key={l.id} nome={l.nome} estado={l.estado} href={l.href} destaque={l.destaque} />)
           ) : (
-            <Text className="py-1.5 text-[17px] text-apagado">Nenhum ainda. Toque no + e conte ao Ivo aonde quer chegar.</Text>
+            <Text className="py-1.5 text-[17px] text-apagado">Nenhum ainda. Toque no + para montar o seu.</Text>
           )}
         </View>
       ))}
