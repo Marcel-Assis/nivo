@@ -87,6 +87,7 @@ export default function Voce() {
       {!email && configurado ? <Linha texto="Entrar ou criar conta" onPress={() => router.push('/entrar')} /> : null}
       <Linha texto="Rotina e escala" onPress={() => router.push('/rotina')} />
       <Linha texto="Dieta" onPress={() => router.push('/habito/dieta')} />
+      <Linha texto="Avisos" onPress={() => router.push('/habito/avisos')} />
       {/* frente 07: Você › Homya (Trazer e Hoje junto); "Abrir o Homya" só para quem trouxe ou juntou (P8 do combinado) */}
       <Linha texto="Homya" valor={homya.ligado ? 'Hoje junto' : homya.trazidoEm ? 'trazido' : undefined} onPress={() => router.push('/homya')} />
       {homya.trazidoEm || homya.ligado ? <Linha texto="Abrir o Homya" onPress={abrirHomya} /> : null}

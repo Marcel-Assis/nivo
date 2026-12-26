@@ -1,4 +1,5 @@
 // Testes do Ivo sem rede nem banco: deno test -A --node-modules-dir=none supabase/functions/nivo-ia
+import { diaDe, limparDoDia } from './acoes.ts';
 import { assert, assertEquals, assertStringIncludes } from 'jsr:@std/assert@1';
 import { BLOCOS, type Contexto, SEM_BLOCO, blocosAtivos, capacidades, ferramentas, rodar } from './blocos.ts';
 import { areaDoPlano } from './areas.ts';
@@ -54,7 +55,7 @@ function ctxFalso() {
       delete: () => ({ in: (_c: string, ids: string[]) => Promise.resolve((ids.forEach(i => linhas.splice(linhas.findIndex(l => l.id === i), 1)), { error: null })) }),
     }),
   };
-  const ctx = { db, memoria: [], saida: { lembrou: [], esqueceu: [], pedidoPlano: null }, ativos: blocosAtivos(true) } as unknown as Contexto;
+  const ctx = { db, memoria: [], saida: { lembrou: [], esqueceu: [], pedidoPlano: null, marcou: [], criar: [] }, ativos: blocosAtivos(true), doDia: [], areas: [], daConversa: null, hoje: '2026-12-26' } as unknown as Contexto;
   return { ctx, linhas };
 }
 
@@ -107,4 +108,37 @@ Deno.test('área do plano: usa a que existe, evita repetir nome e cai na área d
   assertEquals(areaDoPlano({ existente: 'a9', nova: null }, areas, areas[0]), { id: 'x1', nome: 'Estudo', nova: false });
   assertEquals(areaDoPlano(undefined, [], null), null);
   assertStringIncludes(contextoDaPessoa(null, '2026-12-26', 'sábado', undefined, areas, areas[1]), 'Esta conversa é da área a2 (Saúde)');
+});
+
+Deno.test('marcar por frase: só linhas do dia, soma no que se mede e devolve para o app aplicar', async () => {
+  const { ctx } = ctxFalso();
+  ctx.doDia = limparDoDia([
+    { chave: 'h:agua', tipo: 'habito', titulo: 'Beber água', feito: false, medida: { unidade: 'ml', alvo: 2000, valor: 500 } },
+    { chave: 't:1', tipo: 'tarefa', titulo: 'Ligar para o banco', feito: false, medida: null },
+    { chave: 'r:1', tipo: 'remedio', titulo: 'Remédio', feito: false, medida: null },
+  ]);
+  assertEquals(ctx.doDia.length, 2, 'remédio não vai para o Ivo');
+  const bs = blocosAtivos(true);
+  await rodar(bs, 'marcar', { itens: [{ ref: 'd1', somar: 500, desfazer: false }, { ref: 'd2', somar: null, desfazer: false }, { ref: 'd9', somar: null, desfazer: false }], confirmado: true }, ctx);
+  assertEquals(ctx.saida.marcou.map(m => [m.chave, m.somar]), [['h:agua', 500], ['t:1', null]]);
+  await rodar(bs, 'marcar', { itens: [{ ref: 'd2', somar: null, desfazer: false }], confirmado: false }, ctx);
+  assertEquals(ctx.saida.marcou.length, 2, 'o que já está feito não marca de novo');
+});
+
+Deno.test('criar por frase: só prévia, com a data calculada no código', async () => {
+  const { ctx } = ctxFalso();
+  ctx.areas = [{ id: 'A1', ref: 'a1', nome: 'Saúde' }];
+  await rodar(blocosAtivos(true), 'criar', {
+    coisas: [
+      { tipo: 'tarefa', nome: 'Dentista', em_dias: null, dia_da_semana: 4, hora: '14:00', area: 'a1' },
+      { tipo: 'compra', nome: 'Leite', em_dias: 0, dia_da_semana: null, hora: '9h', area: null },
+      { tipo: 'anotacao', nome: '  ', em_dias: null, dia_da_semana: null, hora: null, area: null },
+    ],
+  }, ctx);
+  // 26/12/2026 é sábado: a quinta seguinte é 31/12
+  assertEquals(ctx.saida.criar, [
+    { tipo: 'tarefa', nome: 'Dentista', dia: '2026-12-31', hora: '14:00', area: 'A1' },
+    { tipo: 'compra', nome: 'Leite', dia: null, hora: null, area: null },
+  ]);
+  assertEquals(diaDe('2026-12-26', null, 6), '2026-12-26');
 });
