@@ -10,10 +10,13 @@ import { AppState, Platform } from 'react-native';
 import { useConta } from '../../dados/conta';
 import { aPartir, espera, maiorHora, naoRepete } from '../../dados/fila';
 import { configurado, supabase } from '../../dados/supabase';
+import * as A from '../agenda/regras';
 import type { Compromisso } from '../agenda/regras';
 import * as L from '../listas/regras';
 import * as N from '../notas/regras';
+import * as P from '../projetos/regras';
 import type { Projeto } from '../projetos/regras';
+import * as R from '../remedios/regras';
 import type { Remedio } from '../remedios/regras';
 import type { ItemHoje } from './comum';
 import * as T from './regras';
@@ -28,10 +31,10 @@ export type Dados03 = {
   remedios: Remedio[];
 };
 const VAZIO: Dados03 = { tarefas: [], notas: [], listas: [], compromissos: [], projetos: [], remedios: [] };
-type Tipo = 'tarefas' | 'notas' | 'listas';
-const TIPOS: Tipo[] = ['tarefas', 'notas', 'listas'];
+type Tipo = 'tarefas' | 'notas' | 'listas' | 'compromissos' | 'projetos' | 'remedios';
+const TIPOS: Tipo[] = ['tarefas', 'notas', 'listas', 'compromissos', 'projetos', 'remedios'];
 /* o nome do tipo no banco (coluna tipo) */
-const NO_BANCO: Record<Tipo, string> = { tarefas: 'tarefa', notas: 'nota', listas: 'lista' };
+const NO_BANCO: Record<Tipo, string> = { tarefas: 'tarefa', notas: 'nota', listas: 'lista', compromissos: 'compromisso', projetos: 'projeto', remedios: 'remedio' };
 const DO_BANCO = Object.fromEntries(TIPOS.map(t => [NO_BANCO[t], t])) as Record<string, Tipo>;
 const CHAVE_FILA = 'nivo-f03-fila-v1';
 const CHAVE_LIDO = 'nivo-f03-lido-v1';
@@ -196,10 +199,17 @@ export function Loja03Provider({ children }: { children: ReactNode }) {
         return antes;
       },
       marcarHoje: (i, dia) => {
-        if (i.origem !== 'tarefa') return;
-        const id = i.id.slice('tarefa:'.length);
-        fila.current.add(chave('tarefas', id));
-        trocar('tarefas', l => l.map(t => (t.id !== id ? t : i.feito ? T.desmarcarHoje(t, dia) : T.concluir(T.emDia(t, dia), dia))));
+        const [, id, mais] = i.id.split(':');
+        if (i.origem === 'tarefa') {
+          fila.current.add(chave('tarefas', id));
+          trocar('tarefas', l => l.map(t => (t.id !== id ? t : i.feito ? T.desmarcarHoje(t, dia) : T.concluir(T.emDia(t, dia), dia))));
+        } else if (i.origem === 'remedio') {
+          fila.current.add(chave('remedios', id));
+          trocar('remedios', l => l.map(r => (r.id === id ? R.tomar(r, dia, i.id.slice(`remedio:${id}:`.length)) : r)));
+        } else if (i.origem === 'projeto') {
+          fila.current.add(chave('projetos', id));
+          trocar('projetos', l => l.map(p => (p.id === id ? P.marcarEtapa(p, mais, dia) : p)));
+        }
       },
     };
   }, [d, pronto]);
@@ -214,4 +224,7 @@ export function useLoja03() {
 }
 
 /* tudo o que a frente 03 manda para o Hoje deste dia */
-export const hojeDa03 = (d: Dados03, dia: string): ItemHoje[] => [...T.noHoje(d.tarefas, dia), ...N.noHoje(d.notas, dia), ...L.noHoje(d.listas, dia)];
+export const hojeDa03 = (d: Dados03, dia: string): ItemHoje[] => [
+  ...A.noHoje(d.compromissos, dia), ...R.noHoje(d.remedios, dia), ...T.noHoje(d.tarefas, dia), ...P.noHoje(d.projetos, dia),
+  ...N.noHoje(d.notas, dia), ...L.noHoje(d.listas, dia),
+].sort((a, b) => (a.hora ?? '').localeCompare(b.hora ?? ''));

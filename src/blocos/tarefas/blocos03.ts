@@ -3,9 +3,13 @@
 import type { Href } from 'expo-router';
 import { entre, hoje } from '../../dados/datas';
 import type { Bloco, ContextoBloco } from '../registro';
+import * as A from '../agenda/regras';
 import * as L from '../listas/regras';
+import * as P from '../projetos/regras';
+import * as R from '../remedios/regras';
 import * as N from '../notas/regras';
 import * as T from './regras';
+import { horaCurta } from './comum';
 import type { Dados03 } from './loja03';
 
 export type { Dados03 };
@@ -18,7 +22,7 @@ function mudouEm(ms: number, dia: string) {
   return n <= 0 ? 'hoje' : n === 1 ? 'ontem' : `${d.getDate()} ${MESES[d.getMonth()]}`;
 }
 const daArea = <X extends { area: string | null }>(l: X[] | undefined, c: ContextoBloco) => (l ?? []).filter(x => x.area === c.area.id);
-const novo = (pathname: '/tarefa/[id]' | '/lista/[id]' | '/nota/[id]') => (c: ContextoBloco): Href => ({ pathname, params: { id: 'nova', area: c.area.id } });
+const novo = (pathname: '/tarefa/[id]' | '/lista/[id]' | '/nota/[id]' | '/compromisso/[id]' | '/projeto/[id]' | '/remedio/[id]') => (c: ContextoBloco): Href => ({ pathname, params: { id: 'nova', area: c.area.id } });
 
 export const blocos03: Bloco[] = [
   {
@@ -58,5 +62,41 @@ export const blocos03: Bloco[] = [
       }));
     },
     novo: novo('/nota/[id]'),
+  },
+  {
+    id: 'agenda',
+    nome: 'Compromissos',
+    criar: 'Novo compromisso',
+    linhas: c => {
+      const dia = hoje();
+      return A.proximos(daArea(c.f03?.compromissos, c), dia, 366).map(({ c: x, dia: vez }) => {
+        const n = entre(dia, vez);
+        const quando = n === 0 ? 'hoje' : n === 1 ? 'amanhã' : `${Number(vez.slice(8))} ${MESES[Number(vez.slice(5, 7)) - 1]}`;
+        return { id: x.id, nome: x.nome, estado: x.hora ? `${quando} às ${horaCurta(x.hora)}` : quando, href: { pathname: '/compromisso/[id]', params: { id: x.id } } as Href, destaque: n === 0 };
+      });
+    },
+    novo: novo('/compromisso/[id]'),
+  },
+  {
+    id: 'projetos',
+    nome: 'Projetos',
+    criar: 'Novo projeto',
+    linhas: c =>
+      daArea(c.f03?.projetos, c)
+        .filter(p => !p.arquivado)
+        .map(p => ({ id: p.id, nome: p.nome, estado: P.textoProgresso(p).toLowerCase(), href: { pathname: '/projeto/[id]', params: { id: p.id } } as Href })),
+    novo: novo('/projeto/[id]'),
+  },
+  {
+    id: 'remedios',
+    nome: 'Remédios',
+    criar: 'Novo remédio',
+    linhas: c => {
+      const dia = hoje();
+      return daArea(c.f03?.remedios, c)
+        .filter(r => !R.terminou(r, dia))
+        .map(r => ({ id: r.id, nome: r.nome, estado: r.horarios.map(horaCurta).join(', '), href: { pathname: '/remedio/[id]', params: { id: r.id } } as Href }));
+    },
+    novo: novo('/remedio/[id]'),
   },
 ];
