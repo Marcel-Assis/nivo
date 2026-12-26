@@ -10,12 +10,13 @@ import { curto, diaDaSemana, diasPorExtenso, entre, hoje, SEMANA_CURTA, somarDia
 import { chaveHabito, useLoja } from '../../../dados/loja';
 import { maisPasso, medidaDe, PRONTAS, progresso, valor as fmt } from '../../../dados/medidas';
 import { COR } from '../../../tema/cores';
+import { PorTipo } from '../../../blocos/habitos/PorTipo';
 
 const SEMANAS = 4;
 
 export default function PaginaHabito() {
   const { plano: planoId, id } = useLocalSearchParams<{ plano: string; id: string }>();
-  const { planos, feitos, registros, areas, somar, marcar, mudarHabito } = useLoja();
+  const { planos, feitos, registros, areas, somar, definirValor, marcar, mudarHabito } = useLoja();
   const p = planos.find(x => x.id === planoId);
   const h = p?.habitos.find(x => x.id === id);
   const [alvoTexto, setAlvoTexto] = useState<string | null>(null);
@@ -99,6 +100,14 @@ export default function PaginaHabito() {
               </Botao>
             ) : null}
           </View>
+          <PorTipo
+            habito={`${p.id}:${h.id}`}
+            dia={dia}
+            m={m}
+            valor={valor}
+            definir={v => definirValor(chave, v, m)}
+            mudarAlvo={alvo => mudarHabito(p.id, h.id, { medida: { ...m, alvo, passo: Math.min(m.passo, alvo) } })}
+          />
         </>
       ) : (
         <View className="mt-3 flex-row items-center gap-2">

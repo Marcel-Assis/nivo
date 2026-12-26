@@ -9,6 +9,7 @@ import { Menu } from '../components/Menu';
 import { useLargo } from '../components/ui';
 import { ContaProvider } from '../dados/conta';
 import { LojaProvider } from '../dados/loja';
+import { Loja03Provider } from '../blocos/tarefas/loja03';
 import { evento } from '../lib/funil';
 import { useVersao } from '../lib/versao';
 import { useEffect } from 'react';
@@ -30,6 +31,7 @@ export default function Raiz() {
     <SafeAreaProvider>
       <ContaProvider>
       <LojaProvider>
+      <Loja03Provider>
         <StatusBar style="auto" />
         {versao === 'nova' ? <LinhaVersaoNova /> : null}
         <View className="flex-1 flex-row bg-fundo">
@@ -38,6 +40,7 @@ export default function Raiz() {
             <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: 'var(--cor-fundo)' } }} />
           </View>
         </View>
+      </Loja03Provider>
       </LojaProvider>
       </ContaProvider>
     </SafeAreaProvider>
