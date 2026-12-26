@@ -1,47 +1,78 @@
-/* As peças do Nivo. Use estas antes de criar outra. Toque com pelo menos 44 px.
-   Montado primeiro para desktop (Marcel, 20/12/2026): useLargo() diz se a tela é larga (menu lateral, colunas). */
+/* As peças do Nivo, no tema Caderno (padrão oficial, Gus 24/12/2026): quase só texto. Nada de cartão, contorno ou sombra; a hierarquia
+   vem do tamanho da letra, do peso e do espaço; o secundário fica em cinza; o único destaque é o marca-texto lima (Marca).
+   Use estas antes de criar outra. Toque com pelo menos 44 px, campo com letra de 17 px.
+   useLargo() diz se a tela é larga (computador: menu lateral). */
 import { Link, router, type Href } from 'expo-router';
-import { Check, ChevronLeft, Mic } from 'lucide-react-native';
+import { ArrowRight, Check, ChevronLeft, Mic, Plus } from 'lucide-react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useEffect, type ReactNode } from 'react';
-import { Pressable, ScrollView, Text, TextInput, View, useWindowDimensions, type TextInputProps } from 'react-native';
+import { Platform, Pressable, ScrollView, Text, TextInput, View, useWindowDimensions, type TextInputProps } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { COR } from '../tema/cores';
+import { corVar, useEscuro, type CorArea } from '../tema/useCores';
 
 export const LARGO = 900;
 export const useLargo = () => useWindowDimensions().width >= LARGO;
 
-/* O símbolo do Nivo: o N ao contrário (Marcel escolheu a opção C em 22/12/2026), em tinta num quadrado lima de cantos arredondados.
-   É também o assistente: onde o Nivo fala, aparece este quadrado. */
-export function Simbolo({ tamanho = 26 }: { tamanho?: number }) {
+/* O símbolo do Nivo: a escada de 3 degraus com o quadradinho lima no alto (aonde você quer chegar), em lima sobre um quadrado de
+   tinta (Marcel, 26/12/2026, opção A "Escada e pingo lima": troca o N ao contrário). É também a marca do Ivo: onde ele fala, aparece
+   este quadrado. No escuro, um fio em volta para o quadrado não sumir no fundo. */
+export function Simbolo({ tamanho = 22 }: { tamanho?: number }) {
+  const escuro = useEscuro();
   return (
-    <View className="items-center justify-center bg-lima" style={{ width: tamanho, height: tamanho, borderRadius: tamanho * 0.3 }}>
-      <Svg width={tamanho * 0.62} height={tamanho * 0.62} viewBox="0 0 100 100" accessibilityElementsHidden>
-        <Path d="M88 86V16H71L29 60V16H12v70h17l42-44v44z" fill="#15140F" />
+    <View
+      className={`items-center justify-center ${escuro ? 'border border-linha' : ''}`}
+      style={{ width: tamanho, height: tamanho, borderRadius: Math.max(5, tamanho * 0.27), backgroundColor: '#15140F' }}
+    >
+      <Svg width={tamanho * 0.74} height={tamanho * 0.74} viewBox="0 0 100 100" accessibilityElementsHidden>
+        <Path d="M14 86V66h22V48h22V36h28v50z" fill={COR.lima} />
+        <Path d="M64 12h16v16H64z" fill={COR.lima} />
       </Svg>
     </View>
   );
 }
 
-export function Logo() {
+/* o nome escrito: "nivo" em Bricolage, com o quadradinho lima no lugar do pingo do i (cobre o pingo da letra) */
+export function Logo({ tamanho = 26 }: { tamanho?: number }) {
+  const pingo = Math.round(tamanho * 0.27);
+  const letra = { fontSize: tamanho, lineHeight: Math.round(tamanho * 1.2) };
   return (
-    <View className="flex-row items-center gap-2.5">
-      <Simbolo tamanho={30} />
-      <Text className="font-titulo text-2xl font-bold text-texto">nivo</Text>
+    <View className="flex-row items-center gap-2.5" accessibilityRole="header" accessibilityLabel="Nivo">
+      <Simbolo tamanho={tamanho + 6} />
+      <View className="flex-row" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <Text className="font-titulo font-bold text-texto" style={letra}>
+          n
+        </Text>
+        <View>
+          <Text className="font-titulo font-bold text-texto" style={letra}>
+            i
+          </Text>
+          <View className="absolute self-center bg-lima" style={{ width: pingo, height: pingo, borderRadius: pingo * 0.25, top: tamanho * 0.12 }} />
+        </View>
+        <Text className="font-titulo font-bold text-texto" style={letra}>
+          vo
+        </Text>
+      </View>
     </View>
   );
 }
 
-/* estreito: largura de leitura (a prova), mesmo no desktop */
-export function Tela({ children, voltar, estreito }: { children: ReactNode; voltar?: Href; estreito?: boolean }) {
+/* estreito: largura de leitura, mesmo no computador. direita: uma ação no alto, à direita (Editar). */
+export function Tela({ children, voltar, estreito, direita }: { children: ReactNode; voltar?: Href; estreito?: boolean; direita?: ReactNode }) {
   const largo = useLargo();
   return (
     <SafeAreaView edges={largo ? [] : ['top']} className="flex-1 bg-fundo">
       <ScrollView
         className="flex-1"
-        contentContainerClassName={`w-full ${estreito ? 'max-w-2xl' : 'max-w-6xl'} self-center pb-32 ${largo ? 'px-12 pt-10' : 'px-5 pt-3'}`}
+        contentContainerClassName={`w-full ${estreito ? 'max-w-2xl' : 'max-w-6xl'} self-center pb-32 ${largo ? 'px-12 pt-10' : 'px-[26px] pt-2'}`}
+        keyboardShouldPersistTaps="handled"
       >
-        {voltar ? <Voltar href={voltar} /> : null}
+        {voltar || direita ? (
+          <View className="mb-2 h-12 flex-row items-center justify-between">
+            {voltar ? <Voltar href={voltar} /> : <View />}
+            {direita}
+          </View>
+        ) : null}
         {children}
       </ScrollView>
     </SafeAreaView>
@@ -52,7 +83,7 @@ function Voltar({ href }: { href: Href }) {
   return (
     <Pressable
       onPress={() => (router.canGoBack() ? router.back() : router.replace(href))}
-      className="-ml-2 mb-3 min-h-toque min-w-toque flex-row items-center self-start rounded-full px-1 hover:bg-sup2"
+      className="-ml-2.5 min-h-toque min-w-toque items-center justify-center"
       accessibilityRole="link"
       accessibilityLabel="Voltar"
     >
@@ -61,45 +92,82 @@ function Voltar({ href }: { href: Href }) {
   );
 }
 
-export function Titulo({ children, sub }: { children: ReactNode; sub?: string }) {
+/* o título da aba: Bricolage 40 px. sobre: a linha cinza de cima ("Terça, 22 de dezembro", "● Área") */
+export function Titulo({ children, sobre, ponto }: { children: ReactNode; sobre?: string; ponto?: CorArea }) {
   return (
-    <View className="mb-6">
-      <Text className="font-titulo text-4xl font-bold text-texto">{children}</Text>
-      {sub ? <Text className="mt-1 max-w-2xl text-base text-apagado">{sub}</Text> : null}
-    </View>
-  );
-}
-
-export function Secao({ children }: { children: ReactNode }) {
-  return <Text className="mb-2 ml-0.5 mt-6 text-sm font-semibold text-apagado">{children}</Text>;
-}
-
-/* colunas no desktop, uma embaixo da outra no celular; cada filho ocupa uma célula */
-export function Grade({ children, colunas = 2 }: { children: ReactNode[]; colunas?: 2 | 3 }) {
-  const largo = useLargo();
-  if (!largo) return <View>{children}</View>;
-  const w = colunas === 3 ? '32%' : '49%';
-  return (
-    <View className="flex-row flex-wrap justify-between">
-      {children.map((c, i) => (
-        <View key={i} style={{ width: w }}>
-          {c}
+    <View className="mb-3.5">
+      {sobre ? (
+        <View className="flex-row items-center gap-1.5">
+          {ponto ? <Ponto cor={ponto} /> : null}
+          <Text className="text-[15px] text-apagado">{sobre}</Text>
         </View>
-      ))}
+      ) : null}
+      <Text className="mt-0.5 font-titulo text-[40px] font-bold leading-[42px] tracking-tighter text-texto" accessibilityRole="header">
+        {children}
+      </Text>
     </View>
   );
 }
 
-export function Cartao({ children, href, destaque }: { children: ReactNode; href?: Href; destaque?: boolean }) {
-  const cls = `mb-3 rounded-3xl border p-4 ${destaque ? 'border-lima bg-lima' : 'border-linha bg-cartao'}`;
-  if (!href) return <View className={cls}>{children}</View>;
+/* a frase grande que responde a pergunta da tela, no lugar do cartão principal: Bricolage 26 px */
+export function Frase({ children }: { children: ReactNode }) {
+  return <Text className="mb-6 font-titulo text-[26px] font-semibold leading-[30px] tracking-tight text-texto">{children}</Text>;
+}
+
+/* O marca-texto lima, o único destaque: no claro, uma faixa atrás da palavra (60% a 96% da altura) com o texto em tinta;
+   no escuro, a palavra em lima. Só no que avança ou foi escolhido. Vai dentro de um Text. */
+export function Marca({ children }: { children: ReactNode }) {
+  const escuro = useEscuro();
+  if (escuro) return <Text style={{ color: COR.lima }}>{children}</Text>;
+  const web = Platform.OS === 'web';
   return (
-    <Link href={href} asChild>
-      <Pressable className={`${cls} hover:border-apagado active:opacity-80`}>{children}</Pressable>
-    </Link>
+    <Text
+      style={
+        web
+          ? ({ backgroundImage: `linear-gradient(transparent 60%, ${COR.lima} 60%, ${COR.lima} 96%, transparent 96%)`, paddingHorizontal: 2 } as object)
+          : { backgroundColor: COR.lima }
+      }
+    >
+      {children}
+    </Text>
   );
 }
 
+/* o ponto de 8 px com a cor da área */
+export function Ponto({ cor }: { cor?: CorArea }) {
+  return <View className="h-2 w-2 rounded-full" style={{ backgroundColor: corVar(cor) }} />;
+}
+
+/* rótulo de grupo (14 px cinza), com o ponto da área quando é um grupo de área ("● Estudo") */
+export function Secao({ children, ponto }: { children: ReactNode; ponto?: CorArea }) {
+  return (
+    <View className="mb-1 mt-5 flex-row items-center gap-1.5">
+      {ponto ? <Ponto cor={ponto} /> : null}
+      <Text className="text-sm text-apagado">{children}</Text>
+    </View>
+  );
+}
+
+/* Ação: texto em negrito com seta ("Usar a versão curta →") ou com + ("+ Nova área"), 18 px. destaque = com o marca-texto. */
+export function Acao({ children, onPress, href, mais, destaque }: { children: string; onPress?: () => void; href?: Href; mais?: boolean; destaque?: boolean }) {
+  const corpo = (
+    <Pressable onPress={onPress} accessibilityRole={href ? 'link' : 'button'} className="min-h-toque flex-row items-center gap-2 self-start active:opacity-70">
+      {mais ? <Plus size={20} color={COR.texto} strokeWidth={2} /> : null}
+      <Text className="text-lg font-bold text-texto">{destaque ? <Marca>{children}</Marca> : children}</Text>
+      {mais ? null : <ArrowRight size={20} color={COR.texto} strokeWidth={2} />}
+    </Pressable>
+  );
+  return href ? (
+    <Link href={href} asChild>
+      {corpo}
+    </Link>
+  ) : (
+    corpo
+  );
+}
+
+/* Botão cheio: só no passo final de um fluxo (Continuar, Começar este plano). Pílula de 54 px de tinta.
+   tipo secundario = a outra saída, em texto cinza ("Mudar algo"). */
 export function Botao({
   children,
   onPress,
@@ -113,16 +181,16 @@ export function Botao({
   tipo?: 'principal' | 'secundario';
   desligado?: boolean;
 }) {
-  const base = 'min-h-[54px] items-center justify-center rounded-full px-6 py-3';
-  const cor = desligado
-    ? 'bg-borda'
-    : tipo === 'principal'
-      ? 'bg-acao hover:opacity-90 active:opacity-80'
-      : 'border border-borda bg-cartao hover:border-apagado active:bg-sup2';
-  const texto = desligado ? 'text-apagado' : tipo === 'principal' ? 'text-sobre-acao' : 'text-texto';
+  const principal = tipo === 'principal';
   const corpo = (
-    <Pressable className={`${base} ${cor}`} onPress={desligado ? undefined : onPress} disabled={desligado} accessibilityRole="button">
-      <Text className={`text-[17px] font-semibold ${texto}`}>{children}</Text>
+    <Pressable
+      className={`min-h-[54px] items-center justify-center rounded-full px-7 py-3 ${principal ? (desligado ? 'bg-fraco' : 'bg-acao active:opacity-80') : 'active:opacity-70'}`}
+      onPress={desligado ? undefined : onPress}
+      disabled={desligado}
+      accessibilityRole="button"
+      accessibilityState={{ disabled: !!desligado }}
+    >
+      <Text className={`text-[17px] font-semibold ${principal ? (desligado ? 'text-apagado' : 'text-sobre-acao') : 'text-apagado'}`}>{children}</Text>
     </Pressable>
   );
   return href && !desligado ? (
@@ -134,68 +202,71 @@ export function Botao({
   );
 }
 
-export function Selo({ children, cor = 'neutro' }: { children: ReactNode; cor?: 'neutro' | 'lima' | 'aviso' }) {
-  const c = cor === 'lima' ? 'bg-lima text-sobre-lima' : cor === 'aviso' ? 'bg-p3 text-sobre-lima' : 'border border-borda bg-cartao text-apagado';
-  return <Text className={`self-start overflow-hidden rounded-full px-2.5 py-1 text-xs font-semibold ${c}`}>{children}</Text>;
-}
-
-/* opção de filtro que liga e desliga */
-export function Ficha({ children, ativa, onPress }: { children: ReactNode; ativa?: boolean; onPress: () => void }) {
+/* Escolha numa lista de opções: linha de 20 px; a escolhida em negrito, com o marca-texto e o check */
+export function Escolha({ children, ativa, onPress }: { children: string; ativa?: boolean; onPress: () => void }) {
   return (
     <Pressable
       onPress={onPress}
-      accessibilityRole="button"
+      accessibilityRole="radio"
       accessibilityState={{ selected: !!ativa }}
-      className={`min-h-[44px] justify-center rounded-full border px-4 py-2 ${ativa ? 'border-acao bg-acao' : 'border-linha bg-cartao hover:border-apagado'}`}
+      className="min-h-[52px] flex-row items-center justify-between active:opacity-70"
     >
-      <Text className={`text-base ${ativa ? 'font-semibold text-sobre-acao' : 'font-medium text-texto'}`}>{children}</Text>
+      <Text className={`text-xl ${ativa ? 'font-bold text-texto' : 'text-apagado'}`}>{ativa ? <Marca>{children}</Marca> : children}</Text>
+      {ativa ? <Check size={20} color={COR.texto} strokeWidth={2.4} /> : null}
     </Pressable>
   );
 }
 
-/* Campo de texto: letra de 17 px e 44 px de toque, com rótulo em cima. */
-export function Campo({ rotulo, multilinha, ...props }: TextInputProps & { rotulo: string; multilinha?: boolean }) {
+/* opção curta que liga e desliga, lado a lado (unidade de um hábito): texto; a escolhida em negrito com o marca-texto */
+export function Ficha({ children, ativa, onPress }: { children: string; ativa?: boolean; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: !!ativa }} className="min-h-toque justify-center px-1 active:opacity-70">
+      <Text className={`text-lg ${ativa ? 'font-bold text-texto' : 'text-apagado'}`}>{ativa ? <Marca>{children}</Marca> : children}</Text>
+    </Pressable>
+  );
+}
+
+/* Campo de texto: letra de 17 px e 44 px de toque, com rótulo em cima. Sem caixa: o fundo suave do círculo vazio. */
+export function Campo({ rotulo, multilinha, erro, ...props }: TextInputProps & { rotulo: string; multilinha?: boolean; erro?: string }) {
   return (
     <View className="mb-4">
-      <Text className="mb-1.5 text-base text-apagado">{rotulo}</Text>
+      <Text className="mb-1.5 text-[15px] text-apagado">{rotulo}</Text>
       <TextInput
         placeholderTextColor={COR.apagado}
         multiline={multilinha}
         accessibilityLabel={rotulo}
-        className={`min-h-toque rounded-2xl border border-borda bg-cartao px-4 py-3 text-texto ${multilinha ? 'min-h-[110px]' : ''}`}
+        className={`min-h-[52px] rounded-2xl bg-fraco px-4 py-3 text-texto ${multilinha ? 'min-h-[110px]' : ''}`}
         style={[{ fontSize: 17 }, multilinha ? { textAlignVertical: 'top' } : null]}
         {...props}
       />
+      {erro ? <Text className="mt-1.5 text-[15px] text-perigo">{erro}</Text> : null}
     </View>
   );
 }
 
-/* Aviso curto: erro (perigo) ou confirmação (ok). */
+/* Aviso curto, em texto: erro (perigo) ou confirmação. */
 export function Aviso({ children, tipo = 'erro' }: { children: ReactNode; tipo?: 'erro' | 'ok' }) {
-  return (
-    <View className={`mb-4 rounded-2xl border px-4 py-3 ${tipo === 'erro' ? 'border-perigo bg-cartao' : 'border-borda bg-cartao'}`}>
-      <Text className={`text-base ${tipo === 'erro' ? 'text-perigo' : 'text-texto'}`}>{children}</Text>
-    </View>
-  );
+  return <Text className={`mb-4 text-base ${tipo === 'erro' ? 'text-perigo' : 'text-texto'}`}>{children}</Text>;
 }
 
-/* Aviso de baixo com Desfazer (no lugar de pedir confirmação). Some sozinho em 5 s. */
+/* Aviso de baixo com Desfazer (no lugar de perguntar "tem certeza?"). Some sozinho em 5 s. */
 export function Desfazer({ texto, onDesfazer, onFim }: { texto: string; onDesfazer: () => void; onFim: () => void }) {
   useEffect(() => {
     const t = setTimeout(onFim, 5000);
     return () => clearTimeout(t);
   }, [onFim]);
   return (
-    <View className="absolute bottom-6 left-5 right-5 flex-row items-center justify-between self-center rounded-2xl bg-acao px-5 py-3" style={{ maxWidth: 560 }}>
+    <View className="absolute bottom-24 left-5 right-5 flex-row items-center justify-between self-center rounded-full bg-acao py-2 pl-6 pr-3" style={{ maxWidth: 560 }}>
       <Text className="flex-1 text-base text-sobre-acao">{texto}</Text>
-      <Pressable onPress={onDesfazer} accessibilityRole="button" className="min-h-toque justify-center pl-4">
-        <Text className="text-base font-semibold text-sobre-acao underline">Desfazer</Text>
+      <Pressable onPress={onDesfazer} accessibilityRole="button" className="min-h-toque justify-center px-3">
+        <Text className="text-base font-bold text-sobre-acao">Desfazer</Text>
       </Pressable>
     </View>
   );
 }
 
-/* Círculo de marcar feito, de 44 px, à direita da linha (como no Homya): feito = cheio de tinta com o visto. */
+/* O círculo de marcar, de 44 px, à direita: cheio e suave, com um anel fino de 3:1 (Marcel, 26/12/2026), para se ver que se toca.
+   Feito = cheio de tinta com o check. */
 export function Marcar({ feito, onPress, rotulo }: { feito: boolean; onPress: () => void; rotulo: string }) {
   return (
     <Pressable
@@ -203,19 +274,19 @@ export function Marcar({ feito, onPress, rotulo }: { feito: boolean; onPress: ()
       accessibilityRole="checkbox"
       accessibilityState={{ checked: feito }}
       accessibilityLabel={rotulo}
-      className={`h-11 w-11 items-center justify-center rounded-full ${feito ? 'bg-acao' : 'border-2 border-borda hover:border-apagado'}`}
+      className={`h-11 w-11 items-center justify-center rounded-full ${feito ? 'bg-acao' : 'border-[1.5px] border-anel bg-fraco active:opacity-70'}`}
     >
       {feito ? <Check size={20} color={COR['sobre-acao']} strokeWidth={2.4} /> : null}
     </Pressable>
   );
 }
 
-/* Linha de passo: cartão branco de cantos 20, a faixa da cor do plano à esquerda, título e "Plano · tempo" embaixo, o marcar à direita.
-   Feito: o círculo cheio e o título riscado. direita troca o marcar por outra peça (o "+250 ml" do hábito que se mede). */
-export function Passo({
+/* Item de lista: o título (18 px) e, embaixo, uma linha cinza (15 px) com o ponto da área e o detalhe. O marcar fica à direita.
+   Feito: título riscado em cinza. direita: outra peça antes do marcar (o "+250 ml" do hábito que se mede, o "Hoje"). */
+export function Item({
   titulo,
   detalhe,
-  cor,
+  ponto,
   feito,
   onMarcar,
   onAbrir,
@@ -223,7 +294,7 @@ export function Passo({
 }: {
   titulo: string;
   detalhe?: string;
-  cor: string;
+  ponto?: CorArea;
   feito?: boolean;
   onMarcar?: () => void;
   onAbrir?: () => void;
@@ -231,19 +302,21 @@ export function Passo({
 }) {
   const texto = (
     <>
-      <Text className={`text-base font-semibold ${feito ? 'text-apagado line-through' : 'text-texto'}`}>{titulo}</Text>
+      <Text className={`text-lg font-semibold ${feito ? 'text-apagado line-through' : 'text-texto'}`}>{titulo}</Text>
       {detalhe ? (
-        <Text className="mt-0.5 text-sm text-apagado" numberOfLines={1}>
-          {detalhe}
-        </Text>
+        <View className="mt-0.5 flex-row items-center gap-1.5">
+          {ponto ? <Ponto cor={ponto} /> : null}
+          <Text className="flex-1 text-[15px] text-apagado" numberOfLines={1}>
+            {detalhe}
+          </Text>
+        </View>
       ) : null}
     </>
   );
   return (
-    <View className="mb-2 min-h-[68px] flex-row items-center gap-3 rounded-[20px] border border-linha bg-cartao py-3 pl-3.5 pr-3">
-      <View className="w-1.5 self-stretch rounded-full" style={{ backgroundColor: cor }} />
+    <View className="min-h-[68px] flex-row items-center gap-3 py-3">
       {onAbrir ? (
-        <Pressable onPress={onAbrir} accessibilityRole="link" accessibilityLabel={`Abrir ${titulo}`} className="flex-1">
+        <Pressable onPress={onAbrir} accessibilityRole="link" accessibilityLabel={`Abrir ${titulo}`} className="flex-1 active:opacity-70">
           {texto}
         </Pressable>
       ) : (
@@ -255,36 +328,67 @@ export function Passo({
   );
 }
 
-/* A escada: barras que sobem. feitos em tinta, a atual em lima com contorno, as próximas apagadas. */
-export function Escada({ total, feitos, atual, altura = 44, sobreCor }: { total: number; feitos: number; atual?: boolean; altura?: number; sobreCor?: boolean }) {
+/* Uma pequena ação de texto ao lado do item ("+250 ml", "Hoje"): 44 px de toque, negrito */
+export function Pequena({ children, onPress, rotulo }: { children: string; onPress: () => void; rotulo: string }) {
   return (
-    <View className="flex-row items-end gap-1.5" style={{ height: altura }} accessibilityElementsHidden>
-      {Array.from({ length: total }, (_, i) => {
-        const h = `${Math.round(((i + 1) / total) * 100)}%` as const;
-        const cls = i < feitos ? (sobreCor ? 'bg-sobre-lima' : 'bg-texto') : i === feitos && atual ? 'border-2 border-texto bg-lima' : sobreCor ? '' : 'bg-sup2';
-        return <View key={i} className={`flex-1 rounded-md ${cls}`} style={{ height: h, ...(cls ? null : { backgroundColor: '#15140F2E' }) }} />;
-      })}
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={rotulo} className="min-h-toque min-w-toque items-center justify-center px-1 active:opacity-70">
+      <Text className="text-base font-bold text-texto">{children}</Text>
+    </Pressable>
+  );
+}
+
+/* Cabeçalho de bloco de uma área: título em Bricolage 22 px e o + à direita (cria ali) */
+export function BlocoCab({ titulo, novo }: { titulo: string; novo?: Href }) {
+  return (
+    <View className="h-11 flex-row items-center justify-between">
+      <Text className="font-titulo text-[22px] font-bold tracking-tight text-texto" accessibilityRole="header">
+        {titulo}
+      </Text>
+      {novo ? (
+        <Link href={novo} asChild>
+          <Pressable accessibilityRole="button" accessibilityLabel={`Novo em ${titulo}`} className="-mr-2.5 min-h-toque min-w-toque items-center justify-center active:opacity-70">
+            <Plus size={22} color={COR.texto} strokeWidth={2} />
+          </Pressable>
+        </Link>
+      ) : null}
     </View>
   );
 }
 
-/* O campo do assistente, no alto de toda aba: pílula de 48 px, o símbolo à esquerda, a sugestão da tela no meio, o microfone à direita.
-   Um toque abre a Conversa já com a sugestão; o microfone também abre a Conversa (falar entra depois). */
-export function CampoIA({ texto = 'Peça algo ao Nivo' }: { texto?: string }) {
+/* Linha de bloco: o nome à esquerda e o estado em cinza à direita (17 px). destaque = estado com o marca-texto ("em dia"). */
+export function LinhaBloco({ nome, estado, href, destaque }: { nome: string; estado?: string; href?: Href; destaque?: boolean }) {
+  const corpo = (
+    <View className="min-h-toque flex-row items-center justify-between gap-3 py-1.5">
+      <Text className="flex-1 text-[17px] text-texto" numberOfLines={1}>
+        {nome}
+      </Text>
+      {estado ? <Text className="text-[17px] text-apagado">{destaque ? <Marca>{estado}</Marca> : estado}</Text> : null}
+    </View>
+  );
+  return href ? (
+    <Link href={href} asChild>
+      <Pressable accessibilityRole="link" className="active:opacity-70">
+        {corpo}
+      </Pressable>
+    </Link>
+  ) : (
+    corpo
+  );
+}
+
+/* O assistente na primeira linha de toda tela (Caderno): uma linha de 48 px, sem caixa: o quadradinho lima à esquerda, a sugestão da
+   tela em cinza ("Pergunte ao Ivo…") e o microfone à direita. Um toque abre a conversa com o Ivo já com a sugestão.
+   area: a conversa já sabe de qual área a pessoa veio (o plano novo nasce nela). */
+export function CampoIA({ texto = 'Pergunte ao Ivo', area }: { texto?: string; area?: string }) {
   return (
-    <Link href={{ pathname: '/conversa', params: { sugestao: texto.replace(/…$/, '') } }} asChild>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Abrir a conversa com o Nivo"
-        className="mb-4 h-12 flex-row items-center gap-2.5 rounded-full border border-linha bg-cartao pl-3 pr-1.5 hover:border-apagado active:opacity-80"
-        style={{ boxShadow: '0 1px 2px #15140F0F, 0 6px 20px #15140F0A' }}
-      >
+    <Link href={{ pathname: '/conversa', params: { sugestao: texto.replace(/…$/, ''), ...(area ? { area } : null) } }} asChild>
+      <Pressable accessibilityRole="button" accessibilityLabel="Abrir a conversa com o Ivo" className="mb-4 h-12 flex-row items-center gap-2.5 active:opacity-70">
         <Simbolo />
-        <Text className="flex-1 text-base text-apagado" numberOfLines={1}>
+        <Text className="flex-1 text-[17px] text-apagado" numberOfLines={1}>
           {texto}
         </Text>
-        <View className="h-9 w-9 items-center justify-center">
-          <Mic size={20} color={COR.texto} strokeWidth={2} />
+        <View className="-mr-2.5 h-11 w-11 items-center justify-center">
+          <Mic size={20} color={COR.apagado} strokeWidth={2} />
         </View>
       </Pressable>
     </Link>

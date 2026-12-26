@@ -1,5 +1,10 @@
-/* O modelo do Nivo: tudo nasce de um Plano. A IA propõe, a pessoa aceita, e o plano vira os hábitos, as tarefas e a rotina do dia.
+/* O modelo do Nivo (Gus, 24/12/2026): as áreas organizam, o Hoje executa. Uma Área (Estudo, Saúde, Leitura…) guarda blocos
+   (Planos, Hábitos e os que as frentes acrescentarem em src/blocos/registro.ts). Um Plano mora numa área: o Ivo propõe, a pessoa
+   aceita, e o plano vira os hábitos, as tarefas e a rotina do dia.
    Datas em texto AAAA-MM-DD, no fuso do aparelho. dias da semana: 0 = domingo … 6 = sábado. */
+import type { CorArea } from '../tema/useCores';
+
+export type Area = { id: string; nome: string; cor: CorArea; criada: number; atualizado: number };
 /* Medida: o hábito que se mede (água em ml, leitura em páginas, estudo em minutos, corrida em km, sono em horas), como os hábitos
    prontos do Pessoal do Homya. alvo = quanto por dia; passo = quanto soma cada toque no "+". Sem medida, o hábito só se marca. */
 export type Medida = { unidade: string; alvo: number; passo: number };
@@ -19,6 +24,8 @@ export type Plano = {
   tarefas: Tarefa[];
   rotina: Bloco[];
   dicas: string[];
+  /* a área onde o plano mora; sem área, aparece em "Sem área" (os planos antigos ganham uma ao abrir, ver loja.tsx) */
+  area?: string;
   atualizado: number;
 };
 

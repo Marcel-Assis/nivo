@@ -5,7 +5,7 @@ import { X } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
 import { ehIphone, instalado, useInstalar } from '../lib/pwa';
-import { Botao } from './ui';
+import { Acao } from './ui';
 
 const CHAVE = 'nivo-instalar-escondido-ate';
 
@@ -27,21 +27,21 @@ export function Instalar() {
   };
 
   return (
-    <View className="mb-4 rounded-3xl border border-linha bg-cartao p-4">
+    <View className="mb-5">
       <View className="flex-row items-start justify-between">
-        <Text className="flex-1 text-lg font-semibold text-texto">Instale o Nivo</Text>
+        <Text className="flex-1 text-lg font-bold text-texto">Instale o Nivo</Text>
         <Pressable onPress={esconder} className="-mr-2 -mt-2 min-h-toque min-w-toque items-center justify-center" accessibilityLabel="Agora não">
           <X size={20} color={COR.apagado} />
         </Pressable>
       </View>
       {ehIphone() ? (
-        <Text className="mt-1 text-base text-apagado">
+        <Text className="mt-1 text-[17px] text-apagado">
           No Safari, toque em Compartilhar (o quadrado com a seta) e depois em "Adicionar à Tela de Início".
         </Text>
       ) : (
         <>
-          <Text className="mb-3 mt-1 text-base text-apagado">Abra direto da tela inicial, como um app, mesmo com internet fraca.</Text>
-          <Botao onPress={pedir}>Instalar</Botao>
+          <Text className="mb-3 mt-1 text-[17px] text-apagado">Abra direto da tela inicial, como um app, mesmo com internet fraca.</Text>
+          <Acao onPress={pedir}>Instalar</Acao>
         </>
       )}
     </View>
