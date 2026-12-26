@@ -6,6 +6,7 @@
 import Anthropic from 'npm:@anthropic-ai/sdk';
 import { type SupabaseClient, createClient } from 'npm:@supabase/supabase-js@2';
 import { type Assunto, type Contexto, type ItemMemoria, ASSUNTOS, MEMORIA_MAX, blocosAtivos, ferramentas, rodar } from './blocos.ts';
+import { type Area, areaDoPlano } from './areas.ts';
 import { chegada, hojeSP, semanasDoPlano } from './datas.ts';
 import { SISTEMA_PLANO, contextoDaPessoa, sistemaConversa } from './instrucoes.ts';
 
@@ -28,8 +29,18 @@ const proporPlano: Anthropic.Tool = {
   input_schema: {
     type: 'object',
     additionalProperties: false,
-    required: ['nome', 'objetivo', 'semanas', 'etapas', 'habitos', 'tarefas', 'rotina', 'dicas', 'usou'],
+    required: ['area', 'nome', 'objetivo', 'semanas', 'etapas', 'habitos', 'tarefas', 'rotina', 'dicas', 'usou'],
     properties: {
+      area: {
+        type: 'object',
+        description: 'Em qual área da vida o plano entra: o apelido de uma área que a pessoa já tem (a1, a2…) ou, se nenhuma serve, o nome de uma área nova',
+        additionalProperties: false,
+        required: ['existente', 'nova'],
+        properties: {
+          existente: { type: ['string', 'null'], description: 'Apelido da área que já existe, ou null' },
+          nova: { type: ['string', 'null'], description: 'Nome curto de uma área nova (Estudo, Saúde, Carreira…), até 30 caracteres, ou null' },
+        },
+      },
       nome: { type: 'string', description: 'Nome curto do plano, até 60 caracteres' },
       objetivo: { type: 'string', description: 'Aonde a pessoa quer chegar, em uma frase' },
       semanas: { type: 'integer', description: 'Duração total, de 1 a 104 (a soma das etapas)' },
@@ -95,6 +106,18 @@ async function lerMemoria(db: SupabaseClient): Promise<ItemMemoria[] | null> {
   }));
 }
 
+/* as áreas da pessoa: o app manda a lista (vale também o que ainda não subiu); sem ela, lê a tabela areas */
+async function lerAreas(db: SupabaseClient, doApp: unknown): Promise<Area[]> {
+  const limpar = (l: { id?: unknown; nome?: unknown }[]) =>
+    l
+      .filter(a => typeof a.id === 'string' && typeof a.nome === 'string' && a.nome.trim())
+      .slice(0, 30)
+      .map((a, i) => ({ id: a.id as string, ref: `a${i + 1}`, nome: (a.nome as string).trim().slice(0, 40) }));
+  if (Array.isArray(doApp)) return limpar(doApp);
+  const { data, error } = await db.from('areas').select('id, nome').order('criada_em');
+  return error ? [] : limpar(data);
+}
+
 const textoDe = (c: Anthropic.ContentBlock[]) => c.flatMap(b => (b.type === 'text' ? [b.text] : [])).join('').trim();
 
 Deno.serve(async req => {
@@ -106,7 +129,7 @@ Deno.serve(async req => {
   const { data: u } = await db.auth.getUser();
   if (!u.user) return json({ erro: 'entre na conta' }, 401);
 
-  let corpo: { mensagens?: { role: string; content: string }[] };
+  let corpo: { mensagens?: { role: string; content: string }[]; area?: unknown; areas?: unknown };
   try {
     corpo = await req.json();
   } catch {
@@ -124,6 +147,8 @@ Deno.serve(async req => {
   if (!cabe) return json({ erro: 'limite do dia' }, 429);
 
   const memoria = await lerMemoria(db);
+  const areas = await lerAreas(db, corpo.areas);
+  const daConversa = areas.find(a => a.id === corpo.area) ?? null;
   const bs = blocosAtivos(memoria !== null);
   const ctx: Contexto = { db, memoria: memoria ?? [], saida: { lembrou: [], esqueceu: [], pedidoPlano: null }, ativos: bs };
   const hoje = hojeSP();
@@ -152,7 +177,7 @@ Deno.serve(async req => {
           model: CONVERSA,
           max_tokens: 4000,
           output_config: { effort: 'low' },
-          system: sistema(fixo, contextoDaPessoa(memoria && ctx.memoria, hoje.dia, hoje.semana)),
+          system: sistema(fixo, contextoDaPessoa(memoria && ctx.memoria, hoje.dia, hoje.semana, undefined, areas, daConversa)),
           tools,
           messages: conversa,
         },
@@ -183,7 +208,7 @@ Deno.serve(async req => {
     if (!ctx.saida.pedidoPlano) return resposta(textoConversa || 'Pode me contar um pouco mais?');
 
     // 2) o plano, no Sonnet; a saída fora do formato (schema_enforcement_failed) é descartada e pedida uma vez de novo
-    const pessoa = contextoDaPessoa(memoria && ctx.memoria, hoje.dia, hoje.semana, ctx.saida.pedidoPlano);
+    const pessoa = contextoDaPessoa(memoria && ctx.memoria, hoje.dia, hoje.semana, ctx.saida.pedidoPlano, areas, daConversa);
     for (let tentativa = 0; tentativa < 2; tentativa++) {
       const r = await claude.beta.messages.create(
         {
@@ -210,7 +235,11 @@ Deno.serve(async req => {
       /* datas no código: as semanas do plano são a soma das etapas, e a chegada conta a partir de hoje */
       const semanas = semanasDoPlano(plano as { semanas?: unknown; etapas?: { semanas?: unknown }[] });
       plano = { ...plano, semanas };
-      return resposta(texto.trim() || textoConversa, plano, { chegada: chegada(hoje.dia, semanas), usou: plano.usou ?? [] });
+      return resposta(texto.trim() || textoConversa, plano, {
+        chegada: chegada(hoje.dia, semanas),
+        usou: plano.usou ?? [],
+        area: areaDoPlano(plano.area, areas, daConversa),
+      });
     }
     return resposta('Não consegui montar o plano agora. Tente de novo em um instante.');
   } catch (err) {

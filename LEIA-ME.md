@@ -49,6 +49,7 @@ o app mostra o cartão. Escolha do Marcel (22/12/2026), pelo custo: cerca de R$ 
 - O plano agora tem `etapas` (nome, o "cheguei" e as semanas) e `usou` (onde usou o que o Ivo sabe da pessoa). A resposta traz ainda `chegada`, `lembrou` e `esqueceu`
   (para o app mostrar "Guardei: …" com Desfazer). O app de hoje ignora os campos novos; as telas vêm depois da frente 01.
 - Memória ("O que o Ivo sabe de você"): tabela `memoria` (`20261226220000_f05_memoria.sql`, até 80 itens por pessoa). Sem a tabela no banco, o Ivo conversa sem memória.
+- Áreas: o app manda `area` (a área da conversa) e `areas` ([{ id, nome }]); sem a lista, a função lê a tabela `areas`. A resposta traz `area` { id, nome, nova } para a prévia já vir marcada; área nova o app cria só no "Começar este plano".
 - Parar: o app cancela o pedido e a geração para junto (`signal`).
 - Testes sem rede nem banco: `deno test -A --node-modules-dir=none supabase/functions/nivo-ia`.
 

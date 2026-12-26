@@ -158,6 +158,7 @@ export const DA_CASA = 'compras da casa, contas da casa, tarefas de quem mora ju
 
 /* tabelas do Nivo que nenhum bloco toca, com o motivo (o teste de cobertura exige bloco ou motivo para cada tabela) */
 export const SEM_BLOCO: Record<string, string> = {
+  areas: 'as áreas vão no contexto de cada conversa; a área de um plano novo o Ivo propõe na prévia (area), e o app cria quando a pessoa começa o plano',
   feitos: 'marcar feito é à mão, no app; o bloco de marcar por frase vem com as frentes 02 e 03',
   registros: 'somar no hábito que se mede é à mão, no app; o bloco vem com a frente 02',
 };

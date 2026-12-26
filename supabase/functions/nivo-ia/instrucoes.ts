@@ -1,5 +1,6 @@
 // As instruções do Ivo. O começo é fixo (fica no cache e barateia cada mensagem); o que muda por pessoa (a memória e o dia)
 // vem depois, num bloco à parte. A lista do que o Ivo alcança sai dos blocos (blocos.ts), nunca escrita à mão.
+import type { Area } from './areas.ts';
 import { type Bloco, type ItemMemoria, AINDA_NAO, DA_CASA } from './blocos.ts';
 
 const QUEM = `Você é o Ivo, o coach pessoal dentro do Nivo, um organizador da vida pessoal. Fala português do Brasil, simples, para leigo entender, em "você", com frases curtas.
@@ -39,12 +40,24 @@ Agora é hora de montar o plano: chame propor_plano com o plano inteiro e escrev
 - Plano bom é pequeno e realista: no máximo 4 hábitos, poucas tarefas com data, uma rotina do dia curta. Comece leve e suba aos poucos.
 - Hábito que tem número no dia (água, páginas, minutos de estudo, km, horas de sono) leva medida, para a pessoa somar com um toque; o alvo em texto continua curto.
 - Use o que você sabe da pessoa e escreva em usou, numa frase curta cada, onde usou ("Estudo às 7h: você rende mais de manhã"). Sem nada usado, usou fica vazio.
+- Área: o plano entra numa área da vida. Se a conversa é de uma área, use essa, a não ser que o objetivo seja claramente de outra. Senão, use a área que já existe e combina; se nenhuma combina, proponha uma nova, de nome curto e amplo (Estudo, Saúde, Carreira, Dinheiro), nunca o nome do plano. A pessoa confirma ou troca na prévia.
 - Não calcule datas: diga quantas semanas leva cada etapa; o app calcula a data de chegada.
 - Se for uma mudança, devolva o plano inteiro já mudado (as mensagens marcadas [plano proposto] mostram o plano atual).`;
 
 /* a parte que muda por pessoa e por dia: vem depois do começo fixo, para o cache valer */
-export function contextoDaPessoa(memoria: ItemMemoria[] | null, hoje: string, diaDaSemana: string, pedido?: string) {
+export function contextoDaPessoa(
+  memoria: ItemMemoria[] | null,
+  hoje: string,
+  diaDaSemana: string,
+  pedido?: string,
+  areas: Area[] = [],
+  daConversa: Area | null = null,
+) {
   const linhas = [`Hoje é ${diaDaSemana}, ${hoje}.`];
+  linhas.push(
+    areas.length ? `Áreas da vida da pessoa (apelido: nome):\n${areas.map(a => `${a.ref}: ${a.nome}`).join('\n')}` : 'Áreas da vida da pessoa: nenhuma ainda.',
+  );
+  if (daConversa) linhas.push(`Esta conversa é da área ${daConversa.ref} (${daConversa.nome}).`);
   if (memoria) {
     linhas.push(
       memoria.length

@@ -1,6 +1,7 @@
 // Testes do Ivo sem rede nem banco: deno test -A --node-modules-dir=none supabase/functions/nivo-ia
 import { assert, assertEquals, assertStringIncludes } from 'jsr:@std/assert@1';
 import { BLOCOS, type Contexto, SEM_BLOCO, blocosAtivos, capacidades, ferramentas, rodar } from './blocos.ts';
+import { areaDoPlano } from './areas.ts';
 import { chegada, hojeSP, semanasDoPlano } from './datas.ts';
 import { contextoDaPessoa, sistemaConversa } from './instrucoes.ts';
 
@@ -96,4 +97,14 @@ Deno.test('datas no código: hoje em São Paulo, semanas pelas etapas e data de 
   assertEquals(semanasDoPlano({ semanas: 400 }), 104);
   assertEquals(chegada('2026-12-26', 1), '2027-01-01');
   assertEquals(chegada('2026-12-26', 10), '2027-03-05');
+});
+
+Deno.test('área do plano: usa a que existe, evita repetir nome e cai na área da conversa', () => {
+  const areas = [{ id: 'x1', ref: 'a1', nome: 'Estudo' }, { id: 'x2', ref: 'a2', nome: 'Saúde' }];
+  assertEquals(areaDoPlano({ existente: 'a2', nova: null }, areas, null), { id: 'x2', nome: 'Saúde', nova: false });
+  assertEquals(areaDoPlano({ existente: null, nova: 'estudo' }, areas, null), { id: 'x1', nome: 'Estudo', nova: false });
+  assertEquals(areaDoPlano({ existente: null, nova: '  Carreira ' }, areas, null), { id: null, nome: 'Carreira', nova: true });
+  assertEquals(areaDoPlano({ existente: 'a9', nova: null }, areas, areas[0]), { id: 'x1', nome: 'Estudo', nova: false });
+  assertEquals(areaDoPlano(undefined, [], null), null);
+  assertStringIncludes(contextoDaPessoa(null, '2026-12-26', 'sábado', undefined, areas, areas[1]), 'Esta conversa é da área a2 (Saúde)');
 });
