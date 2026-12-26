@@ -115,8 +115,12 @@ export function AparenciaProvider({ children }: { children: ReactNode }) {
             subido.current = 0; // tenta de novo na próxima vez
             return;
           }
-          setEscolha(limpa);
-          AsyncStorage.setItem(CHAVE, JSON.stringify(limpa)).catch(() => {});
+          /* só confirma a própria gravação: se a pessoa já mudou de novo, a escolha nova fica (e sobe na vez dela) */
+          setEscolha(atual => {
+            if (atual.quando !== limpa.quando) return atual;
+            AsyncStorage.setItem(CHAVE, JSON.stringify(limpa)).catch(() => {});
+            return limpa;
+          });
         })
         .catch(() => {});
     }
