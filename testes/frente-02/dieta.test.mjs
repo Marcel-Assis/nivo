@@ -21,3 +21,13 @@ test('calorias do dia, meta e custo', () => {
   assert.deepEqual(D.custo([{ alimento: 'arroz', gramas: 500, refeicao: 'almoco', dia: 'd1' }, { alimento: 'ovo', gramas: 50, refeicao: 'cafe', dia: 'd1' }], base), { valor: 3, semPreco: 1 });
   assert.equal(D.repetir([{ alimento: 'ovo', gramas: 50, refeicao: 'cafe', dia: 'd1' }], 'd1', 'd2')[0].dia, 'd2');
 });
+
+test('base TACO e busca sem acento', async () => {
+  const { TACO } = await import('../../src/blocos/habitos/taco.ts');
+  const base = D.deTaco(TACO);
+  assert.ok(base.length > 500);
+  const [b] = D.buscarAlimento(base, 'banana prata');
+  assert.equal(b.nome, 'Banana, prata, crua');
+  assert.equal(b.kcal, 98);
+  assert.equal(D.buscarAlimento(base, 'feijao carioca cozido')[0].kcal, 76);
+});

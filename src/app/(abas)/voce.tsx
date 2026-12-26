@@ -83,6 +83,7 @@ export default function Voce() {
       <Secao>Conta e mais</Secao>
       {!email && configurado ? <Linha texto="Entrar ou criar conta" onPress={() => router.push('/entrar')} /> : null}
       <Linha texto="Rotina e escala" onPress={() => router.push('/rotina')} />
+      <Linha texto="Dieta" onPress={() => router.push('/habito/dieta')} />
       <Linha texto="Trazer do Homya" valor="em breve" />
       {email ? <Linha texto="Sair deste aparelho" onPress={sair} /> : null}
       {!email ? (

@@ -81,3 +81,16 @@ export function custo(itens: Comido[], base: Alimento[]) {
 /* a mesma refeição de ontem, para "Repetir ontem" (os itens copiados para o dia novo) */
 export const repetir = (itens: Comido[], de: string, para: string, refeicao?: string): Comido[] =>
   itens.filter(c => c.dia === de && (!refeicao || c.refeicao === refeicao)).map(c => ({ ...c, dia: para }));
+
+/* ---------- a base de alimentos (TACO, em src/blocos/habitos/taco.ts) ---------- */
+export const deTaco = (linhas: [string, number, number, number, number, number][]): Alimento[] =>
+  linhas.map((l, i) => ({ id: `taco${i}`, nome: l[0], kcal: l[2], proteina: l[3], carbo: l[4], gordura: l[5] }));
+
+const sem = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+/* busca pelo nome, sem acento; todas as palavras precisam aparecer; o que começa pela primeira palavra vem antes */
+export function buscarAlimento(base: Alimento[], texto: string, quantos = 8): Alimento[] {
+  const ps = sem(texto).split(/[\s,]+/).filter(p => p.length > 1);
+  if (!ps.length) return [];
+  const achou = base.filter(a => { const n = sem(a.nome); return ps.every(p => n.includes(p)); });
+  return achou.sort((a, b) => Number(!sem(b.nome).startsWith(ps[0])) - Number(!sem(a.nome).startsWith(ps[0])) || a.nome.length - b.nome.length).slice(0, quantos);
+}
