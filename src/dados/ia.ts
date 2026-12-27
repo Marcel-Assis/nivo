@@ -12,7 +12,22 @@ export type Lembrou = { id: string; texto: string; trocou: string | null };
 /* a frase do 402 (a IA é do Plus); a conversa mostra junto o caminho para o plano feito à mão */
 export const PLUS = 'Conversar com o Nivo faz parte do Nivo Plus. Você pode montar o seu plano à mão.';
 
-export type Resposta = { texto: string; plano: PropostaIA | null; area?: AreaSugerida | null; lembrou?: Lembrou[]; marcou?: Marcou[]; criar?: CriarPorFrase[]; erro?: string };
+/* quem pode usar o Nivo agora (a IA é do Plus): livre, amostra (restam = planos propostos que ainda cabem: o plano e os ajustes) ou fechado */
+export type Acesso = { nivel: 'livre' | 'amostra' | 'fechado'; restam: number | null };
+
+export type Resposta = { texto: string; plano: PropostaIA | null; area?: AreaSugerida | null; lembrou?: Lembrou[]; marcou?: Marcou[]; criar?: CriarPorFrase[]; opcoes?: string[]; acesso?: Acesso; erro?: string };
+
+const acessoValido = (a: unknown): Acesso | undefined => {
+  const x = a as Partial<Acesso> | null;
+  return x && ['livre', 'amostra', 'fechado'].includes(x.nivel as string) ? { nivel: x.nivel as Acesso['nivel'], restam: typeof x.restam === 'number' ? x.restam : null } : undefined;
+};
+
+/* o acesso ao abrir a conversa (com conta); sem a função no banco, livre, como a função nivo-ia faz */
+export async function lerAcesso(): Promise<Acesso> {
+  if (!configurado) return { nivel: 'livre', restam: null };
+  const { data, error } = await supabase.rpc('acesso_ia');
+  return (!error && acessoValido(data)) || { nivel: 'livre', restam: null };
+}
 
 /* o plano proposto vai junto do texto da IA no histórico, para ela saber o que mudar quando a pessoa pedir */
 const comPlano = (m: Mensagem, planos: Plano[]) => {
@@ -47,7 +62,7 @@ export async function perguntar(
   if (sinal?.aborted) return { texto: '', plano: null, erro: PARADO };
   if (error) {
     const st = (error as { context?: { status?: number } }).context?.status;
-    if (st === 402) return { texto: '', plano: null, erro: PLUS };
+    if (st === 402) return { texto: '', plano: null, erro: PLUS, acesso: { nivel: 'fechado', restam: 0 } };
     if (st === 429) return { texto: '', plano: null, erro: 'Você chegou ao limite de mensagens de hoje. Amanhã libera de novo.' };
     return { texto: '', plano: null, erro: 'Não consegui responder agora. Confira a internet e tente de novo.' };
   }
@@ -59,5 +74,5 @@ export async function perguntar(
   const criar = Array.isArray(data?.criar)
     ? (data.criar as CriarPorFrase[]).filter(c => tipos.includes(c?.tipo) && typeof c.nome === 'string' && c.nome.trim()).slice(0, 8)
     : [];
-  return { texto: String(data?.texto ?? ''), plano: (data?.plano as PropostaIA) ?? null, area: valida, lembrou, marcou, criar };
+  return { texto: String(data?.texto ?? ''), plano: (data?.plano as PropostaIA) ?? null, area: valida, lembrou, marcou, criar, opcoes: Array.isArray(data?.opcoes) ? (data.opcoes as unknown[]).filter((o): o is string => typeof o === 'string' && !!o.trim()).slice(0, 4) : [], acesso: acessoValido(data?.acesso) };
 }

@@ -5,8 +5,8 @@
    Cada área tem a sua conversa, como uma thread (Marcel, 26/12/2026): vinda de uma área, a conversa é só dela; das outras telas,
    é a conversa geral, onde um objetivo novo vira uma área. O que o Nivo sabe de você vale para todas. */
 import { router, useLocalSearchParams } from 'expo-router';
-import { ArrowUp, ChevronLeft, Square } from 'lucide-react-native';
-import { useRef, useState, type ComponentRef } from 'react';
+import { ArrowRight, ArrowUp, ChevronLeft, Square } from 'lucide-react-native';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CartaoPlano } from '../components/CartaoPlano';
@@ -16,7 +16,7 @@ import { MOTIVOS, avisar } from '../assistente/avisar';
 import { useConta } from '../dados/conta';
 import { novoId } from '../dados/datas';
 import { desfazerLembrou } from '../assistente/memoria';
-import { type Lembrou, PARADO, PLUS, perguntar } from '../dados/ia';
+import { type Acesso, type Lembrou, PARADO, PLUS, lerAcesso, perguntar } from '../dados/ia';
 import { quandoCurto, tipoCurto, usePorFrase } from '../assistente/porFrase';
 import { useLoja } from '../dados/loja';
 import { COR } from '../tema/cores';
@@ -47,6 +47,11 @@ export default function Conversa() {
   /* "Avisar sobre esta resposta": a mensagem aberta para escolher o motivo e as já avisadas */
   const [avisando, setAvisando] = useState<string | null>(null);
   const [avisadas, setAvisadas] = useState<string[]>([]);
+  /* a IA é do Plus: no grátis, a amostra (um plano com até 2 ajustes); acabou, o campo dá lugar ao plano feito à mão */
+  const [acesso, setAcesso] = useState<Acesso | null>(null);
+  useEffect(() => {
+    if (usuario) lerAcesso().then(setAcesso);
+  }, [usuario]);
   const daArea = areas.find(a => a.id === area);
   /* só as mensagens desta conversa: as da área de onde a pessoa veio, ou as gerais */
   const conversa = todas.filter(m => (m.area ?? '') === (daArea?.id ?? ''));
@@ -67,12 +72,13 @@ export default function Conversa() {
     const r = await perguntar([...conversa, minha], !!usuario, planos, areas, area, porFrase.paraOIvo, ctl.signal);
     pedido.current = null;
     setPensando(false);
+    if (r.acesso) setAcesso(r.acesso);
     if (r.erro === PARADO) return;
     if (r.erro) return setErro(r.erro);
     /* a área de onde a pessoa veio vale primeiro; senão a que o Nivo sugeriu (a nova só é criada ao começar o plano) */
     const sug = r.area;
     const p = r.plano ? proposta(r.plano, area ?? (sug && !sug.nova ? (sug.id ?? undefined) : undefined), sug?.nova ? sug.nome : undefined) : null;
-    falar({ id: novoId(), quem: 'ia', texto: r.texto, plano: p?.id, ...(r.criar?.length ? { criar: r.criar } : {}), ...naArea });
+    falar({ id: novoId(), quem: 'ia', texto: r.texto, plano: p?.id, ...(r.criar?.length ? { criar: r.criar } : {}), ...(r.opcoes?.length ? { opcoes: r.opcoes } : {}), ...naArea });
     if (r.lembrou?.length) setGuardou(r.lembrou);
     const volta = r.marcou?.length ? porFrase.aplicar(r.marcou) : null;
     if (volta && r.marcou) {
@@ -159,6 +165,17 @@ export default function Conversa() {
                     <Text className="flex-1 text-[17px] leading-6 text-texto">{m.texto}</Text>
                   </View>
                 ) : null}
+                {/* respostas prontas: só na última fala do Nivo, enquanto a pessoa não respondeu; o campo continua livre */}
+                {m.opcoes?.length && !pensando && m.id === conversa.at(-1)?.id && acesso?.nivel !== 'fechado' ? (
+                  <View className="-mt-2 mb-3 pl-8">
+                    {[...m.opcoes, 'Ainda não sei'].map(o => (
+                      <Pressable key={o} accessibilityRole="button" onPress={() => enviar(o)} className="min-h-toque flex-row items-center gap-2 self-start active:opacity-70">
+                        <Text className={`text-lg font-bold ${o === 'Ainda não sei' ? 'text-apagado' : 'text-texto'}`}>{o}</Text>
+                        {o === 'Ainda não sei' ? null : <ArrowRight size={18} color={COR.texto} strokeWidth={2} />}
+                      </Pressable>
+                    ))}
+                  </View>
+                ) : null}
                 {m.texto ? (
                   avisadas.includes(m.id) ? (
                     <Text className="-mt-2 mb-3 pl-8 text-sm text-apagado">Obrigado. Vamos olhar esta resposta.</Text>
@@ -231,9 +248,16 @@ export default function Conversa() {
           })}
           {pensando ? <Text className="mb-4 text-[17px] text-apagado">Pensando…</Text> : null}
           {erro ? <Aviso>{erro}</Aviso> : null}
-          {erro === PLUS ? <Acao href={{ pathname: '/plano/editar', params: area ? { area } : {} }}>Montar o plano eu mesmo</Acao> : null}
+          {erro === PLUS && acesso?.nivel !== 'fechado' ? <Acao href={{ pathname: '/plano/editar', params: area ? { area } : {} }}>Montar o plano eu mesmo</Acao> : null}
         </ScrollView>
 
+        {usuario && acesso?.nivel === 'fechado' ? (
+          <View className={`w-full max-w-2xl self-center pb-6 ${largo ? 'px-12 pb-8' : 'px-[26px]'}`}>
+            <Text className="text-[17px] font-semibold text-texto">A sua amostra do Nivo acabou</Text>
+            <Text className="mt-1 text-[15px] leading-[22px] text-apagado">Com o Nivo Plus, você conversa e ajusta os planos sem limite. No grátis, você monta os seus planos à mão.</Text>
+            <Acao href={{ pathname: '/plano/editar', params: area ? { area } : {} }}>Montar o plano eu mesmo</Acao>
+          </View>
+        ) : (
         <View className={`w-full max-w-2xl self-center pb-3 ${largo ? 'px-12 pb-8' : 'px-[26px]'}`}>
           <View className="flex-row items-end gap-2.5 rounded-[26px] bg-fraco py-1.5 pl-3 pr-1.5">
             <TextInput
@@ -267,7 +291,9 @@ export default function Conversa() {
             )}
           </View>
           {!usuario ? <Text className="mt-2 text-center text-sm text-apagado">Sem conta, o Nivo responde com planos de exemplo.</Text> : null}
+          {usuario && acesso?.nivel === 'amostra' ? <Text className="mt-2 text-center text-sm text-apagado">{textoAmostra(acesso.restam ?? 0)}</Text> : null}
         </View>
+        )}
       </KeyboardAvoidingView>
       {aviso ? (
         <Desfazer
@@ -333,4 +359,10 @@ function AntesDeComecar({ onConcordar }: { onConcordar: () => void }) {
       </ScrollView>
     </SafeAreaView>
   );
+}
+
+/* a linha da amostra, embaixo do campo: quanto do plano de amostra ainda cabe (o primeiro plano e até 2 ajustes) */
+function textoAmostra(restam: number) {
+  if (restam >= 3) return 'Amostra do Nivo Plus: eu monto 1 plano para você, com até 2 ajustes.';
+  return restam === 1 ? 'Amostra do Nivo Plus: resta 1 ajuste no seu plano.' : `Amostra do Nivo Plus: restam ${restam} ajustes no seu plano.`;
 }

@@ -170,7 +170,7 @@ Deno.serve(async req => {
   const ctx: Contexto = {
     db,
     memoria: memoria ?? [],
-    saida: { lembrou: [], esqueceu: [], pedidoPlano: null, marcou: [], criar: [] },
+    saida: { lembrou: [], esqueceu: [], pedidoPlano: null, marcou: [], criar: [], opcoes: [] },
     ativos: bs,
     doDia,
     areas,
@@ -178,7 +178,7 @@ Deno.serve(async req => {
     hoje: hoje.dia,
   };
   const resposta = (texto: string, plano: unknown = null, extra: Record<string, unknown> = {}) =>
-    json({ texto, plano, lembrou: ctx.saida.lembrou, esqueceu: ctx.saida.esqueceu, marcou: ctx.saida.marcou, criar: ctx.saida.criar, acesso, ...extra });
+    json({ texto, plano, lembrou: ctx.saida.lembrou, esqueceu: ctx.saida.esqueceu, marcou: ctx.saida.marcou, criar: ctx.saida.criar, opcoes: plano ? [] : ctx.saida.opcoes, acesso, ...extra });
 
   const claude = new Anthropic({ apiKey: Deno.env.get('ANTHROPIC_API_KEY') });
   /* o começo fixo fica no cache; a memória e o dia vêm depois, num bloco que também guarda o cache da pessoa entre mensagens */
@@ -229,6 +229,8 @@ Deno.serve(async req => {
       }
       conversa.push({ role: 'user', content: resultados });
       if (ctx.saida.pedidoPlano) break;
+      /* as respostas prontas fecham a mensagem: a pergunta já veio no texto, sem gastar outra volta */
+      if (ctx.saida.opcoes.length && textoConversa) break;
     }
     if (!ctx.saida.pedidoPlano) return resposta(textoConversa || 'Pode me contar um pouco mais?');
 
