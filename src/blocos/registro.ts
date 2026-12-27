@@ -71,6 +71,12 @@ export const BLOCOS: Bloco[] = [
             };
           }),
         ),
+    /* o + põe o hábito num plano (curadoria, 27/12/2026: todo bloco cria do mesmo jeito): com um plano ativo, abre o Editar dele;
+       com mais de um ou nenhum, abre um plano novo na área */
+    novo: c => {
+      const ativos = planosDa(c).filter(p => p.status === 'ativo' && !p.juntar);
+      return ativos.length === 1 ? { pathname: '/plano/editar', params: { id: ativos[0].id } } : { pathname: '/plano/editar', params: { area: c.area.id } };
+    },
   },
   // frentes 02 a 04: acrescente os blocos abaixo desta linha (Rotina, Tarefas, Listas, Anotações, Dinheiro…)
   ...blocos03, // frente 03: Tarefas, Listas e Anotações

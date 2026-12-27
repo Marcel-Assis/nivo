@@ -2,6 +2,7 @@
    o título e o + que cria ali; as linhas dizem o nome e o estado em cinza. "Editar" no alto, à direita, muda o nome e a cor.
    Os blocos vêm de src/blocos/registro.ts: cada frente acrescenta os seus lá, sem mexer nesta tela. */
 import { Link, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { BLOCOS, blocosDa } from '../../blocos/registro';
 import { useLoja03 } from '../../blocos/tarefas/loja03';
@@ -15,6 +16,7 @@ export default function AreaPorDentro() {
   const f03 = useLoja03(); // frente 03: tarefas, listas e anotações
   const f04 = useLoja04(); // frente 04: dinheiro
   const area = areas.find(a => a.id === id);
+  const [abrir, setAbrir] = useState(false);
   if (!area)
     return (
       <Tela voltar="/areas" estreito>
@@ -22,6 +24,8 @@ export default function AreaPorDentro() {
         {pronto ? <Acao href="/areas">Ver as áreas</Acao> : null}
       </Tela>
     );
+  const temBloco = blocosDa({ area, planos, f03, f04 });
+  const faltam = BLOCOS.filter(b => b.criar && b.novo && !temBloco.some(x => x.bloco.id === b.id));
   return (
     <Tela
       voltar="/areas"
@@ -38,7 +42,7 @@ export default function AreaPorDentro() {
       <Titulo sobre="Área" ponto={area.cor}>
         {area.nome}
       </Titulo>
-      {blocosDa({ area, planos, f03, f04 }).map(({ bloco, linhas }) => (
+      {temBloco.map(({ bloco, linhas }) => (
         <Cartao key={bloco.id} cor={area.cor} className="mt-5">
           <BlocoCab titulo={bloco.nome} novo={bloco.novo?.({ area, planos, f03, f04 })} />
           {linhas.length ? (
@@ -48,14 +52,24 @@ export default function AreaPorDentro() {
           )}
         </Cartao>
       ))}
-      {/* os blocos que ainda não têm nada nesta área: "+ Nova tarefa", "+ Nova lista"… para começar */}
-      <View className="mt-6">
-        {BLOCOS.filter(b => b.criar && b.novo && !blocosDa({ area, planos, f03, f04 }).some(x => x.bloco.id === b.id)).map(b => (
-          <Acao key={b.id} mais href={b.novo!({ area, planos, f03, f04 })}>
-            {b.criar!}
-          </Acao>
-        ))}
-      </View>
+      {/* os blocos que ainda não têm nada nesta área ficam numa linha só, "+ Adicionar à área", que abre a escolha ali mesmo
+         (curadoria, 27/12/2026: antes eram três ou mais "+ Nova…" soltos no fim) */}
+      {faltam.length ? (
+        <View className="mt-6">
+          {abrir ? (
+            <>
+              <Text className="mb-1 text-[15px] text-apagado">Adicionar à área</Text>
+              {faltam.map(b => (
+                <LinhaBloco key={b.id} nome={b.criar!} href={b.novo!({ area, planos, f03, f04 })} />
+              ))}
+            </>
+          ) : (
+            <Acao mais onPress={() => setAbrir(true)}>
+              Adicionar à área
+            </Acao>
+          )}
+        </View>
+      ) : null}
     </Tela>
   );
 }

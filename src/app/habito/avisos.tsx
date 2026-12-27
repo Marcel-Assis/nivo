@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Platform, Text, View } from 'react-native';
 import { mudarPreferencias, pedirPermissao, useAvisos } from '../../blocos/avisos/avisos';
 import { horaValida } from '../../blocos/avisos/regras';
-import { Campo, CampoIA, Escolha, Ficha, LinhaBloco, Secao, Tela, Titulo } from '../../components/ui';
+import { Campo, CampoIA, Chave, Ficha, LinhaBloco, Secao, Tela, Titulo } from '../../components/ui';
 import { diasPorExtenso } from '../../dados/datas';
 
 const NOMES: Record<string, string> = { habitos: 'Hábitos', tarefas: 'Tarefas', remedios: 'Remédios', compromissos: 'Compromissos', notas: 'Anotações' };
@@ -26,8 +26,7 @@ export default function Avisos() {
     <Tela voltar="/voce" estreito>
       <CampoIA texto="Me avise de beber água" />
       <Titulo sobre="Você">Avisos</Titulo>
-      <Escolha ativa={prefs.ligado} onPress={() => ligar(true)}>Avisar no horário</Escolha>
-      <Escolha ativa={!prefs.ligado} onPress={() => ligar(false)}>Não avisar</Escolha>
+      <Chave ligada={prefs.ligado} onPress={() => ligar(!prefs.ligado)}>Avisar no horário</Chave>
       {negado ? <Text className="mb-2 text-[15px] text-perigo">O aparelho não deixou. Libere os avisos do Nivo nos ajustes do celular ou do navegador.</Text> : null}
       {Platform.OS === 'web' ? <Text className="mb-2 text-[15px] text-apagado">No navegador, o aviso só toca com o Nivo aberto. No app do celular, toca com ele fechado.</Text> : null}
 
@@ -48,7 +47,7 @@ export default function Avisos() {
           {Object.keys(porOrigem).filter(o => porOrigem[o].length).length ? <Secao>De onde vêm</Secao> : null}
           {Object.keys(porOrigem).filter(o => porOrigem[o].length).map(o => {
             const on = prefs.origens[o] !== false;
-            return <Escolha key={o} ativa={on} onPress={() => mudarPreferencias({ origens: { ...prefs.origens, [o]: !on } })}>{`${NOMES[o] ?? o} (${porOrigem[o].length})`}</Escolha>;
+            return <Chave key={o} ligada={on} onPress={() => mudarPreferencias({ origens: { ...prefs.origens, [o]: !on } })}>{`${NOMES[o] ?? o} (${porOrigem[o].length})`}</Chave>;
           })}
 
           <Secao>Avisos</Secao>
