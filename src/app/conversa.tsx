@@ -33,12 +33,21 @@ const IDEIAS: { texto: string; frase: string }[] = [
 export default function Conversa() {
   const largo = useLargo();
   const { usuario } = useConta();
-  const { conversa: todas, planos, areas, falar, proposta, aceitar, mudarStatus, marcarCriado } = useLoja();
+  const { conversa: todas, planos, areas, falar, proposta, aceitar, mudarStatus, marcarCriado, juntarNaEtapa } = useLoja();
   /* criar e marcar por frase: o dia vai para o Nivo, e o que ele devolve o app aplica (marcar na hora, criar com o toque em Criar) */
   const porFrase = usePorFrase();
   const [aviso, setAviso] = useState<{ texto: string; desfazer: () => void } | null>(null);
   /* substitui: o plano que a versão mais leve troca ("Você ficou N dias fora"): ao começar a nova, o antigo fica pausado */
-  const { texto: inicial, sugestao, area, substitui } = useLocalSearchParams<{ texto?: string; sugestao?: string; area?: string; substitui?: string }>();
+  /* etapaDe e etapa: a conversa monta a próxima etapa de um plano que já existe; o "sim" põe o que veio nela (não cria outro plano) */
+  const { texto: inicial, sugestao, area, substitui, etapaDe, etapa } = useLocalSearchParams<{
+    texto?: string;
+    sugestao?: string;
+    area?: string;
+    substitui?: string;
+    etapaDe?: string;
+    etapa?: string;
+  }>();
+  const naEtapa = !!(etapaDe && etapa && planos.some(x => x.id === etapaDe));
   const [texto, setTexto] = useState(inicial ?? '');
   const [pensando, setPensando] = useState(false);
   /* a montagem ao vivo do plano (com conta): cada busca e cada grupo que o Nivo começa */
@@ -239,7 +248,12 @@ export default function Conversa() {
                   <CartaoPlano
                     plano={p}
                     area={area}
+                    textoAceitar={naEtapa ? 'Pôr nesta etapa' : undefined}
                     onAceitar={a => {
+                      if (naEtapa) {
+                        juntarNaEtapa(etapaDe!, etapa!, p.id);
+                        return router.replace(`/plano/${etapaDe}`);
+                      }
                       aceitar(p.id, a);
                       porFrase.criarDoPlano(p, a);
                       if (substitui && substitui !== p.id) mudarStatus(substitui, 'pausado');

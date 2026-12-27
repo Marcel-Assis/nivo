@@ -47,10 +47,10 @@ const MODELOS: { chaves: string[]; area: string; texto: string; plano: PropostaI
         { nome: 'Questões de provas antigas', alvo: '20 questões', dias: [0], hora: '10:00' },
       ],
       tarefas: [
-        { nome: 'Listar os assuntos da prova', dia: 0 },
-        { nome: 'Dividir os assuntos pelas 6 semanas', dia: 1 },
-        { nome: 'Simulado completo', dia: 27 },
-        { nome: 'Simulado final', dia: 38 },
+        { nome: 'Listar os assuntos da prova', dia: 0, etapa: 1 },
+        { nome: 'Dividir os assuntos pelas 6 semanas', dia: 1, etapa: 1 },
+        { nome: 'Simulado completo', dia: 27, etapa: 2 },
+        { nome: 'Simulado final', dia: 38, etapa: 3 },
       ],
       rotina: [
         { hora: '19:00', nome: 'Estudo (celular em outro cômodo)' },
