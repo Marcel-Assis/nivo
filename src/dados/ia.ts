@@ -81,7 +81,9 @@ export type Fase =
   | { fase: 'montando' }
   | { fase: 'buscando'; busca: string }
   | { fase: 'juntando' }
-  | { fase: 'grupo'; grupo: 'etapas' | 'habitos' | 'tarefas' | 'listas' };
+  | { fase: 'grupo'; grupo: 'etapas' | 'habitos' | 'tarefas' | 'listas' }
+  /* a resposta enquanto é escrita: o texto inteiro até agora */
+  | { fase: 'texto'; texto: string };
 
 /* pede ao vivo: a resposta chega em partes (data: {fase} … data: {fim, status}); devolve o corpo final e o status */
 async function aoVivo(body: Record<string, unknown>, sinal: AbortSignal | undefined, onFase: (f: Fase) => void): Promise<{ data: Record<string, unknown> | null; status: number }> {
