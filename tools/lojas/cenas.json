@@ -1,0 +1,244 @@
+[
+ {
+  "n": "conversa",
+  "t1": "Converse do seu jeito.",
+  "t2": "O Nivo monta o plano.",
+  "el": [
+   [
+    "eu",
+    "Quero passar no concurso em junho, mas trabalho o dia todo…"
+   ],
+   [
+    "ia",
+    "Dá, sim. Quanto tempo você tem por noite?"
+   ],
+   [
+    "eu",
+    "Uma hora, no máximo."
+   ],
+   [
+    "ia",
+    "Então vamos com calma: conteúdo, revisão e reta final. Hoje é só listar os assuntos da prova."
+   ],
+   [
+    "eu",
+    "Só isso hoje?"
+   ],
+   [
+    "ia",
+    "Só isso. Amanhã eu te mostro o próximo passo."
+   ],
+   [
+    "q",
+    "duas semanas depois"
+   ],
+   [
+    "eu",
+    "Essa semana apertou, não fiz nada."
+   ],
+   [
+    "ia",
+    "Tudo bem, nada zera. Deixei os próximos dias mais leves para você retomar."
+   ]
+  ]
+ },
+ {
+  "n": "hoje-dia",
+  "t1": "Abra e saiba",
+  "t2": "o que fazer hoje.",
+  "el": [
+   [
+    "hoje",
+    ""
+   ],
+   [
+    "chips",
+    [
+     "Só o que é de hoje",
+     "Marque num toque",
+     "O que se mede soma ali"
+    ]
+   ]
+  ]
+ },
+ {
+  "n": "progresso",
+  "t1": "Veja o quanto",
+  "t2": "você já andou.",
+  "el": [
+   [
+    "progresso",
+    ""
+   ],
+   [
+    "chips",
+    [
+     "Sem ranking",
+     "Sem sequência que zera",
+     "Você contra você mesmo"
+    ]
+   ]
+  ]
+ },
+ {
+  "n": "areas",
+  "t1": "Cada parte da vida",
+  "t2": "na sua área.",
+  "el": [
+   [
+    "areashero",
+    ""
+   ],
+   [
+    "chips",
+    [
+     "Planos",
+     "Hábitos",
+     "Listas",
+     "Anotações",
+     "Compromissos"
+    ]
+   ]
+  ]
+ },
+ {
+  "n": "refaz",
+  "t1": "A vida apertou?",
+  "t2": "O Nivo refaz o plano.",
+  "el": [
+   [
+    "eu",
+    "Vou viajar a trabalho a semana toda."
+   ],
+   [
+    "ia",
+    "Sem problema. Tirei os treinos de terça e quinta e deixei um alongamento de 10 min no hotel."
+   ],
+   [
+    "eu",
+    "Ufa. Achei que ia perder tudo."
+   ],
+   [
+    "ia",
+    "Nada se perde. Na volta, o plano continua de onde parou."
+   ]
+  ],
+  "tela": "3-plano",
+  "pos": "top"
+ },
+ {
+  "n": "nada-zera",
+  "t1": "Falhou um dia?",
+  "t2": "Nada zera.",
+  "el": [
+   [
+    "eu",
+    "Ontem não fiz nada. Estraguei tudo?"
+   ],
+   [
+    "ia",
+    "Nada disso. Você deu algum passo em 22 dos últimos 30 dias."
+   ],
+   [
+    "pontos",
+    ""
+   ],
+   [
+    "ia",
+    "Um dia sem nada não apaga o que você já fez. Bora hoje?"
+   ],
+   [
+    "eu",
+    "Bora!"
+   ]
+  ],
+  "tela": "6-voce",
+  "pos": "top",
+  "fora": [
+   "play-celular"
+  ]
+ },
+ {
+  "n": "marca",
+  "t1": "Conte o que fez.",
+  "t2": "O Nivo marca para você.",
+  "el": [
+   [
+    "eu",
+    "Bebi 500 ml agora."
+   ],
+   [
+    "ia",
+    "Marquei. Faltam 1,5 L para hoje."
+   ],
+   [
+    "eu",
+    "E corri 3 km de manhã."
+   ],
+   [
+    "ia",
+    "Treino feito. É a sua terceira corrida da semana."
+   ],
+   [
+    "eu",
+    "Anota: dentista quinta às 14h."
+   ],
+   [
+    "ia",
+    "Anotei na área Saúde, quinta às 14h."
+   ]
+  ],
+  "tela": "5-habito",
+  "pos": "top"
+ },
+ {
+  "n": "juntar",
+  "t1": "Meta de dinheiro?",
+  "t2": "Vira plano também.",
+  "el": [
+   [
+    "eu",
+    "Quero juntar R$ 5 mil até junho."
+   ],
+   [
+    "ia",
+    "Dá uns R$ 715 por mês. Primeira etapa: R$ 1.500 até fevereiro."
+   ],
+   [
+    "eu",
+    "Guardei R$ 400 hoje."
+   ],
+   [
+    "ia",
+    "Anotado. Faltam R$ 4.600, e você está no ritmo."
+   ]
+  ],
+  "tela": "9-juntar",
+  "pos": "top"
+ },
+ {
+  "n": "voce-decide",
+  "t1": "Você decide.",
+  "t2": "Nada começa sem o seu sim.",
+  "el": [
+   [
+    "ia",
+    "Montei um plano de 8 semanas para você voltar a correr: 3 treinos por semana, de 30 minutos."
+   ],
+   [
+    "eu",
+    "Gostei, mas tira o domingo. É dia de família."
+   ],
+   [
+    "ia",
+    "Tirei. Os treinos ficam na segunda, quarta e sábado. Quer começar?"
+   ],
+   [
+    "botao",
+    "Começar este plano"
+   ]
+  ],
+  "tela": "8-decide",
+  "pos": "bottom"
+ }
+]
