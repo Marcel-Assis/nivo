@@ -34,6 +34,15 @@ const Ctx = createContext<Api | null>(null);
 const volta = () =>
   Platform.OS === 'web' ? (typeof window !== 'undefined' ? `${window.location.origin}/voce` : undefined) : Linking.createURL('voce');
 
+/* quem tocou em Sair: a tela de entrar abre sem "voltar para" a tela de onde saiu (a próxima conta, que pode ser outra pessoa,
+   entra no Hoje ou no começo, e não na aba Você da anterior). Lido uma vez pela porta (src/conta/Portao.tsx). */
+let saiuAgora = false;
+export const acabouDeSair = () => {
+  const s = saiuAgora;
+  saiuAgora = false;
+  return s;
+};
+
 /* na web, o link do e-mail volta com ?code=…: lido antes de o Supabase limpar o endereço */
 const CODIGO_NO_LINK = Platform.OS === 'web' && typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('code');
 
@@ -147,6 +156,7 @@ export function ContaProvider({ children }: { children: ReactNode }) {
            a sessão sai do aparelho por aqui mesmo e a pessoa vai para a tela de entrar */
         await Promise.race([supabase.auth.signOut({ scope: 'local' }), new Promise(r => setTimeout(r, 1500))]);
         await AsyncStorage.removeItem(CHAVE_SESSAO).catch(() => {});
+        saiuAgora = true;
         setSessao(null);
       },
       recuperando,

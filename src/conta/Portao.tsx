@@ -5,7 +5,7 @@
 import { router, usePathname } from 'expo-router';
 import { useEffect } from 'react';
 import { View } from 'react-native';
-import { useConta } from '../dados/conta';
+import { acabouDeSair, useConta } from '../dados/conta';
 import { configurado } from '../dados/supabase';
 
 const PUBLICAS = ['/entrar'];
@@ -34,7 +34,7 @@ export function Portao() {
     if (!configurado || carregando) return;
     if (!usuario && !publica(p)) {
       /* o Hoje e o começo não precisam voltar: depois de entrar, o Hoje decide se abre o começo */
-      const depois = p === '/' || p === '/comecar' ? undefined : p;
+      const depois = acabouDeSair() || p === '/' || p === '/comecar' ? undefined : p;
       router.replace(depois ? { pathname: '/entrar', params: { depois } } : '/entrar');
     } else if (usuario && recuperando && !publica(p)) router.replace('/entrar');
   }, [usuario, carregando, recuperando, p]);

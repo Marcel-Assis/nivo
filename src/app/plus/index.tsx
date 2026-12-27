@@ -96,8 +96,9 @@ export default function Plus() {
   }
 
   /* o que muda, com o que a pessoa já usa no grátis */
+  /* a trava de áreas só existe quando o banco tem o limite (plus_limites.areas_gratis); desligada, a linha não aparece (antes dizia "3 de 2") */
   const mudancas: [string, string, string][] = [
-    ['Áreas', `${areas.length} de ${plano.areasMax ?? 2}`, 'quantas quiser'],
+    ...(plano.areasMax !== null ? [['Áreas', `${areas.length} de ${plano.areasMax}`, 'quantas quiser'] as [string, string, string]] : []),
     /* o grátis (Marcel, 27/12/2026): o plano do começo com 5 ajustes, depois 1 por mês com 3 ajustes cada */
     ['Planos do Nivo', `${plano.noGratis.planosMes} por mês`, `${plano.noPlus.planosMes} novos por mês`],
     ['Ajustar um plano', `${plano.noGratis.ajustesPorPlano} em cada plano`, `até ${plano.noPlus.refazerMes} por mês`],

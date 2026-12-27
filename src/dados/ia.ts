@@ -24,7 +24,7 @@ export function textoGratis(a: Acesso) {
   const ajustes = aj === 1 ? '1 ajuste' : `${aj} ajustes`;
   if (a.onboarding) return 'No grátis, eu monto o seu primeiro plano, com até 5 ajustes.';
   if ((a.restam ?? 0) > 0) return aj ? `Este mês cabe 1 plano novo. Você ainda tem ${ajustes}.` : 'Este mês cabe 1 plano novo, com 3 ajustes.';
-  return aj ? `Você tem ${ajustes} no seu plano. No dia 1º libera um plano novo.` : 'No dia 1º libera um plano novo.';
+  return aj ? `Você ainda tem ${ajustes} para os seus planos. No dia 1º libera um plano novo.` : 'No dia 1º libera um plano novo.';
 }
 
 /* frente 08: acabaram as conversas do mês (o texto vem pronto de limiteDoMes, com o número real) */

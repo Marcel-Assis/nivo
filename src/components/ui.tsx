@@ -334,6 +334,7 @@ export function Marcar({ feito, onPress, rotulo }: { feito: boolean; onPress: ()
         onPress={onPress}
         accessibilityRole="checkbox"
         accessibilityState={{ checked: feito }}
+        aria-checked={feito}
         accessibilityLabel={rotulo}
         className="-mr-2.5 h-11 w-11 items-center justify-center active:opacity-70"
       >
@@ -347,6 +348,7 @@ export function Marcar({ feito, onPress, rotulo }: { feito: boolean; onPress: ()
       onPress={onPress}
       accessibilityRole="checkbox"
       accessibilityState={{ checked: feito }}
+      aria-checked={feito}
       accessibilityLabel={rotulo}
       className={`h-11 w-11 items-center justify-center rounded-full ${feito ? 'bg-acao' : 'border-[1.5px] border-anel bg-fraco active:opacity-70'}`}
     >
