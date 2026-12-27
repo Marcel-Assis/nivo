@@ -5,7 +5,7 @@
    Cada área tem a sua conversa, como uma thread (Marcel, 26/12/2026): vinda de uma área, a conversa é só dela; das outras telas,
    é a conversa geral, onde um objetivo novo vira uma área. O que o Nivo sabe de você vale para todas. */
 import { router, useLocalSearchParams } from 'expo-router';
-import { ArrowRight, ArrowUp, ChevronLeft, Square } from 'lucide-react-native';
+import { ArrowRight, ArrowUp, ChevronLeft, Mic, Square } from 'lucide-react-native';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -13,6 +13,7 @@ import { CartaoPlano } from '../components/CartaoPlano';
 import { Acao, Aviso, Botao, Desfazer, Ponto, Simbolo, useLargo } from '../components/ui';
 import { useAceite } from '../assistente/aceite';
 import { MOTIVOS, avisar } from '../assistente/avisar';
+import { useVoz } from '../assistente/voz';
 import { useConta } from '../dados/conta';
 import { novoId } from '../dados/datas';
 import { desfazerLembrou } from '../assistente/memoria';
@@ -52,6 +53,8 @@ export default function Conversa() {
   useEffect(() => {
     if (usuario) lerAcesso().then(setAcesso);
   }, [usuario]);
+  /* falar em vez de escrever: a fala vira texto no campo, e a pessoa confere antes de enviar */
+  const voz = useVoz(setTexto);
   const daArea = areas.find(a => a.id === area);
   /* só as mensagens desta conversa: as da área de onde a pessoa veio, ou as gerais */
   const conversa = todas.filter(m => (m.area ?? '') === (daArea?.id ?? ''));
@@ -265,7 +268,7 @@ export default function Conversa() {
               autoFocus
               value={texto}
               onChangeText={setTexto}
-              placeholder={sugestao ? `${sugestao}…` : 'Escreva para o Nivo'}
+              placeholder={voz.ouvindo ? 'Ouvindo…' : sugestao ? `${sugestao}…` : 'Escreva ou fale com o Nivo'}
               placeholderTextColor={COR.apagado}
               accessibilityLabel="Mensagem para o Nivo"
               multiline
@@ -277,6 +280,14 @@ export default function Conversa() {
             {pensando ? (
               <Pressable onPress={parar} accessibilityRole="button" accessibilityLabel="Parar a resposta" className="h-11 w-11 items-center justify-center rounded-full bg-acao">
                 <Square size={14} color={COR['sobre-acao']} fill={COR['sobre-acao']} />
+              </Pressable>
+            ) : voz.ouvindo ? (
+              <Pressable onPress={voz.parar} accessibilityRole="button" accessibilityLabel="Parar de ouvir" className="h-11 w-11 items-center justify-center rounded-full bg-acao">
+                <Square size={14} color={COR['sobre-acao']} fill={COR['sobre-acao']} />
+              </Pressable>
+            ) : !texto.trim() && voz.pode ? (
+              <Pressable onPress={voz.ouvir} accessibilityRole="button" accessibilityLabel="Falar com o Nivo" className="h-11 w-11 items-center justify-center rounded-full">
+                <Mic size={20} color={COR.texto} strokeWidth={2} />
               </Pressable>
             ) : (
               <Pressable
@@ -290,6 +301,7 @@ export default function Conversa() {
               </Pressable>
             )}
           </View>
+          {voz.erro ? <Text className="mt-2 text-center text-sm text-apagado">{voz.erro}</Text> : null}
           {!usuario ? <Text className="mt-2 text-center text-sm text-apagado">Sem conta, o Nivo responde com planos de exemplo.</Text> : null}
           {usuario && acesso?.nivel === 'amostra' ? <Text className="mt-2 text-center text-sm text-apagado">{textoAmostra(acesso.restam ?? 0)}</Text> : null}
         </View>
