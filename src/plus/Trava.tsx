@@ -15,9 +15,8 @@ export function TravaAreas() {
   return (
     <View className="mb-2">
       <Text className="text-[17px] leading-6 text-texto">
-        No grátis são {max} áreas, e as suas já estão aqui: {juntar(areas.slice(0, max).map(a => a.nome))}.
+        No grátis cabem {max} áreas: {juntar(areas.slice(0, max).map(a => a.nome))}. Um plano novo entra numa delas.
       </Text>
-      <Text className="mt-1 text-[17px] leading-6 text-apagado">Um plano novo pode entrar numa delas. No Plus, você cria quantas áreas quiser.</Text>
       <View className="mt-2">
         <Acao href="/plus">Conhecer o Plus</Acao>
       </View>

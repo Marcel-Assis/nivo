@@ -89,7 +89,7 @@ export default function Voce() {
         valor={memoria.pronto ? (memoria.itens.length ? String(memoria.itens.length) : 'nada ainda') : undefined}
         onPress={() => router.push('/memoria')}
       />
-      {conversa.length ? <Linha texto="Começar as conversas do zero" onPress={() => limparConversa()} /> : null}
+      {conversa.length ? <Linha texto="Apagar as conversas" onPress={() => limparConversa()} /> : null}
       </Cartao>
 
       <Cartao>

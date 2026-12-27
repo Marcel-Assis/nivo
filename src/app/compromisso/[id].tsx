@@ -57,7 +57,7 @@ function CompromissoTela({ id, area }: { id: string; area: string | null }) {
       {escolher ? (
         <View className="mt-2">
           <Campo
-            rotulo="Dia"
+            rotulo="Data"
             value={diaTexto}
             onChangeText={x => {
               setDiaTexto(x);

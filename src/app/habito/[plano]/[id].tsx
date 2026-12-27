@@ -178,7 +178,7 @@ export default function PaginaHabito() {
           Só marcar
         </Ficha>
         <Ficha ativa={semMedida === 'quit'} onPress={() => trocarMedida(null, 'quit')}>
-          Dias sem
+          Dias sem fazer
         </Ficha>
         <Ficha ativa={semMedida === 'numero'} onPress={() => trocarMedida(null, 'numero')}>
           Peso

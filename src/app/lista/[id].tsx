@@ -119,7 +119,7 @@ function ListaTela({ id, area }: { id: string; area?: string }) {
         </Pressable>
       }
     >
-      <Titulo sobre={L.TIPOS.find(([k]) => k === l.tipo)?.[1]} ponto={areaDa?.cor}>
+      <Titulo sobre={l.tipo === 'outra' ? 'Lista' : L.TIPOS.find(([k]) => k === l.tipo)?.[1]} ponto={areaDa?.cor}>
         {l.nome}
       </Titulo>
       <Frase>
