@@ -12,7 +12,9 @@ import { CORES_AREA } from '../tema/useCores';
 import { EscolherArea, NOVA } from './EscolherArea';
 import { Acao, Botao, LinhaBloco, Secao } from './ui';
 
-export function CartaoPlano({ plano, area, onAceitar, onMudar }: { plano: Plano; area?: string; onAceitar?: (area: string) => void; onMudar?: () => void }) {
+/* textoAceitar: a prévia da próxima etapa de um plano que já existe ("Pôr nesta etapa"): sem escolher área */
+export function CartaoPlano(o: { plano: Plano; area?: string; onAceitar?: (area: string) => void; onMudar?: () => void; textoAceitar?: string }) {
+  const { plano, area, onAceitar, onMudar, textoAceitar } = o;
   const { areas, criarArea } = useLoja();
   const proposta = plano.status === 'proposta';
   /* a área nova que o Nivo sugeriu entra marcada; só vira área de verdade no "Começar este plano" */
@@ -117,10 +119,10 @@ export function CartaoPlano({ plano, area, onAceitar, onMudar }: { plano: Plano;
       </View>
       {proposta && onAceitar ? (
         <>
-          <EscolherArea valor={escolhida} onEscolher={setEscolhida} sugerida={sugerida} />
+          {textoAceitar ? null : <EscolherArea valor={escolhida} onEscolher={setEscolhida} sugerida={sugerida} />}
           <View className="mt-5 gap-1">
-            <Botao desligado={!escolhida} onPress={comecar}>
-              Começar este plano
+            <Botao desligado={!textoAceitar && !escolhida} onPress={textoAceitar ? () => onAceitar(area ?? '') : comecar}>
+              {textoAceitar ?? 'Começar este plano'}
             </Botao>
             {onMudar ? (
               <Botao onPress={onMudar} tipo="secundario">

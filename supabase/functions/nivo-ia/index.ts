@@ -105,7 +105,7 @@ const proporPlano: Anthropic.Tool = {
       usou: { type: 'array', items: { type: 'string' }, description: 'Onde o plano usou o que o Nivo sabe da pessoa, uma frase curta cada; vazio se nada' },
       etapas: {
         type: 'array',
-        description: 'De 1 a 5 etapas, em ordem. Os hábitos e tarefas abaixo são os da primeira etapa.',
+        description: 'De 1 a 5 etapas, em ordem. Os hábitos e tarefas abaixo são os da etapa de agora (a primeira, num plano novo), cada um com o número dela.',
         items: {
           type: 'object',
           additionalProperties: false,
@@ -137,9 +137,10 @@ const proporPlano: Anthropic.Tool = {
         items: {
           type: 'object',
           additionalProperties: false,
-          required: ['nome', 'alvo', 'dias', 'hora', 'medida'],
+          required: ['nome', 'alvo', 'dias', 'hora', 'medida', 'etapa'],
           properties: {
             nome: { type: 'string' },
+            etapa: { type: ['integer', 'null'], description: 'Número da etapa do hábito (1 = a primeira); null se vale o plano todo' },
             alvo: { type: ['string', 'null'], description: 'Quanto, por exemplo "20 páginas" ou "30 min"' },
             medida: {
               type: ['object', 'null'],
@@ -156,7 +157,16 @@ const proporPlano: Anthropic.Tool = {
       },
       tarefas: {
         type: 'array',
-        items: { type: 'object', additionalProperties: false, required: ['nome', 'dia'], properties: { nome: { type: 'string' }, dia: { type: 'integer' } } },
+        items: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['nome', 'dia', 'etapa'],
+          properties: {
+            nome: { type: 'string' },
+            dia: { type: 'integer' },
+            etapa: { type: ['integer', 'null'], description: 'Número da etapa da tarefa (1 = a primeira); null se é do plano todo' },
+          },
+        },
       },
       rotina: {
         type: 'array',
