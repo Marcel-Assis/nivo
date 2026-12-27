@@ -7,7 +7,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { EscolherArea } from '../../components/EscolherArea';
-import { Acao, BlocoCab, Botao, Campo, Marca, Pequena, Secao, Tela, Titulo } from '../../components/ui';
+import { Acao, BlocoCab, Botao, Campo, Marca, Pequena, Redondo, Secao, Tela, Titulo } from '../../components/ui';
 import { curto, entre, hoje, novoId, SEMANA_CURTA, somarDias } from '../../dados/datas';
 import { useLoja } from '../../dados/loja';
 import { etapasDe, type EtapaComDatas } from '../../dados/etapas';
@@ -33,6 +33,8 @@ function MontarPlano() {
   const [objetivo, setObjetivo] = useState(atual?.objetivo ?? '');
   const [area, setArea] = useState<string | undefined>(atual?.area ?? areaParam ?? (areas.length === 1 ? areas[0].id : undefined));
   const [semanas, setSemanas] = useState(atual?.semanas ?? 4);
+  /* o valor a juntar só aparece quando a pessoa diz que o plano é de dinheiro (curadoria, 27/12/2026) */
+  const [comDinheiro, setComDinheiro] = useState(!!atual?.juntar);
   const [habitos, setHabitos] = useState<Habito[]>(atual?.habitos ?? []);
   const [tarefas, setTarefas] = useState<Tarefa[]>(atual?.tarefas ?? []);
   const [novoHabito, setNovoHabito] = useState('');
@@ -103,13 +105,19 @@ function MontarPlano() {
         rotulo="O que você quer?"
         value={nome}
         onChangeText={t => (setNome(t), setErro(null))}
-        placeholder="Voltar a correr"
+        placeholder="Ex.: Voltar a correr"
         maxLength={80}
         autoFocus={!atual}
         erro={erro?.campo === 'nome' ? erro.texto : undefined}
       />
-      <Campo rotulo="Aonde quer chegar (se quiser)" value={objetivo} onChangeText={setObjetivo} placeholder="Correr 5 km sem parar" maxLength={200} />
-      <CampoValor rotulo="Se for juntar dinheiro, quanto" valor={alvo} onValor={v => (setAlvo(v), setErro(null))} placeholder="5.000" />
+      <Campo rotulo="Aonde quer chegar (se quiser)" value={objetivo} onChangeText={setObjetivo} placeholder="Ex.: Correr 5 km sem parar" maxLength={200} />
+      {comDinheiro ? (
+        <CampoValor rotulo="Quanto quer juntar" valor={alvo} onValor={v => (setAlvo(v), setErro(null))} placeholder="Ex.: 5.000" />
+      ) : (
+        <View className="-mt-2 mb-2">
+          <Acao mais onPress={() => setComDinheiro(true)}>É para juntar dinheiro</Acao>
+        </View>
+      )}
 
       <EscolherArea valor={area} onEscolher={a => (setArea(a), setErro(null))} />
       {erro?.campo === 'area' ? <Text className="mt-1 text-[15px] text-perigo">{erro.texto}</Text> : null}
@@ -117,16 +125,12 @@ function MontarPlano() {
       {etapas.length ? null : (
         <>
       <Secao>Até quando?</Secao>
-      <View className="flex-row items-center gap-1">
-        <Pequena onPress={() => setSemanas(s => Math.max(1, s - 1))} rotulo="Uma semana a menos">
-          −
-        </Pequena>
+      <View className="flex-row items-center gap-4">
+        <Redondo onPress={() => setSemanas(s => Math.max(1, s - 1))} rotulo="Uma semana a menos" sinal="menos" />
         <Text className="text-xl font-bold text-texto">
           <Marca>{semanas === 1 ? '1\u00a0semana' : `${semanas}\u00a0semanas`}</Marca>
         </Text>
-        <Pequena onPress={() => setSemanas(s => Math.min(52, s + 1))} rotulo="Uma semana a mais">
-          +
-        </Pequena>
+        <Redondo onPress={() => setSemanas(s => Math.min(52, s + 1))} rotulo="Uma semana a mais" sinal="mais" />
       </View>
       <Text className="text-[15px] text-apagado">Chega em {curto(somarDias(inicio, semanas * 7 - 1))}</Text>
         </>

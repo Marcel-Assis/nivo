@@ -140,7 +140,7 @@ function Estudo({ habito, dia, m, somar }: Props) {
       <Secao>Pomodoro</Secao>
       <Text className="font-titulo text-[40px] font-bold text-texto" accessibilityLiveRegion="polite">{mm}</Text>
       <Text className="text-[15px] text-apagado">
-        {x.acabou && !fim ? 'Terminou. Bom trabalho.' : `${atual.tipo === 'foco' ? 'Foco' : atual.tipo === 'pausa' ? 'Pausa' : 'Pausa longa'} · ${focosFeitos} de ${totalFocos} focos`}
+        {x.acabou && !fim ? 'Terminou. Bom trabalho.' : `${atual.tipo === 'foco' ? 'Foco' : atual.tipo === 'pausa' ? 'Pausa' : 'Pausa longa'} · ${focosFeitos} de ${totalFocos} ${totalFocos === 1 ? 'foco' : 'focos'}`}
       </Text>
       {fim ? (
         <Acao onPress={() => gravar(k, { fim: 0, resta: seg, dia })}>Pausar</Acao>

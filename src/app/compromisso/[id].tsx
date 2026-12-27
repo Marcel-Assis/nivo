@@ -46,7 +46,7 @@ function CompromissoTela({ id, area }: { id: string; area: string | null }) {
       <Titulo sobre={it.area?.nome ?? 'Compromisso'} ponto={it.area?.cor}>
         {it.salvo ? 'Compromisso' : 'Novo compromisso'}
       </Titulo>
-      <Campo rotulo="O quê" value={c.nome} onChangeText={x => (it.mudar({ ...c, nome: x }), setErro(''))} placeholder="Consulta no dentista" maxLength={200} autoFocus={!it.salvo} erro={erro} />
+      <Campo rotulo="O quê" value={c.nome} onChangeText={x => (it.mudar({ ...c, nome: x }), setErro(''))} placeholder="Ex.: Consulta no dentista" maxLength={200} autoFocus={!it.salvo} erro={erro} />
 
       <Secao>Dia</Secao>
       <View className="flex-row flex-wrap gap-x-4">
@@ -57,7 +57,7 @@ function CompromissoTela({ id, area }: { id: string; area: string | null }) {
       {escolher ? (
         <View className="mt-2">
           <Campo
-            rotulo="Dia"
+            rotulo="Data"
             value={diaTexto}
             onChangeText={x => {
               setDiaTexto(x);
@@ -86,7 +86,7 @@ function CompromissoTela({ id, area }: { id: string; area: string | null }) {
                 setHora(x);
                 it.mudar({ ...c, hora: lerHora(x) });
               }}
-              placeholder="14h"
+              placeholder="Ex.: 14h"
               keyboardType="numbers-and-punctuation"
               erro={hora && !lerHora(hora) ? 'Como 14h ou 14:30.' : undefined}
             />
@@ -99,7 +99,7 @@ function CompromissoTela({ id, area }: { id: string; area: string | null }) {
                 setFim(x);
                 it.mudar({ ...c, fim: lerHora(x) });
               }}
-              placeholder="15h"
+              placeholder="Ex.: 15h"
               keyboardType="numbers-and-punctuation"
             />
           </View>
@@ -123,7 +123,7 @@ function CompromissoTela({ id, area }: { id: string; area: string | null }) {
       </View>
 
       <View className="mt-6 gap-2">
-        {it.salvo ? <Acao onPress={() => setApagado(it.apagar() ?? null)}>Apagar</Acao> : <Botao onPress={criar}>Criar compromisso</Botao>}
+        {it.salvo ? <Acao perigo onPress={() => setApagado(it.apagar() ?? null)}>Apagar</Acao> : <Botao onPress={criar}>Criar compromisso</Botao>}
       </View>
     </Tela>
   );

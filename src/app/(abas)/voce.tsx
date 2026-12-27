@@ -38,7 +38,7 @@ export default function Voce() {
 
       <Cartao>
       <Frase>
-        <Marca>{total} {total === 1 ? 'dia' : 'dias'}</Marca> com algum passo nas últimas 5 semanas.
+        {total ? <><Marca>{total} {total === 1 ? 'dia' : 'dias'}</Marca> com algum passo nas últimas 5 semanas.</> : 'Um passo hoje já conta. Seus dias aparecem aqui.'}
       </Frase>
       <Text className="-mt-4 mb-4 text-[15px] text-apagado">{nesta} de 7 nesta semana</Text>
       <View className="flex-row justify-between" style={{ maxWidth: 340 }}>
@@ -89,7 +89,7 @@ export default function Voce() {
         valor={memoria.pronto ? (memoria.itens.length ? String(memoria.itens.length) : 'nada ainda') : undefined}
         onPress={() => router.push('/memoria')}
       />
-      {conversa.length ? <Linha texto="Começar as conversas do zero" onPress={() => limparConversa()} /> : null}
+      {conversa.length ? <Linha texto="Apagar as conversas" onPress={() => limparConversa()} /> : null}
       </Cartao>
 
       <Cartao>

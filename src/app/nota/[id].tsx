@@ -105,7 +105,7 @@ function NotaTela({ id, area }: { id: string; area?: string }) {
       <Titulo sobre={areaDa?.nome} ponto={areaDa?.cor}>
         {salva ? 'Editar anotação' : 'Nova anotação'}
       </Titulo>
-      <Campo rotulo="Título" value={n.titulo} onChangeText={x => (setN({ ...n, titulo: x }), setErro(''))} placeholder="Ideias para a viagem" maxLength={120} autoFocus={!salva} />
+      <Campo rotulo="Título" value={n.titulo} onChangeText={x => (setN({ ...n, titulo: x }), setErro(''))} placeholder="Ex.: Ideias para a viagem" maxLength={120} autoFocus={!salva} />
       <Campo
         rotulo="Texto"
         multilinha
@@ -177,7 +177,7 @@ function NotaTela({ id, area }: { id: string; area?: string }) {
         {salva ? (
           <>
             <Acao onPress={() => (f03.gravar('notas', N.arquivar(salva)), setEditando(false))}>{salva.arquivada ? 'Tirar do arquivo' : 'Arquivar'}</Acao>
-            <Acao onPress={() => setApagada(f03.apagar('notas', salva.id) ?? null)}>Apagar</Acao>
+            <Acao perigo onPress={() => setApagada(f03.apagar('notas', salva.id) ?? null)}>Apagar</Acao>
           </>
         ) : null}
       </View>

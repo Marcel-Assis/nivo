@@ -23,6 +23,9 @@
 - Cores só pelos nomes de `src/tema/cores.js` (fundo, texto, apagado, fraco, anel, linha, lima, sobre-lima, acao, sobre-acao, a1–a4, ok, perigo), que viram
   variáveis CSS em `src/global.css` (`node tools/cores-css.js` depois de mudar); `TEMAS` já prevê outros temas. A cor da área vem de `corVar()`.
   Nunca texto lima sobre fundo claro. Peças em `src/components/ui.tsx` antes de criar outra.
+  Onde tocar (curadoria de usabilidade, Marcel 27/12/2026): linha que abre outra tela tem o › cinza (`LinhaBloco`, `Linha`); a seta da `Acao` só no que leva a outra tela
+  (`href`, ou `ir` quando o `onPress` navega), o que faz algo ali mesmo fica sem seta; Apagar em vermelho (`perigo`); opção não escolhida em tinta, nunca no cinza de desligado;
+  exemplo de campo começa com "Ex.:"; o − e o + de um número em `Redondo` (44 px).
   Ícones do Lucide. Toque com pelo menos 44 px. Campo com letra de 17 px. Apagar tem Desfazer (`Desfazer`), não pergunta "tem certeza?".
 - Dados: `src/dados/loja.tsx` guarda no aparelho e, com login, sobe para o banco (`areas`, `planos`, `feitos`, `registros`); a área de um plano fica no documento dele (`Plano.area`). Toda gravação passa pela fila (`src/dados/fila.ts`: guardada no aparelho, tenta de novo sozinha) e a leitura pede só o que mudou. Hábito que se mede: `medida` (`src/dados/medidas.ts`); o que vem do Pessoal do Homya entra por lotes. A proposta da IA e a conversa ficam só no aparelho.
   Tarefas, anotações e listas (frente 03) ficam em `src/blocos/tarefas/loja03.tsx` e sobem para a tabela `itens` (uma linha por item, documento inteiro).

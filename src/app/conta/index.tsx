@@ -51,9 +51,9 @@ export default function Conta() {
       <Linha texto={baixando ? 'Preparando o arquivo…' : 'Baixar o que é meu'} onPress={baixando ? undefined : () => void baixar()} seta />
       <Linha
         texto="Dados de saúde"
-        valor={aceite ? `aceito em ${dataCurta(aceite)}` : 'sem aceite'}
+        valor={aceite ? `ligados desde ${dataCurta(aceite)}` : 'desligados'}
         onPress={aceite ? tirarAceite : () => router.push('/conta/saude' as Href)}
-        acao={aceite ? 'Tirar' : 'Aceitar'}
+        acao={aceite ? 'Desligar' : 'Ligar'}
       />
       <Linha texto={email ? 'Excluir conta' : 'Apagar tudo deste aparelho'} onPress={() => router.push('/conta/excluir' as Href)} perigo seta />
 

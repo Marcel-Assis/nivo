@@ -4,7 +4,7 @@ import type { Habito, Medida } from './tipos';
 
 export type Pronta = { rotulo: string; unidade: string; alvo: number; passo: number };
 export const PRONTAS: Pronta[] = [
-  { rotulo: 'Vezes', unidade: 'vezes', alvo: 1, passo: 1 },
+  { rotulo: 'Contar vezes', unidade: 'vezes', alvo: 1, passo: 1 },
   { rotulo: 'Água', unidade: 'ml', alvo: 2000, passo: 250 },
   { rotulo: 'Páginas', unidade: 'páginas', alvo: 20, passo: 5 },
   { rotulo: 'Minutos', unidade: 'min', alvo: 30, passo: 10 },

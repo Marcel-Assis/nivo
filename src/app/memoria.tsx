@@ -57,7 +57,7 @@ export default function Memoria() {
       <Botao onPress={salvar}>Guardar</Botao>
       <View className="mt-1 flex-row gap-6">
         <Acao onPress={() => setAberto(null)}>Cancelar</Acao>
-        {aberto && aberto !== 'novo' ? <Acao onPress={() => apagar(aberto)}>Apagar</Acao> : null}
+        {aberto && aberto !== 'novo' ? <Acao perigo onPress={() => apagar(aberto)}>Apagar</Acao> : null}
       </View>
     </View>
   );

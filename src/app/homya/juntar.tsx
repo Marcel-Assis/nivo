@@ -46,6 +46,7 @@ export default function Juntar() {
       ) : (
         <Acao
           destaque
+          ir
           onPress={async () => {
             setErro(null);
             try {

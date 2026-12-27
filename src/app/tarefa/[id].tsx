@@ -100,7 +100,7 @@ function TarefaTela({ id, area }: { id: string; area?: string }) {
           mudar({ ...t, nome: x });
           setErro('');
         }}
-        placeholder="Ligar para o dentista"
+        placeholder="Ex.: Ligar para o dentista"
         maxLength={200}
         autoFocus={!salva}
         erro={erro}
@@ -279,7 +279,7 @@ function TarefaTela({ id, area }: { id: string; area?: string }) {
         {salva ? (
           <>
             {!t.feita ? <Acao onPress={() => (mudar(T.concluir(T.emDia(t, dia), dia)), router.back())}>Marcar como feita</Acao> : <Acao onPress={() => mudar(T.reabrir(t, t.feita!))}>Abrir de novo</Acao>}
-            <Acao onPress={() => setApagada(f03.apagar('tarefas', t.id) ?? null)}>Apagar</Acao>
+            <Acao perigo onPress={() => setApagada(f03.apagar('tarefas', t.id) ?? null)}>Apagar</Acao>
           </>
         ) : (
           <Botao onPress={criar}>Criar tarefa</Botao>

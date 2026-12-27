@@ -56,7 +56,7 @@ function ProjetoTela({ id, area }: { id: string; area: string | null }) {
           )}
         </Frase>
       ) : null}
-      <Campo rotulo="Nome" value={p.nome} onChangeText={x => (it.mudar({ ...p, nome: x }), setErro(''))} placeholder="Mudar de emprego" maxLength={120} autoFocus={!it.salvo} erro={erro} />
+      <Campo rotulo="Nome" value={p.nome} onChangeText={x => (it.mudar({ ...p, nome: x }), setErro(''))} placeholder="Ex.: Mudar de emprego" maxLength={120} autoFocus={!it.salvo} erro={erro} />
 
       <Secao>Etapas</Secao>
       {p.etapas.map((e, i) => (
@@ -116,11 +116,11 @@ function ProjetoTela({ id, area }: { id: string; area: string | null }) {
       <View className="mt-6 gap-2">
         {it.salvo ? (
           <>
-            <Acao onPress={() => router.push({ pathname: '/conversa', params: { sugestao: `Me ajude a dividir o projeto "${p.nome}" em etapas pequenas`, ...(p.area ? { area: p.area } : null) } })}>
+            <Acao ir onPress={() => router.push({ pathname: '/conversa', params: { sugestao: `Me ajude a dividir o projeto "${p.nome}" em etapas pequenas`, ...(p.area ? { area: p.area } : null) } })}>
               Dividir em etapas com o Nivo
             </Acao>
             <Acao onPress={() => (it.mudar({ ...p, arquivado: !p.arquivado }), router.back())}>{p.arquivado ? 'Tirar do arquivo' : 'Arquivar'}</Acao>
-            <Acao onPress={() => setApagado(it.apagar() ?? null)}>Apagar</Acao>
+            <Acao perigo onPress={() => setApagado(it.apagar() ?? null)}>Apagar</Acao>
           </>
         ) : (
           <Botao onPress={criar}>Criar projeto</Botao>

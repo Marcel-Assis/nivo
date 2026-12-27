@@ -72,7 +72,7 @@ function ListaTela({ id, area }: { id: string; area?: string }) {
           rotulo="Nome"
           value={rasc.nome}
           onChangeText={x => (setRasc({ ...rasc, nome: x }), setErro(''))}
-          placeholder="Mercado só meu"
+          placeholder="Ex.: Mercado só meu"
           maxLength={60}
           autoFocus={!salva}
           returnKeyType="done"
@@ -94,7 +94,7 @@ function ListaTela({ id, area }: { id: string; area?: string }) {
               <Acao onPress={() => (f03.gravar('listas', { ...salva, arquivada: !salva.arquivada, atualizado: Date.now() }), setEditando(false))}>
                 {salva.arquivada ? 'Tirar do arquivo' : 'Arquivar'}
               </Acao>
-              <Acao onPress={() => setApagada(f03.apagar('listas', salva.id) ?? null)}>Apagar lista</Acao>
+              <Acao perigo onPress={() => setApagada(f03.apagar('listas', salva.id) ?? null)}>Apagar lista</Acao>
             </>
           ) : null}
         </View>
@@ -119,7 +119,7 @@ function ListaTela({ id, area }: { id: string; area?: string }) {
         </Pressable>
       }
     >
-      <Titulo sobre={L.TIPOS.find(([k]) => k === l.tipo)?.[1]} ponto={areaDa?.cor}>
+      <Titulo sobre={l.tipo === 'outra' ? 'Lista' : L.TIPOS.find(([k]) => k === l.tipo)?.[1]} ponto={areaDa?.cor}>
         {l.nome}
       </Titulo>
       <Frase>
