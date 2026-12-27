@@ -14,6 +14,7 @@ import { Loja04Provider } from '../blocos/dinheiro/loja04';
 import { Sincronizar02 } from '../blocos/habitos/Sincronizar02';
 import { Avisos02 } from '../blocos/avisos/Avisos02';
 import { Avisos03 } from '../blocos/tarefas/Avisos03';
+import { HomyaProvider } from '../hojeJunto/HojeJunto';
 import { evento } from '../lib/funil';
 import { useVersao } from '../lib/versao';
 import { useEffect } from 'react';
@@ -36,6 +37,7 @@ export default function Raiz() {
       <ContaProvider>
       <LojaProvider>
       <Loja03Provider>
+      <HomyaProvider>
       <Loja04Provider>
         <StatusBar style="auto" />
         <Sincronizar02 />
@@ -49,6 +51,7 @@ export default function Raiz() {
           </View>
         </View>
       </Loja04Provider>
+      </HomyaProvider>
       </Loja03Provider>
       </LojaProvider>
       </ContaProvider>

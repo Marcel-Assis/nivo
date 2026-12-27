@@ -17,6 +17,7 @@ import { hojeDa03, useLoja03 } from '../../blocos/tarefas/loja03';
 import { useLoja04 } from '../../blocos/dinheiro/loja04';
 import { abrirConta, ehConta, hojeDa04, marcarConta } from '../../blocos/dinheiro/blocos04';
 import { adiar, ficouParaTras } from '../../blocos/tarefas/regras';
+import { DaCasa, useFaltaDaCasa } from '../../hojeJunto/DaCasa';
 
 const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -60,7 +61,9 @@ export default function Hoje() {
   const rotina = ativos.flatMap(p => p.rotina.map(b => ({ ...b, plano: p.nome }))).sort((a, b) => a.hora.localeCompare(b.hora));
   const [abrirAtras, setAbrirAtras] = useState(false);
   const [nova, setNova] = useState('');
-  const vazio = ativos.length === 0 && itens.length === 0 && atras.length === 0 && itens03.length === 0 && atras03.length === 0 && itens04.length === 0;
+  /* frente 07: o que é seu da casa hoje, vindo do Homya (Hoje junto); entra na frase do alto */
+  const casa = useFaltaDaCasa();
+  const vazio = casa === 0 && ativos.length === 0 && itens.length === 0 && atras.length === 0 && itens03.length === 0 && atras03.length === 0 && itens04.length === 0;
   const d = new Date();
   const data = `${DIAS[d.getDay()]}, ${d.getDate()} de ${MESES[d.getMonth()]}`;
   const faltaMin = itens.reduce((s, i) => s + minutosDe(i), 0);
@@ -87,7 +90,15 @@ export default function Hoje() {
       ) : (
         <>
           <Frase>
-            {!total ? (
+            {casa && falta && !faltaMin ? (
+              <>
+                Faltam <Marca>{`${falta + casa}\u00a0coisas`}</Marca>, {falta} {falta === 1 ? 'sua' : 'suas'} e {casa} da casa.
+              </>
+            ) : casa && !falta ? (
+              <>
+                {total ? 'Seu dia está feito. ' : ''}{casa === 1 ? 'Falta' : 'Faltam'} <Marca>{`${casa}\u00a0da casa`}</Marca>.
+              </>
+            ) : !total ? (
               'Dia livre nos seus planos.'
             ) : falta === 0 ? (
               <>
@@ -95,7 +106,7 @@ export default function Hoje() {
               </>
             ) : (
               <>
-                {feitosTodos} de {total} feitos. {(faltaMin ? faltaMin === 1 : falta === 1) ? 'Falta' : 'Faltam'} <Marca>{faltaMin ? tempo(faltaMin) : falta === 1 ? '1\u00a0passo' : `${falta}\u00a0passos`}</Marca>.
+                {feitosTodos} de {total} feitos. {(faltaMin ? faltaMin === 1 : falta === 1) ? 'Falta' : 'Faltam'} <Marca>{faltaMin ? tempo(faltaMin) : falta === 1 ? '1\u00a0passo' : `${falta}\u00a0passos`}</Marca>.{casa ? ` E ${casa} da casa.` : ''}
               </>
             )}
           </Frase>
@@ -135,6 +146,8 @@ export default function Hoje() {
               ))}
             </View>
           ))}
+          {/* frente 07: "Da casa", do Homya, depois do que é seu */}
+          <DaCasa />
           <View className="mt-1 min-h-[56px] flex-row items-center gap-3">
             <Plus size={20} color={COR.apagado} strokeWidth={2} />
             <TextInput
