@@ -46,7 +46,7 @@ type Api = Estado & {
 const Ctx = createContext<Api | null>(null);
 
 export function HomyaProvider({ children }: { children: ReactNode }) {
-  const { usuario } = useConta();
+  const { usuario, geracao } = useConta();
   const loja = useLoja();
   const f03 = useLoja03();
   const [e, setE] = useState<Estado>(VAZIO);
@@ -59,11 +59,21 @@ export function HomyaProvider({ children }: { children: ReactNode }) {
   const ultima = useRef(0);
 
   useEffect(() => {
+    let vivo = true;
+    /* outra conta entrou neste aparelho (src/conta/dono.ts): começa do vazio */
+    if (geracao) {
+      setPronto(false);
+      setE(VAZIO);
+    }
     AsyncStorage.getItem(CHAVE).then(t => {
+      if (!vivo) return;
       if (t) setE({ ...VAZIO, ...JSON.parse(t) });
       setPronto(true);
     });
-  }, []);
+    return () => {
+      vivo = false;
+    };
+  }, [geracao]);
   useEffect(() => {
     if (pronto) AsyncStorage.setItem(CHAVE, JSON.stringify(e)).catch(() => {});
   }, [e, pronto]);

@@ -39,7 +39,7 @@ type Api04 = Dados04 & {
 const Ctx = createContext<Api04 | null>(null);
 
 export function Loja04Provider({ children }: { children: ReactNode }) {
-  const { usuario } = useConta();
+  const { usuario, geracao } = useConta();
   const [d, setD] = useState<Dados04>(VAZIO04);
   const [pronto, setPronto] = useState(false);
   const fila = useRef(new Set<string>());
@@ -51,8 +51,17 @@ export function Loja04Provider({ children }: { children: ReactNode }) {
   dRef.current = d;
 
   useEffect(() => {
+    let vivo = true;
+    /* outra conta entrou neste aparelho (src/conta/dono.ts): começa do vazio e lê de novo */
+    if (geracao) {
+      setPronto(false);
+      setD(VAZIO04());
+      fila.current.clear();
+      ultimaLeitura.current = 0;
+    }
     Promise.all([AsyncStorage.getItem(CHAVE), AsyncStorage.getItem(CHAVE_FILA)])
       .then(([t, f]) => {
+        if (!vivo) return;
         if (t) {
           const o = JSON.parse(t);
           setD({ ...VAZIO04(), ...o, plano: { ...planoVazio(), ...o.plano } });
@@ -60,8 +69,11 @@ export function Loja04Provider({ children }: { children: ReactNode }) {
         if (f) (JSON.parse(f) as string[]).forEach(k => fila.current.add(k));
       })
       .catch(() => {})
-      .finally(() => setPronto(true));
-  }, []);
+      .finally(() => vivo && setPronto(true));
+    return () => {
+      vivo = false;
+    };
+  }, [geracao]);
   const guardarFila = () => AsyncStorage.setItem(CHAVE_FILA, JSON.stringify([...fila.current])).catch(() => {});
   useEffect(() => {
     if (!pronto) return;

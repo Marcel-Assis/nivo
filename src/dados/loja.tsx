@@ -41,6 +41,8 @@ export type ItemDoDia =
 
 type Api = Dados & {
   pronto: boolean;
+  /* a primeira leitura da conta já terminou (no aparelho novo, o que é da pessoa ainda pode estar chegando) */
+  lida: boolean;
   criarArea: (nome: string, cor: CorArea) => Area;
   mudarArea: (id: string, patch: Partial<Pick<Area, 'nome' | 'cor'>>) => void;
   /* apaga a área e tira os planos dela (eles ficam em "Sem área"); devolve o que precisa para o Desfazer */
@@ -141,9 +143,11 @@ function comEtapas(base: ReturnType<typeof limparManual>, inicio: string, etapas
 const Ctx = createContext<Api | null>(null);
 
 export function LojaProvider({ children }: { children: ReactNode }) {
-  const { usuario } = useConta();
+  const { usuario, geracao } = useConta();
   const [d, setD] = useState<Dados>(VAZIO);
   const [pronto, setPronto] = useState(false);
+  /* a primeira leitura da conta terminou (ou não precisa): no aparelho novo, o Hoje espera por ela antes de abrir o começo */
+  const [lida, setLida] = useState(!configurado);
   /* a fila de gravações (src/dados/fila.ts): o que mudou e ainda não subiu; guardada no aparelho junto com os dados */
   const subir = useRef<Fila>(filaVazia());
   const enviando = useRef(false);
@@ -152,7 +156,17 @@ export function LojaProvider({ children }: { children: ReactNode }) {
   const [lerDeNovo, setLerDeNovo] = useState(0);
 
   useEffect(() => {
+    let vivo = true;
+    /* outra conta entrou neste aparelho (src/conta/dono.ts): começa do vazio e lê de novo */
+    if (geracao) {
+      setPronto(false);
+      setD(VAZIO);
+      setLida(false);
+      subir.current = filaVazia();
+      ultimaLeitura.current = 0;
+    }
     Promise.all([AsyncStorage.getItem(CHAVE), lerFila()]).then(([t, fila]) => {
+      if (!vivo) return;
       subir.current = fila;
       if (t) {
         const lido = comAreas({ ...VAZIO, ...JSON.parse(t) });
@@ -163,7 +177,10 @@ export function LojaProvider({ children }: { children: ReactNode }) {
       }
       setPronto(true);
     });
-  }, []);
+    return () => {
+      vivo = false;
+    };
+  }, [geracao]);
   useEffect(() => {
     if (!pronto) return;
     AsyncStorage.setItem(CHAVE, JSON.stringify(d));
@@ -196,6 +213,7 @@ export function LojaProvider({ children }: { children: ReactNode }) {
     (async () => {
       const marca = await lerMarca(usuario);
       const completa = !marca.desde.planos;
+      if (!completa) setLida(true);
       const desde = (t: Tabela) => aPartir(marca.desde[t]);
       const pedir = <Q extends { gt: (c: string, v: string) => Q }>(q: Q, t: Tabela, coluna: string) => (desde(t) ? q.gt(coluna, desde(t)!) : q);
       const [p, f, rg, ar] = await Promise.all([
@@ -204,6 +222,7 @@ export function LojaProvider({ children }: { children: ReactNode }) {
         pedir(supabase.from('registros').select('chave, valor, atualizado_em'), 'registros', 'atualizado_em'),
         pedir(supabase.from('areas').select('id, nome, cor, criada_em, atualizado_em'), 'areas', 'atualizado_em'),
       ]);
+      setLida(true); // deu certo ou não (sem internet), o Hoje não espera mais
       if (p.error || f.error) return;
       setD(atual => {
         const porId = new Map(atual.planos.map(x => [x.id, x]));
@@ -348,6 +367,7 @@ export function LojaProvider({ children }: { children: ReactNode }) {
     return {
       ...d,
       pronto,
+      lida,
       criarArea: (nome, cor) => {
         const a: Area = { id: novoId(), nome: nome.trim().slice(0, 40) || 'Nova área', cor, criada: Date.now(), atualizado: Date.now() };
         subir.current.areas.add(a.id);
@@ -599,7 +619,7 @@ export function LojaProvider({ children }: { children: ReactNode }) {
         });
       },
     };
-  }, [d, pronto]);
+  }, [d, pronto, lida]);
 
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
 }

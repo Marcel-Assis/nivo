@@ -32,11 +32,11 @@ Deno.test('sem a tabela da memória, o Nivo não oferece lembrar nem esquecer', 
   assert(!sistemaConversa(blocosAtivos(false)).includes('O que o Nivo sabe de você (a memória'));
 });
 
-Deno.test('ferramentas: esquema estrito, nomes únicos e ordem fixa (o cache depende dela)', () => {
+Deno.test('ferramentas: esquema estrito (menos o criar, grande demais), nomes únicos e ordem fixa (o cache depende dela)', () => {
   const f = ferramentas(blocosAtivos(true));
   assertEquals(new Set(f.map(t => t.name)).size, f.length);
   for (const t of f) {
-    assert(t.strict);
+    assertEquals(!!t.strict, t.name !== 'criar');
     assertEquals((t.input_schema as { additionalProperties?: boolean }).additionalProperties, false);
   }
   assertEquals(JSON.stringify(ferramentas(blocosAtivos(true))), JSON.stringify(f));
@@ -217,4 +217,36 @@ Deno.test('lembrar: sem o aceite de saúde, não guarda o que é de saúde', asy
   assert(r.texto.includes('aceite'));
   await rodar(blocosAtivos(true), 'lembrar', { texto: 'Rende de manhã', assunto: 'preferencia', troca: null }, ctx);
   assertEquals(linhas.length, 1);
+});
+
+/* a API recusa enum junto com tipo em lista (['string', 'null']): use anyOf. Isso derrubou todas as conversas (27/12/2026). */
+Deno.test('esquemas: nenhum enum junto com tipo em lista', async () => {
+  const ruins: string[] = [];
+  const andar = (n: unknown, onde: string) => {
+    if (!n || typeof n !== 'object') return;
+    const o = n as Record<string, unknown>;
+    if (Array.isArray(o.type) && 'enum' in o) ruins.push(onde);
+    for (const [k, v] of Object.entries(o)) andar(v, `${onde}.${k}`);
+  };
+  for (const b of BLOCOS) andar(b.esquema, b.nome);
+  const index = await Deno.readTextFile(new URL('./index.ts', import.meta.url));
+  if (/type: \[[^\]]*\], enum:/.test(index)) ruins.push('index.ts');
+  if (ruins.length) throw new Error(`enum com tipo em lista: ${ruins.join(', ')}`);
+});
+
+/* a API aceita no máximo 16 campos com tipo em lista ou anyOf somando as ferramentas strict de um pedido (27/12/2026) */
+const unioes = (n: unknown): number => {
+  if (!n || typeof n !== 'object') return 0;
+  const o = n as Record<string, unknown>;
+  const aqui = Array.isArray(o.type) || Array.isArray(o.anyOf) ? 1 : 0;
+  return aqui + Object.values(o).reduce((t: number, v) => t + unioes(v), 0);
+};
+Deno.test('esquemas: no máximo 16 campos com união nas ferramentas strict', async () => {
+  const strict = ferramentas(BLOCOS).filter(f => f.strict);
+  const conversa = strict.reduce((t, f) => t + unioes(f.input_schema), 0);
+  assert(conversa <= 16, `conversa: ${conversa} campos com união`);
+  const index = await Deno.readTextFile(new URL('./index.ts', import.meta.url));
+  const plano = index.slice(index.indexOf('const proporPlano'), index.indexOf('/* \"O que o Nivo sabe'));
+  const n = (plano.match(/type: \[|anyOf: \[/g) ?? []).length;
+  assert(n <= 16, `propor_plano: ${n} campos com união`);
 });

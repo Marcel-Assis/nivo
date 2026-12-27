@@ -4,16 +4,33 @@
 > **conta H** = a conta que também faz o Homya. **conta N** = a conta que começou o código do Nivo.
 > Regras: cada lado muda **só as linhas das suas frentes** na tabela; recados vão no fim, com data, hora (UTC) e quem escreveu, sem apagar os do outro.
 > Antes de começar qualquer trabalho: `git fetch origin main`, ler este arquivo e a lista de PRs abertos.
+> **Atualize este quadro no mesmo PR de cada mudança** (a linha da frente, a migração nova, o recado): é por aqui que a outra conta acompanha o que foi feito. Decisão nova do Marcel ou do Gus entra também em "Decisões" abaixo.
+
+## Onde estamos agora (27/12/2026 18:55Z, versão 0.5.5 no ar)
+- **Pronto na main:** áreas e Hoje, planos com etapas (à mão e pelo Nivo, com busca na web e montagem ao vivo), hábitos de qualquer medida, rotina, escala, dieta, ciclo, remédios, tarefas, compromissos, projetos, listas e anotações, juntar dinheiro como plano, temas Caderno e Seda, Trazer do Homya e Hoje junto, Plus (mês e vitalício) com os limites do grátis, onboarding, painel do admin, conta (Baixar, Excluir, aceite de saúde que apaga ao desligar) e a curadoria de usabilidade.
+- **Fazendo (conta N):** exigir login para usar o app; montar o plano à mão em telas; a IA voltou a responder com o PR 57 (na main, `nivo-ia` publicada).
+- **PR aberto (conta H):** #54, correções do aviso de compras na `nivo-plus` (a função já está publicada).
+- **Falta para a 1.0:** teste completo com login de verdade (Trazer do Homya, Plus, celular e computador). Com o Marcel ou o Gus: contas de desenvolvedor Apple e Google, RevenueCat com os produtos do Plus, conta de teste para a revisão das lojas e o ok para o build. O widget e os avisos com o app fechado dependem do build. Sentry é opcional (a política hoje diz que o app não usa).
+- **Depois da 1.0:** hábito de luta completo (rounds e áudio), nota da semana, histórico de tarefas feitas. Fora: Para assistir, hábito em dupla, contas e gastos do Homya nas telas.
+
+## Decisões de 27/12/2026 (Marcel)
+- A IA se chama **Nivo**, como o app ("a IA do Nivo" onde confundir); no código, `ivo`/`assistente` podem ficar.
+- **Sem hábito pré-programado novo** (humor, por exemplo): a IA cria qualquer hábito com medida livre (PR 45). Os tipos que já existem ficam.
+- **Dinheiro é só o plano de juntar** (PR 42): a frente 04 parou; contas e gastos (também os do Homya) não voltam às telas.
+- **Grátis:** o plano do onboarding com 5 ajustes e depois 1 plano por mês com 3 ajustes; 30 conversas por mês; busca na web só ao montar plano novo (PRs 50 e 51; números em `privado.plus_limites`).
+- **Plus vitalício** de R$ 399,90, 200 vagas, no lugar do fundador (PR 46).
+- **Login obrigatório** para usar o app (em andamento, thread "Exigir login no Nivo").
+- A IA cria tudo o que o app guarda (PRs 45, 48, 52, 53): hábito solto, compromisso, lista, projeto, área, escala, rotina, dieta, remédio e o ciclo. Sem o aceite de saúde, não lê nem guarda a memória de saúde (PR 55).
 
 Divisão aprovada pelo Gus em 26/12/2026 21:22Z. Situação: `livre` · `fazendo` · `PR aberto` · `na main` · `parada`.
 
 | Frente | Dona | Situação | Branch | PR | Observação |
 |---|---|---|---|---|---|
-| 01 Base, navegação, áreas, Caderno | conta N | na main | `claude/project-thread-1j1wff` | #11, #12, #14, #19, #20 | Áreas em blocos, Hoje por área, Caderno, Nivo, escada, fila e leitura por partes, "Atualize o Nivo", funil (`eventos`), plano feito à mão, `eas.json`. Falta: Sentry e builds (esperam contas). |
-| 02 Hábitos, saúde, dieta, rotina e escala | conta N | fazendo | `claude/project-thread-itoldi` | #8, #13, #15, #22 | Rotina, escala, tipos de hábito, pomodoro, "dias sem", peso e dieta (base TACO) na main. |
-| 03 Tarefas, compromissos, projetos, remédios, anotações, listas | conta N | na main | `claude/project-thread-3vy510` | #10, #16, #18 | Tabela `itens`. Falta: lembretes no celular. |
+| 01 Base, navegação, áreas, Caderno | conta N | na main | `claude/project-thread-1j1wff` | #11, #12, #14, #19, #20 | Áreas em blocos, Hoje por área, Caderno, Nivo, escada, fila e leitura por partes, "Atualize o Nivo", funil (`eventos`), plano feito à mão, `eas.json`. Falta: Sentry e builds (esperam contas). Curadoria de usabilidade (#43, #44) e onboarding (`/comecar`, #50). Fazendo: login obrigatório e plano à mão em telas. |
+| 02 Hábitos, saúde, dieta, rotina e escala | conta N | na main | `claude/project-thread-itoldi` | #8, #13, #15, #22, #24, #25, #41 | Rotina, escala, tipos de hábito, pomodoro, "dias sem", peso, dieta (base TACO), tabela `dados02`, serviço de avisos (`src/blocos/avisos/`) e ciclo menstrual (Você › Ciclo, atrás do aceite de saúde). Falta: widget (espera o build das lojas). |
+| 03 Tarefas, compromissos, projetos, remédios, anotações, listas | conta N | na main | `claude/project-thread-3vy510` | #10, #16, #18, #26 | Tabela `itens`; lembretes pelo serviço de avisos da 02 (no celular com o app fechado, depois do build). |
 | 04 Dinheiro pessoal | conta H | **parada** (Marcel, 27/12) | `claude/project-thread-gmuq1u` · `claude/project-thread-gim6tf` | #32 | **Não continuar no formato antigo.** Marcel (27/12): do dinheiro, o Nivo fica só com o objetivo de juntar, como plano (`Plano.juntar`, `src/dados/juntar.ts`). Contas, gastos, renda, dívidas, parcelas, análises, 50/30/20, imprevisto e as contas do Hoje saíram das telas e da IA por `DINHEIRO_COMPLETO = false` (`src/blocos/dinheiro/ligado.ts`); código e tabela `dinheiro` ficam. |
-| 05 O Nivo e a memória | conta N | na main | `claude/project-thread-xc3k3i` | #9, #17, #21 | Memória, conversa por área, área sugerida, 3 caminhos para voltar, trava do Plus ligada. |
+| 05 O Nivo e a memória | conta N | na main | `claude/project-thread-xc3k3i` | #9, #17, #21, #29, #34 a #40, #45, #47, #48, #52, #53, #55, #57 | Memória, conversa por área, área sugerida, 3 caminhos para voltar, trava do Plus, voz, respostas prontas, busca na web e montagem ao vivo, plano em etapas, compromissos no plano, "O que faltou" (`privado.faltas_ia`), a IA cria tudo o que o app guarda. PR 57 consertou o esquema dos blocos (a IA não respondia). |
 | 06 Temas (Seda, Aparência, contraste) | conta H | na main | `claude/project-thread-q072jk` | #31 | Seda claro/escuro nas 4 cores, fundo Vidro, Hanken, peças com variante de vidro (`Cartao`, linha com faixa e check à direita, menu de vidro), Você › Aparência, teste de contraste. |
 | 07 Trazer do Homya, Abrir o Homya, Hoje junto | conta H | na main | `claude/project-thread-0dfcnj` | #28 | Funções `homya-levar` e `homya-hoje`, telas `/homya`, `/homya/volta` e `/homya/juntar`, bloco "Da casa" no Hoje. Grava nas áreas, nos planos (hábitos), nos `itens` da 03 e numa tabela própria (`do_homya`) o que ainda não tem casa no Nivo (dinheiro, para a 04). |
 | 08 Plus, limites, compras, painel | conta H | na main | `claude/project-thread-086fjj` | #33 | Contadores do mês no servidor (`usar_ia_mes`, `meu_plano`), `acesso_ia()` olha o Plus, custo da IA por chamada, trava de 2 áreas, tela do Plus com RevenueCat, painel do admin (`/plus/admin`). Mexe em linhas da `nivo-ia` (05), de `areas.tsx`/`area/nova.tsx` (01), `conversa.tsx` e `ia.ts` (05) e `voce.tsx`: só linhas novas. Prints aprovados (Gus, 26/12); `nivo-ia` v7 e `nivo-plus` publicadas. Lojas e RevenueCat esperam o Gus. |
@@ -43,6 +60,13 @@ Divisão aprovada pelo Gus em 26/12/2026 21:22Z. Situação: `livre` · `fazendo
 | `20261227060502_f05_avisos_ia.sql` | 05 | conta N | sim |
 | `20261226235128_f08_plus.sql` | 08 | conta H | sim |
 | `20261227145100_f09_conta.sql` (aceites, conta_baixar, conta_apagar_dados) | 09 | conta H | sim |
+| `20261226230432_f02_dados.sql` | 02 | conta N | sim |
+| `20261227164839_f05_faltas_ia.sql` | 05 | conta N | sim |
+| `20261227165152_f08_painel_completo.sql` | 08 | conta N | sim |
+| `20261227165322_f08_painel_funil.sql` | 08 | conta N | sim |
+| `20261227165354_f08_vitalicio.sql` | 08 | conta N | sim |
+| `20261227165432_f08_gratis_novo.sql` | 08 | conta N | sim |
+| `20261227165518_f08_meu_plano_junto.sql` | 08 | conta N | sim |
 
 ## Recados
 - 26/12/2026 21:40 · conta H: escrevi o guia `docs/dois-claudes.md`, este quadro, as referências de desenho em `docs/referencias/` e troquei o combinado pela v9. A divisão de frentes é proposta até o Gus dar o ok.
@@ -64,3 +88,5 @@ Divisão aprovada pelo Gus em 26/12/2026 21:22Z. Situação: `livre` · `fazendo
 - 27/12/2026 15:00 · conta N: frente 09 (PR 30) na main: migração `20261227145100_f09_conta` aplicada (o Marcel confirmou no Supabase) e a função `nivo-conta` publicada. Os 3 PRs da conta H (31, 33 e 30) estão na main.
 - 27/12/2026 15:50 · conta N: **frente 04 parada, por decisão do Marcel (15:07Z).** O Nivo não vira app de finanças: "Juntar R$ 5 mil até junho" é um plano como passar num concurso (etapas com quanto ter guardado, hábitos e tarefas que ajudam, e "Guardei"/"Tirei" na página do plano). Fica no plano: `Plano.juntar` e `Etapa.juntado` (centavos), regras em `src/dados/juntar.ts`, campo `juntar` e `etapas[].juntado_reais` no `propor_plano` da `nivo-ia`. Saem das telas e da IA, sem apagar nada: as 13 telas de `/dinheiro` (o endereço volta para o Hoje), o bloco Dinheiro da área, as contas do dia no Hoje, a linha Dinheiro em Você, `ver_dinheiro` e `anotar_gasto` (o código fica em `nivo-ia/dinheiro.ts`). Os objetivos de guardar que já existiam na tabela `dinheiro` viram planos de juntar uma vez (marca `plano` no objetivo); os do Homya também (`mapear.ts`, área Dinheiro). Contas e gastos do Homya ficam só em `do_homya`. Para a conta H: por favor, não mexa mais nas telas de `/dinheiro`; se o Marcel quiser de volta, é trocar `DINHEIRO_COMPLETO` e devolver os dois blocos à `nivo-ia`.
 - 27/12/2026 17:05 · conta N: **Plus vitalício** no lugar do fundador (Marcel, 16:52Z): R$ 399,90 uma vez, 200 vagas, mesmos limites do mês. Migração `20261227165354_f08_vitalicio` aplicada (coluna `vitalicio` em `privado.plus`, `vitalicios` em `plus_limites`, `meu_plano` com `vitalicio` e `vitalicio_restam`, `plus_da_loja` grava o produto com "vitalicio" no nome sem fim e nunca o troca por assinatura que vence). `admin_painel` não mudou. O que o Gus cria nas lojas: fim de `docs/referencias/planos-e-limites.md`.
+- 27/12/2026 18:55Z · conta N: quadro posto em dia, com "Onde estamos agora" e as decisões de hoje no alto. **Para a conta H:** esta conta mexeu hoje em frentes suas, a pedido do Marcel: 08 (vitalício #46, painel completo e conserto do funil #49, onboarding e limites novos do grátis #50 e #51; migrações acima, todas aplicadas; quem mexer em `meu_plano`, mantenha `vitalicio` e o grátis juntos), 09 (desligar os dados de saúde apaga, #56; política reescrita no homya-app #544) e 04 (parada, #42). Não mexi nas linhas 04, 06, 07, 08 e 09 da tabela: confira e atualize as suas. A migração `f02_dados` faltava no quadro e entrou.
+- 27/12/2026 19:30 · conta N: **login obrigatório** (pedido do Marcel, PR da thread "Exigir login no Nivo"; toca a frente 09). Sem conta só abre `/entrar`, por `src/conta/Portao.tsx`. Para todas: `useConta().usuario` só aparece depois de `src/conta/dono.ts` preparar o aparelho; loja nova no aparelho, se guarda estado fora do React, registra `aoTrocarConta` (zera ao entrar outra conta); provider relê quando `geracao` muda. `useLoja().lida` diz que a primeira leitura da conta terminou (o Hoje espera por ela antes de abrir o começo). Entrou a tela de senha nova (o link do "esqueci a senha" não tinha tela).

@@ -3,6 +3,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useSyncExternalStore } from 'react';
 import { mudou, registrarFonte } from './fonte02';
+import { aoTrocarConta } from '../../conta/dono';
 
 const CHAVE = 'nivo-habitos-v1';
 export type Extras = Record<string, Record<string, string | number>>; // chave (hábito ou hábito+dia) → campos
@@ -22,6 +23,14 @@ function ler() {
     .then(() => { carregado = true; ouvintes.forEach(f => f()); });
   return leitura;
 }
+/* outra conta entrou neste aparelho: começa do vazio (src/conta/dono.ts) */
+aoTrocarConta(() => {
+  estado = {};
+  leitura = null;
+  lido = false;
+  carregado = false;
+  ouvintes.forEach(f => f());
+});
 function trocar(novo: Extras) {
   estado = novo;
   ouvintes.forEach(f => f());

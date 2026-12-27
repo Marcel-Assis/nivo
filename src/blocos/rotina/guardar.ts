@@ -5,6 +5,7 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { ROTINA_INICIAL, type ConfigRotina, type TipoDeDia } from './dias';
 import { mudou, registrarFonte } from '../habitos/fonte02';
 import { desfazerDia, trocarDias, trocarEscala, type Escala, type Mudanca } from './escala';
+import { aoTrocarConta } from '../../conta/dono';
 
 const CHAVE = 'nivo-rotina-v1';
 export const ROTINA_VAZIA: ConfigRotina = { tipos: ROTINA_INICIAL, escalas: [], mudancas: {}, trabalho: 'util', folga: 'folga', saidaDaNoite: 'descanso' };
@@ -31,6 +32,13 @@ function ler() {
     .then(avisar);
   return leitura;
 }
+/* outra conta entrou neste aparelho: começa do vazio (src/conta/dono.ts) */
+aoTrocarConta(() => {
+  estado = ROTINA_VAZIA;
+  leitura = null;
+  lido = false;
+  avisar();
+});
 /* sobe e desce pelo banco (frente 02, tabela dados02) */
 registrarFonte('rotina', { pronta: ler, ler: () => estado, aplicar: v => gravar({ ...ROTINA_VAZIA, ...(v as ConfigRotina) }, false) });
 

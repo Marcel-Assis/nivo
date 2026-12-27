@@ -3,6 +3,7 @@
    As lojas (rotina/guardar.ts e habitos/guardar.ts) se registram aqui e avisam quando a pessoa muda algo (mudou);
    o que vem do banco entra por aplicar, sem marcar como mudado. A lista do que falta subir fica guardada no aparelho. */
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { aoTrocarConta } from '../../conta/dono';
 
 export type Doc02 = 'rotina' | 'habitos' | 'dieta';
 export const DOCS02: Doc02[] = ['rotina', 'habitos', 'dieta'];
@@ -17,6 +18,11 @@ const ouvintes = new Set<() => void>();
 
 export const lerMeta = () => (lida ??= AsyncStorage.getItem(CHAVE).then(t => { if (t) meta = { quando: {}, sujo: [], ...JSON.parse(t) }; }).catch(() => {}));
 const guardar = () => AsyncStorage.setItem(CHAVE, JSON.stringify(meta)).catch(() => {});
+/* outra conta entrou neste aparelho: começa do vazio (src/conta/dono.ts) */
+aoTrocarConta(() => {
+  meta = { quando: {}, sujo: [] };
+  lida = null;
+});
 
 export const registrarFonte = (d: Doc02, f: Fonte) => { fontes[d] = f; };
 export const fonte = (d: Doc02) => fontes[d];

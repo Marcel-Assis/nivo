@@ -45,7 +45,7 @@ export function porArea(itens: ItemDoDia[], areas: Area[], itens03: ItemHoje[] =
 }
 
 export default function Hoje() {
-  const { doDia, atrasadas, alternar, marcar: marcarNaLoja, somar, paraODia, avulsa, planos, areas, pronto } = useLoja();
+  const { doDia, atrasadas, alternar, marcar: marcarNaLoja, somar, paraODia, avulsa, planos, areas, pronto, lida } = useLoja();
   /* o começo (onboarding): na primeira vez, sem nenhum plano nem área, abre /comecar; logo depois de começar o plano, a dica
      do primeiro passo fica no alto até a pessoa marcar um */
   const comeco = useComeco();
@@ -88,7 +88,8 @@ export default function Hoje() {
   const feitosTodos = feitos + marc03.filter(i => i.feito).length;
   const falta = total - feitosTodos;
 
-  if (pronto && comeco.pronto && (comeco.estado === 'novo' || comeco.estado === 'respondendo') && !planos.length && !areas.length) return <Redirect href="/comecar" />;
+  /* no aparelho novo, espera chegar o que já está na conta antes de achar que a pessoa é nova */
+  if (pronto && lida && comeco.pronto && (comeco.estado === 'novo' || comeco.estado === 'respondendo') && !planos.length && !areas.length) return <Redirect href="/comecar" />;
   const dicaPrimeiro = (comeco.estado === 'comecou' || primeiro === '1') && comeco.estado !== 'feito' && pendentes.length > 0;
 
   return (
