@@ -406,8 +406,10 @@ async function trabalhar(
     // 2) o plano, no Sonnet, com a busca na web; a saída fora do formato (schema_enforcement_failed) é descartada e pedida uma vez de novo
     fase({ fase: 'montando' });
     const pessoa = contextoDaPessoa(memoria && ctx.memoria, hoje.dia, hoje.semana, ctx.saida.pedidoPlano, areas, daConversa);
+    /* no grátis, a busca na web só ao montar o plano, não nos ajustes (coordenador, 27/12/2026; o Marcel pode mudar) */
+    const buscar = !(acesso.nivel === 'amostra' && tipoPlano === 'refazer');
     for (let tentativa = 0; tentativa < 2; tentativa++) {
-      const r = await montar(claude, sistema(SISTEMA_PLANO, pessoa), mensagens, op, fase, (m, u) => anotarCusto(db, m, u));
+      const r = await montar(claude, sistema(SISTEMA_PLANO, pessoa), mensagens, op, fase, (m, u) => anotarCusto(db, m, u), buscar);
       if (r.stop_reason === 'refusal') return resposta(recusa);
       if (r.stop_reason === 'schema_enforcement_failed') continue;
       let texto = '';
@@ -464,6 +466,7 @@ async function montar(
   op: { signal: AbortSignal },
   fase: (f: Fase) => void,
   custo: (modelo: string, u: Partial<Anthropic.Usage> | undefined) => Promise<void>,
+  buscar = true,
 ) {
   const msgs = [...mensagens];
   for (let i = 0; ; i++) {
@@ -475,7 +478,7 @@ async function montar(
         fallbacks: 'default',
         output_config: { effort: 'medium' },
         system,
-        tools: [buscaNaWeb as never, proporPlano as never],
+        tools: buscar ? [buscaNaWeb as never, proporPlano as never] : [proporPlano as never],
         messages: msgs as never,
       },
       op,
