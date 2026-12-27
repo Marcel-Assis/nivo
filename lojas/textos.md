@@ -95,6 +95,7 @@ Privacidade: https://homya.app/nivo/privacidade
 
 As frases que aparecem em cima de cada imagem, na ordem da loja (a parte em lima é o destaque):
 
+0. Converse do seu jeito. **O Nivo monta o plano.** (a imagem de abertura: uma conversa em balões, `00-conversa-baloes.png`)
 1. Diga o que quer. **O Nivo monta o plano.** (a conversa e o plano proposto)
 2. Do objetivo grande **ao passo de hoje.** (o Hoje)
 3. A vida apertou? **O Nivo refaz o plano.** (a página do plano, com "Revisar a semana com o Nivo")
@@ -104,6 +105,7 @@ As frases que aparecem em cima de cada imagem, na ordem da loja (a parte em lima
 7. Prefere do seu jeito? **Monte você mesmo.** (o plano feito à mão)
 
 Texto alternativo para o Google Play (limite 140), na mesma ordem:
+0. Conversa em balões: a pessoa conta que quer passar no concurso e o Nivo propõe começar com um passo por dia.
 1. Conversa em que o Nivo propõe um plano de estudo com etapas, hábitos e tarefas.
 2. Tela Hoje com os passos do dia agrupados por área e três já marcados.
 3. Página do plano Estudar para a prova, com a semana, as etapas e os compromissos.
