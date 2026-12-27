@@ -475,7 +475,8 @@ export function textoDoLimite(tipo: 'plano' | 'refazer', u: Uso, gratis: boolean
     return (u.ajustes ?? 0) > 0
       ? 'No grátis, eu monto 1 plano novo por mês, e o deste mês já saiu. No dia 1º libera outro. Enquanto isso, posso ajustar o plano que você já tem, ou você monta um à mão.'
       : 'No grátis, eu monto 1 plano novo por mês, e o deste mês já saiu. No dia 1º libera outro. Você também pode montar um plano à mão, ou conhecer o Plus.';
-  return 'Os ajustes deste plano acabaram. Você pode mudar o plano à mão em Editar, ou pedir um plano novo quando ele liberar.';
+  /* no grátis, os ajustes vêm com o plano que o Nivo monta: o plano feito à mão não tem, e isso não é "acabaram" */
+  return 'No grátis, os ajustes com o Nivo vêm com os planos que ele monta, e este plano não tem mais nenhum. Você pode mudar o plano à mão em Editar, ou pedir ao Nivo um plano novo.';
 }
 
 /* monta o plano no Sonnet, em partes: cada busca na web e cada grupo do plano (etapas, hábitos, tarefas, listas) vira uma fase.
