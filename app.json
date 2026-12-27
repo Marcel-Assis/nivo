@@ -3,7 +3,7 @@
     "name": "Nivo",
     "slug": "nivo",
     "scheme": "nivo",
-    "version": "0.5.7",
+    "version": "0.5.8",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
@@ -49,7 +49,53 @@
         }
       ],
       "expo-sharing",
-      "expo-apple-authentication"
+      "expo-apple-authentication",
+      [
+        "expo-widgets",
+        {
+          "enableAndroid": true,
+          "groupIdentifier": "group.app.nivo",
+          "widgets": [
+            {
+              "name": "Hoje",
+              "displayName": "Hoje",
+              "description": "O que falta do seu dia. Na tela bloqueada, só o número.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "accessoryRectangular",
+                  "accessoryCircular",
+                  "accessoryInline"
+                ],
+                "initialLayout": "src/widget/HojeWidget.ios.tsx"
+              },
+              "android": {
+                "minWidth": 250,
+                "minHeight": 110,
+                "targetCellWidth": 4,
+                "targetCellHeight": 2,
+                "resizeMode": "horizontal",
+                "initialLayout": "src/widget/HojeWidget.android.tsx"
+              }
+            },
+            {
+              "name": "HojePequeno",
+              "displayName": "Hoje pequeno",
+              "description": "Quanto falta do seu dia e o próximo passo.",
+              "ios": null,
+              "android": {
+                "minWidth": 110,
+                "minHeight": 110,
+                "targetCellWidth": 2,
+                "targetCellHeight": 2,
+                "resizeMode": "none",
+                "initialLayout": "src/widget/HojeWidget.android.tsx"
+              }
+            }
+          ]
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": false
