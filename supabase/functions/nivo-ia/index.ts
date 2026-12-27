@@ -1,4 +1,4 @@
-// nivo-ia: a conversa com o Ivo, o coach do Nivo. Recebe as últimas mensagens da pessoa (com login) e responde em pt-BR.
+// nivo-ia: a conversa com o Nivo, a IA do app (até 27/12/2026 se chamava Ivo). Recebe as últimas mensagens da pessoa (com login) e responde em pt-BR.
 // Dois modelos (Marcel, 22/12/2026, pelo custo): o Haiku conversa e usa os blocos (blocos.ts: memória, o que sei fazer) e,
 // quando é hora de montar ou refazer um plano, chama montar_plano; aí o Sonnet monta o plano inteiro com propor_plano
 // (objetivo → etapas com o "cheguei" → hábitos e tarefas da semana), e o app mostra a prévia para a pessoa aceitar ou mudar.
@@ -17,7 +17,7 @@ const LIMITE_DIA = 30; // mensagens por pessoa por dia: só uma guarda contra ab
 const LIMITE_AMOSTRA = 10;
 
 type Acesso = { nivel: 'livre' | 'amostra' | 'fechado'; restam: number | null };
-/* quem pode usar o Ivo agora; sem a função no banco (ou com erro), livre, para não tirar o Ivo de ninguém por engano */
+/* quem pode usar o Nivo agora; sem a função no banco (ou com erro), livre, para não tirar o Nivo de ninguém por engano */
 async function lerAcesso(db: SupabaseClient): Promise<Acesso> {
   const { data, error } = await db.rpc('acesso_ia');
   const a = data as Partial<Acesso> | null;
@@ -49,6 +49,18 @@ async function anotarCusto(db: SupabaseClient, modelo: string, u: Partial<Anthro
     );
 }
 const VOLTAS = 4; // quantas vezes o Haiku pode usar blocos numa mensagem
+/* busca na web ao montar o plano (Marcel, 27/12/2026: juntar o de fora com o de dentro): até 3 buscas por plano,
+   cerca de US$ 0,05 a mais (US$ 10 por mil buscas, mais a leitura dos resultados); só no Sonnet, nunca na conversa */
+const BUSCAS = 3;
+const buscaNaWeb = { type: 'web_search_20260318', name: 'web_search', max_uses: BUSCAS, user_location: { type: 'approximate', country: 'BR', timezone: 'America/Sao_Paulo' } };
+
+/* a montagem ao vivo: o que o app mostra enquanto o plano é montado (cada evento vira uma linha na conversa) */
+export type Fase =
+  | { fase: 'montando' }
+  | { fase: 'buscando'; busca: string }
+  | { fase: 'juntando' }
+  | { fase: 'grupo'; grupo: 'etapas' | 'habitos' | 'tarefas' | 'listas' };
+const GRUPOS = ['etapas', 'habitos', 'tarefas', 'listas'] as const;
 const cors = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -58,13 +70,14 @@ const json = (corpo: unknown, status = 200) => new Response(JSON.stringify(corpo
 
 const proporPlano: Anthropic.Tool = {
   name: 'propor_plano',
+  eager_input_streaming: true,
   description:
     'Mostra à pessoa a prévia de um plano para ela aceitar ou pedir mudança. dias: 0 = domingo … 6 = sábado. tarefas.dia: quantos dias depois do início (0 = hoje). hora no formato HH:MM ou null.',
   strict: true,
   input_schema: {
     type: 'object',
     additionalProperties: false,
-    required: ['area', 'nome', 'objetivo', 'semanas', 'etapas', 'habitos', 'tarefas', 'rotina', 'dicas', 'usou'],
+    required: ['area', 'nome', 'objetivo', 'semanas', 'fontes', 'usou', 'etapas', 'compromissos', 'habitos', 'tarefas', 'rotina', 'listas', 'anotacoes', 'dicas'],
     properties: {
       area: {
         type: 'object',
@@ -79,9 +92,20 @@ const proporPlano: Anthropic.Tool = {
       nome: { type: 'string', description: 'Nome curto do plano, até 60 caracteres' },
       objetivo: { type: 'string', description: 'Aonde a pessoa quer chegar, em uma frase' },
       semanas: { type: 'integer', description: 'Duração total, de 1 a 104 (a soma das etapas)' },
+      fontes: {
+        type: 'array',
+        description: 'O que você achou na busca e usou no plano (de 0 a 4): o fato em uma frase curta, o nome da fonte e o endereço. Vazio se não buscou.',
+        items: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['texto', 'fonte', 'url'],
+          properties: { texto: { type: 'string' }, fonte: { type: 'string', description: 'Ex.: "Edital de 2025", "Ministério da Saúde"' }, url: { type: 'string' } },
+        },
+      },
+      usou: { type: 'array', items: { type: 'string' }, description: 'Onde o plano usou o que o Nivo sabe da pessoa, uma frase curta cada; vazio se nada' },
       etapas: {
         type: 'array',
-        description: 'De 1 a 5 etapas, em ordem. Os hábitos e tarefas abaixo são os da primeira etapa.',
+        description: 'De 1 a 5 etapas, em ordem. Os hábitos e tarefas abaixo são os da etapa de agora (a primeira, num plano novo), cada um com o número dela.',
         items: {
           type: 'object',
           additionalProperties: false,
@@ -93,14 +117,30 @@ const proporPlano: Anthropic.Tool = {
           },
         },
       },
+      compromissos: {
+        type: 'array',
+        description:
+          'De 0 a 3 compromissos com data certa que importam para o plano (o dia da prova, o fim da inscrição, uma consulta marcada). A data só vale se veio de uma fonte que você achou ou da pessoa; nunca calcule nem invente. Vazio se não há data certa.',
+        items: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['nome', 'dia', 'hora'],
+          properties: {
+            nome: { type: 'string', description: 'Curto, ex.: "Prova do TJ"' },
+            dia: { type: 'string', description: 'AAAA-MM-DD, como está na fonte' },
+            hora: { type: ['string', 'null'], description: 'HH:MM se a fonte diz, senão null' },
+          },
+        },
+      },
       habitos: {
         type: 'array',
         items: {
           type: 'object',
           additionalProperties: false,
-          required: ['nome', 'alvo', 'dias', 'hora', 'medida'],
+          required: ['nome', 'alvo', 'dias', 'hora', 'medida', 'etapa'],
           properties: {
             nome: { type: 'string' },
+            etapa: { type: ['integer', 'null'], description: 'Número da etapa do hábito (1 = a primeira); null se vale o plano todo' },
             alvo: { type: ['string', 'null'], description: 'Quanto, por exemplo "20 páginas" ou "30 min"' },
             medida: {
               type: ['object', 'null'],
@@ -117,19 +157,38 @@ const proporPlano: Anthropic.Tool = {
       },
       tarefas: {
         type: 'array',
-        items: { type: 'object', additionalProperties: false, required: ['nome', 'dia'], properties: { nome: { type: 'string' }, dia: { type: 'integer' } } },
+        items: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['nome', 'dia', 'etapa'],
+          properties: {
+            nome: { type: 'string' },
+            dia: { type: 'integer' },
+            etapa: { type: ['integer', 'null'], description: 'Número da etapa da tarefa (1 = a primeira); null se é do plano todo' },
+          },
+        },
       },
       rotina: {
         type: 'array',
         items: { type: 'object', additionalProperties: false, required: ['hora', 'nome'], properties: { hora: { type: 'string' }, nome: { type: 'string' } } },
       },
+      listas: {
+        type: 'array',
+        description: 'De 0 a 2 listas que ajudam no plano (material, o que comprar, o que levar), com até 8 itens curtos cada',
+        items: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['nome', 'itens'],
+          properties: { nome: { type: 'string', description: 'Curto, ex.: "Material"' }, itens: { type: 'array', items: { type: 'string' } } },
+        },
+      },
+      anotacoes: { type: 'array', items: { type: 'string' }, description: 'De 0 a 2 anotações para guardar (um lembrete, um cuidado), uma frase cada' },
       dicas: { type: 'array', items: { type: 'string' } },
-      usou: { type: 'array', items: { type: 'string' }, description: 'Onde o plano usou o que o Ivo sabe da pessoa, uma frase curta cada; vazio se nada' },
     },
   },
 };
 
-/* "O que o Ivo sabe de você"; null quando a tabela ainda não existe no banco (aí o Ivo conversa sem memória) */
+/* "O que o Nivo sabe de você"; null quando a tabela ainda não existe no banco (aí o Nivo conversa sem memória) */
 async function lerMemoria(db: SupabaseClient): Promise<ItemMemoria[] | null> {
   const { data, error } = await db.from('memoria').select('id, texto, assunto').order('criado_em').limit(MEMORIA_MAX);
   if (error) return null;
@@ -164,7 +223,7 @@ Deno.serve(async req => {
   const { data: u } = await db.auth.getUser();
   if (!u.user) return json({ erro: 'entre na conta' }, 401);
 
-  let corpo: { mensagens?: { role: string; content: string }[]; area?: unknown; areas?: unknown; doDia?: unknown };
+  let corpo: { mensagens?: { role: string; content: string }[]; area?: unknown; areas?: unknown; doDia?: unknown; aoVivo?: unknown };
   try {
     corpo = await req.json();
   } catch {
@@ -177,7 +236,7 @@ Deno.serve(async req => {
   while (mensagens.length && mensagens[0].role !== 'user') mensagens.shift();
   if (!mensagens.length) return json({ erro: 'sem mensagem' }, 400);
 
-  /* o Ivo é do Plus (Marcel, 26/12/2026): no grátis, só a amostra (um plano, com até 2 ajustes) e menos mensagens por dia.
+  /* a IA é do Plus (Marcel, 26/12/2026): no grátis, só a amostra (um plano, com até 2 ajustes) e menos mensagens por dia.
      A trava fica no banco (acesso_ia, privado.ia_config.so_plus); sem a função, segue livre, como antes. */
   const acesso = await lerAcesso(db);
   if (acesso.nivel === 'fechado') return json({ erro: 'plus' }, 402);
@@ -188,6 +247,38 @@ Deno.serve(async req => {
   const conversa0 = await usarMes(db, 'conversa', false);
   if (!conversa0.cabe) return json({ erro: 'limite do mês', tipo: 'conversa', usadas: conversa0.usadas, limite: conversa0.limite, acesso }, 429);
 
+  /* ao vivo (o app pede): a resposta vem em partes (text/event-stream), uma linha "data:" por fase e a última com { fim }.
+     Sem ele, um JSON só, como antes (o app antigo continua funcionando). */
+  if (corpo.aoVivo === true) {
+    const cod = new TextEncoder();
+    const fluxo = new ReadableStream({
+      async start(c) {
+        const mandar = (o: unknown) => {
+          try {
+            c.enqueue(cod.encode(`data: ${JSON.stringify(o)}\n\n`));
+          } catch {
+            /* o app parou de ouvir */
+          }
+        };
+        const r = await trabalhar(db, corpo, mensagens, acesso, req.signal, f => mandar(f));
+        mandar({ fim: r.corpo, status: r.status });
+        c.close();
+      },
+    });
+    return new Response(fluxo, { headers: { ...cors, 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' } });
+  }
+  const r = await trabalhar(db, corpo, mensagens, acesso, req.signal, () => {});
+  return json(r.corpo, r.status);
+});
+
+async function trabalhar(
+  db: SupabaseClient,
+  corpo: { area?: unknown; areas?: unknown; doDia?: unknown },
+  mensagens: Anthropic.MessageParam[],
+  acesso: Acesso,
+  sinal: AbortSignal,
+  fase: (f: Fase) => void,
+): Promise<{ corpo: Record<string, unknown>; status: number }> {
   const memoria = await lerMemoria(db);
   const areas = await lerAreas(db, corpo.areas);
   const daConversa = areas.find(a => a.id === corpo.area) ?? null;
@@ -197,7 +288,7 @@ Deno.serve(async req => {
   const ctx: Contexto = {
     db,
     memoria: memoria ?? [],
-    saida: { lembrou: [], esqueceu: [], pedidoPlano: null, marcou: [], criar: [] },
+    saida: { lembrou: [], esqueceu: [], pedidoPlano: null, marcou: [], criar: [], opcoes: [] },
     ativos: bs,
     doDia,
     areas,
@@ -207,18 +298,23 @@ Deno.serve(async req => {
   /* toda resposta que sai conta uma conversa do mês e leva o uso, para o app mostrar quantas faltam (frente 08) */
   const resposta = async (texto: string, plano: unknown = null, extra: Record<string, unknown> = {}) => {
     const uso = await usarMes(db, 'conversa', true);
-    return json({
-      texto,
-      plano,
-      lembrou: ctx.saida.lembrou,
-      esqueceu: ctx.saida.esqueceu,
-      marcou: ctx.saida.marcou,
-      criar: ctx.saida.criar,
-      acesso,
-      uso: { conversas: { usadas: uso.usadas, limite: uso.limite } },
-      ...extra,
-    });
+    return {
+      corpo: {
+        texto,
+        plano,
+        lembrou: ctx.saida.lembrou,
+        esqueceu: ctx.saida.esqueceu,
+        marcou: ctx.saida.marcou,
+        criar: ctx.saida.criar,
+        opcoes: plano ? [] : ctx.saida.opcoes,
+        acesso,
+        uso: { conversas: { usadas: uso.usadas, limite: uso.limite } },
+        ...extra,
+      },
+      status: 200,
+    };
   };
+  const erro = (erro: string, status: number) => ({ corpo: { erro }, status });
 
   const claude = new Anthropic({ apiKey: Deno.env.get('ANTHROPIC_API_KEY') });
   /* o começo fixo fica no cache; a memória e o dia vêm depois, num bloco que também guarda o cache da pessoa entre mensagens */
@@ -227,7 +323,7 @@ Deno.serve(async req => {
     { type: 'text' as const, text: pessoa, cache_control: { type: 'ephemeral' as const } },
   ];
   /* parar: o app cancela o pedido e a geração para junto */
-  const op = { signal: req.signal };
+  const op = { signal: sinal };
   const recusa = 'Não posso ajudar com isso. Quer montar um plano para outra coisa?';
   try {
     // 1) a conversa, no Haiku, com os blocos (sem fallback no servidor para o Haiku; a recusa vira uma frase)
@@ -270,6 +366,8 @@ Deno.serve(async req => {
       }
       conversa.push({ role: 'user', content: resultados });
       if (ctx.saida.pedidoPlano) break;
+      /* as respostas prontas fecham a mensagem: a pergunta já veio no texto, sem gastar outra volta */
+      if (ctx.saida.opcoes.length && textoConversa) break;
     }
     if (!ctx.saida.pedidoPlano) return resposta(textoConversa || 'Pode me contar um pouco mais?');
 
@@ -284,29 +382,17 @@ Deno.serve(async req => {
       return resposta(textoConversa ? `${textoConversa}\n\n${t}` : t, null, { limite: { tipo: tipoPlano, usadas: plano0.usadas, limite: plano0.limite } });
     }
 
-    // 2) o plano, no Sonnet; a saída fora do formato (schema_enforcement_failed) é descartada e pedida uma vez de novo
+    // 2) o plano, no Sonnet, com a busca na web; a saída fora do formato (schema_enforcement_failed) é descartada e pedida uma vez de novo
+    fase({ fase: 'montando' });
     const pessoa = contextoDaPessoa(memoria && ctx.memoria, hoje.dia, hoje.semana, ctx.saida.pedidoPlano, areas, daConversa);
     for (let tentativa = 0; tentativa < 2; tentativa++) {
-      const r = await claude.beta.messages.create(
-        {
-          model: PLANOS,
-          max_tokens: 16000,
-          betas: ['server-side-fallback-2026-07-01'],
-          fallbacks: 'default',
-          output_config: { effort: 'medium' },
-          system: sistema(SISTEMA_PLANO, pessoa),
-          tools: [proporPlano],
-          messages: mensagens,
-        },
-        op,
-      );
-      await anotarCusto(db, String(r.model || PLANOS), r.usage);
+      const r = await montar(claude, sistema(SISTEMA_PLANO, pessoa), mensagens, op, fase, (m, u) => anotarCusto(db, m, u));
       if (r.stop_reason === 'refusal') return resposta(recusa);
       if (r.stop_reason === 'schema_enforcement_failed') continue;
       let texto = '';
       let plano: Record<string, unknown> | null = null;
       for (const b of r.content) {
-        if (b.type === 'text') texto += b.text;
+        if (b.type === 'text') texto = b.text; // fica a última fala (antes da busca vem um "vou procurar…")
         else if (b.type === 'tool_use' && b.name === 'propor_plano' && r.stop_reason === 'tool_use') plano = b.input as Record<string, unknown>;
       }
       if (!plano) return resposta(texto.trim() || textoConversa);
@@ -326,9 +412,69 @@ Deno.serve(async req => {
     }
     return resposta('Não consegui montar o plano agora. Tente de novo em um instante.');
   } catch (err) {
-    if (err instanceof Anthropic.APIUserAbortError) return json({ erro: 'parado' }, 499);
-    if (err instanceof Anthropic.RateLimitError) return json({ erro: 'ocupado' }, 503);
-    if (err instanceof Anthropic.APIError) return json({ erro: `ia ${err.status}` }, 502);
-    return json({ erro: 'falha' }, 500);
+    if (err instanceof Anthropic.APIUserAbortError || sinal.aborted) return erro('parado', 499);
+    if (err instanceof Anthropic.RateLimitError) return erro('ocupado', 503);
+    if (err instanceof Anthropic.APIError) return erro(`ia ${err.status}`, 502);
+    return erro('falha', 500);
   }
-});
+}
+
+/* monta o plano no Sonnet, em partes: cada busca na web e cada grupo do plano (etapas, hábitos, tarefas, listas) vira uma fase.
+   pause_turn (a busca demorou): continua de onde parou, até 3 vezes. */
+async function montar(
+  claude: Anthropic,
+  system: { type: 'text'; text: string; cache_control: { type: 'ephemeral' } }[],
+  mensagens: Anthropic.MessageParam[],
+  op: { signal: AbortSignal },
+  fase: (f: Fase) => void,
+  custo: (modelo: string, u: Partial<Anthropic.Usage> | undefined) => Promise<void>,
+) {
+  const msgs = [...mensagens];
+  for (let i = 0; ; i++) {
+    const s = claude.beta.messages.stream(
+      {
+        model: PLANOS,
+        max_tokens: 16000,
+        betas: ['server-side-fallback-2026-07-01'],
+        fallbacks: 'default',
+        output_config: { effort: 'medium' },
+        system,
+        tools: [buscaNaWeb as never, proporPlano as never],
+        messages: msgs as never,
+      },
+      op,
+    );
+    /* o que cada bloco que chega é: a busca (a pergunta chega aos poucos) e o plano (os grupos aparecem na ordem do esquema) */
+    let bloco: { tipo: string; nome?: string; json: string } | null = null;
+    const vistos = new Set<string>();
+    s.on('streamEvent', ev => {
+      if (ev.type === 'content_block_start') {
+        const b = ev.content_block as { type: string; name?: string };
+        bloco = { tipo: b.type, nome: b.name, json: '' };
+        if (b.type === 'tool_use' && b.name === 'propor_plano') fase({ fase: 'juntando' });
+      } else if (ev.type === 'content_block_delta' && bloco && ev.delta.type === 'input_json_delta') {
+        bloco.json += ev.delta.partial_json;
+        if (bloco.tipo === 'tool_use')
+          for (const g of GRUPOS)
+            if (!vistos.has(g) && bloco.json.includes(`"${g}"`)) {
+              vistos.add(g);
+              fase({ fase: 'grupo', grupo: g });
+            }
+      } else if (ev.type === 'content_block_stop' && bloco) {
+        if (bloco.tipo === 'server_tool_use' && bloco.nome === 'web_search') {
+          try {
+            const q = String(JSON.parse(bloco.json || '{}').query ?? '').trim();
+            if (q) fase({ fase: 'buscando', busca: q.slice(0, 80) });
+          } catch {
+            /* a pergunta da busca veio incompleta: segue sem mostrar */
+          }
+        }
+        bloco = null;
+      }
+    });
+    const r = await s.finalMessage();
+    await custo(String(r.model || PLANOS), r.usage as Partial<Anthropic.Usage>);
+    if (r.stop_reason !== 'pause_turn' || i >= 2) return r;
+    msgs.push({ role: 'assistant', content: r.content as never });
+  }
+}

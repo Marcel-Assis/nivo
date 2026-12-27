@@ -1,0 +1,104 @@
+/* Frente 07 · a volta do "Entrar com o Homya" (https://nivo.marcel-hrzn.workers.dev/homya/volta e nivo://homya/volta).
+   Confere o pedido, manda o código para a função do Nivo e mostra o resultado em uma frase:
+   - Trazer: grava o que veio nas áreas, nos planos e nos itens da 03 (pela fila, como tudo no Nivo) e diz o que chegou;
+   - Juntar: liga o Hoje junto e leva para Você › Homya. */
+import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Text } from 'react-native';
+import { Acao, Frase, Marca, Tela, Titulo } from '../../components/ui';
+import { useConta } from '../../dados/conta';
+import { hoje } from '../../dados/datas';
+import { useLoja } from '../../dados/loja';
+import { useLoja03 } from '../../blocos/tarefas/loja03';
+import { useHomya } from '../../hojeJunto/HojeJunto';
+import { terminarEntrada, textoDoErro, type Fluxo } from '../../importar/entrar';
+import { mapear, resumo, type Pacote } from '../../importar/mapear';
+import { COR } from '../../tema/cores';
+
+type Fim = { fluxo: Fluxo | null; erro?: string; veio?: string[]; dinheiro?: number };
+
+export default function Volta() {
+  const params = useLocalSearchParams<Record<string, string>>();
+  const { carregando, usuario } = useConta();
+  const loja = useLoja();
+  const f03 = useLoja03();
+  const homya = useHomya();
+  const [fim, setFim] = useState<Fim | null>(null);
+  const foi = useRef(false);
+
+  useEffect(() => {
+    if (foi.current || carregando || !loja.pronto || !f03.pronto || !homya.pronto) return;
+    if (!usuario) return setFim({ fluxo: null, erro: 'sem_conta' });
+    foi.current = true;
+    (async () => {
+      const r = await terminarEntrada(params);
+      if (!r.ok) return setFim({ fluxo: r.fluxo, erro: r.erro });
+      if (r.fluxo === 'juntar') {
+        homya.ligou(r.dados);
+        return setFim({ fluxo: 'juntar' });
+      }
+      const t = mapear((r.dados.itens ?? {}) as Pacote, loja.areas, hoje());
+      loja.trazer(t);
+      // itens da 03: o mais recente ganha (o que a pessoa mexeu aqui depois de trazer fica); listas juntam os itens novos
+      for (const x of t.tarefas) { const a = f03.tarefas.find(y => y.id === x.id); if (!a || a.atualizado < x.atualizado) f03.gravar('tarefas', x); }
+      for (const x of t.notas) { const a = f03.notas.find(y => y.id === x.id); if (!a || a.atualizado < x.atualizado) f03.gravar('notas', x); }
+      for (const x of t.compromissos) { const a = f03.compromissos.find(y => y.id === x.id); if (!a || a.atualizado < x.atualizado) f03.gravar('compromissos', x); }
+      for (const x of t.listas) {
+        const a = f03.listas.find(y => y.id === x.id);
+        if (!a) f03.gravar('listas', x);
+        else if (x.itens.some(i => !a.itens.some(j => j.id === i.id))) f03.gravar('listas', { ...a, itens: [...a.itens, ...x.itens.filter(i => !a.itens.some(j => j.id === i.id))], atualizado: Date.now() });
+      }
+      if (typeof r.dados.levado_em === 'string') homya.trouxe(r.dados.levado_em);
+      const s = resumo(t, (r.dados.contagem ?? {}) as Record<string, number>);
+      setFim({ fluxo: 'levar', veio: s.veio, dinheiro: s.dinheiro });
+    })();
+  }, [carregando, usuario, loja, f03, homya, params]);
+
+  if (!fim)
+    return (
+      <Tela estreito>
+        <Titulo>Homya</Titulo>
+        <Frase>Falando com o Homya…</Frase>
+        <ActivityIndicator color={COR.apagado} />
+      </Tela>
+    );
+
+  if (fim.erro)
+    return (
+      <Tela estreito voltar="/voce">
+        <Titulo>Homya</Titulo>
+        <Frase>Não deu certo.</Frase>
+        <Text className="-mt-3 mb-5 text-[17px] leading-6 text-apagado">{textoDoErro(fim.erro)}</Text>
+        {fim.erro === 'sem_conta' ? <Acao href="/entrar">Entrar na sua conta</Acao> : <Acao href="/homya">Tentar de novo</Acao>}
+      </Tela>
+    );
+
+  if (fim.fluxo === 'juntar')
+    return (
+      <Tela estreito voltar="/voce">
+        <Titulo>Homya</Titulo>
+        <Frase>
+          O Hoje está <Marca>junto com o Homya</Marca>.
+        </Frase>
+        <Text className="-mt-3 mb-5 text-[17px] leading-6 text-apagado">
+          As suas tarefas da casa de hoje e as contas que você paga aparecem no seu Hoje. No Homya, só você vê os seus passos de hoje.
+        </Text>
+        <Acao href="/">Ver o Hoje</Acao>
+        <Acao href="/homya">Escolher onde ver tudo</Acao>
+      </Tela>
+    );
+
+  return (
+    <Tela estreito voltar="/voce">
+      <Titulo>Homya</Titulo>
+      <Frase>{fim.veio?.length ? <>Trouxemos <Marca>{fim.veio.join(', ')}</Marca>.</> : 'Não havia nada só seu no Homya.'}</Frase>
+      <Text className="-mt-3 mb-5 text-[17px] leading-6 text-apagado">
+        {fim.veio?.length ? 'Os hábitos ficaram nas áreas Saúde, Estudo ou Hábitos; tarefas, anotações e listas, nos lugares delas. ' : ''}
+        {fim.dinheiro ? 'Suas contas e gastos ficaram guardados e aparecem quando o Dinheiro chegar ao Nivo. ' : ''}
+        Nada foi apagado do Homya. Trazer de novo não repete nada.
+      </Text>
+      <Acao href="/">Ver o Hoje</Acao>
+      <Acao href="/areas">Ver as áreas</Acao>
+    </Tela>
+  );
+}

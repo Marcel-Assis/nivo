@@ -1,17 +1,18 @@
-// Os blocos do Ivo: cada coisa que ele vê, cria ou muda no Nivo é um bloco registrado aqui (como a Mya faz no Homya).
+// Os blocos do Nivo: cada coisa que ele vê, cria ou muda no Nivo é um bloco registrado aqui (como a Mya faz no Homya).
 // Um bloco = nome, frase simples do que faz, esquema dos campos, as tabelas que toca e o que fazer quando é chamado.
-// As instruções do Ivo e o "o que você sabe fazer?" saem desta lista (instrucoes.ts): bloco novo entra sozinho.
+// As instruções do Nivo e o "o que você sabe fazer?" saem desta lista (instrucoes.ts): bloco novo entra sozinho.
 // Frente nova com tabela nova acrescenta o bloco dela aqui, ou um motivo em SEM_BLOCO (o teste de cobertura confere).
 // Os blocos gravam com o cliente da pessoa (o RLS do banco vale), nunca por fora.
 import type Anthropic from 'npm:@anthropic-ai/sdk';
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
 import type { Area } from './areas.ts';
 import { type Criar, type DoDia, type Marcou, criar, marcar } from './acoes.ts';
+import { anotarGasto, verDinheiro } from './dinheiro.ts'; // frente 04
 
 export type Assunto = 'rotina' | 'preferencia' | 'nao_funcionou' | 'cuidado' | 'outro';
 export const ASSUNTOS: Assunto[] = ['rotina', 'preferencia', 'nao_funcionou', 'cuidado', 'outro'];
 
-/* um item de "O que o Ivo sabe de você"; ref é o apelido curto (m1, m2…) que o Ivo usa, para não gastar com o id inteiro */
+/* um item de "O que o Nivo sabe de você"; ref é o apelido curto (m1, m2…) que o Nivo usa, para não gastar com o id inteiro */
 export type ItemMemoria = { id: string; ref: string; texto: string; assunto: Assunto };
 
 /* o que a resposta leva para o app além do texto: o app mostra "Guardei: …" com Desfazer */
@@ -24,6 +25,8 @@ export type Saida = {
   criar: Criar[];
   /* frente 08: o pedido é para mudar um plano que já existe (conta no "refazer" do mês, não nos planos novos) */
   refazer?: boolean;
+  /* respostas prontas para a pergunta do Nivo: o app mostra para tocar (o campo continua livre) */
+  opcoes: string[];
 };
 
 export type Contexto = {
@@ -40,7 +43,7 @@ export type Contexto = {
 
 export type Bloco = {
   nome: string;
-  /* frase simples, em "eu", para a lista do que o Ivo alcança */
+  /* frase simples, em "eu", para a lista do que o Nivo alcança */
   resumo: string;
   descricao: string;
   esquema: Anthropic.Tool['input_schema'];
@@ -65,7 +68,7 @@ const lembrar: Bloco = {
   nome: 'lembrar',
   resumo: 'guardo o que você me conta de você (rotina, horário em que rende, gostos, o que já não funcionou) para usar nos planos',
   descricao:
-    'Guarda em "O que o Ivo sabe de você" um fato que a pessoa disse sobre ela mesma e que vale por mais tempo (rotina, escala, tempo livre, horário em que rende, gostos, o que já não funcionou, um limite de saúde). Use só com o que ela disse, nunca com um palpite seu. Para atualizar algo que já está guardado, passe o apelido dele em troca. Depois, diga numa frase curta o que guardou.',
+    'Guarda em "O que o Nivo sabe de você" um fato que a pessoa disse sobre ela mesma e que vale por mais tempo (rotina, escala, tempo livre, horário em que rende, gostos, o que já não funcionou, um limite de saúde). Use só com o que ela disse, nunca com um palpite seu. Para atualizar algo que já está guardado, passe o apelido dele em troca. Depois, diga numa frase curta o que guardou.',
   tipo: 'gravar',
   tabelas: ['memoria'],
   precisaMemoria: true,
@@ -103,9 +106,9 @@ const lembrar: Bloco = {
 
 const esquecer: Bloco = {
   nome: 'esquecer',
-  resumo: 'apago o que você pedir de "O que o Ivo sabe de você"',
+  resumo: 'apago o que você pedir de "O que o Nivo sabe de você"',
   descricao:
-    'Apaga itens de "O que o Ivo sabe de você" quando a pessoa pede, ou quando ela diz que algo guardado não vale mais. Com 3 ou mais itens, pergunte antes e só chame com confirmado true depois do sim dela.',
+    'Apaga itens de "O que o Nivo sabe de você" quando a pessoa pede, ou quando ela diz que algo guardado não vale mais. Com 3 ou mais itens, pergunte antes e só chame com confirmado true depois do sim dela.',
   tipo: 'gravar',
   tabelas: ['memoria'],
   precisaMemoria: true,
@@ -165,12 +168,36 @@ const verCapacidades: Bloco = {
   },
 };
 
-export const BLOCOS: Bloco[] = [verCapacidades, montarPlano, lembrar, esquecer, marcar, criar];
+/* respostas prontas (Marcel, 27/12/2026: responder fácil): uma pergunta por vez, com opções curtas para tocar */
+const oferecerRespostas: Bloco = {
+  nome: 'oferecer_respostas',
+  resumo: 'quando pergunto algo, mostro respostas prontas para você tocar',
+  descricao:
+    'Mostra, embaixo da sua pergunta, de 2 a 4 respostas curtas para a pessoa tocar. Use sempre que fizer uma pergunta cuja resposta caiba em poucas opções (tempo livre, nível, prazo, qual área). Escreva a pergunta no texto antes de chamar. Uma pergunta por mensagem. O app já põe "Ainda não sei" e o campo continua livre; não repita essa opção.',
+  tipo: 'ver',
+  tabelas: [],
+  esquema: {
+    type: 'object',
+    additionalProperties: false,
+    required: ['opcoes'],
+    properties: { opcoes: { type: 'array', items: { type: 'string' }, description: 'De 2 a 4 respostas, cada uma com até 40 caracteres, nas palavras da pessoa (ex.: "1 hora por dia", "Dia sim, dia não")' } },
+  },
+  async executar(e, ctx) {
+    const op = (Array.isArray(e.opcoes) ? e.opcoes : []).map(o => texto(o, 40)).filter(Boolean);
+    ctx.saida.opcoes = [...new Set(op)].filter(o => !/^ainda n[ãa]o sei$/i.test(o)).slice(0, 4);
+    return ctx.saida.opcoes.length ? 'Opções mostradas.' : 'Nada mostrado: vieram vazias.';
+  },
+};
 
-/* o que o Ivo ainda não faz: ele diz que ainda não faz, sem inventar (cada frente tira daqui o que passa a ter bloco) */
+export const BLOCOS: Bloco[] = [verCapacidades, montarPlano, lembrar, esquecer, marcar, criar,
+  verDinheiro, anotarGasto, // frente 04: dinheiro
+  oferecerRespostas,
+];
+
+/* o que o Nivo ainda não faz: ele diz que ainda não faz, sem inventar (cada frente tira daqui o que passa a ter bloco) */
 export const AINDA_NAO = [
   'criar hábito solto (hábito novo entra num plano) ou remédio (pelo + do app)',
-  'mexer em gastos e contas',
+  'pagar contas, mexer em dívidas e no plano do mês (por enquanto, no Dinheiro do app)',
   'pôr lembretes no celular',
 ];
 
@@ -179,8 +206,11 @@ export const DA_CASA = 'compras da casa, contas da casa, tarefas de quem mora ju
 
 /* tabelas do Nivo que nenhum bloco toca, com o motivo (o teste de cobertura exige bloco ou motivo para cada tabela) */
 export const SEM_BLOCO: Record<string, string> = {
-  areas: 'as áreas vão no contexto de cada conversa; a área de um plano novo o Ivo propõe na prévia (area), e o app cria quando a pessoa começa o plano',
-  dados02: 'rotina, escala e o jeito de cada hábito (frente 02): o Ivo recebe o dia já montado pelo app, sem ler a tabela',
+  do_homya: 'o que vem do Homya para o Hoje junto (frente 07): o app mostra e marca, o Nivo não mexe',
+  homya_trazido: 'registro do que já foi trazido do Homya (frente 07), só para não trazer duas vezes',
+  areas: 'as áreas vão no contexto de cada conversa; a área de um plano novo o Nivo propõe na prévia (area), e o app cria quando a pessoa começa o plano',
+  avisos_ia: 'o "Avisar sobre esta resposta" da pessoa: o app grava, o time lê; o Nivo não mexe',
+  dados02: 'rotina, escala e o jeito de cada hábito (frente 02): o Nivo recebe o dia já montado pelo app, sem ler a tabela',
 };
 
 export const capacidades = (bs: Bloco[]) =>

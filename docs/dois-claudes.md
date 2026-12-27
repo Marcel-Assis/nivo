@@ -11,7 +11,7 @@
 1. Leia este documento inteiro e o [status-frentes.md](status-frentes.md).
 2. A divisão da seção 4 já tem o ok do Gus. Se vir um problema nela, diga a ele antes de começar.
 3. Comece a **frente 01** (seção 3.2 diz o tamanho), numa branch nova a partir da `main`, e marque-a como sua no `status-frentes.md`.
-4. Corrija o `AGENTS.md` e o `LEIA-ME.md` para o que está na seção 2 (menu, Caderno, Ivo, Hoje junto) no primeiro PR da 01.
+4. Corrija o `AGENTS.md` e o `LEIA-ME.md` para o que está na seção 2 (menu, Caderno, Nivo, Hoje junto) no primeiro PR da 01.
 
 Índice
 1. Como chegamos aqui
@@ -28,12 +28,12 @@
 - 22/12/2026: o Gus e o Marcel separaram os produtos. O **Homya** fica 100% casa (tudo compartilhado entre quem mora junto). O **Nivo** é o app pessoal (tudo individual). O Nivo de vagas saiu deste repositório (código e banco limpos, com o ok do Marcel).
 - 22/12: a conta N fez a primeira versão do Nivo (PRs #4, #5, #6): Hoje, Conversa, Planos, Você, a função `nivo-ia`, hábitos que se medem, visual "papel, tinta e um degrau lima", combinado com o Homya na versão 4.
 - 22/12 a 25/12: do lado da conta H (que não tinha escrita aqui), saíram o desenho, a lista do que falta, a integração pelo lado do Homya, as lojas e o marketing. Tudo foi passado pelo Gus em pacotes (pastas `nivo-*` dos arquivos do projeto). **Parte disso muda o que está no código** (seção 2 e 3).
-- 26/12: o Marcel deu escrita ao Gus (GitHub `Ghostavio`) neste repositório e escreveu o README novo (já com Áreas, Ivo, Caderno e Seda). A partir de agora **as duas contas mexem no código do Nivo ao mesmo tempo**.
+- 26/12: o Marcel deu escrita ao Gus (GitHub `Ghostavio`) neste repositório e escreveu o README novo (já com Áreas, Nivo, Caderno e Seda). A partir de agora **as duas contas mexem no código do Nivo ao mesmo tempo**.
 
 ## 2. O que o Nivo é (tudo o que já foi decidido)
 
 ### 2.1 Posicionamento
-- **"Nivo é um organizador pessoal com coach particular."** (Gus, 25/12/2026 01:29Z). O coach é o Ivo.
+- **"Nivo é um organizador pessoal com coach particular."** (Gus, 25/12/2026 01:29Z). O coach é o Nivo.
 - Frase de marca: **"Diga aonde quer chegar. O Nivo monta o caminho e refaz quando a vida aperta."** (plano de marketing, aprovado pelo Gus 24/12 22:46Z).
 - Três provas que o produto precisa entregar: **lembra de você**, **refaz sem bronca**, **cabe na sua semana**. Rival mais perigoso: o ChatGPT; a resposta é "mostrar o dia 5" (o plano ainda vivo e ajustado no quinto dia).
 - Público: quem estuda (concurso, idioma), quem trabalha em **escala** (12x36, 6x1, turnos: nicho brasileiro pouco disputado) e quem quer cuidar de si com constância.
@@ -44,28 +44,28 @@
 - **Menu de 3 palavras: Áreas · Hoje (no meio) · Você.** Substitui o "Hoje · Planos · Você" do código.
 - **Áreas da vida** (Estudo, Saúde, Leitura, Dinheiro…, a pessoa cria as dela, com uma das 4 cores Céu, Pêssego, Menta, Lilás). Uma área por dentro é um **resumo em blocos** (Planos, Hábitos, Listas, Anotações e os outros que a pessoa ligar), cada bloco com o seu +. Bloco que a pessoa não usa não aparece.
 - Um **plano mora dentro de uma área**. O plano deixa de ser o centro de tudo: é um dos blocos.
-- **Hoje** junta o que é de hoje de todas as áreas, **agrupado por área**, com a frase grande no alto ("Faltam 4 coisas, uns 50 minutos.") e a "versão curta" do dia pelo Ivo.
-- **Você**: constância ("21 dias com algum passo" + pontinhos), "O que o Ivo sabe de você", Aparência, Plus, avisos, conta, ajuda e "Abrir o Homya" (só para quem trouxe as coisas do Homya).
+- **Hoje** junta o que é de hoje de todas as áreas, **agrupado por área**, com a frase grande no alto ("Faltam 4 coisas, uns 50 minutos.") e a "versão curta" do dia pelo Nivo.
+- **Você**: constância ("21 dias com algum passo" + pontinhos), "O que o Nivo sabe de você", Aparência, Plus, avisos, conta, ajuda e "Abrir o Homya" (só para quem trouxe as coisas do Homya).
 - O assistente fica **na primeira linha de toda tela**, com microfone.
 - Começar: "Aonde você quer chegar?", até 3 perguntas, prévia do plano. Sem conta no começo: os dados ficam no aparelho até a pessoa entrar.
 
-### 2.3 O Ivo (o assistente)
-- **Nome: Ivo** (Gus, 24/12 23:14Z). Em todo texto que a pessoa lê: "Pergunte ao Ivo", "O que o Ivo sabe de você". O app continua Nivo (Nivo Plus, Nivo claro). No código pode ficar `assistente`/`ia`. Isso troca "o assistente é o próprio Nivo, sem personagem" e o "Assistente próprio, o Nivo" do combinado v4.
+### 2.3 O Nivo (o assistente)
+- **Nome: Nivo**, o mesmo do app (Marcel, 27/12/2026: deixou de se chamar Ivo; onde confundir o app com a IA, "a IA do Nivo"). Antes: Ivo (Gus, 24/12 23:14Z). Em todo texto que a pessoa lê: "Pergunte ao Nivo", "O que o Nivo sabe de você". O app continua Nivo (Nivo Plus, Nivo claro). No código pode ficar `assistente`/`ia`. Isso troca "o assistente é o próprio Nivo, sem personagem" e o "Assistente próprio, o Nivo" do combinado v4.
 - **Qualquer objetivo em texto livre** (Gus, 25/12 04:26Z): competências ("liderança e comunicação"), carreira, dinheiro, saúde, estudo, mudança de vida. Nada de lista fechada de tipos de plano.
 - Monta a **estratégia inteira**: até 3 perguntas (ponto de partida, prazo, tempo livre) → etapas com o que conta como "cheguei" → hábitos e tarefas na semana, com dias e horas que cabem na rotina e na escala → data de chegada. Mostra a prévia e **só grava depois do sim**; a pessoa edita qualquer parte antes.
 - Objetivo vago ou grande: propõe um primeiro recorte em vez de recusar. Objetivo que pede profissional (saúde, dívida grave, jurídico): monta o que dá e diz onde procurar ajuda.
 - Refaz quando a vida muda ("Você ficou 4 dias fora. Tudo bem." + 3 caminhos + data nova). Revisão da semana mede o avanço da etapa.
 - **Datas, carga da semana e cálculo da chegada ficam no código**; a IA propõe o conteúdo.
-- O Ivo sabe o que alcança: **blocos (ferramentas) registrados** para cada coisa que o app vê, cria e muda, chamando as mesmas regras do app com o RLS da pessoa; instruções geradas a partir dos blocos; teste de cobertura (toda tabela tem bloco ou motivo escrito). Modelo no Homya: `supabase/functions/homya-mcp/blocos.ts`, `nucleo.ts`, `executar.ts`.
+- O Nivo sabe o que alcança: **blocos (ferramentas) registrados** para cada coisa que o app vê, cria e muda, chamando as mesmas regras do app com o RLS da pessoa; instruções geradas a partir dos blocos; teste de cobertura (toda tabela tem bloco ou motivo escrito). Modelo no Homya: `supabase/functions/homya-mcp/blocos.ts`, `nucleo.ts`, `executar.ts`.
 - Fora do alcance: o que é da casa responde "isso fica no Homya" (e oferece "Abrir o Homya" a quem usa os dois).
 - Mudança grande (3 ou mais coisas apagadas ou mexidas) pede prévia e confirmação. Botão de parar; pedido parado não conta.
 - Voz pelo reconhecimento do próprio aparelho; microfone **opcional** no Android (permissão obrigatória tira aparelhos da Play; já aconteceu no Homya).
 - Custo: **no máximo R$ 3 por assinante por mês**. Cache do começo fixo do contexto, Haiku no dia a dia, modelo maior só para montar e refazer plano. (O código já usa Haiku na conversa e Sonnet para montar: está no caminho.)
 - Antes do primeiro pedido, janela "Antes de começar" com o ok para mandar dados à Anthropic (regra 5.1.2(i) da Apple). "Avisar sobre esta resposta" na conversa (política de IA generativa da Play).
 
-### 2.4 Memória no centro: "O que o Ivo sabe de você" (Gus, 24/12 22:00Z)
+### 2.4 Memória no centro: "O que o Nivo sabe de você" (Gus, 24/12 22:00Z)
 - É o que faz do Nivo um assistente pessoal de verdade. Preferências (horário em que rende, tempo livre, gostos, o que já não funcionou) entram na criação e no ajuste dos planos, nas sugestões do Hoje e nas respostas.
-- **Sempre à vista, editável e apagável.** O Ivo **diz quando usou** uma preferência ("pus de manhã porque você rende mais cedo").
+- **Sempre à vista, editável e apagável.** O Nivo **diz quando usou** uma preferência ("pus de manhã porque você rende mais cedo").
 
 ### 2.5 Visual: o tema Caderno (padrão) e o tema Seda (extra)
 Tudo o que foi decidido sobre temas e design. As referências estão **neste repositório**, em [referencias/](referencias/) (copiadas dos arquivos do projeto do Gus em 26/12):
@@ -84,18 +84,18 @@ Tudo o que foi decidido sobre temas e design. As referências estão **neste rep
 - **Letras:** títulos em **Bricolage Grotesque** 700 (espaçamento -0,03em a -0,04em); o resto em **Instrument Sans**. Tamanhos da prancha: título da aba 40 px; frase grande 26 px peso 600; título de bloco 22 px; item de lista 18 px peso 600; texto 17 px; secundário 15 px; rótulos 14 px.
 - **Ícones:** Lucide, traço 2, 20 px, só onde ajudam (microfone, setas, +, check, lápis).
 - **Símbolo:** escada de 3 degraus com um quadradinho no alto (aonde você quer chegar), **em lima sobre um quadrado de tinta** (Marcel, 26/12/2026 21:32Z, opção A "Escada e pingo lima": o ícone escuro vai no celular, o lima fica para a loja). No nome "nivo", o quadradinho lima é o pingo do "i". Já está no código (`Simbolo` e `Logo` em `ui.tsx`, ícones por `tools/icones.py`).
-- **Assistente na primeira linha de toda tela:** uma linha de 48 px, sem caixa: o quadradinho lima de 22 px (cantos 6 px) à esquerda, a sugestão da tela em cinza ("Pergunte ao Ivo…") e o microfone à direita.
+- **Assistente na primeira linha de toda tela:** uma linha de 48 px, sem caixa: o quadradinho lima de 22 px (cantos 6 px) à esquerda, a sugestão da tela em cinza ("Pergunte ao Nivo…") e o microfone à direita.
 - **Cartão principal vira frase grande:** "Faltam 4 coisas, uns 50 minutos." em Bricolage 26 px, com o número no marca-texto.
 - **Listas:** título de 18 px e, embaixo, uma linha cinza de 15 px com o ponto da área e o detalhe. Para marcar, **círculo cheio e suave de 44 px à direita, com um anel fino que dá 3:1** (Marcel, 26/12). Feito = círculo de tinta com o check e o título riscado em cinza.
 - **Blocos de uma área:** cabeçalho de 44 px com o título do bloco em Bricolage 22 px e o + à direita; as linhas mostram o nome à esquerda e o estado em cinza à direita.
 - **Menu:** três palavras embaixo (Áreas · Hoje · Você), toque de 44 px; a ativa em negrito com o marca-texto (no escuro, em lima). Sem pílula, sem vidro.
 - **Ações:** texto em negrito com seta ("Usar a versão curta →") ou com + ("+ Nova área"), 18 px. **Só o passo final de um fluxo tem botão cheio** de tinta, pílula de 54 px (Continuar, Começar amanhã, Ajustar o plano).
 - **Escolhas:** linhas de texto de 20 px; a escolhida em negrito, com o marca-texto e o check.
-- **Conversa:** sem balões. A fala da pessoa em negrito, alinhada à direita; a do Ivo em texto normal.
+- **Conversa:** sem balões. A fala da pessoa em negrito, alinhada à direita; a do Nivo em texto normal.
 - **Constância:** a frase "21 dias com algum passo" e uma linha de pontinhos dos últimos dias. Nada zera.
 - **Grupos do Hoje:** o nome da área em 14 px cinza com o ponto da cor, depois as linhas dela.
 - **Contraste (a resolver, depende do ok do Gus):** o círculo vazio dá cerca de 1,2:1, e o que se toca precisa de 3:1. No Homya o Caderno resolveu com um anel fino de 3:1 em volta do círculo cheio (3,2:1). Proposta: o mesmo aqui.
-- **O que cada prancha mostra:** `m1` começar ("Aonde você quer chegar?", 3 perguntas, prévia numerada); `m2` o Hoje claro e escuro e a "versão curta"; `m3` um plano por dentro (caminho e data de chegada) e "Você ficou 4 dias fora. Tudo bem." com 3 caminhos e a data nova; `m4` Você (constância, "O que o Ivo sabe de você", Plus em uma frase com dado real, "Abrir o Homya"); `m5` a lista de áreas, uma área em blocos e o Hoje agrupado por área. Onde a prancha diz "O que o Nivo sabe de você", leia "O que o **Ivo** sabe de você".
+- **O que cada prancha mostra:** `m1` começar ("Aonde você quer chegar?", 3 perguntas, prévia numerada); `m2` o Hoje claro e escuro e a "versão curta"; `m3` um plano por dentro (caminho e data de chegada) e "Você ficou 4 dias fora. Tudo bem." com 3 caminhos e a data nova; `m4` Você (constância, "O que o Nivo sabe de você", Plus em uma frase com dado real, "Abrir o Homya"); `m5` a lista de áreas, uma área em blocos e o Hoje agrupado por área. Onde a prancha diz "O que o Nivo sabe de você", leia "O que o **Nivo** sabe de você".
 
 #### Seda (tema extra, igual ao Homya)
 Escolha do Gus (24/12 23:12Z): **o Seda do Nivo fica igual ao Homya Seda**, com as telas e as funções do Nivo. Prints `referencias/seda/v2-*` aprovados (23:19Z). Guia do Seda no Homya: https://claude.ai/artifact/5KguJ1Af3G3fhkGKGbCmTd; cores no código do Homya: `src/tema/seda.ts`.
@@ -103,7 +103,7 @@ Escolha do Gus (24/12 23:12Z): **o Seda do Nivo fica igual ao Homya Seda**, com 
 - **Escuro (o padrão do Seda):** fundo `#050607`, superfície `#1E1E1E`, texto `#ECECEC`, secundário `#A8A8A8`, barra `#2E2E2E`, linha `#FFFFFF12`, botão invertido `#ECECEC` com texto `#0D0D0D`.
 - **Claro:** fundo `#F7F8F8`, superfície `#FFFFFF`, texto `#0D0D0D`, secundário `#5D5D5D`, barra `#E6E6E9`, linha `#00000012`, botão `#0D0D0D` com texto branco.
 - **Cartões de vidro:** escuro `#1414149E` com desfoque de 22, borda `#FFFFFF14` (a de cima `#FFFFFF24`), raio 19, recheio 14×16, 12 px entre cartões. Claro: `#FFFFFFB3`, borda `#0000000F`, a de cima branca.
-- **Campo do Ivo:** pílula de vidro de 44 px com o símbolo do Nivo, "Pergunte ao Ivo" em cinza e o microfone.
+- **Campo do Nivo:** pílula de vidro de 44 px com o símbolo do Nivo, "Pergunte ao Nivo" em cinza e o microfone.
 - **Cartão principal:** frase (22 px) com uma barra de 6 px (fundo da barra `#2E2E2E`/`#E6E6E9`, cheio na cor do texto).
 - **Linhas da lista:** faixa de 3 px na cor da área à esquerda, título 16 px peso 500, detalhe 13 px cinza, e o **check de 24 px à direita** (anel de 1,5 px em cinza; toque de 44 px). Feito = check cheio na cor do texto, título riscado.
 - **Menu de vidro flutuante:** 62 px de altura, raio 30, `#1E1E1EB8` com desfoque 20 (claro `#FFFFFFC7`); ícones de 22 px com a palavra em 11 px (Áreas, Hoje, Você); o **Hoje no meio num círculo de 46 px** que sobe 14 px, cheio na cor do botão quando ativo.
@@ -120,9 +120,9 @@ Escolha do Gus (24/12 23:12Z): **o Seda do Nivo fica igual ao Homya Seda**, com 
 - **No Homya é igual:** desde 25/12 (DEC-M-243) o Homya tem Você › Aparência › Estilo: Seda (padrão lá) ou Caderno. Lá as peças leem `caderno` de `useSeda()`, os títulos do Caderno usam Bricolage e o resto Hanken; o menu do Caderno tem ícone pequeno e palavra; o marcar tem anel fino de 3:1. Bom lugar para copiar soluções: `src/tema/seda.ts` (`CORES_CADERNO`) e `docs/product/padroes/interface.md` do homya-app.
 
 ### 2.6 Plus e limites (Gus, 24/12 22:46Z, "ok aprovado")
-- **Grátis:** 2 áreas; hábitos, listas e anotações sem limite; 1 plano; refazer 1 vez; **10 conversas com o Ivo por mês**; memória vê e edita; revisão da semana só o resumo.
+- **Grátis:** 2 áreas; hábitos, listas e anotações sem limite; 1 plano; refazer 1 vez; **10 conversas com o Nivo por mês**; memória vê e edita; revisão da semana só o resumo.
 - **Plus:** **R$ 19,90/mês ou R$ 159,90/ano**; fundador R$ 119,90 no 1º ano para os 300 primeiros. Áreas sem limite; 3 planos novos/mês; refazer até 10/mês; conversas **100 no 1º mês e 50/mês depois**; revisão com o ajuste pronto para aceitar.
-- Só conta a conversa com o Ivo. Marcar, criar e editar à mão nunca conta. Contadores no servidor.
+- Só conta a conversa com o Nivo. Marcar, criar e editar à mão nunca conta. Contadores no servidor.
 - Toda trava mostra o que a pessoa perde, com dado real dela ("Faltam 2 conversas este mês. No Plus são 50.").
 - Sem pacote com o Homya: as assinaturas não se conhecem.
 - O código hoje tem 30 mensagens **por dia** (`usar_ia`): vira contador **por mês** com os números acima.
@@ -184,7 +184,7 @@ A lista completa está em [referencias/lista-100/LISTA.md](referencias/lista-100
 | 0. Base para loja | `[~]` Expo e esquema `nivo://`/`app.nivo` existem; faltam `eas.json`, ícone com a escada, abertura, fila de gravações e leitura por partes (hoje é "sobe tudo, o mais recente ganha"), Sentry e funil, "Atualize o Nivo". `[x]` sair só deste aparelho. |
 | 1. Áreas · Hoje · Você | `[ ]` áreas e área em blocos; `[~]` Hoje (existe, mas por plano, não por área, e sem a frase grande); `[~]` Você; `[~]` assistente no alto (`CampoIA`); `[ ]` começar com "Aonde você quer chegar?" sem conta. |
 | 2. Paridade com o Pessoal | `[~]` hábitos que se medem (água, leitura, estudo, corrida, sono, vezes); `[ ]` tipos com tela própria, dieta, peso, rotina e escala, tarefas com hora/repetir, compromissos, projetos, remédios, anotações, listas, dinheiro, semana, widget, lembretes. |
-| 3. Ivo | `[~]` monta e muda plano com prévia ("Começar este plano"), Haiku + Sonnet; `[ ]` qualquer objetivo em etapas com "cheguei" e data de chegada, memória, blocos/ferramentas, refazer com 3 caminhos, voz, contador mensal, parar, janela "Antes de começar". |
+| 3. Nivo | `[~]` monta e muda plano com prévia ("Começar este plano"), Haiku + Sonnet; `[ ]` qualquer objetivo em etapas com "cheguei" e data de chegada, memória, blocos/ferramentas, refazer com 3 caminhos, voz, contador mensal, parar, janela "Antes de começar". |
 | 4. Temas | `[~]` claro/escuro por variáveis; `[ ]` Caderno sem cartões, Seda, Aparência, teste de contraste. |
 | 5. Homya | `[ ]` tudo (Trazer, Abrir o Homya, Hoje junto). |
 | 6. Plus | `[ ]` tudo. |
@@ -204,7 +204,7 @@ Critério: quem já conhece o código toca o miolo do app; quem conhece o Homya 
 | **01 Base, navegação, áreas, Caderno** (vai primeiro, sozinha) | **conta N** | Mexe no coração do código que ela escreveu (`loja.tsx`, `tipos.ts`, menu, Hoje). |
 | **02 Hábitos, saúde, dieta, rotina e escala** | **conta N** | Continua o lote 1 dos hábitos que se medem. |
 | **03 Tarefas, compromissos, projetos, remédios, anotações, listas** | **conta N** | Usa o mesmo caminho de dados do Hoje. |
-| **05 O Ivo e a memória** | **conta N** | Ela fez a `nivo-ia`. |
+| **05 O Nivo e a memória** | **conta N** | Ela fez a `nivo-ia`. |
 | **04 Dinheiro pessoal** | **conta H** | É a Finanças pessoal que saiu do Homya; a conta H conhece cada regra. |
 | **06 Temas (Seda, Aparência, contraste)** | **conta H** | O Seda é o tema do Homya; os prints e o Caderno saíram daqui. |
 | **07 Trazer do Homya, Abrir o Homya, Hoje junto** | **conta H** | A conta H fez o outro lado (`homya-mcp`, v241) e responde pelos dois. |
@@ -266,7 +266,7 @@ Estes arquivos recebem **só linhas acrescentadas**, nunca reescrita, de qualque
 10. Conferir se o Workers `nivo` (conta do Marcel no Cloudflare) segue publicando a `main` no endereço de teste.
 
 ## 5b. Decisões depois deste guia (26/12/2026)
-- **O Ivo (toda a IA) é só do Plus** (Marcel, 22:50Z). No grátis a pessoa monta os próprios planos à mão (`/plano/editar`), e o grátis tem uma amostra: um plano do Ivo com até 2 ajustes. A trava está ligada (`privado.ia_config.so_plus`, frente 05). Todo fluxo precisa funcionar sem o Ivo.
+- **O Nivo (toda a IA) é só do Plus** (Marcel, 22:50Z). No grátis a pessoa monta os próprios planos à mão (`/plano/editar`), e o grátis tem uma amostra: um plano do Nivo com até 2 ajustes. A trava está ligada (`privado.ia_config.so_plus`, frente 05). Todo fluxo precisa funcionar sem o Nivo.
 - **Banco e publicação sem perguntar** (Marcel, 22:48Z): o Claude aplica e publica e avisa depois; pergunta só o que apaga dados ou custa dinheiro.
 - **Símbolo:** a escada com o pingo lima (Marcel, 21:32Z), lima sobre tinta.
 

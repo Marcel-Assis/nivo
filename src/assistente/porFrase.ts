@@ -1,15 +1,16 @@
-/* Criar e marcar por frase com o Ivo (frente 05). O Ivo não grava nessas listas: ele devolve o que marcar e o que criar, e o app
+/* Criar e marcar por frase com o Nivo (frente 05). O Nivo não grava nessas listas: ele devolve o que marcar e o que criar, e o app
    aplica pelas lojas de sempre (a fila, o aparelho sem internet). Marcar entra na hora, com Desfazer. Criar vira uma prévia na
    conversa, e só é criado quando a pessoa toca em Criar (a IA propõe, a pessoa decide).
-   O Ivo recebe o dia como o Hoje mostra: hábitos e tarefas dos planos e as tarefas e etapas da frente 03. Remédio e compromisso não vão. */
+   O Nivo recebe o dia como o Hoje mostra: hábitos e tarefas dos planos e as tarefas e etapas da frente 03. Remédio e compromisso não vão. */
 import { hoje } from '../dados/datas';
-import type { CriarPorFrase } from '../dados/tipos';
+import type { CriarPorFrase, Plano } from '../dados/tipos';
 import { useLoja, type ItemDoDia } from '../dados/loja';
 import { hojeDa03, useLoja03 } from '../blocos/tarefas/loja03';
 import type { ItemHoje } from '../blocos/tarefas/comum';
 import * as L from '../blocos/listas/regras';
 import * as N from '../blocos/notas/regras';
 import * as T from '../blocos/tarefas/regras';
+import * as A from '../blocos/agenda/regras';
 
 /* como o servidor devolve (supabase/functions/nivo-ia/acoes.ts) */
 export type Marcou = { chave: string; tipo: string; titulo: string; somar: number | null; desfazer: boolean };
@@ -39,7 +40,7 @@ export function usePorFrase() {
   const dosPlanos = doDia(dia);
   const da03 = hojeDa03(f03, dia).filter(i => i.marcavel && (i.origem === 'tarefa' || i.origem === 'projeto'));
 
-  /* o dia que vai para o Ivo (no máximo 40 linhas; o servidor dá os apelidos d1, d2…) */
+  /* o dia que vai para o Nivo (no máximo 40 linhas; o servidor dá os apelidos d1, d2…) */
   const paraOIvo: ParaOIvo[] = [
     ...dosPlanos.map(i => ({
       chave: i.chave,
@@ -51,7 +52,7 @@ export function usePorFrase() {
     ...da03.map(i => ({ chave: DE03 + i.id, tipo: i.origem as 'tarefa' | 'projeto', titulo: i.titulo, feito: i.feito, medida: null })),
   ].slice(0, 40);
 
-  /* aplica o que o Ivo marcou e devolve como desfazer tudo de uma vez */
+  /* aplica o que o Nivo marcou e devolve como desfazer tudo de uma vez */
   function aplicar(lista: Marcou[]): (() => void) | null {
     const volta: (() => void)[] = [];
     for (const m of lista) {
@@ -102,5 +103,13 @@ export function usePorFrase() {
     return () => f03.apagar('listas', nova.id);
   }
 
-  return { paraOIvo, aplicar, criar };
+  /* ao começar um plano (frente 05): as listas e as anotações que vieram com ele nascem na frente 03, na área do plano */
+  function criarDoPlano(p: Plano, area: string) {
+    for (const l of p.listas ?? []) f03.gravar('listas', l.itens.reduce((x, nome) => L.comItem(x, nome), L.nova(l.nome, 'outra', { area })));
+    for (const a of p.anotacoes ?? []) f03.gravar('notas', N.nova({ titulo: a, area }));
+    /* o dia da prova e afins: na agenda, com aviso na véspera */
+    for (const c of p.compromissos ?? []) f03.gravar('compromissos', A.novo(c.nome, c.dia, { area, hora: c.hora, aviso: 1440 }));
+  }
+
+  return { paraOIvo, aplicar, criar, criarDoPlano };
 }

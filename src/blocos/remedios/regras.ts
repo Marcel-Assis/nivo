@@ -1,5 +1,5 @@
 /* Remédios da frente 03: horários do dia, prazo (até quando) e parar o tratamento.
-   Dado de saúde é sensível: nada daqui vai para o Ivo sem a pessoa saber (aceite da frente 09). */
+   Dado de saúde é sensível: nada daqui vai para o Nivo sem a pessoa saber (aceite da frente 09). */
 import { novoId, somarDias } from '../../dados/datas';
 import { horaCurta, horaValida, minutos, type ItemHoje } from '../tarefas/comum';
 

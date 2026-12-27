@@ -140,7 +140,7 @@ export function quando(t: Tarefa, hoje: string): string | null {
   return `${d} ${['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'][m - 1]}` + h;
 }
 
-/* tarefa que vem de um plano do Ivo ou de um pacote do Homya: confere cada campo e completa o resto */
+/* tarefa que vem de um plano do Nivo ou de um pacote do Homya: confere cada campo e completa o resto */
 export function deFora(x: Record<string, unknown>, area: string | null, plano: DoPlano = { plano: null, etapa: null }): Tarefa | null {
   const nome = typeof x.nome === 'string' ? x.nome.trim().slice(0, 200) : '';
   if (!nome) return null;

@@ -15,7 +15,7 @@ export const LARGO = 900;
 export const useLargo = () => useWindowDimensions().width >= LARGO;
 
 /* O símbolo do Nivo: a escada de 3 degraus com o quadradinho lima no alto (aonde você quer chegar), em lima sobre um quadrado de
-   tinta (Marcel, 26/12/2026, opção A "Escada e pingo lima": troca o N ao contrário). É também a marca do Ivo: onde ele fala, aparece
+   tinta (Marcel, 26/12/2026, opção A "Escada e pingo lima": troca o N ao contrário). É também a marca do Nivo: onde ele fala, aparece
    este quadrado. No escuro, um fio em volta para o quadrado não sumir no fundo. */
 export function Simbolo({ tamanho = 22 }: { tamanho?: number }) {
   const escuro = useEscuro();
@@ -377,12 +377,12 @@ export function LinhaBloco({ nome, estado, href, destaque }: { nome: string; est
 }
 
 /* O assistente na primeira linha de toda tela (Caderno): uma linha de 48 px, sem caixa: o quadradinho lima à esquerda, a sugestão da
-   tela em cinza ("Pergunte ao Ivo…") e o microfone à direita. Um toque abre a conversa com o Ivo já com a sugestão.
+   tela em cinza ("Pergunte ao Nivo…") e o microfone à direita. Um toque abre a conversa com o Nivo já com a sugestão.
    area: a conversa já sabe de qual área a pessoa veio (o plano novo nasce nela). */
-export function CampoIA({ texto = 'Pergunte ao Ivo', area }: { texto?: string; area?: string }) {
+export function CampoIA({ texto = 'Pergunte ao Nivo', area }: { texto?: string; area?: string }) {
   return (
     <Link href={{ pathname: '/conversa', params: { sugestao: texto.replace(/…$/, ''), ...(area ? { area } : null) } }} asChild>
-      <Pressable accessibilityRole="button" accessibilityLabel="Abrir a conversa com o Ivo" className="mb-4 h-12 flex-row items-center gap-2.5 active:opacity-70">
+      <Pressable accessibilityRole="button" accessibilityLabel="Abrir a conversa com o Nivo" className="mb-4 h-12 flex-row items-center gap-2.5 active:opacity-70">
         <Simbolo />
         <Text className="flex-1 text-[17px] text-apagado" numberOfLines={1}>
           {texto}

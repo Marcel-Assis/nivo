@@ -1,6 +1,6 @@
 /* "Você ficou 4 dias fora. Tudo bem." (frente 05): quando a vida aperta, o plano não amontoa nem dá bronca. Conta quantos dias a pessoa
    ficou sem nenhum passo num plano ativo e oferece 3 caminhos, com a data de chegada de cada um calculada aqui (nunca pela IA):
-   continuar de onde parou (o plano anda os dias que ficou fora), uma versão mais leve (o Ivo refaz na conversa da área) ou seguir como está. */
+   continuar de onde parou (o plano anda os dias que ficou fora), uma versão mais leve (o Nivo refaz na conversa da área) ou seguir como está. */
 import { entre, hoje, somarDias } from '../dados/datas';
 import { chaveHabito, chaveTarefa } from '../dados/loja';
 import type { Plano } from '../dados/tipos';

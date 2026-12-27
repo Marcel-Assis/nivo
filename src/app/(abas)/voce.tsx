@@ -10,6 +10,8 @@ import { useMemoria } from '../../assistente/memoria';
 import { useConta } from '../../dados/conta';
 import { useLoja, visivel } from '../../dados/loja';
 import { configurado } from '../../dados/supabase';
+import { useHomya } from '../../hojeJunto/HojeJunto';
+import { abrirHomya } from '../../importar/entrar';
 import { COR } from '../../tema/cores';
 import { usePlano } from '../../plus/plano';
 
@@ -24,6 +26,7 @@ export default function Voce() {
   const ativos = planos.filter(p => p.status === 'ativo' && visivel(p));
   const memoria = useMemoria();
   const plus = usePlano();
+  const homya = useHomya();
 
   return (
     <Tela estreito>
@@ -74,9 +77,9 @@ export default function Voce() {
         </>
       ) : null}
 
-      <Secao>Ivo</Secao>
+      <Secao>IA do Nivo</Secao>
       <Linha
-        texto="O que o Ivo sabe de você"
+        texto="O que o Nivo sabe de você"
         valor={memoria.pronto ? (memoria.itens.length ? String(memoria.itens.length) : 'nada ainda') : undefined}
         onPress={() => router.push('/memoria')}
       />
@@ -94,12 +97,15 @@ export default function Voce() {
       {!email && configurado ? <Linha texto="Entrar ou criar conta" onPress={() => router.push('/entrar')} /> : null}
       <Linha texto="Rotina e escala" onPress={() => router.push('/rotina')} />
       <Linha texto="Dieta" onPress={() => router.push('/habito/dieta')} />
+      <Linha texto="Dinheiro" onPress={() => router.push('/dinheiro')} />
       <Linha texto="Avisos" onPress={() => router.push('/habito/avisos')} />
-      <Linha texto="Trazer do Homya" valor="em breve" />
+      {/* frente 07: Você › Homya (Trazer e Hoje junto); "Abrir o Homya" só para quem trouxe ou juntou (P8 do combinado) */}
+      <Linha texto="Homya" valor={homya.ligado ? 'Hoje junto' : homya.trazidoEm ? 'trazido' : undefined} onPress={() => router.push('/homya')} />
+      {homya.trazidoEm || homya.ligado ? <Linha texto="Abrir o Homya" onPress={abrirHomya} /> : null}
       {email ? <Linha texto="Sair deste aparelho" onPress={sair} /> : null}
       {!email ? (
         <Text className="mb-4 mt-2 text-[15px] text-apagado">
-          {configurado ? 'Com a conta, seus planos ficam em qualquer aparelho e o Ivo responde de verdade.' : 'Por enquanto tudo fica neste aparelho.'}
+          {configurado ? 'Com a conta, seus planos ficam em qualquer aparelho e o Nivo responde de verdade.' : 'Por enquanto tudo fica neste aparelho.'}
         </Text>
       ) : null}
       {!email && configurado ? <Acao href="/entrar">Entrar ou criar conta</Acao> : null}
