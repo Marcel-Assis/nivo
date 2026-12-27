@@ -410,7 +410,7 @@ function Contas({ p, largo, reler }: { p: Painel; largo: boolean; reler: () => v
     setEmail('');
     reler();
   };
-  const origem = (x: Painel['plus'][number]) => (x.origem === 'loja' ? (x.fundador ? 'Fundador' : 'Loja') : x.origem === 'teste' ? 'Teste' : 'Dado');
+  const origem = (x: Painel['plus'][number]) => (x.origem === 'loja' ? (!x.ate ? 'Vitalício' : x.fundador ? 'Fundador' : 'Loja') : x.origem === 'teste' ? 'Teste' : 'Dado');
   return (
     <>
       <Numeros
@@ -418,7 +418,7 @@ function Contas({ p, largo, reler }: { p: Painel; largo: boolean; reler: () => v
         itens={[
           ['Plus', p.plus_total, Object.entries(p.por_origem).map(([k, n]) => `${n} ${k}`).join(' · ') || 'nenhum'],
           ['Contas', p.contas, `${p.novos_30d} novas em 30 dias`],
-          ['Vagas de fundador', p.limites.fundadores ?? '–', 'no total'],
+          ['Vagas do vitalício', p.limites.vitalicios ?? '–', 'no total'],
         ]}
       />
       <Grade largo={largo}>

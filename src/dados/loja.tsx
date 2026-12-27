@@ -420,11 +420,12 @@ export function LojaProvider({ children }: { children: ReactNode }) {
           semanas: Math.max(1, Math.min(52, Math.round(ia.semanas || 4))),
           inicio: hoje(),
           status: 'proposta',
-          habitos: ia.habitos.map(({ etapa: _e, ...h }) => ({
+          habitos: ia.habitos.map(({ etapa: _e, jeito, ...h }) => ({
             ...h,
             id: novoId(),
             dias: h.dias.filter(x => x >= 0 && x <= 6),
-            medida: h.medida === null ? null : (limpar(h.medida) ?? medidaDe({ ...h, id: '', medida: undefined })),
+            medida: jeito || h.medida === null ? null : (limpar(h.medida) ?? medidaDe({ ...h, id: '', medida: undefined })),
+            ...(jeito === 'parar' ? { tipo: 'quit' as const } : jeito === 'peso' ? { tipo: 'numero' as const } : {}),
             ...daEtapa(_e),
           })),
           tarefas: ia.tarefas.map(({ etapa: _e, ...t }) => ({ ...t, id: novoId(), dia: Math.max(0, Math.round(t.dia)), ...daEtapa(_e) })),

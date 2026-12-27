@@ -11,6 +11,16 @@ import * as L from '../blocos/listas/regras';
 import * as N from '../blocos/notas/regras';
 import * as T from '../blocos/tarefas/regras';
 import * as A from '../blocos/agenda/regras';
+import * as P from '../blocos/projetos/regras';
+import { repetirValido } from '../blocos/tarefas/repetir';
+import { CORES_AREA } from '../tema/useCores';
+import { limpar } from '../dados/medidas';
+import { useRotina } from '../blocos/rotina/guardar';
+import { PRONTAS, type Turno } from '../blocos/rotina/escala';
+import { useExtras } from '../blocos/habitos/guardar';
+import { buscarAlimento, deTaco, REFEICOES, type Comido } from '../blocos/habitos/dieta';
+import { TACO } from '../blocos/habitos/taco';
+import { useAceiteSaude } from '../conta/aceiteSaude';
 
 /* como o servidor devolve (supabase/functions/nivo-ia/acoes.ts) */
 export type Marcou = { chave: string; tipo: string; titulo: string; somar: number | null; desfazer: boolean };
@@ -31,11 +41,43 @@ export function quandoCurto(c: Criar, dia = hoje()) {
   const qual = n === 0 ? 'hoje' : n === 1 ? 'amanhã' : `${SEMANA[d.getDay()]}, ${d.getDate()} ${MESES[d.getMonth()]}`;
   return qual + h;
 }
-export const tipoCurto = (c: Criar) => (c.tipo === 'tarefa' ? 'Tarefa' : c.tipo === 'anotacao' ? 'Anotação' : 'Compra');
+const TIPO_CURTO: Record<Criar['tipo'], string> = {
+  tarefa: 'Tarefa', anotacao: 'Anotação', compra: 'Compra', compromisso: 'Compromisso', lista: 'Lista', projeto: 'Projeto', habito: 'Hábito', area: 'Área nova',
+  escala: 'Escala de trabalho', rotina: 'Rotina', comida: 'Dieta', meta_calorias: 'Dieta',
+};
+const DIA_ROTINA = { trabalho: 'util', folga: 'folga', descanso: 'descanso' } as const;
+const NOME_DIA = { trabalho: 'dia de trabalho', folga: 'folga', descanso: 'saindo do plantão' } as const;
+const lerJson = <X,>(v: unknown, padrao: X): X => { try { return v ? (JSON.parse(String(v)) as X) : padrao; } catch { return padrao; } };
+const DIAS_CURTO = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+/* a linha de cima da prévia: o tipo e o que ajuda a conferir (como mede, quantos itens, a área nova) */
+export function tipoCurto(c: Criar) {
+  const partes = [TIPO_CURTO[c.tipo] ?? 'Tarefa'];
+  if (c.tipo === 'habito') {
+    partes.push(c.jeito === 'parar' ? 'dias sem' : c.jeito === 'peso' ? 'peso' : c.medida ? `${c.medida.alvo} ${c.medida.unidade} por dia` : 'só marcar');
+    if (c.dias && c.dias.length < 7) partes.push(c.dias.map(d => DIAS_CURTO[d]).join(', '));
+  }
+  if ((c.tipo === 'lista' || c.tipo === 'projeto') && c.itens?.length) partes.push(`${c.itens.length} ${c.tipo === 'lista' ? (c.itens.length === 1 ? 'item' : 'itens') : c.itens.length === 1 ? 'etapa' : 'etapas'}`);
+  if (c.escala) partes.push(`${c.escala.entrada} às ${c.escala.saida}`);
+  if (c.rotina) {
+    partes.push(NOME_DIA[c.rotina.dia]);
+    if (c.rotina.acordar) partes.push(`acordar ${c.rotina.acordar}`);
+    if (c.rotina.dormir) partes.push(`dormir ${c.rotina.dormir}`);
+    for (const b of c.rotina.blocos ?? []) partes.push(`${b.nome} ${b.hora}`);
+  }
+  if (c.comida) partes.push(`${c.comida.gramas} g`, REFEICOES.find(r => r.id === c.comida!.refeicao)?.nome ?? 'Extras');
+  if (c.kcal) partes.push(`meta de ${c.kcal} kcal`);
+  if (c.repete) partes.push('repete');
+  if (c.lugar) partes.push(c.lugar);
+  if (c.areaNova && c.tipo !== 'area') partes.push(`na área nova ${c.areaNova}`);
+  return partes.join(' · ');
+}
 
 export function usePorFrase() {
-  const { doDia, marcar, somar, definirValor } = useLoja();
+  const { doDia, marcar, somar, definirValor, areas, criarArea, apagarArea, criarPlano, apagar } = useLoja();
   const f03 = useLoja03();
+  const rotina = useRotina();
+  const extras = useExtras();
+  const aceiteSaude = useAceiteSaude();
   const dia = hoje();
   const dosPlanos = doDia(dia);
   const da03 = hojeDa03(f03, dia).filter(i => i.marcavel && (i.origem === 'tarefa' || i.origem === 'projeto'));
@@ -81,26 +123,109 @@ export function usePorFrase() {
     return volta.length ? () => volta.reverse().forEach(f => f()) : null;
   }
 
-  /* cria uma coisa da prévia; devolve como desfazer */
-  function criar(c: Criar): () => void {
+  /* a área da coisa: a que já existe, a de mesmo nome, ou uma nova (criada agora; o Desfazer apaga se ficou vazia) */
+  const criadas: Record<string, string> = {};
+  function areaDe(c: Criar): { area: string | null; desfazer: () => void } {
+    if (c.area || !c.areaNova) return { area: c.area, desfazer: () => {} };
+    const nome = c.areaNova.trim();
+    const igual = areas.find(a => a.nome.toLocaleLowerCase('pt-BR') === nome.toLocaleLowerCase('pt-BR'));
+    if (igual) return { area: igual.id, desfazer: () => {} };
+    if (criadas[nome]) return { area: criadas[nome], desfazer: () => {} };
+    const nova = criarArea(nome, CORES_AREA[areas.length % 4].k);
+    criadas[nome] = nova.id;
+    return { area: nova.id, desfazer: () => (delete criadas[nome], apagarArea(nova.id)) };
+  }
+
+  /* cria uma coisa da prévia; devolve como desfazer, ou a frase do que impediu (a prévia fica e mostra a frase) */
+  function criar(c: Criar): (() => void) | string {
+    if (c.tipo === 'escala' && c.escala) {
+      const e = c.escala;
+      const pronta = PRONTAS.find(p => p.id === e.pronta);
+      if (!pronta) return 'Não conheço essa escala. Monte em Você › Rotina.';
+      const turno: Turno = { id: 't', nome: e.pronta === '12x36' || e.pronta === '24x48' ? 'Plantão' : 'Trabalho', inicio: e.entrada, fim: e.saida };
+      const antes = rotina.rotina;
+      rotina.mudarEscala(dia, pronta.montar(e.primeiro, turno));
+      return () => rotina.voltar(antes);
+    }
+    if (c.tipo === 'rotina' && c.rotina) {
+      const r = c.rotina;
+      const tipo = rotina.rotina.tipos.find(t => t.id === DIA_ROTINA[r.dia]);
+      if (!tipo) return 'Esse tipo de dia não existe na sua rotina. Veja em Você › Rotina.';
+      const antes = rotina.rotina;
+      const trabalho = tipo.blocos.filter(b => b.id === 'trabalho');
+      const blocos = r.blocos
+        ? [...trabalho, ...r.blocos.map((b, i) => ({ id: `n${Date.now().toString(36)}${i}`, hora: b.hora, ...(b.fim ? { fim: b.fim } : {}), nome: b.nome }))]
+        : tipo.blocos;
+      rotina.mudarTipo({ ...tipo, acordar: r.acordar ?? tipo.acordar, dormir: r.dormir ?? tipo.dormir, blocos });
+      return () => rotina.voltar(antes);
+    }
+    if (c.tipo === 'comida' || c.tipo === 'meta_calorias') {
+      if (!aceiteSaude) return 'A dieta é dado de saúde: aceite em Você › Dieta antes.';
+      const x = extras.de('dieta');
+      const antes = { comidos: String(x.comidos ?? '[]'), meta: Number(x.meta ?? 2000) };
+      if (c.tipo === 'meta_calorias') {
+        if (!c.kcal) return 'Faltou a meta de calorias.';
+        extras.gravar('dieta', { meta: c.kcal });
+        return () => extras.gravar('dieta', { meta: antes.meta });
+      }
+      if (!c.comida) return 'Faltaram os gramas.';
+      const achado = buscarAlimento(deTaco(TACO), c.nome, 1)[0];
+      if (!achado) return `Não achei “${c.nome}” na tabela de alimentos. Anote em Você › Dieta.`;
+      const lista = lerJson<Comido[]>(antes.comidos, []);
+      const refeicao = REFEICOES.some(r => r.id === c.comida!.refeicao) ? c.comida.refeicao : 'extra';
+      extras.gravar('dieta', { comidos: JSON.stringify([...lista, { alimento: achado.id, gramas: c.comida.gramas, refeicao, dia }]) });
+      return () => extras.gravar('dieta', { comidos: antes.comidos });
+    }
+    if (c.tipo === 'area') return areaDe({ ...c, areaNova: c.areaNova ?? c.nome }).desfazer;
+    const { area, desfazer: semArea } = areaDe(c);
+    const junto = (f: () => void) => () => (f(), semArea());
     if (c.tipo === 'tarefa') {
-      const t = T.nova(c.nome, { area: c.area, dia: c.dia, hora: c.dia ? c.hora : null });
+      const repetir = c.dia ? repetirValido(c.repete) : null;
+      const t = T.nova(c.nome, { area, dia: c.dia, hora: c.dia ? c.hora : null, repetir });
       f03.gravar('tarefas', t);
-      return () => f03.apagar('tarefas', t.id);
+      return junto(() => f03.apagar('tarefas', t.id));
     }
     if (c.tipo === 'anotacao') {
-      const n = N.nova({ titulo: c.nome, area: c.area, data: c.dia });
+      const n = (c.itens ?? []).reduce((x, i) => N.comItem(x, i), N.nova({ titulo: c.nome, area, data: c.dia }));
       f03.gravar('notas', n);
-      return () => f03.apagar('notas', n.id);
+      return junto(() => f03.apagar('notas', n.id));
+    }
+    if (c.tipo === 'compromisso' && c.dia) {
+      const x = A.novo(c.nome, c.dia, { area, hora: c.hora, lugar: c.lugar ?? null, aviso: c.aviso ?? null });
+      f03.gravar('compromissos', x);
+      return junto(() => f03.apagar('compromissos', x.id));
+    }
+    if (c.tipo === 'lista') {
+      const l = (c.itens ?? []).reduce((x, i) => L.comItem(x, i), L.nova(c.nome, 'outra', { area }));
+      f03.gravar('listas', l);
+      return junto(() => f03.apagar('listas', l.id));
+    }
+    if (c.tipo === 'projeto') {
+      const pr = P.novo(c.nome, c.itens ?? [], { area });
+      f03.gravar('projetos', pr);
+      return junto(() => f03.apagar('projetos', pr.id));
+    }
+    if (c.tipo === 'habito') {
+      /* hábito solto: um plano dele, de um ano, na área (o mesmo caminho do + de Hábitos, que abre um plano) */
+      const tipo = c.jeito === 'parar' ? ('quit' as const) : c.jeito === 'peso' ? ('numero' as const) : undefined;
+      const p = criarPlano({
+        nome: c.nome,
+        objetivo: '',
+        semanas: 52,
+        area: area ?? undefined,
+        habitos: [{ id: '', nome: c.nome, alvo: null, dias: c.dias?.length ? c.dias : [0, 1, 2, 3, 4, 5, 6], hora: c.hora, medida: tipo ? null : limpar(c.medida), ...(tipo ? { tipo } : {}) }],
+        tarefas: [],
+      });
+      return junto(() => apagar(p.id));
     }
     const lista = f03.listas.find(l => l.tipo === 'compras' && !l.arquivada);
     if (lista) {
       const antes = f03.gravar('listas', L.comItem(lista, c.nome));
-      return () => antes && f03.gravar('listas', { ...antes, atualizado: Date.now() });
+      return junto(() => antes && f03.gravar('listas', { ...antes, atualizado: Date.now() }));
     }
     const nova = L.comItem(L.nova('Compras', 'compras'), c.nome);
     f03.gravar('listas', nova);
-    return () => f03.apagar('listas', nova.id);
+    return junto(() => f03.apagar('listas', nova.id));
   }
 
   /* ao começar um plano (frente 05): as listas e as anotações que vieram com ele nascem na frente 03, na área do plano */

@@ -17,7 +17,35 @@ export type DoDia = {
 };
 
 export type Marcou = { chave: string; tipo: DoDia['tipo']; titulo: string; somar: number | null; desfazer: boolean };
-export type Criar = { tipo: 'tarefa' | 'anotacao' | 'compra'; nome: string; dia: string | null; hora: string | null; area: string | null };
+/* o que o app cria quando a pessoa toca em Criar. Os campos além do básico só vêm quando valem para o tipo.
+   area = id de uma área que já existe; areaNova = nome de uma área nova (o app cria junto, ou usa a de mesmo nome) */
+export type Repete = { tipo: 'dias' | 'depois'; cada: number } | { tipo: 'semana'; dias: number[]; cada: number } | { tipo: 'mes'; dia: number } | { tipo: 'ano' };
+export type MedidaCriar = { unidade: string; alvo: number; passo: number };
+export type Criar = {
+  tipo: 'tarefa' | 'anotacao' | 'compra' | 'compromisso' | 'lista' | 'projeto' | 'habito' | 'area' | 'escala' | 'rotina' | 'comida' | 'meta_calorias';
+  nome: string;
+  dia: string | null;
+  hora: string | null;
+  area: string | null;
+  areaNova?: string;
+  itens?: string[]; // itens da lista, etapas do projeto, linhas da anotação
+  repete?: Repete; // tarefa que se repete
+  dias?: number[]; // hábito: dias da semana (0 = domingo)
+  medida?: MedidaCriar | null; // hábito que se mede (qualquer unidade)
+  jeito?: 'parar' | 'peso'; // hábito "Parar de…" (dias sem) ou de anotar o peso
+  lugar?: string; // compromisso
+  aviso?: number; // compromisso: minutos antes (1440 = na véspera)
+  escala?: EscalaCriar; // escala de trabalho (uma das prontas da frente 02)
+  rotina?: RotinaCriar; // um tipo de dia da rotina (acordar, dormir, blocos)
+  comida?: { gramas: number; refeicao: Refeicao }; // dieta: o que comeu (nome = o alimento; o app acha na TACO)
+  kcal?: number; // dieta: meta de calorias do dia
+};
+export const PRONTAS_ESCALA = ['5x2', '12x36', '24x48', '6x1', '5x1', '4x4'] as const;
+export type EscalaCriar = { pronta: (typeof PRONTAS_ESCALA)[number]; primeiro: string; entrada: string; saida: string };
+export const DIAS_ROTINA = ['trabalho', 'folga', 'descanso'] as const;
+export type RotinaCriar = { dia: (typeof DIAS_ROTINA)[number]; acordar: string | null; dormir: string | null; blocos: { hora: string; fim: string | null; nome: string }[] | null };
+export const REFEICOES = ['cafe', 'almoco', 'lanche', 'jantar', 'extra'] as const;
+export type Refeicao = (typeof REFEICOES)[number];
 
 const TIPOS: DoDia['tipo'][] = ['habito', 'tarefa', 'nota', 'lista', 'projeto'];
 const curto = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().replace(/\s+/g, ' ').slice(0, max) : '');
@@ -94,13 +122,49 @@ export const marcar: Bloco = {
   },
 };
 
+const TIPOS_CRIAR = ['tarefa', 'anotacao', 'compra', 'compromisso', 'lista', 'projeto', 'habito', 'area', 'escala', 'rotina', 'comida', 'meta_calorias'] as const;
+const AVISOS = [0, 15, 30, 60, 120, 1440];
+const inteiro = (v: unknown, min: number, max: number) => Number.isInteger(v) && (v as number) >= min && (v as number) <= max;
+/* o mesmo que o app aceita (src/blocos/tarefas/repetir.ts, repetirValido) */
+export function repeteOk(r: unknown): Repete | null {
+  if (!r || typeof r !== 'object') return null;
+  const x = r as Record<string, unknown>;
+  if ((x.tipo === 'dias' || x.tipo === 'depois') && inteiro(x.cada, 1, 365)) return { tipo: x.tipo, cada: x.cada as number };
+  if (x.tipo === 'semana' && Array.isArray(x.dias) && x.dias.length && x.dias.every(d => inteiro(d, 0, 6)))
+    return { tipo: 'semana', dias: [...new Set(x.dias as number[])].sort(), cada: inteiro(x.cada, 1, 12) ? (x.cada as number) : 1 };
+  if (x.tipo === 'mes' && (x.dia === -1 || inteiro(x.dia, 1, 31))) return { tipo: 'mes', dia: x.dia as number };
+  if (x.tipo === 'ano') return { tipo: 'ano' };
+  return null;
+}
+/* qualquer unidade (flexões, clientes, nota de humor de 1 a 5…), com alvo e passo que façam sentido */
+export function medidaOk(m: unknown): MedidaCriar | null {
+  if (!m || typeof m !== 'object') return null;
+  const x = m as Record<string, unknown>;
+  const unidade = curto(x.unidade, 16);
+  const alvo = Number(x.alvo);
+  if (!unidade || !(alvo > 0 && alvo < 1e6)) return null;
+  const passo = Number(x.passo);
+  return { unidade, alvo, passo: passo > 0 && passo <= alvo ? passo : Math.max(1, Math.min(alvo, Math.round(alvo / 4))) };
+}
+
 export const criar: Bloco = {
   nome: 'criar',
-  resumo: 'anoto por frase uma tarefa (com dia e hora), uma anotação ou um item da lista de compras; você vê e toca em Criar',
+  resumo:
+    'crio por frase o que o app guarda: tarefa (com dia, hora e repetição), hábito solto (de qualquer medida, "Parar de…" ou peso), compromisso na agenda (com aviso), lista com itens, projeto com etapas, anotação, item de compras área nova, escala de trabalho, horários da rotina e, na dieta, o que comeu e a meta de calorias; você vê e toca em Criar',
   descricao:
-    'Prepara para criar o que a pessoa pediu numa frase: tarefa (algo a fazer, com dia e hora se ela disse), anotação (uma ideia, algo para lembrar) ou compra (item da lista de compras). Não cria sozinho: o app mostra a prévia e a pessoa toca em Criar. Datas: em_dias (0 = hoje, 1 = amanhã) ou dia_da_semana (0 = domingo … 6 = sábado), nunca a data. Hábito novo entra num plano (montar_plano), não aqui. Remédio não: diga que se põe pelo + do app. Depois, diga numa frase curta o que preparou.',
+    'Prepara para criar o que a pessoa pediu, fora de um plano. Não cria sozinho: o app mostra cada coisa e a pessoa toca em Criar. Tipos: ' +
+    'tarefa (algo a fazer; dia, hora e repete se ela disse); anotacao (algo para lembrar; itens viram linhas); compra (item da lista de compras); ' +
+    'compromisso (consulta, prova, aniversário: precisa de dia; hora, lugar e aviso opcionais); lista (nome e itens); projeto (nome e etapas em itens, em ordem); ' +
+    'habito (algo para repetir: dias da semana, hora, e como acompanhar: medida com qualquer unidade e alvo por dia, ex. 30 flexões, 5 clientes, humor de 1 a 5; ' +
+    'jeito "parar" para parar de algo, contando os dias sem; jeito "peso" para anotar o peso; sem medida nem jeito, só marcar); ' +
+    'area (uma área nova da vida, só o nome); escala (a escala de trabalho: uma das prontas, o primeiro dia de trabalho e o horário; nome = a escala, ex. "12x36"); ' +
+    'rotina (os horários de um tipo de dia: trabalho, folga ou descanso depois do plantão; acordar, dormir e blocos com hora, ex. academia 18:00–19:00; nome = o tipo de dia); ' +
+    'comida (dieta: o que a pessoa comeu; nome = o alimento simples, ex. "arroz", "banana", com gramas e refeição; dado de saúde: o app só cria com o aceite de saúde); ' +
+    'meta_calorias (dieta: a meta de kcal do dia em kcal; nome "Meta de calorias"). Datas: em_dias (0 = hoje, 1 = amanhã) ou dia_da_semana (0 = domingo … 6 = sábado), nunca a data. ' +
+    'Área: o apelido de uma que já existe (a1, a2…) ou area_nova com o nome curto de uma nova; as coisas do mesmo pedido podem ir juntas para a mesma área nova. ' +
+    'Tarefa e hábito com hora e compromisso com aviso viram lembrete no celular, quando a pessoa ligou os avisos. Plano com etapas e prazo é montar_plano, não aqui. Remédio não: diga que se põe pelo + do app. Campos que não valem para o tipo vão null. Depois, diga numa frase curta o que preparou.',
   tipo: 'gravar',
-  tabelas: ['itens'],
+  tabelas: ['itens', 'planos', 'areas'],
   esquema: {
     type: 'object',
     additionalProperties: false,
@@ -112,14 +176,79 @@ export const criar: Bloco = {
         items: {
           type: 'object',
           additionalProperties: false,
-          required: ['tipo', 'nome', 'em_dias', 'dia_da_semana', 'hora', 'area'],
+          required: ['tipo', 'nome', 'em_dias', 'dia_da_semana', 'hora', 'area', 'area_nova', 'itens', 'repete', 'dias', 'medida', 'jeito', 'lugar', 'aviso', 'escala', 'rotina', 'comida', 'kcal'],
           properties: {
-            tipo: { type: 'string', enum: ['tarefa', 'anotacao', 'compra'] },
+            tipo: { type: 'string', enum: [...TIPOS_CRIAR] },
             nome: { type: 'string', description: 'Curto, até 80 caracteres, nas palavras da pessoa' },
             em_dias: { type: ['integer', 'null'], description: 'Daqui a quantos dias (0 = hoje); null se não disse' },
             dia_da_semana: { type: ['integer', 'null'], description: '0 = domingo … 6 = sábado, quando ela disse o dia da semana; senão null' },
             hora: { type: ['string', 'null'], description: 'HH:MM, ou null' },
             area: { type: ['string', 'null'], description: 'Apelido da área (a1, a2…) quando a coisa é claramente de uma; senão null' },
+            area_nova: { type: ['string', 'null'], description: 'Nome curto de uma área nova (Corrida, Estudo…) quando a pessoa pediu ou nenhuma serve; senão null' },
+            itens: { type: ['array', 'null'], items: { type: 'string' }, description: 'Lista: os itens. Projeto: as etapas, em ordem. Anotação: linhas para marcar. Até 20, curtos.' },
+            repete: {
+              type: ['object', 'null'],
+              description: 'Tarefa que se repete: dias (a cada N dias), depois (N dias depois de feita), semana (dias da semana, a cada N semanas), mes (dia do mês, -1 = o último) ou ano',
+              additionalProperties: false,
+              required: ['tipo', 'cada', 'dias', 'dia'],
+              properties: {
+                tipo: { type: 'string', enum: ['dias', 'depois', 'semana', 'mes', 'ano'] },
+                cada: { type: ['integer', 'null'] },
+                dias: { type: ['array', 'null'], items: { type: 'integer' } },
+                dia: { type: ['integer', 'null'] },
+              },
+            },
+            dias: { type: ['array', 'null'], items: { type: 'integer' }, description: 'Hábito: dias da semana (0 = domingo … 6 = sábado); null = todo dia' },
+            medida: {
+              type: ['object', 'null'],
+              description: 'Hábito que se mede: qualquer unidade (ml, páginas, min, km, h, passos, flexões, clientes, pontos…), alvo por dia e passo (quanto soma cada toque)',
+              additionalProperties: false,
+              required: ['unidade', 'alvo', 'passo'],
+              properties: { unidade: { type: 'string' }, alvo: { type: 'number' }, passo: { type: 'number' } },
+            },
+            jeito: { type: ['string', 'null'], enum: ['parar', 'peso', null], description: 'Hábito: parar (dias sem) ou peso; senão null' },
+            lugar: { type: ['string', 'null'], description: 'Compromisso: onde, curto' },
+            aviso: { type: ['integer', 'null'], description: 'Compromisso: avisar quantos minutos antes (0, 15, 30, 60, 120 ou 1440 = na véspera)' },
+            escala: {
+              type: ['object', 'null'],
+              description: 'Escala: 5x2 (segunda a sexta), 12x36, 24x48, 6x1, 5x1 ou 4x4; primeiro_em_dias = um dia de trabalho (0 = hoje, -1 = ontem); entrada e saida HH:MM',
+              additionalProperties: false,
+              required: ['pronta', 'primeiro_em_dias', 'entrada', 'saida'],
+              properties: {
+                pronta: { type: 'string', enum: [...PRONTAS_ESCALA] },
+                primeiro_em_dias: { type: 'integer' },
+                entrada: { type: 'string' },
+                saida: { type: 'string' },
+              },
+            },
+            rotina: {
+              type: ['object', 'null'],
+              description: 'Rotina: o tipo de dia, acordar e dormir HH:MM (null = fica como está) e os blocos (null = ficam como estão; o trabalho vem da escala)',
+              additionalProperties: false,
+              required: ['dia', 'acordar', 'dormir', 'blocos'],
+              properties: {
+                dia: { type: 'string', enum: [...DIAS_ROTINA] },
+                acordar: { type: ['string', 'null'] },
+                dormir: { type: ['string', 'null'] },
+                blocos: {
+                  type: ['array', 'null'],
+                  items: {
+                    type: 'object',
+                    additionalProperties: false,
+                    required: ['hora', 'fim', 'nome'],
+                    properties: { hora: { type: 'string' }, fim: { type: ['string', 'null'] }, nome: { type: 'string' } },
+                  },
+                },
+              },
+            },
+            comida: {
+              type: ['object', 'null'],
+              description: 'Comida: gramas (estime pela porção caseira se ela não disse) e a refeição',
+              additionalProperties: false,
+              required: ['gramas', 'refeicao'],
+              properties: { gramas: { type: 'number' }, refeicao: { type: 'string', enum: [...REFEICOES] } },
+            },
+            kcal: { type: ['integer', 'null'], description: 'Meta de calorias: kcal por dia (1000 a 5000)' },
           },
         },
       },
@@ -128,16 +257,98 @@ export const criar: Bloco = {
   async executar(e, ctx) {
     const coisas = (Array.isArray(e.coisas) ? e.coisas : []).slice(0, 8) as Record<string, unknown>[];
     const prontas: string[] = [];
+    const faltou: string[] = [];
     for (const c of coisas) {
       const nome = curto(c.nome, 80);
-      const tipo = c.tipo === 'anotacao' || c.tipo === 'compra' ? c.tipo : 'tarefa';
+      const tipo = (TIPOS_CRIAR as readonly string[]).includes(c.tipo as string) ? (c.tipo as Criar['tipo']) : 'tarefa';
       if (!nome) continue;
-      const dia = tipo === 'compra' ? null : diaDe(ctx.hoje, c.em_dias, c.dia_da_semana);
-      const area = ctx.areas.find(a => a.ref === c.area)?.id ?? ctx.daConversa?.id ?? null;
-      ctx.saida.criar.push({ tipo, nome, dia, hora: tipo === 'tarefa' ? horaOk(c.hora) : null, area });
-      prontas.push(`${tipo}: ${nome}${dia ? ` (${dia})` : ''}`);
+      const comData = tipo === 'tarefa' || tipo === 'anotacao' || tipo === 'compromisso';
+      const dia = comData ? diaDe(ctx.hoje, c.em_dias, c.dia_da_semana) : null;
+      if (tipo === 'compromisso' && !dia) {
+        faltou.push(`${nome}: compromisso precisa do dia; pergunte qual`);
+        continue;
+      }
+      const semArea = tipo === 'escala' || tipo === 'rotina' || tipo === 'comida' || tipo === 'meta_calorias';
+      if (semArea) {
+        c.area = null;
+        c.area_nova = null;
+      }
+      const daArea = tipo === 'area' ? null : (ctx.areas.find(a => a.ref === c.area)?.id ?? null);
+      const novaNome = tipo === 'area' ? nome : curto(c.area_nova, 30);
+      const igual = novaNome ? ctx.areas.find(a => a.nome.toLocaleLowerCase('pt-BR') === novaNome.toLocaleLowerCase('pt-BR')) : undefined;
+      if (tipo === 'area' && igual) {
+        faltou.push(`${nome}: a área já existe`);
+        continue;
+      }
+      const area = tipo === 'area' || semArea ? null : (daArea ?? igual?.id ?? (novaNome ? null : (ctx.daConversa?.id ?? null)));
+      const x: Criar = { tipo, nome, dia, hora: tipo === 'tarefa' || tipo === 'compromisso' || tipo === 'habito' ? horaOk(c.hora) : null, area };
+      if (tipo === 'area' || (!area && novaNome)) x.areaNova = novaNome;
+      const itens = (Array.isArray(c.itens) ? c.itens : []).map(i => curto(i, 80)).filter(Boolean).slice(0, 20);
+      if (itens.length && (tipo === 'lista' || tipo === 'projeto' || tipo === 'anotacao')) x.itens = itens;
+      if (tipo === 'tarefa') {
+        const r = repeteOk(c.repete);
+        if (r) x.repete = r;
+      }
+      if (tipo === 'habito') {
+        const dias = (Array.isArray(c.dias) ? c.dias : []).filter(d => inteiro(d, 0, 6)) as number[];
+        x.dias = dias.length ? [...new Set(dias)].sort() : [0, 1, 2, 3, 4, 5, 6];
+        const jeito = c.jeito === 'parar' || c.jeito === 'peso' ? c.jeito : null;
+        if (jeito) x.jeito = jeito;
+        x.medida = jeito ? null : medidaOk(c.medida);
+      }
+      if (tipo === 'escala') {
+        const e = (c.escala ?? {}) as Record<string, unknown>;
+        const entrada = horaOk(e.entrada), saida = horaOk(e.saida);
+        const pronta = (PRONTAS_ESCALA as readonly string[]).includes(e.pronta as string) ? (e.pronta as EscalaCriar['pronta']) : null;
+        if (!pronta || !entrada || !saida || !inteiro(e.primeiro_em_dias, -60, 60)) {
+          faltou.push(`${nome}: escala precisa de qual é, um dia de trabalho e o horário; pergunte`);
+          continue;
+        }
+        x.escala = { pronta, primeiro: somarDias(ctx.hoje, e.primeiro_em_dias as number), entrada, saida };
+      }
+      if (tipo === 'rotina') {
+        const ro = (c.rotina ?? {}) as Record<string, unknown>;
+        const dia = (DIAS_ROTINA as readonly string[]).includes(ro.dia as string) ? (ro.dia as RotinaCriar['dia']) : 'trabalho';
+        const blocos = Array.isArray(ro.blocos)
+          ? (ro.blocos as Record<string, unknown>[])
+              .map(b => ({ hora: horaOk(b.hora), fim: horaOk(b.fim), nome: curto(b.nome, 40) }))
+              .filter(b => b.hora && b.nome)
+              .slice(0, 12) as RotinaCriar['blocos']
+          : null;
+        const rotina: RotinaCriar = { dia, acordar: horaOk(ro.acordar), dormir: horaOk(ro.dormir), blocos: blocos?.length ? blocos : null };
+        if (!rotina.acordar && !rotina.dormir && !rotina.blocos) {
+          faltou.push(`${nome}: rotina sem horário; pergunte`);
+          continue;
+        }
+        x.rotina = rotina;
+      }
+      if (tipo === 'comida') {
+        const co = (c.comida ?? {}) as Record<string, unknown>;
+        const g = Number(co.gramas);
+        if (!(g > 0 && g < 3000)) {
+          faltou.push(`${nome}: diga quantos gramas`);
+          continue;
+        }
+        const refeicao = (REFEICOES as readonly string[]).includes(co.refeicao as string) ? (co.refeicao as Refeicao) : 'extra';
+        x.comida = { gramas: Math.round(g), refeicao };
+      }
+      if (tipo === 'meta_calorias') {
+        if (!inteiro(c.kcal, 1000, 5000)) {
+          faltou.push(`${nome}: meta de calorias entre 1000 e 5000 kcal`);
+          continue;
+        }
+        x.kcal = c.kcal as number;
+      }
+      if (tipo === 'compromisso') {
+        const lugar = curto(c.lugar, 80);
+        if (lugar) x.lugar = lugar;
+        if (AVISOS.includes(c.aviso as number)) x.aviso = c.aviso as number;
+      }
+      ctx.saida.criar.push(x);
+      prontas.push(`${tipo}: ${nome}${dia ? ` (${dia})` : ''}${x.areaNova && tipo !== 'area' ? ` na área nova ${x.areaNova}` : ''}`);
     }
-    return prontas.length ? `Prévia pronta: ${prontas.join('; ')}. A pessoa toca em Criar no app.` : 'Nada preparado: veio sem nome.';
+    const aviso = faltou.length ? ` Não preparei: ${faltou.join('; ')}.` : '';
+    return prontas.length ? `Prévia pronta: ${prontas.join('; ')}. A pessoa toca em Criar no app.${aviso}` : `Nada preparado.${aviso || ' Veio sem nome.'}`;
   },
 };
 

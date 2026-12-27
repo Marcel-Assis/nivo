@@ -13,15 +13,25 @@ export type Lembrou = { id: string; texto: string; trocou: string | null };
 /* a frase do 402 (a IA é do Plus); a conversa mostra junto o caminho para o plano feito à mão */
 export const PLUS = 'Conversar com o Nivo faz parte do Nivo Plus. Você pode montar o seu plano à mão.';
 
-/* quem pode usar o Nivo agora (a IA é do Plus): livre, amostra (restam = planos propostos que ainda cabem: o plano e os ajustes) ou fechado */
-export type Acesso = { nivel: 'livre' | 'amostra' | 'fechado'; restam: number | null };
+/* quem pode usar o Nivo agora (a IA é do Plus): livre, amostra (o grátis: restam = planos que ainda cabem, o do onboarding e o
+   do mês; ajustes = ajustes que ainda cabem; onboarding = o plano do onboarding ainda não saiu) ou fechado */
+export type Acesso = { nivel: 'livre' | 'amostra' | 'fechado'; restam: number | null; ajustes?: number; onboarding?: boolean };
+
+/* a linha do grátis, embaixo do campo: o que ainda cabe (o plano do começo, o do mês e os ajustes), em uma frase */
+export function textoGratis(a: Acesso) {
+  const aj = a.ajustes ?? 0;
+  const ajustes = aj === 1 ? '1 ajuste' : `${aj} ajustes`;
+  if (a.onboarding) return 'No grátis, eu monto o seu primeiro plano, com até 5 ajustes.';
+  if ((a.restam ?? 0) > 0) return aj ? `Este mês cabe 1 plano novo. Você ainda tem ${ajustes}.` : 'Este mês cabe 1 plano novo, com 3 ajustes.';
+  return aj ? `Você tem ${ajustes} no seu plano. No dia 1º libera um plano novo.` : 'No dia 1º libera um plano novo.';
+}
 
 /* frente 08: acabaram as conversas do mês (o texto vem pronto de limiteDoMes, com o número real) */
 export const LIMITE_MES = 'limite do mês';
 export function limiteDoMes(limite: number | null, plus: boolean) {
   return plus
     ? `Você usou as ${limite ?? ''} conversas deste mês com o Nivo. No dia 1º libera de novo. Até lá, tudo à mão segue igual.`
-    : `Você usou as ${limite ?? ''} conversas da amostra do Nivo. No Plus são 100 no primeiro mês e 50 nos outros.`;
+    : `Você usou as ${limite ?? ''} conversas do grátis deste mês. No dia 1º libera de novo. No Plus são 100 no primeiro mês e 50 nos outros.`;
 }
 
 export type Resposta = {
@@ -41,7 +51,13 @@ export type Resposta = {
 
 const acessoValido = (a: unknown): Acesso | undefined => {
   const x = a as Partial<Acesso> | null;
-  return x && ['livre', 'amostra', 'fechado'].includes(x.nivel as string) ? { nivel: x.nivel as Acesso['nivel'], restam: typeof x.restam === 'number' ? x.restam : null } : undefined;
+  if (!x || !['livre', 'amostra', 'fechado'].includes(x.nivel as string)) return undefined;
+  return {
+    nivel: x.nivel as Acesso['nivel'],
+    restam: typeof x.restam === 'number' ? x.restam : null,
+    ...(typeof x.ajustes === 'number' ? { ajustes: x.ajustes } : {}),
+    ...(typeof x.onboarding === 'boolean' ? { onboarding: x.onboarding } : {}),
+  };
 };
 
 /* o acesso ao abrir a conversa (com conta); sem a função no banco, livre, como a função nivo-ia faz */

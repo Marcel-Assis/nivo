@@ -145,8 +145,8 @@ Fonte das regras de cada item: `docs/product/catalogos/funcionalidades/*.yaml` e
 
 ## 6. Plus e limites (aprovados pelo Gus em 24/12)
 - [ ] Grátis: 2 áreas; hábitos, listas e anotações sem limite; 1 plano; refazer 1 vez; 10 conversas/mês; memória vê e edita; revisão da semana só o resumo.
-- [ ] Plus: R$ 19,90/mês ou R$ 159,90/ano; fundador R$ 119,90 no 1º ano para os 300 primeiros; áreas sem limite; 3 planos novos/mês; refazer até 10/mês; conversas 100 no 1º mês e 50/mês depois; revisão com ajuste pronto.
-- [ ] Compras dentro do app pelas lojas (RevenueCat ou direto), produtos mensal/anual/fundador, "Restaurar compras", teste grátis se o Gus quiser.
+- [ ] Plus: R$ 19,90/mês ou R$ 159,90/ano; vitalício R$ 399,90 uma vez, só as 200 primeiras vagas, com os mesmos limites do mês (Marcel, 27/12/2026; substitui o fundador); áreas sem limite; 3 planos novos/mês; refazer até 10/mês; conversas 100 no 1º mês e 50/mês depois; revisão com ajuste pronto.
+- [ ] Compras dentro do app pelas lojas (RevenueCat ou direto), produtos mensal/anual/vitalício, "Restaurar compras", teste grátis se o Gus quiser.
 - [ ] Toda trava mostra o que a pessoa perde, com dado real dela.
 - [ ] Contadores no servidor (não dá para burlar trocando de aparelho).
 - [ ] Painel do admin: dar Plus por um tempo, ver uso e custo da IA.

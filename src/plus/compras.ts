@@ -3,17 +3,19 @@
    a função nivo-plus, que grava no banco; o app pede meu_plano() de novo depois de comprar ou restaurar.
    Chaves públicas do SDK (podem ficar no app) no .env: EXPO_PUBLIC_REVENUECAT_IOS e EXPO_PUBLIC_REVENUECAT_ANDROID.
    Produtos (criados nas lojas e no RevenueCat só com o ok do Gus): oferta "default" com os pacotes mensal ($rc_monthly,
-   R$ 19,90), anual ($rc_annual, R$ 159,90) e "fundador" (anual a R$ 119,90 no 1º ano, só os 300 primeiros). */
+   R$ 19,90), anual ($rc_annual, R$ 159,90) e vitalício ($rc_lifetime, R$ 399,90 uma vez, compra única, só as 200 primeiras vagas;
+   Marcel, 27/12/2026, no lugar do fundador). O produto do vitalício tem "vitalicio" no nome (o banco reconhece por ele) e dá o
+   mesmo direito "plus", com os mesmos limites do mês. Passo a passo para o Gus em docs/referencias/planos-e-limites.md. */
 import { Platform } from 'react-native';
 import Purchases, { type PurchasesPackage } from 'react-native-purchases';
 import { atualizarPlano } from './plano';
 
-export type Opcao = 'anual' | 'mensal' | 'fundador';
+export type Opcao = 'anual' | 'mensal' | 'vitalicio';
 /* os preços aprovados, para mostrar quando a loja ainda não respondeu (a loja manda o preço certo do país) */
 export const PRECOS: Record<Opcao, { preco: string; detalhe: string }> = {
   anual: { preco: 'R$ 159,90 por ano', detalhe: 'dá R$ 13,33 por mês' },
   mensal: { preco: 'R$ 19,90 por mês', detalhe: 'cancele quando quiser' },
-  fundador: { preco: 'R$ 119,90 no 1º ano', detalhe: 'preço de fundador, depois R$ 159,90' },
+  vitalicio: { preco: 'R$ 399,90 uma vez', detalhe: 'sem renovar, com os limites do mês do Plus' },
 };
 
 const chave = Platform.select({ ios: process.env.EXPO_PUBLIC_REVENUECAT_IOS, android: process.env.EXPO_PUBLIC_REVENUECAT_ANDROID }) ?? '';
@@ -41,8 +43,7 @@ export async function pacotes(usuario: string): Promise<Pacotes> {
   const r: Pacotes = {};
   if (o.annual) r.anual = { pacote: o.annual, preco: `${o.annual.product.priceString} por ano` };
   if (o.monthly) r.mensal = { pacote: o.monthly, preco: `${o.monthly.product.priceString} por mês` };
-  const f = o.availablePackages.find(p => p.identifier === 'fundador');
-  if (f) r.fundador = { pacote: f, preco: `${f.product.introPrice?.priceString ?? f.product.priceString} no 1º ano` };
+  if (o.lifetime) r.vitalicio = { pacote: o.lifetime, preco: `${o.lifetime.product.priceString} uma vez` };
   return r;
 }
 

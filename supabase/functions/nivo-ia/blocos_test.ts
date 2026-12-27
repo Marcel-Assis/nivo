@@ -130,9 +130,9 @@ Deno.test('criar por frase: só prévia, com a data calculada no código', async
   ctx.areas = [{ id: 'A1', ref: 'a1', nome: 'Saúde' }];
   await rodar(blocosAtivos(true), 'criar', {
     coisas: [
-      { tipo: 'tarefa', nome: 'Dentista', em_dias: null, dia_da_semana: 4, hora: '14:00', area: 'a1' },
-      { tipo: 'compra', nome: 'Leite', em_dias: 0, dia_da_semana: null, hora: '9h', area: null },
-      { tipo: 'anotacao', nome: '  ', em_dias: null, dia_da_semana: null, hora: null, area: null },
+      { tipo: 'tarefa', nome: 'Dentista', em_dias: null, dia_da_semana: 4, hora: '14:00', area: 'a1', area_nova: null, itens: null, repete: null, dias: null, medida: null, jeito: null, lugar: null, aviso: null, escala: null, rotina: null, comida: null, kcal: null },
+      { tipo: 'compra', nome: 'Leite', em_dias: 0, dia_da_semana: null, hora: '9h', area: null, area_nova: null, itens: null, repete: null, dias: null, medida: null, jeito: null, lugar: null, aviso: null, escala: null, rotina: null, comida: null, kcal: null },
+      { tipo: 'anotacao', nome: '  ', em_dias: null, dia_da_semana: null, hora: null, area: null, area_nova: null, itens: null, repete: null, dias: null, medida: null, jeito: null, lugar: null, aviso: null, escala: null, rotina: null, comida: null, kcal: null },
     ],
   }, ctx);
   // 26/12/2026 é sábado: a quinta seguinte é 31/12
@@ -141,4 +141,53 @@ Deno.test('criar por frase: só prévia, com a data calculada no código', async
     { tipo: 'compra', nome: 'Leite', dia: null, hora: null, area: null },
   ]);
   assertEquals(diaDe('2026-12-26', null, 6), '2026-12-26');
+});
+
+Deno.test('criar por frase: hábito solto de qualquer medida, parar de, compromisso, projeto e área nova', async () => {
+  const { ctx } = ctxFalso();
+  ctx.areas = [{ id: 'A1', ref: 'a1', nome: 'Saúde' }];
+  const vazio = { em_dias: null, dia_da_semana: null, hora: null, area: null, area_nova: null, itens: null, repete: null, dias: null, medida: null, jeito: null, lugar: null, aviso: null, escala: null, rotina: null, comida: null, kcal: null };
+  const r = await rodar(blocosAtivos(true), 'criar', {
+    coisas: [
+      { ...vazio, tipo: 'habito', nome: 'Flexões', dias: [1, 3, 5, 5, 9], medida: { unidade: 'flexões', alvo: 30, passo: 0 }, area_nova: 'Treino' },
+      { ...vazio, tipo: 'habito', nome: 'Parar de fumar', jeito: 'parar', medida: { unidade: 'vezes', alvo: 1, passo: 1 }, area: 'a1' },
+      { ...vazio, tipo: 'compromisso', nome: 'Prova', em_dias: 3, hora: '08:00', lugar: 'Escola', aviso: 1440 },
+      { ...vazio, tipo: 'compromisso', nome: 'Consulta' },
+      { ...vazio, tipo: 'projeto', nome: 'Mudar de casa', itens: ['Ver casas', ' ', 'Fechar'] },
+      { ...vazio, tipo: 'tarefa', nome: 'Regar', em_dias: 0, repete: { tipo: 'semana', dias: [6, 2], cada: null, dia: null } },
+      { ...vazio, tipo: 'area', nome: 'saúde' },
+    ],
+  }, ctx);
+  assertEquals(ctx.saida.criar, [
+    { tipo: 'habito', nome: 'Flexões', dia: null, hora: null, area: null, areaNova: 'Treino', dias: [1, 3, 5], medida: { unidade: 'flexões', alvo: 30, passo: 8 } },
+    { tipo: 'habito', nome: 'Parar de fumar', dia: null, hora: null, area: 'A1', dias: [0, 1, 2, 3, 4, 5, 6], jeito: 'parar', medida: null },
+    { tipo: 'compromisso', nome: 'Prova', dia: '2026-12-29', hora: '08:00', area: null, lugar: 'Escola', aviso: 1440 },
+    { tipo: 'projeto', nome: 'Mudar de casa', dia: null, hora: null, area: null, itens: ['Ver casas', 'Fechar'] },
+    { tipo: 'tarefa', nome: 'Regar', dia: '2026-12-26', hora: null, area: null, repete: { tipo: 'semana', dias: [2, 6], cada: 1 } },
+  ]);
+  assert(r.texto.includes('Consulta: compromisso precisa do dia'));
+  assert(r.texto.includes('saúde: a área já existe'));
+});
+
+Deno.test('criar por frase: escala, rotina, comida e meta de calorias', async () => {
+  const { ctx } = ctxFalso();
+  const vazio = { em_dias: null, dia_da_semana: null, hora: null, area: 'a1', area_nova: 'X', itens: null, repete: null, dias: null, medida: null, jeito: null, lugar: null, aviso: null, escala: null, rotina: null, comida: null, kcal: null };
+  const r = await rodar(blocosAtivos(true), 'criar', {
+    coisas: [
+      { ...vazio, tipo: 'escala', nome: '12x36', escala: { pronta: '12x36', primeiro_em_dias: -1, entrada: '19:00', saida: '07:00' } },
+      { ...vazio, tipo: 'escala', nome: 'Sem horário', escala: { pronta: '6x1', primeiro_em_dias: 0, entrada: '7h', saida: '15:00' } },
+      { ...vazio, tipo: 'rotina', nome: 'Folga', rotina: { dia: 'folga', acordar: '09:00', dormir: null, blocos: [{ hora: '18:00', fim: '19:00', nome: 'Academia' }, { hora: 'x', fim: null, nome: 'Nada' }] } },
+      { ...vazio, tipo: 'comida', nome: 'arroz', comida: { gramas: 150.4, refeicao: 'almoco' } },
+      { ...vazio, tipo: 'comida', nome: 'pão', comida: { gramas: 0, refeicao: 'cafe' } },
+      { ...vazio, tipo: 'meta_calorias', nome: 'Meta de calorias', kcal: 1800 },
+    ],
+  }, ctx);
+  assertEquals(ctx.saida.criar, [
+    { tipo: 'escala', nome: '12x36', dia: null, hora: null, area: null, escala: { pronta: '12x36', primeiro: '2026-12-25', entrada: '19:00', saida: '07:00' } },
+    { tipo: 'rotina', nome: 'Folga', dia: null, hora: null, area: null, rotina: { dia: 'folga', acordar: '09:00', dormir: null, blocos: [{ hora: '18:00', fim: '19:00', nome: 'Academia' }] } },
+    { tipo: 'comida', nome: 'arroz', dia: null, hora: null, area: null, comida: { gramas: 150, refeicao: 'almoco' } },
+    { tipo: 'meta_calorias', nome: 'Meta de calorias', dia: null, hora: null, area: null, kcal: 1800 },
+  ]);
+  assertEquals(r.texto.includes('Sem horário'), true);
+  assertEquals(r.texto.includes('pão'), true);
 });

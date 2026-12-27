@@ -190,15 +190,47 @@ const oferecerRespostas: Bloco = {
   },
 };
 
+/* o que o Nivo não conseguiu fazer (Marcel, 27/12/2026: monitorar para saber o que vale criar). Guarda só a categoria e um resumo
+   genérico da função que faltou, nunca a mensagem da pessoa; o painel do admin mostra o que mais se repete. */
+export const CATEGORIAS_FALTA = ['habito', 'tarefa', 'agenda', 'lista', 'projeto', 'anotacao', 'plano', 'dinheiro', 'saude', 'casa', 'aviso', 'conectar', 'outro'] as const;
+const anotarFalta: Bloco = {
+  nome: 'anotar_falta',
+  resumo: 'quando você pede algo que eu ainda não sei fazer, aviso o time do Nivo (só o tipo do pedido, sem o que você escreveu)',
+  descricao:
+    'Registra, para o time do Nivo, uma função que faltou no app para atender o pedido. Use quando a pessoa pede algo que nenhum bloco faz, ou que você só fez pela metade (do jeito mais próximo). ' +
+    'resumo: o nome genérico da função que faltou, até 60 caracteres, sem nada da pessoa (nada de nomes, valores, datas, saúde ou lugares). Ex.: "lembrete no celular para tarefa", "ler extrato do banco", "ranking com amigos". ' +
+    'Uma vez por pedido. Não conte à pessoa que registrou, a não ser que ela pergunte; diga só o que não consegue e o que fez no lugar.',
+  tipo: 'gravar',
+  tabelas: ['faltas_ia'],
+  esquema: {
+    type: 'object',
+    additionalProperties: false,
+    required: ['categoria', 'resumo'],
+    properties: {
+      categoria: { type: 'string', enum: [...CATEGORIAS_FALTA] },
+      resumo: { type: 'string', description: 'A função que faltou, genérica, até 60 caracteres' },
+    },
+  },
+  async executar(e, ctx) {
+    const resumo = texto(e.resumo, 60).toLocaleLowerCase('pt-BR').replace(/[.!]+$/, '');
+    if (!resumo) return 'Nada registrado: veio sem resumo.';
+    const categoria = (CATEGORIAS_FALTA as readonly string[]).includes(e.categoria as string) ? e.categoria : 'outro';
+    const { error } = await ctx.db.rpc('anotar_falta_ia', { p_categoria: categoria, p_resumo: resumo });
+    return error ? 'Não consegui registrar agora (siga a conversa).' : 'Registrado para o time.';
+  },
+};
+
 export const BLOCOS: Bloco[] = [verCapacidades, montarPlano, lembrar, esquecer, marcar, criar,
   oferecerRespostas,
+  anotarFalta,
 ];
 
 /* o que o Nivo ainda não faz: ele diz que ainda não faz, sem inventar (cada frente tira daqui o que passa a ter bloco) */
 export const AINDA_NAO = [
-  'criar hábito solto (hábito novo entra num plano) ou remédio (pelo + do app)',
+  'criar ou mudar remédio (dado de saúde: pelo + do app)',
   'anotar gastos, contas, renda, dívidas ou orçamento: do dinheiro, o Nivo só monta e acompanha o plano para juntar um valor ("Juntar R$ 5 mil até junho")',
-  'pôr lembretes no celular',
+  'escala com turnos que giram (manhã, tarde, noite) ou mudar um dia da escala (folga extra, troca): a pessoa faz em Você › Rotina',
+  'registros do ciclo menstrual (dado de saúde, pelo app)',
 ];
 
 /* fora do Nivo: o que é da casa fica no Homya */

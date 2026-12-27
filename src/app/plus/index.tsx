@@ -1,5 +1,5 @@
 /* Nivo Plus (frente 08). Caderno: texto, sem cartões. No grátis, a frase grande diz o que a pessoa já usa (dado real) e a lista
-   mostra o que muda no Plus, linha por linha; as 3 opções de preço são escolhas de texto e o botão cheio fica só no fim.
+   mostra o que muda no Plus, linha por linha; as opções de preço são escolhas de texto e o botão cheio fica só no fim.
    No Plus, o que ela já usou no mês e "Gerenciar assinatura". Restaurar compras e os links de termos e privacidade ficam perto
    do botão (regras das lojas). As páginas legais moram no site do Homya (homya.app/nivo/…). */
 import { router } from 'expo-router';
@@ -29,7 +29,7 @@ export default function Plus() {
   const { areas } = useLoja();
   const plano = usePlano();
   const [loja, setLoja] = useState<Pacotes>({});
-  const [opcao, setOpcao] = useState<Opcao>(plano.fundadorRestam > 0 ? 'fundador' : 'anual');
+  const [opcao, setOpcao] = useState<Opcao>('anual');
   const [ocupado, setOcupado] = useState(false);
   const [aviso, setAviso] = useState<{ texto: string; tipo: 'erro' | 'ok' } | null>(null);
 
@@ -38,7 +38,8 @@ export default function Plus() {
     if (usuario && comprasAbertas) pacotes(usuario).then(setLoja, () => setLoja({}));
   }, [usuario]);
 
-  const opcoes: Opcao[] = plano.fundadorRestam > 0 ? ['fundador', 'anual', 'mensal'] : ['anual', 'mensal'];
+  /* o anual em destaque (vem escolhido); o vitalício por último, enquanto houver vagas (Marcel, 27/12/2026) */
+  const opcoes: Opcao[] = plano.vitalicioRestam > 0 ? ['anual', 'mensal', 'vitalicio'] : ['anual', 'mensal'];
 
   const assinar = async () => {
     const p = loja[opcao]?.pacote;
@@ -58,9 +59,9 @@ export default function Plus() {
     setOcupado(false);
     setAviso(
       r === 'ok'
-        ? { texto: 'Achei a sua assinatura. O Plus voltou.', tipo: 'ok' }
+        ? { texto: 'Achei a sua compra. O Plus voltou.', tipo: 'ok' }
         : r === 'nada'
-          ? { texto: 'Não achei uma assinatura do Nivo nesta conta da loja.', tipo: 'erro' }
+          ? { texto: 'Não achei uma compra do Nivo nesta conta da loja.', tipo: 'erro' }
           : { texto: r, tipo: 'erro' },
     );
   };
@@ -76,14 +77,14 @@ export default function Plus() {
         <Titulo sobre="Nivo">Plus</Titulo>
         <Frase>
           Você é <Marca>Plus</Marca>
-          {plano.ate ? ` até ${data(plano.ate)}.` : '.'}
+          {plano.vitalicio ? ' para sempre.' : plano.ate ? ` até ${data(plano.ate)}.` : '.'}
         </Frase>
         <Secao>Este mês</Secao>
         {linhas.map(([t, r, lim]) => (
           <Linha key={t} texto={t} valor={lim === null ? 'à vontade' : `faltam ${r} de ${lim}`} />
         ))}
         <Text className="mt-2 text-[15px] text-apagado">No dia 1º tudo volta ao começo. Marcar, criar e editar à mão nunca contam.</Text>
-        {plano.origem === 'loja' ? (
+        {plano.origem === 'loja' && !plano.vitalicio ? (
           <View className="mt-6">
             <Acao onPress={() => openBrowserAsync(GERENCIAR)}>Gerenciar assinatura</Acao>
           </View>
@@ -97,13 +98,10 @@ export default function Plus() {
   /* o que muda, com o que a pessoa já usa no grátis */
   const mudancas: [string, string, string][] = [
     ['Áreas', `${areas.length} de ${plano.areasMax ?? 2}`, 'quantas quiser'],
-    ['Planos do Nivo', plano.amostra.restam === plano.amostra.total ? '1 de amostra' : 'amostra usada', `${plano.noPlus.planosMes} novos por mês`],
-    [
-      'Refazer um plano',
-      `${plano.amostra.restam === plano.amostra.total ? plano.amostra.total - 1 : plano.amostra.restam} de amostra`,
-      `até ${plano.noPlus.refazerMes} por mês`,
-    ],
-    ['Conversas', `${plano.conversas.limite ?? 10} de amostra`, `${plano.noPlus.conversasPrimeiroMes} no 1º mês, depois ${plano.noPlus.conversasMes}`],
+    /* o grátis (Marcel, 27/12/2026): o plano do começo com 5 ajustes, depois 1 por mês com 3 ajustes cada */
+    ['Planos do Nivo', `${plano.noGratis.planosMes} por mês`, `${plano.noPlus.planosMes} novos por mês`],
+    ['Ajustar um plano', `${plano.noGratis.ajustesPorPlano} em cada plano`, `até ${plano.noPlus.refazerMes} por mês`],
+    ['Conversas', `${plano.noGratis.conversasMes} por mês`, `${plano.noPlus.conversasPrimeiroMes} no 1º mês, depois ${plano.noPlus.conversasMes}`],
     ['Revisão da semana', 'o resumo', 'com o ajuste pronto'],
   ];
   const podeComprar = !!usuario && comprasAbertas && !!loja[opcao];
@@ -127,14 +125,16 @@ export default function Plus() {
           <Text className="w-[34%] text-[15px] font-bold text-texto">{plus}</Text>
         </View>
       ))}
-      <Text className="mt-3 text-[15px] text-apagado">Hábitos, listas, anotações e planos feitos à mão seguem sem limite no grátis.</Text>
+      <Text className="mt-3 text-[15px] text-apagado">
+        No começo, o Nivo monta o seu primeiro plano com {plano.noGratis.onboardingAjustes} ajustes, fora o do mês. Hábitos, listas, anotações e planos feitos à mão seguem sem limite no grátis.
+      </Text>
 
       <Secao>Escolha</Secao>
       <View accessibilityRole="radiogroup">
         {opcoes.map(o => {
           const ativa = o === opcao;
-          const nome = o === 'fundador' ? 'Fundador' : o === 'anual' ? 'Anual' : 'Mensal';
-          const detalhe = o === 'fundador' ? `faltam ${plano.fundadorRestam} vagas · depois R$ 159,90 por ano` : PRECOS[o].detalhe;
+          const nome = o === 'vitalicio' ? 'Vitalício' : o === 'anual' ? 'Anual' : 'Mensal';
+          const detalhe = o === 'vitalicio' ? `sem renovar · ${plano.vitalicioRestam === 1 ? 'falta 1 vaga' : `faltam ${plano.vitalicioRestam} vagas`}` : PRECOS[o].detalhe;
           return (
             <Pressable
               key={o}
@@ -157,10 +157,10 @@ export default function Plus() {
 
       <View className="mt-6">
         {!usuario ? (
-          <Botao href="/entrar">Entrar para assinar</Botao>
+          <Botao href="/entrar">{opcao === 'vitalicio' ? 'Entrar para comprar' : 'Entrar para assinar'}</Botao>
         ) : podeComprar ? (
           <Botao onPress={assinar} desligado={ocupado}>
-            {ocupado ? 'Abrindo a loja…' : 'Assinar o Plus'}
+            {ocupado ? 'Abrindo a loja…' : opcao === 'vitalicio' ? 'Comprar o vitalício' : 'Assinar o Plus'}
           </Botao>
         ) : (
           <>
@@ -177,7 +177,9 @@ export default function Plus() {
         </View>
       ) : null}
       <Text className="mt-3 text-[15px] leading-5 text-apagado">
-        Renova sozinha no fim de cada período. Cancele quando quiser na loja, até 24 horas antes de renovar.
+        {opcao === 'vitalicio'
+          ? `Paga uma vez e não renova. Os limites do mês do Plus valem igual: ${plano.noPlus.conversasPrimeiroMes} conversas no 1º mês e ${plano.noPlus.conversasMes} nos outros, ${plano.noPlus.planosMes} planos novos e até ${plano.noPlus.refazerMes} refazer por mês.`
+          : 'Renova sozinha no fim de cada período. Cancele quando quiser na loja, até 24 horas antes de renovar.'}
       </Text>
       <Rodape onRestaurar={recuperar} ocupado={ocupado} />
     </Tela>

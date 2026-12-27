@@ -7,7 +7,21 @@ import { hoje } from '../dados/datas';
 import { supabase } from '../dados/supabase';
 import { VERSAO } from './versao';
 
-export type Evento = 'abriu' | 'criou_area' | 'plano_proposto' | 'plano_comecado' | 'marcou_passo' | 'conversou';
+export type Evento =
+  | 'abriu'
+  | 'criou_area'
+  | 'plano_proposto'
+  | 'plano_comecado'
+  | 'marcou_passo'
+  | 'conversou'
+  /* o começo (onboarding), na ordem das etapas; pulou = saiu antes de começar um plano */
+  | 'onboarding_viu'
+  | 'onboarding_objetivo'
+  | 'onboarding_rotina'
+  | 'onboarding_plano'
+  | 'onboarding_comecou'
+  | 'onboarding_passo'
+  | 'onboarding_pulou';
 
 const CHAVE = 'nivo-funil-v1';
 /* pendentes ("nome:dia") e os já mandados hoje (para não repetir) */
