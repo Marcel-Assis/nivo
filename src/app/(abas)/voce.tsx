@@ -10,6 +10,8 @@ import { useMemoria } from '../../assistente/memoria';
 import { useConta } from '../../dados/conta';
 import { useLoja, visivel } from '../../dados/loja';
 import { configurado } from '../../dados/supabase';
+import { useHomya } from '../../hojeJunto/HojeJunto';
+import { abrirHomya } from '../../importar/entrar';
 import { COR } from '../../tema/cores';
 
 export default function Voce() {
@@ -22,6 +24,7 @@ export default function Voce() {
   const total = grade.flat().filter(d => comFeito.has(d)).length;
   const ativos = planos.filter(p => p.status === 'ativo' && visivel(p));
   const memoria = useMemoria();
+  const homya = useHomya();
 
   return (
     <Tela estreito>
@@ -85,7 +88,9 @@ export default function Voce() {
       <Linha texto="Rotina e escala" onPress={() => router.push('/rotina')} />
       <Linha texto="Dieta" onPress={() => router.push('/habito/dieta')} />
       <Linha texto="Avisos" onPress={() => router.push('/habito/avisos')} />
-      <Linha texto="Trazer do Homya" valor="em breve" />
+      {/* frente 07: Você › Homya (Trazer e Hoje junto); "Abrir o Homya" só para quem trouxe ou juntou (P8 do combinado) */}
+      <Linha texto="Homya" valor={homya.ligado ? 'Hoje junto' : homya.trazidoEm ? 'trazido' : undefined} onPress={() => router.push('/homya')} />
+      {homya.trazidoEm || homya.ligado ? <Linha texto="Abrir o Homya" onPress={abrirHomya} /> : null}
       {email ? <Linha texto="Sair deste aparelho" onPress={sair} /> : null}
       {!email ? (
         <Text className="mb-4 mt-2 text-[15px] text-apagado">
