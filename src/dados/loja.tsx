@@ -13,11 +13,23 @@ import { limpar, medidaDe } from './medidas';
 import { lancar, limparJuntar } from './juntar';
 import { chegar, datasNoComeco, empurrarEtapas, etapasDe, fimDoPlano, semanasDe, valeNoDia } from './etapas';
 import type { CorArea } from '../tema/useCores';
-import type { Area, Etapa, Habito, Juntar, Medida, Mensagem, Plano, PropostaIA, Status, Tarefa } from './tipos';
+import type { Area, Conversa, Etapa, Habito, Juntar, Medida, Mensagem, Plano, PropostaIA, Status, Tarefa } from './tipos';
+import { aoApagar, comConversas, conversaDe, nomeCurto, versaoNova } from '../assistente/conversas';
 
 const CHAVE = 'nivo-dados-v1';
-type Dados = { areas: Area[]; planos: Plano[]; feitos: Record<string, number>; registros: Record<string, number>; conversa: Mensagem[] };
-const VAZIO: Dados = { areas: [], planos: [], feitos: {}, registros: {}, conversa: [] };
+/* conversa = todas as mensagens com o Nivo, em ordem; conversas = a lista das conversas (threads), cada mensagem diz a sua */
+type Dados = { areas: Area[]; planos: Plano[]; feitos: Record<string, number>; registros: Record<string, number>; conversa: Mensagem[]; conversas: Conversa[] };
+const VAZIO: Dados = { areas: [], planos: [], feitos: {}, registros: {}, conversa: [], conversas: [] };
+
+/* os feitos e os registros de um plano: hábito = h:dia:plano:hábito, tarefa = t:plano:tarefa */
+export const doPlano = (id: string) => (k: string) => {
+  const x = k.split(':');
+  return (x[0] === 'h' && x[2] === id) || (x[0] === 't' && x[1] === id);
+};
+/* o que o Desfazer precisa para trazer de volta um plano apagado, com o que foi marcado nele */
+export type PlanoApagado = { plano: Plano; feitos: Record<string, number>; registros: Record<string, number> };
+/* e uma conversa apagada, com os planos propostos nela */
+export type ConversaApagada = { conversa: Conversa | undefined; mensagens: Mensagem[]; propostas: Plano[] };
 
 /* Quem já usava antes das áreas (até 26/12/2026): os planos guardados vão para uma área "Meus planos", para nada sumir. */
 function comAreas(d: Dados): Dados {
@@ -58,6 +70,12 @@ type Api = Dados & {
   /* muda o que a pessoa editou num plano que já existe (nome, objetivo, área, semanas, hábitos, tarefas) */
   editarPlano: (id: string, p: PlanoManual) => void;
   apagar: (id: string) => Plano | undefined;
+  /* apagar pela página do plano: some o plano e o que foi marcado nele (feitos e registros); devolve tudo para o Desfazer */
+  apagarPlano: (id: string) => PlanoApagado | undefined;
+  restaurarPlano: (a: PlanoApagado) => void;
+  /* "Mudar com o Nivo": a versão nova que saiu da conversa do plano entra no lugar dele (mesmo id e área). Os hábitos e as
+     tarefas de mesmo nome ficam com o que já foi marcado; o plano recomeça hoje. Devolve o plano de antes, para o Desfazer. */
+  trocarPlano: (id: string, propostaId: string) => Plano | undefined;
   restaurar: (p: Plano) => void;
   alternar: (chave: string) => void;
   /* marcar na linha: tarefa e hábito sem medida alternam; com medida, completa o alvo (ou zera, se já estava feito) */
@@ -68,9 +86,15 @@ type Api = Dados & {
   mudarHabito: (planoId: string, habitoId: string, patch: Partial<Habito>) => void;
   /* tira hábitos de um plano junto com os feitos e os registros deles (desligar os dados de saúde, frente 09) */
   tirarHabitos: (planoId: string, ids: string[]) => void;
-  falar: (m: Mensagem) => void;
-  /* sem área, limpa todas as conversas; com área, só a daquela área */
-  limparConversa: (area?: string) => void;
+  /* põe a mensagem na conversa dela (m.conversa); a primeira mensagem cria a conversa na lista, com o nome do começo da frase */
+  falar: (m: Mensagem & { conversa: string }, nova?: Pick<Conversa, 'area' | 'plano'>) => void;
+  /* a conversa passa a cuidar deste plano (o plano começou nela); a que já cuida de um fica com ele */
+  ligarPlano: (conversa: string, plano: string) => void;
+  /* apaga uma conversa: somem as mensagens e os planos propostos que não foram começados; o resto fica */
+  apagarConversa: (id: string) => ConversaApagada;
+  restaurarConversa: (c: ConversaApagada) => void;
+  /* apaga todas as conversas (e as propostas não começadas) */
+  limparConversa: () => void;
   /* marca na mensagem do Nivo que a coisa da prévia já foi criada (ou não, no Desfazer) */
   marcarCriado: (mensagem: string, i: number, criado: boolean) => void;
   doDia: (dia?: string) => ItemDoDia[];
@@ -170,13 +194,14 @@ export function LojaProvider({ children }: { children: ReactNode }) {
       subir.current = fila;
       if (t) {
         const bruto: Dados = { ...VAZIO, ...JSON.parse(t) };
-        const lido = comAreas(bruto);
+        const comArea = comAreas(bruto);
         /* quem tinha planos antes das áreas: a área nova e os planos que entraram nela sobem. Só quando a área acabou de ser criada:
            antes, toda abertura do app subia de novo todas as áreas e todos os planos (um pedido por linha, teste de 27/12/2026) */
-        if (lido !== bruto) {
-          lido.areas.forEach(a => fila.areas.add(a.id));
-          lido.planos.forEach(p => p.area && fila.planos.add(p.id));
+        if (comArea !== bruto) {
+          comArea.areas.forEach(a => fila.areas.add(a.id));
+          comArea.planos.forEach(p => p.area && fila.planos.add(p.id));
         }
+        const lido = comConversas(comArea);
         setD(lido);
       }
       setPronto(true);
@@ -495,6 +520,44 @@ export function LojaProvider({ children }: { children: ReactNode }) {
         subir.current.planos.add(p.id);
         setD(a => ({ ...a, planos: [...a.planos.filter(x => x.id !== p.id), { ...p, atualizado: Date.now() }] }));
       },
+      apagarPlano: id => {
+        const plano = d.planos.find(x => x.id === id);
+        if (!plano) return undefined;
+        const daqui = doPlano(id);
+        const feitos = Object.fromEntries(Object.entries(d.feitos).filter(([k]) => daqui(k)));
+        const registros = Object.fromEntries(Object.entries(d.registros).filter(([k]) => daqui(k)));
+        subir.current.planos.add(id);
+        Object.keys(feitos).forEach(k => subir.current.feitos.add(k));
+        Object.keys(registros).forEach(k => subir.current.registros.add(k));
+        setD(a => {
+          const f = { ...a.feitos };
+          const r = { ...a.registros };
+          for (const k of Object.keys(f)) if (daqui(k)) delete f[k];
+          for (const k of Object.keys(r)) if (daqui(k)) delete r[k];
+          return { ...a, planos: a.planos.filter(x => x.id !== id), feitos: f, registros: r };
+        });
+        return { plano, feitos, registros };
+      },
+      restaurarPlano: ({ plano, feitos, registros }) => {
+        subir.current.planos.add(plano.id);
+        Object.keys(feitos).forEach(k => subir.current.feitos.add(k));
+        Object.keys(registros).forEach(k => subir.current.registros.add(k));
+        setD(a => ({
+          ...a,
+          planos: [...a.planos.filter(x => x.id !== plano.id), { ...plano, atualizado: Date.now() }],
+          feitos: { ...a.feitos, ...feitos },
+          registros: { ...a.registros, ...registros },
+        }));
+      },
+      trocarPlano: (id, propostaId) => {
+        const velho = d.planos.find(x => x.id === id);
+        const novo = d.planos.find(x => x.id === propostaId);
+        if (!velho || !novo || novo.status !== 'proposta') return undefined;
+        const p = versaoNova(velho, novo, hoje());
+        subir.current.planos.add(id);
+        setD(a => ({ ...a, planos: a.planos.filter(x => x.id !== propostaId).map(x => (x.id === id ? { ...p, atualizado: Date.now() } : x)) }));
+        return velho;
+      },
       alternar: chave => {
         if (!(chave in d.feitos)) evento('marcou_passo');
         subir.current.feitos.add(chave);
@@ -536,18 +599,41 @@ export function LojaProvider({ children }: { children: ReactNode }) {
           return { ...a, feitos, registros };
         });
       },
-      falar: m => (m.quem === 'eu' && evento('conversou'), setD(a => ({ ...a, conversa: [...a.conversa, m].slice(-300) }))),
+      falar: (m, nova) => {
+        if (m.quem === 'eu') evento('conversou');
+        setD(a => {
+          const agora = Date.now();
+          const tem = a.conversas.some(c => c.id === m.conversa);
+          const conversas = tem
+            ? a.conversas.map(c => (c.id === m.conversa ? { ...c, atualizada: agora } : c))
+            : [...a.conversas, { id: m.conversa, nome: nomeCurto(m.texto), ...(m.area ? { area: m.area } : null), ...(nova?.area ? { area: nova.area } : null), ...(nova?.plano ? { plano: nova.plano } : null), criada: agora, atualizada: agora }];
+          /* até 600 mensagens no aparelho: as mais antigas saem primeiro; a conversa que ficou sem nenhuma sai da lista */
+          const conversa = [...a.conversa, m].slice(-600);
+          const vivas = new Set(conversa.map(conversaDe));
+          return { ...a, conversa, conversas: conversas.filter(c => vivas.has(c.id)) };
+        });
+      },
+      ligarPlano: (conversa, plano) => setD(a => ({ ...a, conversas: a.conversas.map(c => (c.id === conversa && !c.plano ? { ...c, plano } : c)) })),
       marcarCriado: (mensagem, i, criado) =>
         setD(a => ({
           ...a,
           conversa: a.conversa.map(m => (m.id === mensagem && m.criar ? { ...m, criar: m.criar.map((c, j) => (j === i ? { ...c, criado } : c)) } : m)),
         })),
-      limparConversa: area =>
-        setD(a => {
-          if (!area) return { ...a, conversa: [], planos: a.planos.filter(p => p.status !== 'proposta') };
-          const saem = new Set(a.conversa.filter(m => m.area === area).map(m => m.plano));
-          return { ...a, conversa: a.conversa.filter(m => m.area !== area), planos: a.planos.filter(p => p.status !== 'proposta' || !saem.has(p.id)) };
-        }),
+      apagarConversa: id => {
+        const o = aoApagar(id, d.conversa, d.planos);
+        const saem = new Set(o.propostas);
+        const apagada: ConversaApagada = { conversa: d.conversas.find(c => c.id === id), mensagens: d.conversa.filter(m => conversaDe(m) === id), propostas: d.planos.filter(p => saem.has(p.id)) };
+        setD(a => ({ ...a, conversa: a.conversa.filter(m => conversaDe(m) !== id), conversas: a.conversas.filter(c => c.id !== id), planos: a.planos.filter(p => !saem.has(p.id)) }));
+        return apagada;
+      },
+      restaurarConversa: c =>
+        setD(a => ({
+          ...a,
+          conversa: [...a.conversa, ...c.mensagens],
+          conversas: c.conversa ? [...a.conversas.filter(x => x.id !== c.conversa!.id), c.conversa] : a.conversas,
+          planos: [...a.planos, ...c.propostas.filter(p => !a.planos.some(x => x.id === p.id))],
+        })),
+      limparConversa: () => setD(a => ({ ...a, conversa: [], conversas: [], planos: a.planos.filter(p => p.status !== 'proposta') })),
       doDia: (dia = hoje()) => {
         const sem = diaDaSemana(dia);
         const itens: ItemDoDia[] = [];
