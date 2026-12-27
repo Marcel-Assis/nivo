@@ -44,7 +44,11 @@ Símbolo: a escada de 3 degraus com o quadradinho no alto, lima sobre tinta; no 
   Erro que não adianta repetir (tabela que não existe, dado recusado) sai da fila e o dado fica no aparelho.
   **Leitura por partes**: a primeira leitura da conta é completa; as seguintes pedem só o que mudou desde a última (com 1 dia de folga,
   porque a hora vem do relógio de cada aparelho), ao abrir e ao voltar para o app, no máximo a cada 5 min.
-- `src/dados/ia.ts`: com login chama a função `nivo-ia`; sem login responde a IA de demonstração (`src/dados/exemplo.ts`: corrida, estudo, sono, leitura).
+- `src/dados/ia.ts`: com login chama a função `nivo-ia`; sem login responde a IA de demonstração (`src/dados/exemplo.ts`: corrida, estudo, sono, leitura, juntar dinheiro).
+- `src/dados/juntar.ts`: **o objetivo de dinheiro é um plano** (Marcel, 27/12/2026: o Nivo apoia o plano e não vira app de finanças). `Plano.juntar` guarda quanto juntar,
+  até que mês e o que a pessoa guardou (centavos); cada etapa pode ter `juntado` (quanto ter ao fim dela). A página do plano mostra quanto falta, o ritmo e "Guardei"/"Tirei" com Desfazer;
+  o Nivo preenche `juntar` no `propor_plano`, e à mão é o campo "Se for juntar dinheiro, quanto". O Dinheiro completo da frente 04 (contas, gastos, renda, dívidas, 50/30/20)
+  está fora das telas e da IA (`DINHEIRO_COMPLETO` em `src/blocos/dinheiro/ligado.ts`), sem apagar nada; os objetivos de guardar dele e os do Homya viram planos de juntar.
 
 ## IA (função `nivo-ia`)
 

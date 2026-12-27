@@ -7,7 +7,8 @@ import type Anthropic from 'npm:@anthropic-ai/sdk';
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
 import type { Area } from './areas.ts';
 import { type Criar, type DoDia, type Marcou, criar, marcar } from './acoes.ts';
-import { anotarGasto, verDinheiro } from './dinheiro.ts'; // frente 04
+// frente 04: ver_dinheiro e anotar_gasto (./dinheiro.ts) ficam fora dos BLOCOS na 1.0 (Marcel, 27/12/2026: do dinheiro, só o
+// objetivo de juntar, como plano). Para voltar: import { anotarGasto, verDinheiro } from './dinheiro.ts' e os dois de volta nos BLOCOS.
 
 export type Assunto = 'rotina' | 'preferencia' | 'nao_funcionou' | 'cuidado' | 'outro';
 export const ASSUNTOS: Assunto[] = ['rotina', 'preferencia', 'nao_funcionou', 'cuidado', 'outro'];
@@ -190,14 +191,13 @@ const oferecerRespostas: Bloco = {
 };
 
 export const BLOCOS: Bloco[] = [verCapacidades, montarPlano, lembrar, esquecer, marcar, criar,
-  verDinheiro, anotarGasto, // frente 04: dinheiro
   oferecerRespostas,
 ];
 
 /* o que o Nivo ainda não faz: ele diz que ainda não faz, sem inventar (cada frente tira daqui o que passa a ter bloco) */
 export const AINDA_NAO = [
   'criar hábito solto (hábito novo entra num plano) ou remédio (pelo + do app)',
-  'pagar contas, mexer em dívidas e no plano do mês (por enquanto, no Dinheiro do app)',
+  'anotar gastos, contas, renda, dívidas ou orçamento: do dinheiro, o Nivo só monta e acompanha o plano para juntar um valor ("Juntar R$ 5 mil até junho")',
   'pôr lembretes no celular',
 ];
 
@@ -210,6 +210,7 @@ export const SEM_BLOCO: Record<string, string> = {
   homya_trazido: 'registro do que já foi trazido do Homya (frente 07), só para não trazer duas vezes',
   areas: 'as áreas vão no contexto de cada conversa; a área de um plano novo o Nivo propõe na prévia (area), e o app cria quando a pessoa começa o plano',
   avisos_ia: 'o "Avisar sobre esta resposta" da pessoa: o app grava, o time lê; o Nivo não mexe',
+  dinheiro: 'o Dinheiro completo (frente 04) saiu das telas e do Nivo na 1.0; a tabela e o que a pessoa anotou ficam guardados',
   dados02: 'rotina, escala e o jeito de cada hábito (frente 02): o Nivo recebe o dia já montado pelo app, sem ler a tabela',
 };
 

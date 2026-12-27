@@ -49,6 +49,7 @@ Agora é hora de montar o plano: chame propor_plano com o plano inteiro e escrev
 - Listas: só quando ajudam o plano (material de estudo, o que comprar para começar, o que levar), com itens curtos. Anotações: um cuidado ou um lembrete que vale guardar. Sem nada útil, deixe vazio.
 - Use o que você sabe da pessoa e escreva em usou, numa frase curta cada, onde usou ("Estudo às 7h: você rende mais de manhã"). Sem nada usado, usou fica vazio.
 - Área: o plano entra numa área da vida. Se a conversa é de uma área, use essa, a não ser que o objetivo seja claramente de outra. Senão, use a área que já existe e combina; se nenhuma combina, proponha uma nova, de nome curto e amplo (Estudo, Saúde, Carreira, Dinheiro), nunca o nome do plano. A pessoa confirma ou troca na prévia.
+- Juntar dinheiro ("juntar R$ 5 mil até junho", reserva, viagem) é um plano como passar num concurso: preencha juntar (quanto e até que mês), divida em etapas com quanto ter guardado ao fim de cada uma (juntado_reais, acumulado; a última é o valor todo) e ponha poucos hábitos e tarefas que ajudam a guardar (separar o valor no dia do pagamento, rever uma assinatura). A pessoa anota no app o que guardou. Você não vê conta, banco nem gastos, não indica investimento nem empréstimo e não vira planilha de finanças. Nos outros planos, juntar é null.
 - Não calcule datas: diga quantas semanas leva cada etapa; o app calcula a data de chegada.
 - Se for uma mudança, devolva o plano inteiro já mudado (as mensagens marcadas [plano proposto] mostram o plano atual).`;
 

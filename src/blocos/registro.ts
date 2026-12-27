@@ -11,6 +11,8 @@ import { semanaDoPlano } from '../dados/constancia';
 import { hoje } from '../dados/datas';
 import { blocos03, type Dados03 } from './tarefas/blocos03';
 import { blocos04, type Dados04 } from './dinheiro/blocos04';
+import { DINHEIRO_COMPLETO } from './dinheiro/ligado';
+import { quantoDe } from '../dados/juntar';
 
 export type LinhaBloco = { id: string; nome: string; estado?: string; href?: Href; destaque?: boolean };
 /* o que um bloco recebe para montar as linhas da área (os dados da loja que importam) */
@@ -46,7 +48,7 @@ export const BLOCOS: Bloco[] = [
       planosDa(c).map(p => ({
         id: p.id,
         nome: p.nome,
-        estado: ESTADO[p.status] ?? `semana ${semanaDoPlano(p, hoje())} de ${p.semanas}`,
+        estado: ESTADO[p.status] ?? (p.juntar ? quantoDe(p.juntar) : `semana ${semanaDoPlano(p, hoje())} de ${p.semanas}`),
         href: `/plano/${p.id}`,
       })),
     /* o + monta o plano à mão (o grátis); o Nivo fica na linha do alto da área e no fim da tela de montar */
@@ -72,7 +74,7 @@ export const BLOCOS: Bloco[] = [
   },
   // frentes 02 a 04: acrescente os blocos abaixo desta linha (Rotina, Tarefas, Listas, Anotações, Dinheiro…)
   ...blocos03, // frente 03: Tarefas, Listas e Anotações
-  ...blocos04, // frente 04: Dinheiro
+  ...(DINHEIRO_COMPLETO ? blocos04 : []), // frente 04: Dinheiro (fora das telas na 1.0, ver dinheiro/ligado.ts)
 ];
 
 export const blocosDa = (c: ContextoBloco) =>

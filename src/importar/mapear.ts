@@ -3,10 +3,13 @@
      e os feitos e registros de cada dia (mesma chave do Hoje: h:dia:plano:hábito);
    - tarefas, anotações, listas e compromissos "Só eu" → os itens da frente 03.
    Cada coisa usa o id do Homya como id no Nivo (é o id de origem): trazer de novo atualiza em vez de duplicar.
-   O resto (contas, gastos, bolsos, objetivos de guardar, notas e resumos da semana, tarefas feitas) fica guardado como veio na
-   tabela do_homya, para a frente 04 e as próximas. Sem tela e sem rede: testado em mapear.test.mjs. */
+   - objetivos de juntar dinheiro e o que foi guardado → um plano de juntar cada, na área Dinheiro (Marcel, 27/12/2026: do dinheiro,
+     o Nivo fica só com o objetivo, como plano; src/dados/juntar.ts).
+   O resto (contas, gastos, bolsos, notas e resumos da semana, tarefas feitas) fica guardado como veio na tabela do_homya: as contas
+   da casa continuam no Homya. Sem tela e sem rede: testado em mapear.test.mjs. */
 import { diaDe, entre, novoId } from '../dados/datas';
 import type { Area, Habito, Medida, Plano } from '../dados/tipos';
+import { limparJuntar, semanasAte } from '../dados/juntar';
 import type { CorArea } from '../tema/useCores';
 import type { Tarefa } from '../blocos/tarefas/regras';
 import type { Repetir } from '../blocos/tarefas/repetir';
@@ -153,6 +156,29 @@ export function mapear(p: Pacote, areasAntes: Area[], hoje: string, agora = Date
     } else if (v > 0) out.feitos[chave] = quandoFoi;
   }
 
+  /* objetivos de juntar dinheiro: um plano cada, com o que foi guardado (os registros dele, em reais, viram centavos) */
+  const guardar = lista('guardar').filter(g => !['archived', 'deleted'].includes(String(g.status ?? '')) && txt(g.title) && (num(g.target) ?? 0) > 0);
+  if (guardar.length) {
+    const mesma = areasAntes.find(a => a.nome.trim().toLowerCase() === 'dinheiro') ?? areasAntes.find(a => a.id === 'homya-dinheiro');
+    const area = mesma ?? { id: 'homya-dinheiro', nome: 'Dinheiro', cor: 'a2' as CorArea, criada: agora, atualizado: agora };
+    if (!mesma && !out.areas.some(a => a.id === area.id)) out.areas.push(area);
+    for (const g of guardar) {
+      const lancamentos = lista('registros')
+        .filter(r => id40(r.goal_id) === id40(g.id) && dia(r.on_day) && num(r.amount))
+        .map(r => ({ dia: dia(r.on_day)!, valor: Math.round(num(r.amount)! * 100) }))
+        .sort((a, b) => a.dia.localeCompare(b.dia));
+      const ate = dia(g.due)?.slice(0, 7) ?? null;
+      const j = limparJuntar(Math.round(num(g.target)! * 100), ate, lancamentos);
+      if (!j) continue;
+      const ini = diaLocal(g.created_at) ?? hoje;
+      const inicio = ini < hoje ? ini : hoje;
+      out.planos.push({
+        id: id40(g.id), nome: txt(g.title, 80), objetivo: 'O que você estava juntando no Homya.', semanas: semanasAte(inicio, j.ate), inicio,
+        status: g.status === 'done' ? 'concluido' : 'ativo', habitos: [], tarefas: [], rotina: [], dicas: [], area: area.id, juntar: j, atualizado: quando(g) || agora,
+      });
+    }
+  }
+
   /* tarefas "Só eu" */
   for (const t of lista('tarefas')) {
     const nome = txt(t.title);
@@ -218,7 +244,9 @@ export function resumo(t: Trazido, contagem: Record<string, number>) {
   const veio = [
     n(t.planos.reduce((s, p) => s + p.habitos.length, 0), 'hábito', 'hábitos'), n(t.tarefas.length, 'tarefa', 'tarefas'),
     n(t.notas.length, 'anotação', 'anotações'), n(t.listas.length, 'lista', 'listas'), n(t.compromissos.length, 'compromisso', 'compromissos'),
+    n(t.planos.filter(p => p.juntar).length, 'objetivo de juntar dinheiro', 'objetivos de juntar dinheiro'),
   ].filter(Boolean) as string[];
-  const dinheiro = (contagem.contas ?? 0) + (contagem.gastos ?? 0) + (contagem.guardar ?? 0) + (contagem.bolsos ?? 0);
+  /* contas e gastos ficam guardados (do_homya), sem tela: as contas da casa continuam no Homya */
+  const dinheiro = (contagem.contas ?? 0) + (contagem.gastos ?? 0) + (contagem.bolsos ?? 0);
   return { veio, dinheiro };
 }

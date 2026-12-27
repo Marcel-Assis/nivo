@@ -5,21 +5,25 @@
 import { Link, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Linking, Pressable, Text, View } from 'react-native';
-import { DIAS_FORA, chegadaDe, diasFora, pedidoMaisLeve } from '../../assistente/refazer';
+import { chegadaDe, diasFora, foraDe, pedidoMaisLeve } from '../../assistente/refazer';
 import { pedidoRevisao, semanaDo, temRevisao } from '../../assistente/revisao';
 import { diaEHora, dominio } from '../../components/CartaoPlano';
 import { EscolherArea } from '../../components/EscolherArea';
 import { etapaAtual, etapasDe, fimDoPlano, pedidoProximaEtapa, type EtapaComDatas } from '../../dados/etapas';
-import { Acao, BlocoCab, Botao, Desfazer, Frase, Item, LinhaBloco, Secao, Tela, Titulo } from '../../components/ui';
+import { Acao, BlocoCab, Botao, Desfazer, Frase, Item, LinhaBloco, Marca, Secao, Tela, Titulo } from '../../components/ui';
 import { curto, diasPorExtenso, entre, hoje, somarDias } from '../../dados/datas';
 import { chaveTarefa, useLoja } from '../../dados/loja';
 import { medidaDe, valor } from '../../dados/medidas';
-import type { Habito, Plano, Tarefa } from '../../dados/tipos';
+import type { Habito, Juntar, Plano, Tarefa } from '../../dados/tipos';
+import { etapaJuntada, juntado, reais, ritmo } from '../../dados/juntar';
+import { nomeDoMesComAno } from '../../blocos/dinheiro/regras';
+import { Barra, CampoValor, Nota } from '../../blocos/dinheiro/pecas';
 
 export default function PaginaPlano() {
   const { id, area: areaParam } = useLocalSearchParams<{ id: string; area?: string }>();
-  const { planos, feitos, registros, areas, aceitar, mudarStatus, apagar, restaurar, alternar, moverPlano, refazer, chegarEtapa } = useLoja();
+  const { planos, feitos, registros, areas, aceitar, mudarStatus, apagar, restaurar, alternar, moverPlano, refazer, chegarEtapa, juntarNoPlano } = useLoja();
   const [chegou, setChegou] = useState<{ antes: Plano; nome: string } | null>(null);
+  const [guardou, setGuardou] = useState<{ antes: Plano; texto: string } | null>(null);
   const [apagado, setApagado] = useState<Plano | null>(null);
   const [mudando, setMudando] = useState(false);
   const p = planos.find(x => x.id === id);
@@ -69,7 +73,17 @@ export default function PaginaPlano() {
       </Titulo>
       <Text className="-mt-1 mb-2 text-[17px] text-apagado">{ritmo}</Text>
       {p.objetivo ? <Frase>{p.objetivo}</Frase> : null}
-      {diasFora(p, feitos) >= DIAS_FORA ? (
+      {p.juntar ? (
+        <JuntarDinheiro
+          plano={p as Plano & { juntar: Juntar }}
+          proposta={proposta}
+          onLancar={v => {
+            const antes = juntarNoPlano(p.id, v);
+            if (antes) setGuardou({ antes, texto: v > 0 ? `Guardou ${reais(v)}` : `Tirou ${reais(Math.min(-v, juntado(antes.juntar!)))}` });
+          }}
+        />
+      ) : null}
+      {diasFora(p, feitos) >= foraDe(p) ? (
         <Fora plano={p} dias={diasFora(p, feitos)} refazer={refazer} />
       ) : temRevisao(p) ? (
         <Revisao plano={p} feitos={feitos} registros={registros} />
@@ -197,6 +211,7 @@ export default function PaginaPlano() {
         {!proposta && !mudando ? <Acao onPress={() => setMudando(true)}>{area ? 'Mudar de área' : 'Escolher a área'}</Acao> : null}
         <Acao onPress={() => setApagado(apagar(p.id) ?? null)}>Apagar</Acao>
       </View>
+      {guardou ? <Desfazer texto={guardou.texto} onDesfazer={() => (restaurar(guardou.antes), setGuardou(null))} onFim={() => setGuardou(null)} /> : null}
       {chegou ? <Desfazer texto={`Chegou: ${chegou.nome}`} onDesfazer={() => (restaurar(chegou.antes), setChegou(null))} onFim={() => setChegou(null)} /> : null}
     </Tela>
   );
@@ -204,7 +219,7 @@ export default function PaginaPlano() {
 
 /* "Você ficou N dias fora. Tudo bem." e os 3 caminhos, cada um com a data de chegada (calculada no código) */
 function Fora({ plano: p, dias, refazer }: { plano: Plano; dias: number; refazer: (id: string, empurrar: number) => void }) {
-  if (dias < DIAS_FORA) return null;
+  if (dias < foraDe(p)) return null;
   return (
     <View className="mb-2 mt-4">
       <Frase>Você ficou {dias} dias fora. Tudo bem.</Frase>
@@ -278,13 +293,14 @@ function Etapas(o: {
         const hs = p.habitos.filter(h => h.etapa === e.id);
         const ts = p.tarefas.filter(t => t.etapa === e.id).sort((a, b) => a.dia - b.dia);
         const agora = e.id === atual?.id;
-        const estado = e.chegou ? `chegou ${curto(e.chegou)}` : periodo(e);
+        const estado = e.chegou ? `chegou ${curto(e.chegou)}` : e.juntado ? `${reais(e.juntado)} até ${curto(e.fim)}` : periodo(e);
         return (
           <View key={e.id} className={agora ? 'mb-2' : undefined}>
             <LinhaBloco nome={`${i + 1}. ${e.nome}`} estado={estado} destaque={agora} />
             {agora ? (
               <View className="pb-1">
                 {e.cheguei ? <Text className="-mt-1 pb-1 text-[15px] text-apagado">Cheguei: {e.cheguei}</Text> : null}
+                {e.juntado && !o.proposta && etapaJuntada(p.juntar, e) ? <Text className="py-1 text-[17px] leading-6 text-texto">Você já juntou os {reais(e.juntado)} desta etapa.</Text> : null}
                 {hs.map(o.habito)}
                 {ts.map(o.tarefa)}
                 {!o.proposta && !hs.length && !ts.length ? (
@@ -304,6 +320,64 @@ function Etapas(o: {
           </View>
         );
       })}
+    </View>
+  );
+}
+
+const RITMO: Record<string, string> = { adiantado: 'adiantado', 'no ritmo': 'no ritmo', atrás: 'um pouco atrás, tudo bem', atrasado: 'o mês passou, tudo bem', começando: '', 'sem prazo': '', batido: '' };
+const mesAno = (m: string) => nomeDoMesComAno(m, hoje().slice(0, 7));
+
+/* o objetivo de dinheiro do plano: quanto já foi guardado, o ritmo até o mês e "Guardei"/"Tirei" (com Desfazer). Só o que a
+   pessoa conta: o Nivo não lê banco nem conta, e o dinheiro em si não sai do lugar. */
+function JuntarDinheiro({ plano: p, proposta, onLancar }: { plano: Plano & { juntar: Juntar }; proposta: boolean; onLancar: (centavos: number) => void }) {
+  const [valor, setValor] = useState<number | null>(null);
+  const [erro, setErro] = useState('');
+  const j = p.juntar;
+  const tem = juntado(j);
+  const rt = ritmo(p, hoje());
+  if (proposta)
+    return (
+      <View className="mb-1 mt-4">
+        <Secao>Juntar</Secao>
+        <Text className="text-[17px] leading-6 text-texto">
+          {reais(j.alvo)}
+          {j.ate ? ` até ${mesAno(j.ate)}` : ''}. Você anota aqui o que for guardando.
+        </Text>
+      </View>
+    );
+  const lancar = (sinal: 1 | -1) => {
+    if (!valor) return setErro('Escreva o valor.');
+    onLancar(sinal * valor);
+    setValor(null);
+    setErro('');
+  };
+  return (
+    <View className="mb-1 mt-4">
+      <Secao>Juntar</Secao>
+      <Frase>
+        {tem >= j.alvo ? (
+          <>
+            <Marca>Chegou!</Marca> {reais(tem)} guardados.
+          </>
+        ) : (
+          <>
+            <Marca>{reais(tem)}</Marca> de {reais(j.alvo)}
+            {j.ate ? ` até ${mesAno(j.ate)}` : ''}.
+          </>
+        )}
+      </Frase>
+      <Barra parte={Math.min(tem, j.alvo)} total={j.alvo} />
+      {rt.porMes ? <Nota>{`${reais(rt.porMes)} por mês até lá${RITMO[rt.estado] ? `: ${RITMO[rt.estado]}` : ''}.`}</Nota> : null}
+      <CampoValor key={j.lancamentos.length} rotulo="Quanto" valor={valor} onValor={v => (setValor(v), setErro(''))} erro={erro} />
+      <View className="flex-row gap-x-6">
+        <Acao onPress={() => lancar(1)}>Guardei</Acao>
+        {tem > 0 ? <Acao onPress={() => lancar(-1)}>Tirei</Acao> : null}
+      </View>
+      {j.lancamentos.length ? (
+        <Text className="mt-1 text-[15px] text-apagado">
+          {[...j.lancamentos].reverse().slice(0, 3).map(l => `${l.valor > 0 ? '+' : '−'}${reais(Math.abs(l.valor))} em ${curto(l.dia)}`).join(' · ')}
+        </Text>
+      ) : null}
     </View>
   );
 }

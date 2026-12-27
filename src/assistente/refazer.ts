@@ -6,10 +6,13 @@ import { chaveHabito, chaveTarefa } from '../dados/loja';
 import type { Plano } from '../dados/tipos';
 
 export const DIAS_FORA = 3; // a partir de quantos dias sem nenhum passo o plano oferece os caminhos
+/* no objetivo de dinheiro o ritmo é de semana ou de mês (guardar no dia do pagamento): só depois de 2 semanas sem passo nem guardar */
+export const foraDe = (p: { juntar?: unknown }) => (p.juntar ? 14 : DIAS_FORA);
 
 /* dias sem nenhum passo no plano, contando até ontem, desde o último feito (ou desde o começo, ou desde a última escolha) */
 export function diasFora(p: Plano, feitos: Record<string, number>, dia = hoje()) {
   if (p.status !== 'ativo') return 0;
+  if (!p.habitos.length && !p.tarefas.length) return 0; // só o objetivo de dinheiro: não há passo para faltar
   const ontem = somarDias(dia, -1);
   const desde = [p.inicio, p.revisto ?? p.inicio].sort().at(-1)!;
   let ultimo = somarDias(desde, -1);
@@ -22,6 +25,8 @@ export function diasFora(p: Plano, feitos: Record<string, number>, dia = hoje())
     const diaFeito = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     if (diaFeito >= desde && diaFeito <= ontem && diaFeito > ultimo) ultimo = diaFeito;
   }
+  /* objetivo de dinheiro: guardar (ou tirar) também conta como ter passado pelo plano */
+  for (const l of p.juntar?.lancamentos ?? []) if (l.dia >= desde && l.dia <= ontem && l.dia > ultimo) ultimo = l.dia;
   return Math.max(0, entre(ultimo, ontem));
 }
 

@@ -150,6 +150,7 @@ export type Objetivo = {
   lancamentos: { dia: string; valor: number }[]; // negativo = tirou
   criado: string;
   atualizado: number;
+  plano?: string; // o plano de juntar em que este objetivo virou (Marcel, 27/12/2026; src/dados/juntar.ts)
 };
 export type Divisao = Record<Grupo, number>; // porcentagens que somam 100
 /* o plano da pessoa: um documento só (id 'plano') */

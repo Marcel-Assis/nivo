@@ -107,6 +107,28 @@ const MODELOS: { chaves: string[]; area: string; texto: string; plano: PropostaI
       dicas: ['Não gostou do livro? Troque. O hábito importa mais que o título.'],
     },
   },
+  {
+    chaves: ['juntar', 'guardar dinheiro', 'economizar', 'reserva', 'poupar'], area: 'Dinheiro',
+    texto: 'Dá, com um valor certo por mês separado logo que o dinheiro entra. Dividi em 3 etapas até junho:',
+    plano: {
+      nome: 'Juntar R$ 5 mil até junho',
+      objetivo: 'Ter R$ 5.000 guardados no fim de junho',
+      semanas: 26,
+      juntar: { alvo_reais: 5000, ate: '2027-06' },
+      etapas: [
+        { nome: 'Começar a separar', cheguei: 'Ter R$ 1.500 guardados', semanas: 8, juntado_reais: 1500 },
+        { nome: 'Pegar o ritmo', cheguei: 'Ter R$ 3.500 guardados', semanas: 9, juntado_reais: 3500 },
+        { nome: 'Fechar o valor', cheguei: 'Ter R$ 5.000 guardados', semanas: 9, juntado_reais: 5000 },
+      ],
+      habitos: [{ nome: 'Separar o valor da semana', alvo: null, dias: [1], hora: '09:00', medida: null, etapa: 1 }],
+      tarefas: [
+        { nome: 'Abrir uma conta só para este dinheiro', dia: 0, etapa: 1 },
+        { nome: 'Rever as assinaturas que não usa', dia: 3, etapa: 1 },
+      ],
+      rotina: [],
+      dicas: ['Separe no dia em que o dinheiro entra, não no que sobra.', 'Mês apertado? Guarde menos, mas guarde: o ritmo volta depois.'],
+    },
+  },
 ];
 
 export function responderExemplo(texto: string): { texto: string; plano: PropostaIA | null; area?: { id: null; nome: string; nova: true } } {

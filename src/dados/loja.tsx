@@ -10,9 +10,10 @@ import { useConta } from './conta';
 import { diaDaSemana, entre, hoje, novoId, somarDias } from './datas';
 import { configurado, supabase } from './supabase';
 import { limpar, medidaDe } from './medidas';
+import { lancar, limparJuntar } from './juntar';
 import { chegar, datasNoComeco, empurrarEtapas, etapasDe, fimDoPlano, semanasDe, valeNoDia } from './etapas';
 import type { CorArea } from '../tema/useCores';
-import type { Area, Etapa, Habito, Medida, Mensagem, Plano, PropostaIA, Status, Tarefa } from './tipos';
+import type { Area, Etapa, Habito, Juntar, Medida, Mensagem, Plano, PropostaIA, Status, Tarefa } from './tipos';
 
 const CHAVE = 'nivo-dados-v1';
 type Dados = { areas: Area[]; planos: Plano[]; feitos: Record<string, number>; registros: Record<string, number>; conversa: Mensagem[] };
@@ -77,6 +78,8 @@ type Api = Dados & {
   refazer: (id: string, empurrar: number) => void;
   /* frente 05, plano em etapas: "Cheguei" numa etapa (as próximas andam para a seguinte começar amanhã); devolve o plano de antes, para o Desfazer */
   chegarEtapa: (id: string, etapa: string) => Plano | undefined;
+  /* objetivo de dinheiro: "Guardei" (valor positivo, centavos) ou "Tirei" (negativo); devolve o plano de antes, para o Desfazer */
+  juntarNoPlano: (id: string, valor: number) => Plano | undefined;
   /* põe numa etapa os hábitos e as tarefas que o Nivo montou para ela (a proposta some; o plano e o que já foi feito ficam) */
   juntarNaEtapa: (id: string, etapa: string, propostaId: string) => void;
   /* frente 07, "Trazer do Homya": junta áreas, planos, feitos e registros que vieram do Homya (src/importar/mapear.ts). O id é o do
@@ -85,7 +88,7 @@ type Api = Dados & {
 };
 
 /* o que a pessoa preenche ao montar ou editar um plano à mão */
-export type PlanoManual = Pick<Plano, 'nome' | 'objetivo' | 'semanas' | 'habitos' | 'tarefas'> & { area?: string; etapas?: Etapa[] };
+export type PlanoManual = Pick<Plano, 'nome' | 'objetivo' | 'semanas' | 'habitos' | 'tarefas'> & { area?: string; etapas?: Etapa[]; juntar?: Pick<Juntar, 'alvo' | 'ate'> | null };
 function limparManual(m: PlanoManual) {
   const semanas = Math.max(1, Math.min(52, Math.round(m.semanas || 4)));
   return {
@@ -100,6 +103,12 @@ function limparManual(m: PlanoManual) {
       .filter(t => t.nome.trim())
       .map(t => ({ ...t, id: t.id || novoId(), nome: t.nome.trim().slice(0, 80), dia: Math.max(0, Math.min(semanas * 7 - 1, Math.round(t.dia))) })),
   };
+}
+/* o objetivo de dinheiro feito à mão: undefined = não mexe; null = tirou o valor; o que já foi guardado fica */
+function juntarManual(m: PlanoManual, antes?: Juntar): Partial<Plano> {
+  if (m.juntar === undefined) return {};
+  const j = m.juntar ? limparJuntar(m.juntar.alvo, m.juntar.ate, antes?.lancamentos) : undefined;
+  return { juntar: j };
 }
 /* com etapas (feitas à mão ou mudadas em Editar): as semanas do plano saem das datas delas, e a tarefa pode ir até o fim da última */
 function comEtapas(base: ReturnType<typeof limparManual>, inicio: string, etapas: Etapa[] | undefined, m: PlanoManual): Partial<Plano> {
@@ -435,13 +444,19 @@ export function LojaProvider({ children }: { children: ReactNode }) {
       ),
       mudarStatus: (id, s) => mudarPlano(id, p => ({ ...p, status: s })),
       criarPlano: m => {
-        const p: Plano = { id: novoId(), status: 'ativo', inicio: hoje(), rotina: [], dicas: [], ...limparManual(m), ...comEtapas(limparManual(m), hoje(), m.etapas, m), atualizado: Date.now() };
+        const p: Plano = { id: novoId(), status: 'ativo', inicio: hoje(), rotina: [], dicas: [], ...limparManual(m), ...comEtapas(limparManual(m), hoje(), m.etapas, m), ...juntarManual(m), atualizado: Date.now() };
         evento('plano_comecado');
         subir.current.planos.add(p.id);
         setD(a => ({ ...a, planos: [...a.planos, p] }));
         return p;
       },
-      editarPlano: (id, m) => mudarPlano(id, p => ({ ...p, ...comEtapas(limparManual(m), p.inicio, m.etapas, m) })),
+      editarPlano: (id, m) => mudarPlano(id, p => ({ ...p, ...comEtapas(limparManual(m), p.inicio, m.etapas, m), ...juntarManual(m, p.juntar) })),
+      juntarNoPlano: (id, valor) => {
+        const antes = d.planos.find(x => x.id === id);
+        if (!antes?.juntar) return undefined;
+        mudarPlano(id, p => (p.juntar ? { ...p, juntar: lancar(p.juntar, hoje(), valor) } : p));
+        return antes;
+      },
       apagar: id => {
         const p = d.planos.find(x => x.id === id);
         subir.current.planos.add(id);
@@ -540,7 +555,7 @@ export function LojaProvider({ children }: { children: ReactNode }) {
             else {
               const antes = planos[i];
               const novos = p.habitos.filter(h => !antes.habitos.some(x => x.id === h.id));
-              planos[i] = { ...antes, habitos: [...antes.habitos, ...novos], atualizado: Date.now() };
+              planos[i] = { ...antes, habitos: [...antes.habitos, ...novos], ...(antes.juntar || !p.juntar ? {} : { juntar: p.juntar }), atualizado: Date.now() };
             }
           }
           const feitos = { ...a.feitos };
@@ -583,7 +598,10 @@ export function useLoja() {
 const txt = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().replace(/\s+/g, ' ').slice(0, max) : '');
 function extrasDoPlano(ia: PropostaIA): Partial<Plano> {
   const etapas = (ia.etapas ?? [])
-    .map(e => ({ id: novoId(), nome: txt(e?.nome, 60), cheguei: txt(e?.cheguei, 140), semanas: Math.max(1, Math.round(Number(e?.semanas) || 1)) }))
+    .map(e => ({
+      id: novoId(), nome: txt(e?.nome, 60), cheguei: txt(e?.cheguei, 140), semanas: Math.max(1, Math.round(Number(e?.semanas) || 1)),
+      ...(Number(e?.juntado_reais) > 0 ? { juntado: Math.round(Number(e.juntado_reais) * 100) } : {}),
+    }))
     .filter(e => e.nome)
     .slice(0, 5);
   const fontes = (ia.fontes ?? [])
@@ -596,6 +614,8 @@ function extrasDoPlano(ia: PropostaIA): Partial<Plano> {
     .filter(l => l.nome && l.itens.length)
     .slice(0, 2);
   const anotacoes = (ia.anotacoes ?? []).map(a => txt(a, 200)).filter(Boolean).slice(0, 2);
+  /* objetivo de dinheiro: a IA diz em reais; o mês só vale de agora em diante */
+  const juntar = ia.juntar ? limparJuntar(Number(ia.juntar.alvo_reais) * 100, ia.juntar.ate && ia.juntar.ate >= hoje().slice(0, 7) ? ia.juntar.ate : null) : undefined;
   /* compromissos: só data de verdade, de amanhã até 2 anos (data passada não vira compromisso) */
   const ate = somarDias(hoje(), 730);
   const compromissos = (ia.compromissos ?? [])
@@ -609,5 +629,6 @@ function extrasDoPlano(ia: PropostaIA): Partial<Plano> {
     ...(listas.length ? { listas } : {}),
     ...(anotacoes.length ? { anotacoes } : {}),
     ...(compromissos.length ? { compromissos } : {}),
+    ...(juntar ? { juntar } : {}),
   };
 }

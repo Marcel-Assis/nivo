@@ -109,7 +109,7 @@ export default function Homya() {
         onPress={() => entrar('levar')}
       />
       <Text className="mb-2 text-[15px] text-apagado">
-        Hábitos, tarefas, anotações, listas e compromissos que eram só seus no Homya. Nada é apagado de lá, e trazer de novo não repete nada.
+        Hábitos, objetivos de juntar dinheiro, tarefas, anotações, listas e compromissos que eram só seus no Homya. Nada é apagado de lá, e trazer de novo não repete nada.
       </Text>
       {h.trazidoEm || h.ligado ? <Linha texto="Abrir o Homya" onPress={abrirHomya} /> : null}
 

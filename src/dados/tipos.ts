@@ -40,11 +40,15 @@ export type Plano = {
   anotacoes?: string[];
   /* compromissos com data que vêm de fora (o dia da prova, a inscrição), criados na agenda da frente 03 ao começar */
   compromissos?: CompromissoDoPlano[];
+  /* objetivo de dinheiro (Marcel, 27/12/2026: "Juntar R$ 5 mil até junho" é um objetivo como passar num concurso; o resto do
+     Dinheiro saiu das telas): quanto juntar, até que mês e o que a pessoa já guardou. Valores em centavos; ver src/dados/juntar.ts */
+  juntar?: Juntar;
   atualizado: number;
 };
+export type Juntar = { alvo: number; ate: string | null; lancamentos: { dia: string; valor: number }[] }; // ate = 'AAAA-MM'; valor negativo = tirou
 export type CompromissoDoPlano = { nome: string; dia: string; hora: string | null };
 /* inicio e fim (AAAA-MM-DD) entram quando o plano começa e se mudam em Editar; chegou = o dia do "cheguei" (null = ainda não) */
-export type Etapa = { id?: string; nome: string; cheguei: string; semanas: number; inicio?: string; fim?: string; chegou?: string | null };
+export type Etapa = { id?: string; nome: string; cheguei: string; semanas: number; inicio?: string; fim?: string; chegou?: string | null; juntado?: number | null }; // juntado: no objetivo de dinheiro, quanto ter guardado ao fim da etapa (centavos)
 export type Fonte = { texto: string; fonte: string; url: string };
 
 /* o que a IA devolve na ferramenta propor_plano (sem ids nem datas: o app completa) */
@@ -57,12 +61,14 @@ export type PropostaIA = {
   tarefas: { nome: string; dia: number; etapa?: number }[];
   rotina: Bloco[];
   dicas: string[];
-  etapas?: Etapa[];
+  etapas?: (Etapa & { juntado_reais?: number | null })[];
   fontes?: Fonte[];
   usou?: string[];
   listas?: { nome: string; itens: string[] }[];
   anotacoes?: string[];
   compromissos?: CompromissoDoPlano[];
+  /* objetivo de dinheiro: em reais (o app passa para centavos) */
+  juntar?: { alvo_reais: number; ate: string | null } | null;
 };
 
 export type Mensagem = { id: string; quem: 'eu' | 'ia'; texto: string; plano?: string; area?: string; criar?: CriarPorFrase[]; opcoes?: string[] };
