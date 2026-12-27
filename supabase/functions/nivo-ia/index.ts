@@ -72,7 +72,10 @@ export type Fase =
   | { fase: 'montando' }
   | { fase: 'buscando'; busca: string }
   | { fase: 'juntando' }
-  | { fase: 'grupo'; grupo: 'etapas' | 'habitos' | 'tarefas' | 'listas' };
+  | { fase: 'grupo'; grupo: 'etapas' | 'habitos' | 'tarefas' | 'listas' }
+  /* a resposta da conversa enquanto é escrita (Marcel, 27/12/2026: aparecer aos poucos): o texto inteiro até agora, não só o pedaço novo,
+     para o app só trocar (e voltar atrás quando uma volta é descartada) */
+  | { fase: 'texto'; texto: string };
 const GRUPOS = ['etapas', 'habitos', 'tarefas', 'listas'] as const;
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -360,7 +363,9 @@ async function trabalhar(
     let textoConversa = '';
     let falhas = 0;
     for (let volta = 0; volta < VOLTAS; volta++) {
-      const c = await claude.messages.create(
+      /* em partes: cada pedaço de texto vai para o app na hora (ao vivo); sem ao vivo, fase não faz nada */
+      const antes = textoConversa;
+      const s = claude.messages.stream(
         {
           model: CONVERSA,
           max_tokens: 4000,
@@ -371,10 +376,18 @@ async function trabalhar(
         },
         op,
       );
+      let escrito = '';
+      s.on('text', d => {
+        escrito += d;
+        const t = escrito.trim();
+        if (t) fase({ fase: 'texto', texto: antes ? `${antes}\n\n${t}` : t });
+      });
+      const c = await s.finalMessage();
       await anotarCusto(db, CONVERSA, c.usage);
       if (c.stop_reason === 'refusal') return resposta(recusa);
       /* saída fora do formato: descarta (nenhum bloco roda) e pede de novo uma vez */
       if (c.stop_reason === 'schema_enforcement_failed') {
+        if (escrito.trim()) fase({ fase: 'texto', texto: antes }); // o texto desta volta foi descartado
         if (falhas++ < 1) {
           volta--;
           continue;
