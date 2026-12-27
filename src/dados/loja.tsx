@@ -351,6 +351,7 @@ export function LojaProvider({ children }: { children: ReactNode }) {
           tarefas: ia.tarefas.map(t => ({ ...t, id: novoId(), dia: Math.max(0, Math.round(t.dia)) })),
           rotina: ia.rotina,
           dicas: ia.dicas,
+          ...extrasDoPlano(ia),
           area,
           ...(areaSugerida && !area ? { areaSugerida } : {}),
           atualizado: Date.now(),
@@ -505,4 +506,30 @@ export function useLoja() {
   const c = useContext(Ctx);
   if (!c) throw new Error('useLoja fora do LojaProvider');
   return c;
+}
+
+/* frente 05: etapas, fontes, "De você", listas e anotações da proposta, limpos (a IA pode mandar a mais ou fora do formato) */
+const txt = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().replace(/\s+/g, ' ').slice(0, max) : '');
+function extrasDoPlano(ia: PropostaIA): Partial<Plano> {
+  const etapas = (ia.etapas ?? [])
+    .map(e => ({ nome: txt(e?.nome, 60), cheguei: txt(e?.cheguei, 140), semanas: Math.max(1, Math.round(Number(e?.semanas) || 1)) }))
+    .filter(e => e.nome)
+    .slice(0, 5);
+  const fontes = (ia.fontes ?? [])
+    .map(f => ({ texto: txt(f?.texto, 160), fonte: txt(f?.fonte, 60), url: /^https:\/\//.test(String(f?.url)) ? String(f.url).slice(0, 300) : '' }))
+    .filter(f => f.texto && f.url)
+    .slice(0, 4);
+  const usou = (ia.usou ?? []).map(u => txt(u, 120)).filter(Boolean).slice(0, 4);
+  const listas = (ia.listas ?? [])
+    .map(l => ({ nome: txt(l?.nome, 40), itens: (l?.itens ?? []).map(i => txt(i, 80)).filter(Boolean).slice(0, 8) }))
+    .filter(l => l.nome && l.itens.length)
+    .slice(0, 2);
+  const anotacoes = (ia.anotacoes ?? []).map(a => txt(a, 200)).filter(Boolean).slice(0, 2);
+  return {
+    ...(etapas.length ? { etapas } : {}),
+    ...(fontes.length ? { fontes } : {}),
+    ...(usou.length ? { usou } : {}),
+    ...(listas.length ? { listas } : {}),
+    ...(anotacoes.length ? { anotacoes } : {}),
+  };
 }

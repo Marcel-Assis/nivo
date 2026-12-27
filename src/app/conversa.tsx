@@ -10,6 +10,7 @@ import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CartaoPlano } from '../components/CartaoPlano';
+import { Montagem } from '../components/Montagem';
 import { Acao, Aviso, Botao, Desfazer, Ponto, Simbolo, useLargo } from '../components/ui';
 import { useAceite } from '../assistente/aceite';
 import { MOTIVOS, avisar } from '../assistente/avisar';
@@ -17,7 +18,7 @@ import { useVoz } from '../assistente/voz';
 import { useConta } from '../dados/conta';
 import { novoId } from '../dados/datas';
 import { desfazerLembrou } from '../assistente/memoria';
-import { type Acesso, type Lembrou, PARADO, PLUS, lerAcesso, perguntar } from '../dados/ia';
+import { type Acesso, type Fase, type Lembrou, PARADO, PLUS, lerAcesso, perguntar } from '../dados/ia';
 import { quandoCurto, tipoCurto, usePorFrase } from '../assistente/porFrase';
 import { useLoja } from '../dados/loja';
 import { COR } from '../tema/cores';
@@ -40,6 +41,8 @@ export default function Conversa() {
   const { texto: inicial, sugestao, area, substitui } = useLocalSearchParams<{ texto?: string; sugestao?: string; area?: string; substitui?: string }>();
   const [texto, setTexto] = useState(inicial ?? '');
   const [pensando, setPensando] = useState(false);
+  /* a montagem ao vivo do plano (com conta): cada busca e cada grupo que o Nivo começa */
+  const [fases, setFases] = useState<Fase[]>([]);
   const [erro, setErro] = useState<string | null>(null);
   const [guardou, setGuardou] = useState<Lembrou[]>([]);
   const { aceito, aceitar: concordar } = useAceite();
@@ -70,9 +73,10 @@ export default function Conversa() {
     const minha = { id: novoId(), quem: 'eu' as const, texto: msg, ...naArea };
     falar(minha);
     setPensando(true);
+    setFases([]);
     const ctl = new AbortController();
     pedido.current = ctl;
-    const r = await perguntar([...conversa, minha], !!usuario, planos, areas, area, porFrase.paraOIvo, ctl.signal);
+    const r = await perguntar([...conversa, minha], !!usuario, planos, areas, area, porFrase.paraOIvo, ctl.signal, usuario ? f => setFases(a => [...a, f]) : undefined);
     pedido.current = null;
     setPensando(false);
     if (r.acesso) setAcesso(r.acesso);
@@ -237,6 +241,7 @@ export default function Conversa() {
                     area={area}
                     onAceitar={a => {
                       aceitar(p.id, a);
+                      porFrase.criarDoPlano(p, a);
                       if (substitui && substitui !== p.id) mudarStatus(substitui, 'pausado');
                       router.replace('/');
                     }}
@@ -249,7 +254,7 @@ export default function Conversa() {
               </View>
             );
           })}
-          {pensando ? <Text className="mb-4 text-[17px] text-apagado">Pensando…</Text> : null}
+          {pensando && fases.length ? <Montagem fases={fases} /> : pensando ? <Text className="mb-4 text-[17px] text-apagado">Pensando…</Text> : null}
           {erro ? <Aviso>{erro}</Aviso> : null}
           {erro === PLUS && acesso?.nivel !== 'fechado' ? <Acao href={{ pathname: '/plano/editar', params: area ? { area } : {} }}>Montar o plano eu mesmo</Acao> : null}
         </ScrollView>

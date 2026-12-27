@@ -1,7 +1,8 @@
 /* A conversa com a IA. Com login, pergunta à função nivo-ia (Claude, no servidor: a chave nunca fica no app);
    sem login, responde a IA de demonstração (exemplo.ts). Erro vira uma frase que diz o que fazer. */
 import { responderExemplo } from './exemplo';
-import { configurado, supabase } from './supabase';
+import { fetch as fetchVivo } from 'expo/fetch';
+import { SUPABASE_CHAVE, SUPABASE_URL, configurado, supabase } from './supabase';
 import type { Area, CriarPorFrase, Mensagem, Plano, PropostaIA } from './tipos';
 import type { Marcou, ParaOIvo } from '../assistente/porFrase';
 
@@ -38,6 +39,48 @@ const comPlano = (m: Mensagem, planos: Plano[]) => {
 };
 
 /* area = a área de onde a pessoa veio (a conversa daquela área); areas vai junto para o Nivo sugerir onde o plano entra */
+/* a montagem ao vivo (supabase/functions/nivo-ia: Fase): cada busca na web e cada grupo do plano que começa */
+export type Fase =
+  | { fase: 'montando' }
+  | { fase: 'buscando'; busca: string }
+  | { fase: 'juntando' }
+  | { fase: 'grupo'; grupo: 'etapas' | 'habitos' | 'tarefas' | 'listas' };
+
+/* pede ao vivo: a resposta chega em partes (data: {fase} … data: {fim, status}); devolve o corpo final e o status */
+async function aoVivo(body: Record<string, unknown>, sinal: AbortSignal | undefined, onFase: (f: Fase) => void): Promise<{ data: Record<string, unknown> | null; status: number }> {
+  const { data: s } = await supabase.auth.getSession();
+  const r = await fetchVivo(`${SUPABASE_URL}/functions/v1/nivo-ia`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${s.session?.access_token ?? SUPABASE_CHAVE}`, apikey: SUPABASE_CHAVE, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...body, aoVivo: true }),
+    signal: sinal,
+  });
+  if (!r.ok || !r.body) return { data: null, status: r.status || 500 };
+  const leitor = r.body.getReader();
+  const dec = new TextDecoder();
+  let resto = '';
+  let fim: { data: Record<string, unknown> | null; status: number } = { data: null, status: 500 };
+  for (;;) {
+    const { done, value } = await leitor.read();
+    if (done) break;
+    resto += dec.decode(value, { stream: true });
+    const partes = resto.split('\n\n');
+    resto = partes.pop() ?? '';
+    for (const p of partes) {
+      const linha = p.split('\n').find(l => l.startsWith('data: '));
+      if (!linha) continue;
+      try {
+        const o = JSON.parse(linha.slice(6));
+        if (o && typeof o === 'object' && 'fim' in o) fim = { data: o.fim, status: Number(o.status) || 200 };
+        else if (o?.fase) onFase(o as Fase);
+      } catch {
+        /* parte incompleta: espera a próxima */
+      }
+    }
+  }
+  return fim;
+}
+
 /* PARADO: a pessoa tocou em Parar (o pedido é cancelado e a geração para no servidor); a conversa não mostra erro */
 export const PARADO = 'parado';
 
@@ -49,6 +92,7 @@ export async function perguntar(
   area?: string,
   doDia: ParaOIvo[] = [],
   sinal?: AbortSignal,
+  onFase?: (f: Fase) => void,
 ): Promise<Resposta> {
   const ultima = historico.at(-1)?.texto ?? '';
   if (!configurado || !logado) {
@@ -58,10 +102,21 @@ export async function perguntar(
     return { ...r, area: igual ? { id: igual.id, nome: igual.nome, nova: false } : (r.area ?? null) };
   }
   const mensagens = historico.slice(-20).map(m => ({ role: m.quem === 'eu' ? 'user' : 'assistant', content: m.quem === 'ia' ? comPlano(m, planos) : m.texto }));
-  const { data, error } = await supabase.functions.invoke('nivo-ia', { body: { mensagens, area, areas: areas.map(a => ({ id: a.id, nome: a.nome })), doDia }, signal: sinal });
+  const body = { mensagens, area, areas: areas.map(a => ({ id: a.id, nome: a.nome })), doDia };
+  let data: Record<string, unknown> | null = null;
+  let st = 200;
+  try {
+    if (onFase) ({ data, status: st } = await aoVivo(body, sinal, onFase));
+    else {
+      const r = await supabase.functions.invoke('nivo-ia', { body, signal: sinal });
+      data = r.data;
+      st = r.error ? ((r.error as { context?: { status?: number } }).context?.status ?? 500) : 200;
+    }
+  } catch {
+    st = 0;
+  }
   if (sinal?.aborted) return { texto: '', plano: null, erro: PARADO };
-  if (error) {
-    const st = (error as { context?: { status?: number } }).context?.status;
+  if (st !== 200 || !data) {
     if (st === 402) return { texto: '', plano: null, erro: PLUS, acesso: { nivel: 'fechado', restam: 0 } };
     if (st === 429) return { texto: '', plano: null, erro: 'Você chegou ao limite de mensagens de hoje. Amanhã libera de novo.' };
     return { texto: '', plano: null, erro: 'Não consegui responder agora. Confira a internet e tente de novo.' };

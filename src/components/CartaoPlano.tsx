@@ -1,14 +1,16 @@
-/* O plano proposto, na conversa (Caderno: sem cartão): o nome em Bricolage, o ritmo em cinza e o caminho em linhas (os hábitos e
-   quantas tarefas). Depois "Em qual área?" (já marcada quando a pessoa veio de uma área) e o botão cheio "Começar este plano". */
+/* O plano proposto, na conversa (Caderno: sem cartão): o nome em Bricolage, o ritmo em cinza e o plano em grupos, na ordem em que
+   foi montado (Marcel, 27/12/2026): De fora (o que o Nivo achou na web, com a fonte), De você (onde usou o que sabe da pessoa),
+   Etapas (com o "cheguei" da primeira), Hábitos, Tarefas (com o dia), Rotina, Listas e Anotações. Grupo sem nada não aparece.
+   Depois "Em qual área?" (já marcada quando a pessoa veio de uma área) e o botão cheio "Começar este plano". */
 import { useState } from 'react';
-import { Text, View } from 'react-native';
-import { diasPorExtenso } from '../dados/datas';
+import { Linking, Pressable, Text, View } from 'react-native';
+import { diasPorExtenso, somarDias } from '../dados/datas';
 import { useLoja } from '../dados/loja';
 import { medidaDe, valor } from '../dados/medidas';
 import type { Plano } from '../dados/tipos';
 import { CORES_AREA } from '../tema/useCores';
 import { EscolherArea, NOVA } from './EscolherArea';
-import { Acao, Botao, LinhaBloco } from './ui';
+import { Acao, Botao, LinhaBloco, Secao } from './ui';
 
 export function CartaoPlano({ plano, area, onAceitar, onMudar }: { plano: Plano; area?: string; onAceitar?: (area: string) => void; onMudar?: () => void }) {
   const { areas, criarArea } = useLoja();
@@ -24,17 +26,83 @@ export function CartaoPlano({ plano, area, onAceitar, onMudar }: { plano: Plano;
     onAceitar(escolhida);
   };
   const dias = [...new Set(plano.habitos.flatMap(h => h.dias))];
+  const ate = curtoDia(somarDias(plano.inicio, plano.semanas * 7 - 1));
+  const grupos = !!(plano.fontes?.length || plano.etapas?.length || plano.listas?.length);
   return (
     <View>
-      <Text className="text-[15px] text-apagado">{proposta ? `Plano proposto · ${plano.semanas} semanas` : `${plano.semanas} semanas`}</Text>
+      <Text className="text-[15px] text-apagado">{proposta ? `Plano proposto · ${plano.semanas} semanas · até ${ate}` : `${plano.semanas} semanas`}</Text>
       <Text className="mt-0.5 font-titulo text-[26px] font-bold leading-[30px] tracking-tight text-texto">{plano.nome}</Text>
-      {dias.length ? <Text className="mb-2 mt-0.5 text-[15px] text-apagado">{diasPorExtenso(dias)}</Text> : null}
+      {!grupos && dias.length ? <Text className="mb-2 mt-0.5 text-[15px] text-apagado">{diasPorExtenso(dias)}</Text> : null}
+
+      {plano.fontes?.length ? (
+        <>
+          <Secao>De fora</Secao>
+          {plano.fontes.map(f => (
+            <Pressable key={f.url + f.texto} accessibilityRole="link" accessibilityHint="Abre a fonte" onPress={() => Linking.openURL(f.url)} className="min-h-toque justify-center py-1 active:opacity-70">
+              <Text className="text-[17px] leading-6 text-texto">{f.texto}</Text>
+              <Text className="text-[15px] text-apagado">{[f.fonte, dominio(f.url)].filter(Boolean).join(' · ')}</Text>
+            </Pressable>
+          ))}
+        </>
+      ) : null}
+      {plano.usou?.length ? (
+        <>
+          <Secao>De você</Secao>
+          {plano.usou.map(u => (
+            <Text key={u} className="py-2 text-[17px] leading-6 text-texto">
+              {u}
+            </Text>
+          ))}
+        </>
+      ) : null}
+      {plano.etapas?.length ? (
+        <>
+          <Secao>Etapas</Secao>
+          {plano.etapas.map((e, i) => (
+            <View key={`${i}-${e.nome}`}>
+              <LinhaBloco nome={`${i + 1}. ${e.nome}`} estado={`${e.semanas} sem`} destaque={i === 0} />
+              {i === 0 && e.cheguei ? <Text className="-mt-1 pb-1 text-[15px] text-apagado">Cheguei: {e.cheguei}</Text> : null}
+            </View>
+          ))}
+        </>
+      ) : null}
+
+      {grupos && plano.habitos.length ? <Secao>Hábitos</Secao> : null}
       {plano.habitos.map(h => {
         const m = medidaDe(h);
         return <LinhaBloco key={h.id} nome={h.nome} estado={m ? valor(m.alvo, m.unidade) : diasPorExtenso(h.dias)} />;
       })}
-      {plano.tarefas.length ? (
+      {grupos && plano.tarefas.length ? (
+        <>
+          <Secao>Tarefas</Secao>
+          {[...plano.tarefas]
+            .sort((x, y) => x.dia - y.dia)
+            .slice(0, 5)
+            .map(t => (
+              <LinhaBloco key={t.id} nome={t.nome} estado={quando(somarDias(plano.inicio, t.dia), plano.inicio)} />
+            ))}
+          {plano.tarefas.length > 5 ? <Text className="pb-1 text-[15px] text-apagado">e mais {plano.tarefas.length - 5} no plano inteiro</Text> : null}
+        </>
+      ) : plano.tarefas.length ? (
         <LinhaBloco nome={plano.tarefas.length === 1 ? '1 tarefa com data' : `${plano.tarefas.length} tarefas com data`} />
+      ) : null}
+      {plano.listas?.map(l => (
+        <View key={l.nome}>
+          <Secao>Lista: {l.nome}</Secao>
+          {l.itens.map(i => (
+            <LinhaBloco key={i} nome={i} />
+          ))}
+        </View>
+      ))}
+      {plano.anotacoes?.length ? (
+        <>
+          <Secao>{plano.anotacoes.length === 1 ? 'Anotação' : 'Anotações'}</Secao>
+          {plano.anotacoes.map(a => (
+            <Text key={a} className="py-1 text-[17px] leading-6 text-texto">
+              {a}
+            </Text>
+          ))}
+        </>
       ) : null}
       <View className="mt-1">
         <Acao href={`/plano/${plano.id}`}>Ver o plano inteiro</Acao>
@@ -57,3 +125,19 @@ export function CartaoPlano({ plano, area, onAceitar, onMudar }: { plano: Plano;
     </View>
   );
 }
+
+const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const SEMANA = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+const curtoDia = (dia: string) => `${Number(dia.slice(8, 10))}/${MESES[Number(dia.slice(5, 7)) - 1]}`;
+/* o dia da tarefa contado do começo do plano: "hoje", "amanhã", o dia da semana nesta semana, senão "15/fev" */
+function quando(dia: string, inicio: string) {
+  const n = Math.round((new Date(`${dia}T12:00:00`).getTime() - new Date(`${inicio}T12:00:00`).getTime()) / 864e5);
+  if (n <= 0) return 'hoje';
+  if (n === 1) return 'amanhã';
+  if (n < 7) return SEMANA[new Date(`${dia}T12:00:00`).getDay()];
+  return curtoDia(dia);
+}
+const dominio = (url: string) => {
+  const m = /^https:\/\/(?:www\.)?([^/]+)/.exec(url);
+  return m ? m[1] : '';
+};

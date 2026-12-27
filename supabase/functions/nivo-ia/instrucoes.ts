@@ -43,6 +43,9 @@ Agora é hora de montar o plano: chame propor_plano com o plano inteiro e escrev
 - Ponha hábitos e tarefas em dias e horas que caibam na rotina, na escala e no tempo livre que a pessoa contou. Deixe folga para descanso e imprevistos.
 - Plano bom é pequeno e realista: no máximo 4 hábitos, poucas tarefas com data, uma rotina do dia curta. Comece leve e suba aos poucos.
 - Hábito que tem número no dia (água, páginas, minutos de estudo, km, horas de sono) leva medida, para a pessoa somar com um toque; o alvo em texto continua curto.
+- Junte o de fora com o de dentro: quando o objetivo depende de fatos do mundo (edital e matérias de um concurso, datas de prova, o que um exame cobra, uma orientação oficial de saúde), procure na web antes (no máximo 3 buscas, em fontes confiáveis e atuais) e escreva em fontes o que achou e usou, uma frase curta cada, com o nome da fonte e o endereço. Sem precisar de fatos de fora (ler mais, dormir melhor), não procure e deixe fontes vazio. Nunca invente uma fonte, uma data ou um número.
+- Datas de fora (inscrição, prova) já passadas não viram tarefa; diga isso no texto se mudar o plano.
+- Listas: só quando ajudam o plano (material de estudo, o que comprar para começar, o que levar), com itens curtos. Anotações: um cuidado ou um lembrete que vale guardar. Sem nada útil, deixe vazio.
 - Use o que você sabe da pessoa e escreva em usou, numa frase curta cada, onde usou ("Estudo às 7h: você rende mais de manhã"). Sem nada usado, usou fica vazio.
 - Área: o plano entra numa área da vida. Se a conversa é de uma área, use essa, a não ser que o objetivo seja claramente de outra. Senão, use a área que já existe e combina; se nenhuma combina, proponha uma nova, de nome curto e amplo (Estudo, Saúde, Carreira, Dinheiro), nunca o nome do plano. A pessoa confirma ou troca na prévia.
 - Não calcule datas: diga quantas semanas leva cada etapa; o app calcula a data de chegada.
