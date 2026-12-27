@@ -309,7 +309,7 @@ function Etapas(o: {
                     <Acao href={{ pathname: '/conversa', params: { texto: pedidoProximaEtapa(p, e, i + 1), etapaDe: p.id, etapa: e.id, ...(p.area ? { area: p.area } : null) } }}>
                       Montar esta etapa com o Nivo
                     </Acao>
-                    <Acao href={{ pathname: '/plano/editar', params: { id: p.id } }}>Montar eu mesmo</Acao>
+                    <Acao href={{ pathname: '/plano/editar', params: { id: p.id, passo: 'habitos' } }}>Montar eu mesmo</Acao>
                   </>
                 ) : null}
                 {!o.proposta ? <Acao onPress={() => o.onChegar(e)}>Cheguei nesta etapa</Acao> : null}

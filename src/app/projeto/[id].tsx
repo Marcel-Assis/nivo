@@ -1,11 +1,12 @@
 /* Projeto (frente 03): um objetivo com etapas em ordem, como um plano simples dentro da área. A frase grande diz a etapa de agora;
    cada etapa se marca na linha e, ao tocar, abre o prazo e o que conta como "cheguei". Novo tem o botão cheio no fim. */
+import { CampoDia } from '../../components/CampoDia';
 import { router } from 'expo-router';
 import { ArrowDown, ArrowUp, Plus } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
 import * as P from '../../blocos/projetos/regras';
-import { lerDia, mostrarDia } from '../../blocos/tarefas/campos';
+import { mostrarDia } from '../../blocos/tarefas/campos';
 import { NaoExiste, Pronta, useItem } from '../../blocos/tarefas/telaItem';
 import { Acao, Botao, Campo, Desfazer, Frase, Item, Marca, Pequena, Secao, Tela, Titulo } from '../../components/ui';
 import { hoje } from '../../dados/datas';
@@ -70,17 +71,7 @@ function ProjetoTela({ id, area }: { id: string; area: string | null }) {
           />
           {aberta === e.id ? (
             <View className="mb-3">
-              <View className="flex-row gap-3">
-                <View className="flex-1">
-                  <Campo
-                    rotulo="Prazo (opcional)"
-                    defaultValue={mostrarDia(e.prazo)}
-                    onChangeText={x => it.mudar(P.mudarEtapa(p, e.id, { prazo: x.trim() ? lerDia(x, dia) : null }))}
-                    placeholder="30/01"
-                    keyboardType="numbers-and-punctuation"
-                  />
-                </View>
-              </View>
+              <CampoDia rotulo="Prazo (opcional)" dia={e.prazo ?? null} semDia="Sem prazo" onDia={d => it.mudar(P.mudarEtapa(p, e.id, { prazo: d }))} />
               <Campo rotulo="O que conta como cheguei (opcional)" defaultValue={e.cheguei ?? ''} onChangeText={x => it.mudar(P.mudarEtapa(p, e.id, { cheguei: x.trim() || null }))} placeholder="3 entrevistas marcadas" maxLength={120} />
               <View className="flex-row items-center gap-2">
                 <Pressable onPress={() => it.mudar(P.moverEtapa(p, e.id, -1))} disabled={i === 0} accessibilityRole="button" accessibilityLabel={`Subir ${e.nome}`} className="min-h-toque min-w-toque items-center justify-center active:opacity-70">

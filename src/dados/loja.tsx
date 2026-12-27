@@ -92,7 +92,8 @@ type Api = Dados & {
 };
 
 /* o que a pessoa preenche ao montar ou editar um plano à mão */
-export type PlanoManual = Pick<Plano, 'nome' | 'objetivo' | 'semanas' | 'habitos' | 'tarefas'> & { area?: string; etapas?: Etapa[]; juntar?: Pick<Juntar, 'alvo' | 'ate'> | null };
+/* listas e compromissos: só ao criar (nascem na frente 03 pelo criarDoPlano, como os do plano do Nivo) */
+export type PlanoManual = Pick<Plano, 'nome' | 'objetivo' | 'semanas' | 'habitos' | 'tarefas'> & { area?: string; etapas?: Etapa[]; juntar?: Pick<Juntar, 'alvo' | 'ate'> | null; listas?: Plano['listas']; compromissos?: Plano['compromissos'] };
 function limparManual(m: PlanoManual) {
   const semanas = Math.max(1, Math.min(52, Math.round(m.semanas || 4)));
   return {
@@ -467,7 +468,7 @@ export function LojaProvider({ children }: { children: ReactNode }) {
       ),
       mudarStatus: (id, s) => mudarPlano(id, p => ({ ...p, status: s })),
       criarPlano: m => {
-        const p: Plano = { id: novoId(), status: 'ativo', inicio: hoje(), rotina: [], dicas: [], ...limparManual(m), ...comEtapas(limparManual(m), hoje(), m.etapas, m), ...juntarManual(m), atualizado: Date.now() };
+        const p: Plano = { id: novoId(), status: 'ativo', inicio: hoje(), rotina: [], dicas: [], ...limparManual(m), ...comEtapas(limparManual(m), hoje(), m.etapas, m), ...juntarManual(m), ...(m.listas?.length ? { listas: m.listas } : {}), ...(m.compromissos?.length ? { compromissos: m.compromissos } : {}), atualizado: Date.now() };
         evento('plano_comecado');
         subir.current.planos.add(p.id);
         setD(a => ({ ...a, planos: [...a.planos, p] }));

@@ -1,10 +1,11 @@
 /* Tarefa (frente 03), no Caderno: o quê → quando → repetir → passos → tempo. Nova (id "nova", com ?area=) tem o botão cheio no
    fim; a que já existe grava a cada mudança e tem "Marcar como feita" e "Apagar" (com Desfazer) em texto. */
+import { CampoDia } from '../../components/CampoDia';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Plus } from 'lucide-react-native';
 import { useEffect, useRef, useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
-import { lerDia, lerHora, mostrarDia } from '../../blocos/tarefas/campos';
+import { lerHora, mostrarDia } from '../../blocos/tarefas/campos';
 import { useLoja03 } from '../../blocos/tarefas/loja03';
 import * as T from '../../blocos/tarefas/regras';
 import { textoRepetir, type Repetir } from '../../blocos/tarefas/repetir';
@@ -35,10 +36,8 @@ function TarefaTela({ id, area }: { id: string; area?: string }) {
   const [rascunho, setRascunho] = useState<T.Tarefa>(salva ?? novaRef.current);
   const t = salva ? (rascunho.id === salva.id ? rascunho : salva) : rascunho;
   const [erro, setErro] = useState('');
-  const [diaTexto, setDiaTexto] = useState(mostrarDia(t.dia));
   const [escolherDia, setEscolherDia] = useState(!!t.dia && t.dia !== dia && t.dia !== somarDias(dia, 1));
   const [horaTexto, setHoraTexto] = useState(t.hora ? t.hora : '');
-  const [ateTexto, setAteTexto] = useState(mostrarDia(t.ate));
   const [passo, setPasso] = useState('');
   const [levou, setLevou] = useState('');
   const [apagada, setApagada] = useState<T.Tarefa | null>(null);
@@ -111,26 +110,11 @@ function TarefaTela({ id, area }: { id: string; area?: string }) {
         <Ficha ativa={!t.dia} onPress={() => (setEscolherDia(false), quando(null))}>Sem data</Ficha>
         <Ficha ativa={t.dia === dia && !escolherDia} onPress={() => (setEscolherDia(false), quando(dia))}>Hoje</Ficha>
         <Ficha ativa={t.dia === somarDias(dia, 1) && !escolherDia} onPress={() => (setEscolherDia(false), quando(somarDias(dia, 1)))}>Amanhã</Ficha>
-        <Ficha ativa={escolherDia} onPress={() => (setEscolherDia(true), setDiaTexto(mostrarDia(t.dia)))}>Escolher dia</Ficha>
+        <Ficha ativa={escolherDia} onPress={() => setEscolherDia(true)}>Escolher dia</Ficha>
       </View>
       {escolherDia ? (
         <View className="mt-2">
-          <Campo
-            rotulo="Dia"
-            value={diaTexto}
-            onChangeText={setDiaTexto}
-            onBlur={() => {
-              const d = lerDia(diaTexto, dia);
-              if (d) quando(d);
-            }}
-            onSubmitEditing={() => {
-              const d = lerDia(diaTexto, dia);
-              if (d) quando(d);
-            }}
-            placeholder="12/03"
-            keyboardType="numbers-and-punctuation"
-            erro={diaTexto && !lerDia(diaTexto, dia) ? 'Escreva o dia e o mês, como 12/03.' : undefined}
-          />
+          <CampoDia rotulo="Dia" dia={t.dia} onDia={d => d && quando(d)} aberto />
         </View>
       ) : null}
 
@@ -202,19 +186,7 @@ function TarefaTela({ id, area }: { id: string; area?: string }) {
           </View>
           {t.repetir ? (
             <View className="mt-2">
-              <Campo
-                rotulo="Até quando (opcional)"
-                value={ateTexto}
-                onChangeText={x => {
-                  setAteTexto(x);
-                  const d = lerDia(x, dia);
-                  if (!x.trim()) mudar({ ...t, ate: null });
-                  else if (d && d >= (t.dia ?? dia)) mudar({ ...t, ate: d });
-                }}
-                placeholder="Sem fim"
-                keyboardType="numbers-and-punctuation"
-                erro={ateTexto && !lerDia(ateTexto, dia) ? 'Escreva o dia e o mês, como 30/06.' : undefined}
-              />
+              <CampoDia rotulo="Até quando" dia={t.ate ?? null} minimo={t.dia ?? dia} semDia="Sem fim" onDia={d => mudar({ ...t, ate: d })} />
             </View>
           ) : null}
         </>
