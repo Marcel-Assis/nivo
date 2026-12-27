@@ -1,16 +1,21 @@
-/* A conta: login por e-mail e senha no Supabase. Sem login, o Nivo continua funcionando com o progresso no aparelho. */
+/* A conta: login por e-mail e senha no Supabase. O login é obrigatório (Marcel, 27/12/2026): sem conta, só a tela de entrar abre
+   (src/conta/Portao.tsx). Quem já entrou continua dentro sem internet. Só no modo de teste (EXPO_PUBLIC_LOGIN=nao) não há conta. */
 import type { Session } from '@supabase/supabase-js';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import * as Linking from 'expo-linking';
 import { Platform } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { juntarAceiteComConta } from '../conta/aceiteSaude';
-import { configurado, supabase, traduzirErro } from './supabase';
+import { prepararAparelho } from '../conta/dono';
+import { CHAVE_SESSAO, configurado, supabase, traduzirErro } from './supabase';
 
 type Api = {
   sessao: Session | null;
   usuario: string | null;
   email: string | null;
   carregando: boolean;
+  /* sobe quando outra conta entra neste aparelho e os dados da anterior saíram dele: as lojas leem de novo (src/conta/dono.ts) */
+  geracao: number;
   entrar: (email: string, senha: string) => Promise<{ erro?: string }>;
   criar: (email: string, senha: string) => Promise<{ erro?: string; confirmar?: boolean }>;
   esqueci: (email: string) => Promise<{ erro?: string }>;
@@ -34,41 +39,88 @@ async function trocarCodigo(url: string | null) {
   if (codigo) await supabase.auth.exchangeCodeForSession(codigo);
 }
 
+/* Sem internet, o Supabase não consegue renovar o acesso vencido e devolve "sem sessão", mas a sessão continua guardada no aparelho
+   (só sai dele ao sair da conta ou quando o servidor recusa de vez). Com ela guardada, a pessoa continua dentro; quando a internet
+   volta, a renovação automática troca pela sessão nova. */
+async function sessaoGuardada(): Promise<Session | null> {
+  try {
+    const s = JSON.parse((await AsyncStorage.getItem(CHAVE_SESSAO)) ?? 'null') as Session | null;
+    return s?.refresh_token && s.user?.id ? s : null;
+  } catch {
+    return null;
+  }
+}
+
 export function ContaProvider({ children }: { children: ReactNode }) {
   const [sessao, setSessao] = useState<Session | null>(null);
   const [carregando, setCarregando] = useState(configurado);
   const [recuperando, setRecuperando] = useState(false);
+  /* a conta só vale para o app depois de o aparelho estar pronto para ela (dono.ts): até lá, as lojas não sobem nem leem */
+  const [pronta, setPronta] = useState<string | null>(null);
+  const [geracao, setGeracao] = useState(0);
 
   useEffect(() => {
     if (!configurado) return;
-    supabase.auth.getSession().then(({ data }) => {
-      setSessao(data.session);
+    let decidiu = false;
+    /* sem internet, renovar o acesso vencido tenta de novo por até 30 s: depois de 2,5 s, a sessão guardada já abre o app */
+    const espera = setTimeout(async () => {
+      const guardada = await sessaoGuardada();
+      if (decidiu || !guardada) return;
+      decidiu = true;
+      setSessao(guardada);
+      setCarregando(false);
+    }, 2500);
+    supabase.auth.getSession().then(async ({ data, error }) => {
+      clearTimeout(espera);
+      const s = data.session ?? (error ? await sessaoGuardada() : null);
+      if (decidiu && !s && error) return; // já abriu com a guardada e ainda está sem internet
+      decidiu = true;
+      setSessao(s);
       setCarregando(false);
     });
     const { data } = supabase.auth.onAuthStateChange((evento, s) => {
+      if (evento === 'INITIAL_SESSION') return; // a primeira vem pelo getSession, com a sessão guardada quando falta internet
       setSessao(s);
       if (evento === 'PASSWORD_RECOVERY') setRecuperando(true);
     });
     Linking.getInitialURL().then(trocarCodigo);
     const link = Linking.addEventListener('url', ({ url }) => void trocarCodigo(url));
     return () => {
+      clearTimeout(espera);
       data.subscription.unsubscribe();
       link.remove();
     };
   }, []);
 
-  /* com login, o aceite de dados de saúde do aparelho e o da conta se juntam (frente 09) */
   const usuarioId = sessao?.user.id ?? null;
   useEffect(() => {
-    if (usuarioId) void juntarAceiteComConta(usuarioId);
+    if (!usuarioId) return setPronta(null);
+    let vivo = true;
+    void prepararAparelho(usuarioId).then(r => {
+      if (!vivo) return;
+      if (r === 'trocou') setGeracao(g => g + 1);
+      /* depois que as lojas voltaram ao vazio (o render da geração nova), a conta passa a valer */
+      setTimeout(() => vivo && setPronta(usuarioId), 0);
+    });
+    return () => {
+      vivo = false;
+    };
   }, [usuarioId]);
+
+  /* com login, o aceite de dados de saúde do aparelho e o da conta se juntam (frente 09) */
+  useEffect(() => {
+    if (pronta) void juntarAceiteComConta(pronta);
+  }, [pronta]);
+
+  const dentro = !!usuarioId && pronta === usuarioId;
 
   const api = useMemo<Api>(
     () => ({
-      sessao,
-      usuario: sessao?.user.id ?? null,
-      email: sessao?.user.email ?? null,
-      carregando,
+      sessao: dentro ? sessao : null,
+      usuario: dentro ? usuarioId : null,
+      email: dentro ? (sessao?.user.email ?? null) : null,
+      carregando: carregando || (!!usuarioId && !dentro),
+      geracao,
       entrar: async (email, senha) => {
         const r = await supabase.auth.signInWithPassword({ email: email.trim(), password: senha });
         return r.error ? { erro: traduzirErro(r.error.message) } : {};
@@ -85,7 +137,11 @@ export function ContaProvider({ children }: { children: ReactNode }) {
         return r.error ? { erro: traduzirErro(r.error.message) } : {};
       },
       sair: async () => {
-        await supabase.auth.signOut({ scope: 'local' }); // sai só deste aparelho
+        /* sai só deste aparelho. Sem internet, o Supabase tenta renovar o acesso por até 30 s antes de sair: depois de 1,5 s,
+           a sessão sai do aparelho por aqui mesmo e a pessoa vai para a tela de entrar */
+        await Promise.race([supabase.auth.signOut({ scope: 'local' }), new Promise(r => setTimeout(r, 1500))]);
+        await AsyncStorage.removeItem(CHAVE_SESSAO).catch(() => {});
+        setSessao(null);
       },
       recuperando,
       novaSenha: async senha => {
@@ -95,7 +151,7 @@ export function ContaProvider({ children }: { children: ReactNode }) {
         return {};
       },
     }),
-    [sessao, carregando, recuperando],
+    [sessao, carregando, recuperando, dentro, usuarioId, geracao],
   );
 
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;

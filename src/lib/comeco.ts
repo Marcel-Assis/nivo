@@ -5,6 +5,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
 import { evento } from './funil';
+import { aoTrocarConta } from '../conta/dono';
 
 /* novo: ainda não abriu · respondendo: está nas perguntas · montando: foi para o plano · comecou: começou o plano, falta o
    primeiro passo · feito: marcou o primeiro passo (ou já tinha planos) · pulou: saiu antes */
@@ -31,6 +32,12 @@ async function ler() {
   lido = true;
   avisar();
 }
+/* outra conta entrou neste aparelho: o começo é da conta nova (src/conta/dono.ts) */
+aoTrocarConta(() => {
+  atual = { estado: 'novo', objetivo: '', tempo: '', parte: '' };
+  lido = false;
+  avisar();
+});
 
 export function mudarComeco(m: Partial<Comeco>) {
   atual = { ...atual, ...m };
