@@ -98,3 +98,87 @@ test('mapear de novo dá os mesmos ids (não duplica)', () => {
 test('hábito sem medida (treino) fica só de marcar', () => {
   assert.equal(habitoDe({ id: 'g', title: 'Treino', kind: 'gym', target: 3, period: 'week' }).medida, null);
 });
+
+/* 27/12/2026: cada tipo do Homya chega como a pessoa usava, para continuar de onde parou (formatos de src/dados/regras/habitos/ do homya-app) */
+test('cada tipo do Homya: treino, estudo, sono, parar de, peso, leitura, ciclo e os que não viram hábito', () => {
+  const p = {
+    formato: 'homya.levar-para-nivo', versao: 1,
+    itens: {
+      habitos: [
+        { id: U(101), title: 'Treino', kind: 'gym', target: 3, unit: 'treinos', period: 'week', status: 'active',
+          cfg: { rest: 90, ex: [{ id: 'e1', n: 'Agachamento' }, { id: 'e2', n: 'Supino' }, { id: 'e3', n: 'Remada' }],
+            plan: [{ id: 'p1', n: 'Pernas', wd: [1, 4], ex: ['e1'] }, { id: 'p2', n: 'Superiores', wd: [2], ex: ['e2', 'e3'] }] } },
+        { id: U(102), title: 'Estudar', kind: 'study', target: 2, unit: 'h', period: 'day', status: 'active' },
+        { id: U(103), title: 'Dormir', kind: 'sleep', target: 8, unit: 'h', period: 'week', status: 'active', sleep: { mode: 'hours', bed: '23:00', wake: '07:00', days: [1, 2, 3, 4, 5] } },
+        { id: U(104), title: 'Parar de fumar', kind: 'quit', target: 30, unit: 'dias', period: null, status: 'active', cfg: { since: '2026-11-01' } },
+        { id: U(105), title: 'Peso', kind: 'number', target: 75, unit: 'kg', period: 'week', status: 'active' },
+        { id: U(106), title: 'Ler', kind: 'read', target: 20, unit: 'páginas', period: 'day', status: 'active', cfg: { cur: 'b1', books: [{ id: 'b1', t: 'Duna', n: 600, at: 120 }] } },
+        { id: U(107), title: 'Ciclo', kind: 'cycle', target: 28, unit: 'dias', status: 'active' },
+        { id: U(108), title: 'Humor', kind: 'mood', period: 'week', status: 'active' },
+        { id: U(109), title: 'Rotina', kind: 'rotina', status: 'active' },
+        { id: U(110), title: 'Correr', kind: 'run', target: 3, unit: 'dias', period: 'week', status: 'active' },
+      ],
+      registros: [
+        { id: U(201), goal_id: U(101), on_day: '2026-12-21', amount: 40, note: 'e1|3|10' },
+        { id: U(202), goal_id: U(101), on_day: '2026-12-24', amount: 45, note: 'e1|3|10', info: { s: [[40, 10], [45, 8], [45, 8]] } },
+        { id: U(203), goal_id: U(101), on_day: '2026-12-23', amount: 0, note: '@p2' },
+        { id: U(204), goal_id: U(102), on_day: '2026-12-20', amount: 50, note: 'm1' },
+        { id: U(205), goal_id: U(102), on_day: '2026-12-20', amount: 80, note: 'm2' },
+        { id: U(206), goal_id: U(103), on_day: '2026-12-22', amount: 7.5, note: '23:30|07:00' },
+        { id: U(207), goal_id: U(104), on_day: '2026-11-13', amount: 1 },
+        { id: U(208), goal_id: U(105), on_day: '2026-12-01', amount: 80 },
+        { id: U(209), goal_id: U(105), on_day: '2026-12-15', amount: 78.5 },
+        { id: U(210), goal_id: U(107), on_day: '2026-11-28', amount: 2 },
+        { id: U(211), goal_id: U(107), on_day: '2026-11-29', amount: 1 },
+        { id: U(212), goal_id: U(107), on_day: '2026-12-26', amount: 3 },
+        { id: U(213), goal_id: U(108), on_day: '2026-12-20', amount: 4 },
+        { id: U(214), goal_id: U(110), on_day: '2026-12-22', amount: 5, note: '30' },
+      ],
+    },
+  };
+  const { itens } = limparPacote(p);
+  const t = mapear(itens, [], '2026-12-27', 1000);
+  const hs = Object.fromEntries(t.planos.flatMap(pl => pl.habitos.map(h => [h.nome, { ...h, plano: pl.id }])));
+  const k = (nome, d) => `h:${d}:${hs[nome].plano}:${hs[nome].id}`;
+  /* humor, rotina e ciclo não viram hábito */
+  assert.deepEqual(Object.keys(hs).sort(), ['Correr', 'Dormir', 'Estudar', 'Ler', 'Parar de fumar', 'Peso', 'Treino']);
+  /* treino: os dias das fichas, o dia com peso 0 conta, e as fichas com a última carga numa anotação da área Saúde */
+  assert.deepEqual(hs.Treino.dias, [1, 2, 4]);
+  assert.equal(hs.Treino.alvo, '3 treinos por semana');
+  assert.ok(k('Treino', '2026-12-23') in t.feitos && k('Treino', '2026-12-21') in t.feitos);
+  const nota = t.notas.find(n => n.id.startsWith('homya-t-'));
+  assert.ok(nota.id.length <= 40);
+  assert.equal(nota.area, 'homya-saude');
+  assert.match(nota.texto, /Pernas \(seg, qui\)\n- Agachamento: 3 séries · até 45 kg \(24\/12\)/);
+  assert.match(nota.texto, /Superiores \(ter\)\n- Supino\n- Remada/);
+  assert.match(nota.texto, /Descanso entre séries: 90 s/);
+  /* estudo: o alvo em horas vira minutos, e os minutos do dia somam */
+  assert.deepEqual(hs.Estudar.medida, { unidade: 'min', alvo: 120, passo: 25 });
+  assert.equal(t.registros[k('Estudar', '2026-12-20')], 130);
+  assert.ok(k('Estudar', '2026-12-20') in t.feitos);
+  /* sono: horas por noite, os dias e o horário */
+  assert.deepEqual(hs.Dormir.medida, { unidade: 'h', alvo: 8, passo: 0.5 });
+  assert.equal(hs.Dormir.alvo, null);
+  assert.deepEqual(hs.Dormir.dias, [1, 2, 3, 4, 5]);
+  assert.equal(t.registros[k('Dormir', '2026-12-22')], 7.5);
+  assert.deepEqual(t.extras[`${hs.Dormir.plano}:${hs.Dormir.id}`], { dormiu: '23:00', acordou: '07:00' });
+  /* parar de: a recaída não é dia feito; os dias sem contam desde o dia em que parou */
+  assert.equal(hs['Parar de fumar'].tipo, 'quit');
+  assert.equal(hs['Parar de fumar'].alvo, '30 dias sem');
+  assert.ok(!(k('Parar de fumar', '2026-11-13') in t.feitos));
+  const pq = t.extras[`${hs['Parar de fumar'].plano}:${hs['Parar de fumar'].id}`];
+  assert.deepEqual(JSON.parse(pq.parar), { desde: '2026-11-01', vezes: ['2026-11-13'] });
+  /* peso: os pesos anotados, sem dia feito */
+  assert.equal(hs.Peso.tipo, 'numero');
+  assert.equal(hs.Peso.medida, null);
+  const pp = t.extras[`${hs.Peso.plano}:${hs.Peso.id}`];
+  assert.deepEqual(JSON.parse(pp.pesos), [{ dia: '2026-12-01', valor: 80 }, { dia: '2026-12-15', valor: 78.5 }]);
+  assert.ok(!Object.keys(t.feitos).some(x => x.endsWith(hs.Peso.id)));
+  /* leitura: o livro de agora e onde parou */
+  assert.deepEqual(t.extras[`${hs.Ler.plano}:${hs.Ler.id}`], { total: '600', lidas: '120' });
+  /* ciclo: os começos e os fins (o de hoje ainda sem fim) */
+  assert.deepEqual(JSON.parse(t.extras.ciclo.dados), { inicios: ['2026-11-28', '2026-12-26'], fins: { '2026-11-28': '2026-11-29' } });
+  /* corrida por dias: marca o dia */
+  assert.ok(k('Correr', '2026-12-22') in t.feitos);
+  assert.equal(hs.Correr.alvo, '3 dias por semana');
+});
