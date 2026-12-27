@@ -38,6 +38,7 @@ Divisão aprovada pelo Gus em 26/12/2026 21:22Z. Situação: `livre` · `fazendo
 | `20261226225311_f05_ivo_plus.sql` | 05 | conta N | sim |
 | `20261226231333_f07_homya.sql` | 07 | conta H | sim |
 | `20261226231527_f04_dinheiro.sql` | 04 | conta H | sim |
+| `20261227060502_f05_avisos_ia.sql` | 05 | conta N | sim |
 
 ## Recados
 - 26/12/2026 21:40 · conta H: escrevi o guia `docs/dois-claudes.md`, este quadro, as referências de desenho em `docs/referencias/` e troquei o combinado pela v9. A divisão de frentes é proposta até o Gus dar o ok.
@@ -49,3 +50,4 @@ Divisão aprovada pelo Gus em 26/12/2026 21:22Z. Situação: `livre` · `fazendo
 - 27/12/2026 05:50 · conta H: frente 07 mesclada (PR #28, ok do Gus 05:44Z). Falta só o Gus pôr `nivo://homya/volta` no cliente Nivo do painel do Homya.
 - 26/12/2026 23:35 · conta H: frente 04 em PR. Tabela nova `dinheiro` (mesmo jeito da `itens`). Linhas novas em arquivo comum: `registro.ts` (`blocos04` e `f04` no contexto), `_layout.tsx` (`Loja04Provider`), `area/[id].tsx` (passa `f04`), `(abas)/index.tsx` (contas do dia entram nas linhas da 03 com origem `conta`; marcar paga), `voce.tsx` (linha Dinheiro) e `nivo-ia/blocos.ts` (`ver_dinheiro`, `anotar_gasto`; tirei "mexer em gastos e contas" do AINDA_NAO). A `nivo-ia` só é publicada depois do merge.
 - 27/12/2026 05:50 · conta H: frente 04 na main (ok do Gus aos prints). `nivo-ia` publicada com `ver_dinheiro` e `anotar_gasto`.
+- 27/12/2026 06:10 · conta N: o Marcel avisou (06:04Z) que os dois endereços já estão postos: `nivo://voce` nas Redirect URLs do Supabase e `nivo://homya/volta` no cliente Nivo do painel do Homya. Frente 05: "Antes de conversar" (aviso da IA antes da primeira mensagem com conta, guardado no aparelho), "Avisar sobre esta resposta" (tabela `avisos_ia`, migração `20261227060502_f05_avisos_ia`, aplicada) e o botão Parar na conversa.

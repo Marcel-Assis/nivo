@@ -23,7 +23,18 @@ const comPlano = (m: Mensagem, planos: Plano[]) => {
 };
 
 /* area = a área de onde a pessoa veio (a conversa daquela área); areas vai junto para o Nivo sugerir onde o plano entra */
-export async function perguntar(historico: Mensagem[], logado: boolean, planos: Plano[] = [], areas: Area[] = [], area?: string, doDia: ParaOIvo[] = []): Promise<Resposta> {
+/* PARADO: a pessoa tocou em Parar (o pedido é cancelado e a geração para no servidor); a conversa não mostra erro */
+export const PARADO = 'parado';
+
+export async function perguntar(
+  historico: Mensagem[],
+  logado: boolean,
+  planos: Plano[] = [],
+  areas: Area[] = [],
+  area?: string,
+  doDia: ParaOIvo[] = [],
+  sinal?: AbortSignal,
+): Promise<Resposta> {
   const ultima = historico.at(-1)?.texto ?? '';
   if (!configurado || !logado) {
     /* a demonstração sugere a área pelo nome: se a pessoa já tem uma com esse nome, vale a dela */
@@ -32,7 +43,8 @@ export async function perguntar(historico: Mensagem[], logado: boolean, planos: 
     return { ...r, area: igual ? { id: igual.id, nome: igual.nome, nova: false } : (r.area ?? null) };
   }
   const mensagens = historico.slice(-20).map(m => ({ role: m.quem === 'eu' ? 'user' : 'assistant', content: m.quem === 'ia' ? comPlano(m, planos) : m.texto }));
-  const { data, error } = await supabase.functions.invoke('nivo-ia', { body: { mensagens, area, areas: areas.map(a => ({ id: a.id, nome: a.nome })), doDia } });
+  const { data, error } = await supabase.functions.invoke('nivo-ia', { body: { mensagens, area, areas: areas.map(a => ({ id: a.id, nome: a.nome })), doDia }, signal: sinal });
+  if (sinal?.aborted) return { texto: '', plano: null, erro: PARADO };
   if (error) {
     const st = (error as { context?: { status?: number } }).context?.status;
     if (st === 402) return { texto: '', plano: null, erro: PLUS };

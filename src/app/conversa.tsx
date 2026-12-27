@@ -5,16 +5,18 @@
    Cada área tem a sua conversa, como uma thread (Marcel, 26/12/2026): vinda de uma área, a conversa é só dela; das outras telas,
    é a conversa geral, onde um objetivo novo vira uma área. O que o Nivo sabe de você vale para todas. */
 import { router, useLocalSearchParams } from 'expo-router';
-import { ArrowUp, ChevronLeft } from 'lucide-react-native';
+import { ArrowUp, ChevronLeft, Square } from 'lucide-react-native';
 import { useRef, useState, type ComponentRef } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CartaoPlano } from '../components/CartaoPlano';
-import { Acao, Aviso, Desfazer, Ponto, Simbolo, useLargo } from '../components/ui';
+import { Acao, Aviso, Botao, Desfazer, Ponto, Simbolo, useLargo } from '../components/ui';
+import { useAceite } from '../assistente/aceite';
+import { MOTIVOS, avisar } from '../assistente/avisar';
 import { useConta } from '../dados/conta';
 import { novoId } from '../dados/datas';
 import { desfazerLembrou } from '../assistente/memoria';
-import { type Lembrou, PLUS, perguntar } from '../dados/ia';
+import { type Lembrou, PARADO, PLUS, perguntar } from '../dados/ia';
 import { quandoCurto, tipoCurto, usePorFrase } from '../assistente/porFrase';
 import { useLoja } from '../dados/loja';
 import { COR } from '../tema/cores';
@@ -39,6 +41,12 @@ export default function Conversa() {
   const [pensando, setPensando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
   const [guardou, setGuardou] = useState<Lembrou[]>([]);
+  const { aceito, aceitar: concordar } = useAceite();
+  /* o pedido em andamento, para o botão Parar */
+  const pedido = useRef<AbortController | null>(null);
+  /* "Avisar sobre esta resposta": a mensagem aberta para escolher o motivo e as já avisadas */
+  const [avisando, setAvisando] = useState<string | null>(null);
+  const [avisadas, setAvisadas] = useState<string[]>([]);
   const daArea = areas.find(a => a.id === area);
   /* só as mensagens desta conversa: as da área de onde a pessoa veio, ou as gerais */
   const conversa = todas.filter(m => (m.area ?? '') === (daArea?.id ?? ''));
@@ -54,8 +62,12 @@ export default function Conversa() {
     const minha = { id: novoId(), quem: 'eu' as const, texto: msg, ...naArea };
     falar(minha);
     setPensando(true);
-    const r = await perguntar([...conversa, minha], !!usuario, planos, areas, area, porFrase.paraOIvo);
+    const ctl = new AbortController();
+    pedido.current = ctl;
+    const r = await perguntar([...conversa, minha], !!usuario, planos, areas, area, porFrase.paraOIvo, ctl.signal);
+    pedido.current = null;
     setPensando(false);
+    if (r.erro === PARADO) return;
     if (r.erro) return setErro(r.erro);
     /* a área de onde a pessoa veio vale primeiro; senão a que o Nivo sugeriu (a nova só é criada ao começar o plano) */
     const sug = r.area;
@@ -68,6 +80,11 @@ export default function Conversa() {
       setAviso({ texto: n === 1 ? `Marquei: ${r.marcou[0].titulo}` : `Marquei ${n} coisas de hoje`, desfazer: volta });
     }
   };
+
+  const parar = () => pedido.current?.abort();
+
+  /* com conta, a mensagem vai para a IA da Anthropic: antes da primeira, a pessoa lê e concorda (sem conta, a resposta é do exemplo) */
+  if (usuario && aceito === false) return <AntesDeComecar onConcordar={concordar} />;
 
   const vazia = conversa.length === 0;
   const pode = !!texto.trim() && !pensando;
@@ -142,6 +159,33 @@ export default function Conversa() {
                     <Text className="flex-1 text-[17px] leading-6 text-texto">{m.texto}</Text>
                   </View>
                 ) : null}
+                {m.texto ? (
+                  avisadas.includes(m.id) ? (
+                    <Text className="-mt-2 mb-3 pl-8 text-sm text-apagado">Obrigado. Vamos olhar esta resposta.</Text>
+                  ) : avisando === m.id ? (
+                    <View className="-mt-2 mb-3 pl-8">
+                      <Text className="text-sm text-apagado">O que há de errado com esta resposta?</Text>
+                      {MOTIVOS.map(({ k, nome }) => (
+                        <Pressable
+                          key={k}
+                          accessibilityRole="button"
+                          onPress={() => {
+                            avisar(m.texto, k, !!usuario);
+                            setAvisadas(a => [...a, m.id]);
+                            setAvisando(null);
+                          }}
+                          className="min-h-toque justify-center active:opacity-70"
+                        >
+                          <Text className="text-[17px] font-semibold text-texto">{nome}</Text>
+                        </Pressable>
+                      ))}
+                    </View>
+                  ) : (
+                    <Pressable accessibilityRole="button" onPress={() => setAvisando(m.id)} className="-mt-3 mb-2 min-h-toque justify-center self-start pl-8 active:opacity-70">
+                      <Text className="text-sm text-apagado">Avisar sobre esta resposta</Text>
+                    </Pressable>
+                  )
+                ) : null}
                 {m.criar?.map((c, i) =>
                   c.criado ? (
                     <Text key={i} className="mb-3 text-[17px] text-apagado">
@@ -206,15 +250,21 @@ export default function Conversa() {
               className="max-h-32 min-h-toque flex-1 py-2.5 text-texto"
               style={{ fontSize: 17 }}
             />
-            <Pressable
-              onPress={() => enviar()}
-              disabled={!pode}
-              accessibilityRole="button"
-              accessibilityLabel="Enviar"
-              className={`h-11 w-11 items-center justify-center rounded-full ${pode ? 'bg-acao' : ''}`}
-            >
-              <ArrowUp size={20} color={pode ? COR['sobre-acao'] : COR.apagado} strokeWidth={2.2} />
-            </Pressable>
+            {pensando ? (
+              <Pressable onPress={parar} accessibilityRole="button" accessibilityLabel="Parar a resposta" className="h-11 w-11 items-center justify-center rounded-full bg-acao">
+                <Square size={14} color={COR['sobre-acao']} fill={COR['sobre-acao']} />
+              </Pressable>
+            ) : (
+              <Pressable
+                onPress={() => enviar()}
+                disabled={!pode}
+                accessibilityRole="button"
+                accessibilityLabel="Enviar"
+                className={`h-11 w-11 items-center justify-center rounded-full ${pode ? 'bg-acao' : ''}`}
+              >
+                <ArrowUp size={20} color={pode ? COR['sobre-acao'] : COR.apagado} strokeWidth={2.2} />
+              </Pressable>
+            )}
           </View>
           {!usuario ? <Text className="mt-2 text-center text-sm text-apagado">Sem conta, o Nivo responde com planos de exemplo.</Text> : null}
         </View>
@@ -238,6 +288,49 @@ export default function Conversa() {
           onFim={() => setGuardou([])}
         />
       ) : null}
+    </SafeAreaView>
+  );
+}
+
+/* "Antes de conversar com o Nivo": uma vez por aparelho, antes da primeira mensagem com conta (Apple 5.1.2, Google Play).
+   Diz para onde vai a mensagem, o que vai junto e o que não vai, e que a IA pode errar. O botão cheio é o passo final. */
+const ANTES: string[] = [
+  'Para responder, o Nivo manda a sua mensagem para a Anthropic, a empresa que faz o Claude, a IA por trás dele.',
+  'Vai junto só o que ajuda a responder: a conversa, o que o Nivo sabe de você, as suas áreas e o que é de hoje. Remédios não vão.',
+  'A Anthropic não usa as suas conversas para treinar a IA.',
+  'A IA pode errar. Confira o que for importante e, em saúde ou dinheiro, procure quem entende do assunto.',
+  'O que o Nivo guarda de você fica em Você › O que o Nivo sabe de você, e você muda ou apaga quando quiser.',
+];
+
+function AntesDeComecar({ onConcordar }: { onConcordar: () => void }) {
+  const largo = useLargo();
+  return (
+    <SafeAreaView edges={largo ? [] : ['top', 'bottom']} className="flex-1 bg-fundo">
+      <ScrollView contentContainerClassName={`w-full max-w-2xl self-center pb-8 ${largo ? 'px-12 pt-10' : 'px-[26px] pt-2'}`}>
+        <View className="mb-4 h-12 flex-row items-center">
+          <Pressable
+            onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+            accessibilityRole="link"
+            accessibilityLabel="Voltar"
+            className="-ml-2.5 min-h-toque min-w-toque items-center justify-center"
+          >
+            <ChevronLeft size={24} color={COR.texto} />
+          </Pressable>
+        </View>
+        <Simbolo />
+        <Text className="mt-4 font-titulo text-[40px] font-bold leading-[42px] tracking-tighter text-texto">Antes de conversar</Text>
+        {ANTES.map(t => (
+          <Text key={t} className="mt-4 text-[17px] leading-6 text-texto">
+            {t}
+          </Text>
+        ))}
+        <View className="mt-10 gap-1">
+          <Botao onPress={onConcordar}>Concordar e conversar</Botao>
+          <Botao tipo="secundario" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}>
+            Agora não
+          </Botao>
+        </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }
