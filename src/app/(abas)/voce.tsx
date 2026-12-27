@@ -104,6 +104,7 @@ export default function Voce() {
       <Linha texto="Aparência" valor={resumo(aparencia.escolha)} onPress={() => router.push('/aparencia')} />
       <Linha texto="Rotina e escala" onPress={() => router.push('/rotina')} />
       <Linha texto="Dieta" onPress={() => router.push('/habito/dieta')} />
+      <Linha texto="Ciclo" onPress={() => router.push('/habito/ciclo')} />
       <Linha texto="Dinheiro" onPress={() => router.push('/dinheiro')} />
       <Linha texto="Avisos" onPress={() => router.push('/habito/avisos')} />
       {/* frente 07: Você › Homya (Trazer e Hoje junto); "Abrir o Homya" só para quem trouxe ou juntou (P8 do combinado) */}
