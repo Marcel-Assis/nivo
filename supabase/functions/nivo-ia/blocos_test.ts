@@ -218,3 +218,18 @@ Deno.test('lembrar: sem o aceite de saúde, não guarda o que é de saúde', asy
   await rodar(blocosAtivos(true), 'lembrar', { texto: 'Rende de manhã', assunto: 'preferencia', troca: null }, ctx);
   assertEquals(linhas.length, 1);
 });
+
+/* a API recusa enum junto com tipo em lista (['string', 'null']): use anyOf. Isso derrubou todas as conversas (27/12/2026). */
+Deno.test('esquemas: nenhum enum junto com tipo em lista', async () => {
+  const ruins: string[] = [];
+  const andar = (n: unknown, onde: string) => {
+    if (!n || typeof n !== 'object') return;
+    const o = n as Record<string, unknown>;
+    if (Array.isArray(o.type) && 'enum' in o) ruins.push(onde);
+    for (const [k, v] of Object.entries(o)) andar(v, `${onde}.${k}`);
+  };
+  for (const b of BLOCOS) andar(b.esquema, b.nome);
+  const index = await Deno.readTextFile(new URL('./index.ts', import.meta.url));
+  if (/type: \[[^\]]*\], enum:/.test(index)) ruins.push('index.ts');
+  if (ruins.length) throw new Error(`enum com tipo em lista: ${ruins.join(', ')}`);
+});

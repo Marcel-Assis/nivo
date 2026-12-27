@@ -171,7 +171,7 @@ const proporPlano: Anthropic.Tool = {
               required: ['unidade', 'alvo', 'passo'],
               properties: { unidade: { type: 'string' }, alvo: { type: 'number' }, passo: { type: 'number' } },
             },
-            jeito: { type: ['string', 'null'], enum: ['parar', 'peso', null], description: 'parar = parar de algo (fumar, beber), contando os dias sem; peso = anotar o peso de vez em quando; null nos outros' },
+            jeito: { anyOf: [{ type: 'string', enum: ['parar', 'peso'] }, { type: 'null' }], description: 'parar = parar de algo (fumar, beber), contando os dias sem; peso = anotar o peso de vez em quando; null nos outros' },
             dias: { type: 'array', items: { type: 'integer' } },
             hora: { type: ['string', 'null'] },
           },
@@ -442,6 +442,8 @@ async function trabalhar(
     return resposta('Não consegui montar o plano agora. Tente de novo em um instante.');
   } catch (err) {
     if (err instanceof Anthropic.APIUserAbortError || sinal.aborted) return erro('parado', 499);
+    /* nos registros da função: só o status e a mensagem da API (nunca o que a pessoa escreveu) */
+    console.error('nivo-ia falhou', err instanceof Anthropic.APIError ? `${err.status} ${err.message}` : String(err));
     if (err instanceof Anthropic.RateLimitError) return erro('ocupado', 503);
     if (err instanceof Anthropic.APIError) return erro(`ia ${err.status}`, 502);
     return erro('falha', 500);
