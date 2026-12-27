@@ -111,6 +111,24 @@ abaixo da `minima` (quando o banco mudou e o app velho não funciona mais), a te
 `eas.json` (perfis `desenvolvimento`, `teste` e `loja`), ícones e abertura em `assets/` (gerados por `python3 tools/icones.py`), `app.json` com
 `app.nivo` e o tema que segue o aparelho. Falta a conta: ver o PR da frente 01 (Expo, Apple e Google).
 
+## Widget do Hoje (frente 02, E2)
+
+`expo-widgets` (com `@expo/ui`), configurado em `app.json` (plugin `expo-widgets`, grupo `group.app.nivo`, alvo `app.nivo.ExpoWidgetsTarget`).
+- iPhone: um widget "Hoje" com pequeno, médio, e na tela bloqueada o retangular, o redondo e o de uma linha (só o número, nunca o nome
+  de um passo). Desenho em `src/widget/HojeWidget.ios.tsx` (SwiftUI pelo `@expo/ui/swift-ui`).
+- Android: "Hoje" (4 × 2, com os próximos passos) e "Hoje pequeno" (2 × 2), em `src/widget/HojeWidget.android.tsx` (Glance pelo
+  `@expo/ui/jetpack-compose`). O Android não diz ao widget o tamanho dele, por isso são dois. Não há widget na tela bloqueada.
+- A função com `'widget'` roda fora do app: sem hooks, sem imports, sem nada de fora dela (as cores estão escritas lá dentro, iguais
+  às de `src/tema/cores.js`; mudou uma cor do Caderno, mude ali também).
+- Dados: `src/widget/AtualizarWidget.tsx` (na raiz) monta hoje e amanhã com `src/widget/resumo.ts` e grava quando muda e quando o app
+  vai para o fundo. O widget escolhe o dia pelo relógio; no iPhone a linha do tempo vira o dia à meia-noite e, depois de amanhã, pede
+  para abrir o Nivo. Sem login, só "Entre no Nivo". O nome do remédio nunca vai, só "Remédio das 08:00".
+- Tocar abre o Hoje (`nivo://`). Marcar no widget fica para depois: o toque só existe no iPhone (iOS 17) e chegar à fila do app sem
+  perder nada é outro trabalho.
+- Testes: `node --import ./testes/frente-02/ts.mjs --test testes/widget/*.test.mjs`. Não roda no Expo Go nem no navegador
+  (`HojeWidget.tsx` não faz nada na web). Conferir o desenho sem aparelho: `npx expo prebuild --no-install` numa cópia e
+  `node node_modules/expo-widgets/scripts/build-layout-registry.mjs <cópia> ios|android <saída.json>` (monta o que o build monta).
+
 ## PWA
 
 - `public/manifest.json`: nome, cores, ícones (`public/icons`).
