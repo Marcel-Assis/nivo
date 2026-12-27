@@ -6,7 +6,9 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { LinhaVersaoNova, TelaAtualize } from '../components/Atualize';
 import { Menu } from '../components/Menu';
 import { useLargo } from '../components/ui';
-import { ContaProvider } from '../dados/conta';
+import { ContaProvider, useConta } from '../dados/conta';
+import { configurado } from '../dados/supabase';
+import { Portao } from '../conta/Portao';
 import { LojaProvider } from '../dados/loja';
 import { Loja03Provider } from '../blocos/tarefas/loja03';
 import { Loja04Provider } from '../blocos/dinheiro/loja04';
@@ -47,12 +49,7 @@ export default function Raiz() {
         <Avisos03 />
         <ObjetivosViramPlanos />
         {versao === 'nova' ? <LinhaVersaoNova /> : null}
-        <View className="flex-1 flex-row bg-fundo">
-          {largo ? <Menu /> : null}
-          <View className="flex-1">
-            <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: 'var(--cor-fundo)' } }} />
-          </View>
-        </View>
+        <Corpo largo={largo} />
       </Loja04Provider>
       </HomyaProvider>
       </Loja03Provider>
@@ -60,5 +57,19 @@ export default function Raiz() {
       </AparenciaProvider>
       </ContaProvider>
     </SafeAreaProvider>
+  );
+}
+
+/* as telas, o menu lateral (só com a pessoa dentro da conta) e a porta por cima de tudo (src/conta/Portao.tsx) */
+function Corpo({ largo }: { largo: boolean }) {
+  const { usuario } = useConta();
+  return (
+    <View className="flex-1 flex-row bg-fundo">
+      {largo && (usuario || !configurado) ? <Menu /> : null}
+      <View className="flex-1">
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: 'var(--cor-fundo)' } }} />
+      </View>
+      <Portao />
+    </View>
   );
 }
