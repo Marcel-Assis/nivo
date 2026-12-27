@@ -1,6 +1,6 @@
 /* A página de um hábito, trazida do Pessoal do Homya (a janela do hábito, Constância e Desempenho), no tema Caderno:
    o dia de hoje com o "+" e o "−" (hábito que se mede) ou o marcar; as últimas 4 semanas em bolinhas, sem sequência que zera;
-   dias no alvo, média e melhor dia; e "Como medir", para trocar a unidade e o alvo. Tudo com o que a pessoa anotou, nada inventado. */
+   dias no alvo, média e melhor dia; e, em Editar (no alto), "Como medir", para trocar a unidade e o alvo. Tudo com o que a pessoa anotou, nada inventado. */
 import { useLocalSearchParams } from 'expo-router';
 import { Minus, Plus } from 'lucide-react-native';
 import { useState } from 'react';
@@ -22,6 +22,7 @@ export default function PaginaHabito() {
   const h = p?.habitos.find(x => x.id === id);
   const [alvoTexto, setAlvoTexto] = useState<string | null>(null);
   const [erro, setErro] = useState('');
+  const [editando, setEditando] = useState(false);
   const extras = useExtras();
 
   if (!p || !h)
@@ -63,17 +64,68 @@ export default function PaginaHabito() {
     const pr = PRONTAS.find(x => x.unidade === unidade)!;
     mudarHabito(p.id, h.id, { medida: { unidade: pr.unidade, alvo: pr.alvo, passo: pr.passo } });
   };
+  /* devolve false quando o alvo escrito não vale (o Editar fica aberto, com o erro embaixo do campo) */
   const salvarAlvo = () => {
-    if (!m || alvoTexto === null) return;
+    if (!m || alvoTexto === null) return true;
     const n = Number(alvoTexto.replace(',', '.'));
-    if (!(n > 0 && n < 1e6)) return setErro('Use um número maior que zero, como 2000 ou 1,5.');
+    if (!(n > 0 && n < 1e6)) return (setErro('Use um número maior que zero, como 2000 ou 1,5.'), false);
     setErro('');
     mudarHabito(p.id, h.id, { medida: { ...m, alvo: n, passo: Math.min(m.passo, n) } });
     setAlvoTexto(null);
+    return true;
   };
 
+  /* curadoria (27/12/2026): usar fica na página; configurar (como medir e o alvo) vai para o Editar, no alto, como no plano */
+  const botaoAlto = (rotulo: string, onPress: () => void) => (
+    <Pressable onPress={onPress} accessibilityRole="button" className="-mr-1 min-h-toque justify-center px-1 active:opacity-70">
+      <Text className="text-[17px] font-semibold text-texto">{rotulo}</Text>
+    </Pressable>
+  );
+  if (editando)
+    return (
+      <Tela voltar={`/plano/${p.id}`} estreito direita={botaoAlto('Pronto', () => salvarAlvo() && setEditando(false))}>
+        <Titulo sobre="Editar" ponto={areas.find(a => a.id === p.area)?.cor}>
+          {h.nome}
+        </Titulo>
+        <Secao>Como medir</Secao>
+        <View className="flex-row flex-wrap gap-2">
+          <Ficha ativa={!m && !semMedida} onPress={() => trocarMedida(null)}>
+            Só marcar
+          </Ficha>
+          <Ficha ativa={semMedida === 'quit'} onPress={() => trocarMedida(null, 'quit')}>
+            Dias sem fazer
+          </Ficha>
+          <Ficha ativa={semMedida === 'numero'} onPress={() => trocarMedida(null, 'numero')}>
+            Peso
+          </Ficha>
+          {PRONTAS.map(pr => (
+            <Ficha key={pr.unidade} ativa={m?.unidade === pr.unidade} onPress={() => trocarMedida(pr.unidade)}>
+              {pr.rotulo}
+            </Ficha>
+          ))}
+        </View>
+        {m ? (
+          <View className="mt-5">
+            <Campo
+              rotulo={`Alvo por dia (${m.unidade})`}
+              keyboardType="decimal-pad"
+              value={alvoTexto ?? String(m.alvo).replace('.', ',')}
+              onChangeText={setAlvoTexto}
+              onBlur={salvarAlvo}
+              onSubmitEditing={salvarAlvo}
+              returnKeyType="done"
+            />
+            {erro ? <Text className="-mt-2 mb-3 text-sm text-perigo">{erro}</Text> : null}
+            <Text className="text-sm text-apagado">
+              Cada toque no + soma {fmt(m.passo, m.unidade)}. Hoje: {progresso(valor, m)}.
+            </Text>
+          </View>
+        ) : null}
+      </Tela>
+    );
+
   return (
-    <Tela voltar={`/plano/${p.id}`} estreito>
+    <Tela voltar={`/plano/${p.id}`} estreito direita={botaoAlto('Editar', () => setEditando(true))}>
       <Titulo sobre={p.nome} ponto={areas.find(a => a.id === p.area)?.cor}>
         {h.nome}
       </Titulo>
@@ -148,11 +200,11 @@ export default function PaginaHabito() {
               const k = chaveHabito(d, p.id, h.id);
               const feito = k in feitos;
               const parcial = !feito && (registros[k] ?? 0) > 0;
-              const cls = d > dia ? 'border border-linha' : feito ? 'bg-texto' : parcial ? 'border-2 border-texto' : vale(d) ? 'border-[1.5px] border-anel' : '';
+              const cls = d > dia ? '' : feito ? 'bg-texto' : parcial ? 'border-2 border-texto' : ''; // dois desenhos: no alvo e uma parte (curadoria, 27/12/2026)
               return (
                 <View key={d} className="flex-1 items-center">
                   <View className={`h-7 w-7 items-center justify-center rounded-full ${cls}`}>
-                    {!cls ? <View className="h-1 w-1 rounded-full bg-fraco" /> : null}
+                    {!cls && d !== dia ? <View className="h-1 w-1 rounded-full bg-fraco" /> : null}
                     {d === dia ? <View className={`h-1.5 w-1.5 rounded-full ${feito ? 'bg-lima' : 'bg-texto'}`} /> : null}
                   </View>
                 </View>
@@ -161,7 +213,7 @@ export default function PaginaHabito() {
           </View>
         ))}
       </View>
-      <Text className="mt-1 text-sm text-apagado">Cheia: no alvo. Contorno escuro: começou. Contorno cinza: estava no plano.</Text>
+      <Text className="mt-1 text-sm text-apagado">Cheia: chegou no alvo. Com contorno: fez uma parte.</Text>
 
       <View className="mt-6 flex-row">
         <Numero rotulo="Dias no alvo" valor={`${noAlvo} de ${previstos.length}`} />
@@ -172,40 +224,6 @@ export default function PaginaHabito() {
         </>
       ) : null}
 
-      <Secao>Como medir</Secao>
-      <View className="flex-row flex-wrap gap-2">
-        <Ficha ativa={!m && !semMedida} onPress={() => trocarMedida(null)}>
-          Só marcar
-        </Ficha>
-        <Ficha ativa={semMedida === 'quit'} onPress={() => trocarMedida(null, 'quit')}>
-          Dias sem fazer
-        </Ficha>
-        <Ficha ativa={semMedida === 'numero'} onPress={() => trocarMedida(null, 'numero')}>
-          Peso
-        </Ficha>
-        {PRONTAS.map(pr => (
-          <Ficha key={pr.unidade} ativa={m?.unidade === pr.unidade} onPress={() => trocarMedida(pr.unidade)}>
-            {pr.rotulo}
-          </Ficha>
-        ))}
-      </View>
-      {m ? (
-        <View className="mt-5">
-          <Campo
-            rotulo={`Alvo por dia (${m.unidade})`}
-            keyboardType="decimal-pad"
-            value={alvoTexto ?? String(m.alvo).replace('.', ',')}
-            onChangeText={setAlvoTexto}
-            onBlur={salvarAlvo}
-            onSubmitEditing={salvarAlvo}
-            returnKeyType="done"
-          />
-          {erro ? <Text className="-mt-2 mb-3 text-sm text-perigo">{erro}</Text> : null}
-          <Text className="text-sm text-apagado">
-            Cada toque no + soma {fmt(m.passo, m.unidade)}. Hoje: {progresso(valor, m)}.
-          </Text>
-        </View>
-      ) : null}
     </Tela>
   );
 }

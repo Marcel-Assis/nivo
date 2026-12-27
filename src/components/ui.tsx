@@ -411,6 +411,19 @@ export function Pequena({ children, onPress, rotulo }: { children: string; onPre
   );
 }
 
+/* Ligar e desligar (como nos Ajustes do iPhone, no Caderno: sem caixa): o nome à esquerda e a chave à direita, em tinta quando ligada.
+   A linha toda é o toque (44 px). Curadoria, 27/12/2026: no lugar de duas linhas "Avisar" e "Não avisar". */
+export function Chave({ children, ligada, onPress }: { children: string; ligada: boolean; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="switch" accessibilityState={{ checked: ligada }} className="min-h-[52px] flex-row items-center justify-between gap-3 active:opacity-70">
+      <Text className="flex-1 text-[17px] text-texto">{children}</Text>
+      <View className={`h-[31px] w-[51px] justify-center rounded-full px-[2px] ${ligada ? 'items-end bg-acao' : 'items-start border-[1.5px] border-anel bg-fraco'}`}>
+        <View className={`h-[27px] w-[27px] rounded-full ${ligada ? 'bg-sobre-acao' : 'bg-apagado'}`} />
+      </View>
+    </Pressable>
+  );
+}
+
 /* O − e o + de mudar um número (semanas, dias): círculo de 44 px com o anel de 3:1, o mesmo do "−" do hábito */
 export function Redondo({ sinal, onPress, rotulo }: { sinal: 'mais' | 'menos'; onPress: () => void; rotulo: string }) {
   const I = sinal === 'mais' ? Plus : Minus;
