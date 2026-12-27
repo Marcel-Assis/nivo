@@ -5,6 +5,7 @@ import { ChevronRight, ExternalLink } from 'lucide-react-native';
 import { useState } from 'react';
 import { Linking, Pressable, Text, View } from 'react-native';
 import { Aviso, Secao, Tela, Titulo } from '../../components/ui';
+import { AvisoSair, useSair } from '../../conta/Sair';
 import { useAceiteSaude } from '../../conta/aceiteSaude';
 import { baixarOQueEMeu } from '../../conta/dados';
 import { LINKS } from '../../conta/links';
@@ -15,7 +16,8 @@ import { COR } from '../../tema/cores';
 const dataCurta = (iso: string) => new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
 
 export default function Conta() {
-  const { email, usuario, sair } = useConta();
+  const { email, usuario } = useConta();
+  const saida = useSair();
   const aceite = useAceiteSaude();
   const [baixando, setBaixando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
@@ -39,7 +41,8 @@ export default function Conta() {
       {email ? (
         <>
           <Linha texto="E-mail" valor={email} />
-          <Linha texto="Sair deste aparelho" onPress={() => void sair()} />
+          <Linha texto="Sair deste aparelho" onPress={() => void saida.tentar()} />
+          <AvisoSair aviso={saida.aviso} tentar={() => void saida.tentar()} />
         </>
       ) : configurado ? (
         <Linha texto="Entrar ou criar conta" onPress={() => router.push('/entrar')} seta />

@@ -137,7 +137,11 @@ export function ContaProvider({ children }: { children: ReactNode }) {
         return r.error ? { erro: traduzirErro(r.error.message) } : {};
       },
       sair: async () => {
-        await supabase.auth.signOut({ scope: 'local' }); // sai só deste aparelho
+        /* sai só deste aparelho. Sem internet, o Supabase tenta renovar o acesso por até 30 s antes de sair: depois de 1,5 s,
+           a sessão sai do aparelho por aqui mesmo e a pessoa vai para a tela de entrar */
+        await Promise.race([supabase.auth.signOut({ scope: 'local' }), new Promise(r => setTimeout(r, 1500))]);
+        await AsyncStorage.removeItem(CHAVE_SESSAO).catch(() => {});
+        setSessao(null);
       },
       recuperando,
       novaSenha: async senha => {

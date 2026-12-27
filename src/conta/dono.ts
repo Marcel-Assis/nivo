@@ -30,3 +30,23 @@ export async function prepararAparelho(usuario: string): Promise<Preparo> {
   await AsyncStorage.setItem(CHAVE, usuario).catch(() => {});
   return 'trocou';
 }
+
+/* Há mudanças feitas sem internet que ainda não subiram para a conta? (as filas de cada loja, guardadas no aparelho)
+   Sair não perde nada para a mesma conta, mas se outra conta entrar depois, prepararAparelho apaga o aparelho: por isso Sair avisa antes. */
+const FILAS = ['nivo-fila-v1', 'nivo-f03-fila-v1', 'nivo-f04-fila-v1'];
+export async function temMudancaSemSubir(): Promise<boolean> {
+  try {
+    const pares = await AsyncStorage.multiGet([...FILAS, 'nivo-f02-meta-v1', 'nivo-aceite-saude-v2']);
+    const v = Object.fromEntries(pares) as Record<string, string | null>;
+    const cheia = (t: string | null) => {
+      if (!t) return false;
+      const o = JSON.parse(t) as unknown;
+      return Array.isArray(o) ? o.length > 0 : Object.values(o as Record<string, unknown[]>).some(l => Array.isArray(l) && l.length > 0);
+    };
+    if (FILAS.some(k => cheia(v[k]))) return true;
+    if (v['nivo-f02-meta-v1'] && (JSON.parse(v['nivo-f02-meta-v1']) as { sujo?: unknown[] }).sujo?.length) return true;
+    return !!v['nivo-aceite-saude-v2'] && !!(JSON.parse(v['nivo-aceite-saude-v2']) as { pendente?: boolean }).pendente;
+  } catch {
+    return false;
+  }
+}
