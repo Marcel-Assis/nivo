@@ -38,7 +38,7 @@ const IDEIAS: { texto: string; frase: string }[] = [
 
 export default function Conversa() {
   const largo = useLargo();
-  const { usuario } = useConta();
+  const { usuario, carregando } = useConta();
   const { conversa: todas, planos, areas, falar, proposta, aceitar, mudarStatus, marcarCriado, juntarNaEtapa } = useLoja();
   /* criar e marcar por frase: o dia vai para o Nivo, e o que ele devolve o app aplica (marcar na hora, criar com o toque em Criar) */
   const porFrase = usePorFrase();
@@ -142,10 +142,12 @@ export default function Conversa() {
   const jaEnviou = useRef(false);
   useEffect(() => {
     if (!enviarJa || jaEnviou.current || !inicial) return;
+    /* enquanto a conta carrega (a tela abre por baixo da porta), ainda não se sabe quem é: mandar agora iria para o exemplo e se perderia */
+    if (carregando) return;
     if (usuario && aceito !== true) return;
     jaEnviou.current = true;
     enviar(inicial);
-  }, [enviarJa, usuario, aceito]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [enviarJa, usuario, aceito, carregando]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* com conta, a mensagem vai para a IA da Anthropic: antes da primeira, a pessoa lê e concorda (sem conta, a resposta é do exemplo) */
   if (usuario && aceito === false) return <AntesDeComecar onConcordar={concordar} />;

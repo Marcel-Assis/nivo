@@ -23,6 +23,9 @@ type Api = {
   /* aberto pelo link de "esqueci a senha": a pessoa já entrou e precisa definir a senha nova */
   recuperando: boolean;
   novaSenha: (senha: string) => Promise<{ erro?: string }>;
+  /* abriu o link do e-mail (confirmar a conta) num navegador que não é o do cadastro: a conta já está confirmada, mas o link não
+     entra sozinho; a tela de entrar diz isso, em vez de oferecer criar a conta de novo */
+  veioDoLink: boolean;
 };
 
 const Ctx = createContext<Api | null>(null);
@@ -30,6 +33,9 @@ const Ctx = createContext<Api | null>(null);
    (precisa estar na lista "Redirect URLs" do Supabase). */
 const volta = () =>
   Platform.OS === 'web' ? (typeof window !== 'undefined' ? `${window.location.origin}/voce` : undefined) : Linking.createURL('voce');
+
+/* na web, o link do e-mail volta com ?code=…: lido antes de o Supabase limpar o endereço */
+const CODIGO_NO_LINK = Platform.OS === 'web' && typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('code');
 
 /* No app, o link volta com ?code=… (PKCE): troca o código pela sessão. Na web o Supabase já faz isso (detectSessionInUrl). */
 async function trocarCodigo(url: string | null) {
@@ -144,6 +150,7 @@ export function ContaProvider({ children }: { children: ReactNode }) {
         setSessao(null);
       },
       recuperando,
+      veioDoLink: CODIGO_NO_LINK && !dentro && !carregando,
       novaSenha: async senha => {
         const r = await supabase.auth.updateUser({ password: senha });
         if (r.error) return { erro: traduzirErro(r.error.message) };

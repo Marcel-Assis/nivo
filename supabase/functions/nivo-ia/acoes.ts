@@ -385,7 +385,7 @@ export const criar: Bloco = {
       prontas.push(`${tipo}: ${nome}${dia ? ` (${dia})` : ''}${x.areaNova && tipo !== 'area' ? ` na área nova ${x.areaNova}` : ''}`);
     }
     const aviso = faltou.length ? ` Não preparei: ${faltou.join('; ')}.` : '';
-    return prontas.length ? `Prévia pronta: ${prontas.join('; ')}. A pessoa toca em Criar no app.${aviso}` : `Nada preparado.${aviso || ' Veio sem nome.'}`;
+    return prontas.length ? `Prévia pronta: ${prontas.join('; ')}. A pessoa vê a prévia logo abaixo da sua resposta e toca em Criar (diga só "toque em Criar").${aviso}` : `Nada preparado.${aviso || ' Veio sem nome.'}`;
   },
 };
 
