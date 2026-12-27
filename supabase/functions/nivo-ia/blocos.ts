@@ -23,6 +23,8 @@ export type Saida = {
   /* o que o app aplica: marcar (na hora, com Desfazer) e criar (prévia com Criar) */
   marcou: Marcou[];
   criar: Criar[];
+  /* respostas prontas para a pergunta do Nivo: o app mostra para tocar (o campo continua livre) */
+  opcoes: string[];
 };
 
 export type Contexto = {
@@ -160,8 +162,30 @@ const verCapacidades: Bloco = {
   },
 };
 
+/* respostas prontas (Marcel, 27/12/2026: responder fácil): uma pergunta por vez, com opções curtas para tocar */
+const oferecerRespostas: Bloco = {
+  nome: 'oferecer_respostas',
+  resumo: 'quando pergunto algo, mostro respostas prontas para você tocar',
+  descricao:
+    'Mostra, embaixo da sua pergunta, de 2 a 4 respostas curtas para a pessoa tocar. Use sempre que fizer uma pergunta cuja resposta caiba em poucas opções (tempo livre, nível, prazo, qual área). Escreva a pergunta no texto antes de chamar. Uma pergunta por mensagem. O app já põe "Ainda não sei" e o campo continua livre; não repita essa opção.',
+  tipo: 'ver',
+  tabelas: [],
+  esquema: {
+    type: 'object',
+    additionalProperties: false,
+    required: ['opcoes'],
+    properties: { opcoes: { type: 'array', items: { type: 'string' }, description: 'De 2 a 4 respostas, cada uma com até 40 caracteres, nas palavras da pessoa (ex.: "1 hora por dia", "Dia sim, dia não")' } },
+  },
+  async executar(e, ctx) {
+    const op = (Array.isArray(e.opcoes) ? e.opcoes : []).map(o => texto(o, 40)).filter(Boolean);
+    ctx.saida.opcoes = [...new Set(op)].filter(o => !/^ainda n[ãa]o sei$/i.test(o)).slice(0, 4);
+    return ctx.saida.opcoes.length ? 'Opções mostradas.' : 'Nada mostrado: vieram vazias.';
+  },
+};
+
 export const BLOCOS: Bloco[] = [verCapacidades, montarPlano, lembrar, esquecer, marcar, criar,
   verDinheiro, anotarGasto, // frente 04: dinheiro
+  oferecerRespostas,
 ];
 
 /* o que o Nivo ainda não faz: ele diz que ainda não faz, sem inventar (cada frente tira daqui o que passa a ter bloco) */
