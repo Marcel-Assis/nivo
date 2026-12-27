@@ -13,6 +13,8 @@ import { useLoja } from '../../dados/loja';
 import { etapasDe, type EtapaComDatas } from '../../dados/etapas';
 import type { Habito, Tarefa } from '../../dados/tipos';
 import { COR } from '../../tema/cores';
+import { comecouPlano } from '../../lib/comeco';
+import { evento } from '../../lib/funil';
 import { CampoValor } from '../../blocos/dinheiro/pecas';
 
 const TODOS = [0, 1, 2, 3, 4, 5, 6];
@@ -26,10 +28,11 @@ export default function MontarPlanoPronto() {
 }
 
 function MontarPlano() {
-  const { id, area: areaParam } = useLocalSearchParams<{ id?: string; area?: string }>();
+  /* nome: o objetivo que veio do começo (onboarding); comeco: ao criar, vai para o Hoje com o primeiro passo */
+  const { id, area: areaParam, nome: nomeParam, comeco } = useLocalSearchParams<{ id?: string; area?: string; nome?: string; comeco?: string }>();
   const { planos, areas, criarPlano, editarPlano } = useLoja();
   const atual = planos.find(p => p.id === id);
-  const [nome, setNome] = useState(atual?.nome ?? '');
+  const [nome, setNome] = useState(atual?.nome ?? nomeParam ?? '');
   const [objetivo, setObjetivo] = useState(atual?.objetivo ?? '');
   const [area, setArea] = useState<string | undefined>(atual?.area ?? areaParam ?? (areas.length === 1 ? areas[0].id : undefined));
   const [semanas, setSemanas] = useState(atual?.semanas ?? 4);
@@ -94,6 +97,11 @@ function MontarPlano() {
       router.back();
     } else {
       const p = criarPlano(m);
+      if (comeco) {
+        evento('onboarding_plano');
+        comecouPlano();
+        return router.replace({ pathname: '/', params: { primeiro: '1' } });
+      }
       router.replace(`/plano/${p.id}`);
     }
   };

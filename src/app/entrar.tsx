@@ -1,5 +1,5 @@
 /* Entrar ou criar conta com e-mail e senha. Ao entrar, os planos do aparelho sobem para a conta. */
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Aviso, Botao, Campo, Tela, Titulo } from '../components/ui';
@@ -11,6 +11,8 @@ type Modo = 'entrar' | 'criar' | 'esqueci';
 
 export default function Entrar() {
   const { usuario, entrar, criar, esqueci } = useConta();
+  /* depois: para onde voltar ao entrar (o começo volta ao passo em que estava) */
+  const { depois } = useLocalSearchParams<{ depois?: string }>();
   const [modo, setModo] = useState<Modo>('criar');
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
@@ -19,7 +21,7 @@ export default function Entrar() {
   const [enviando, setEnviando] = useState(false);
 
   useEffect(() => {
-    if (usuario || !configurado) router.replace('/voce');
+    if (usuario || !configurado) router.replace(depois === '/comecar' ? '/comecar' : '/voce');
   }, [usuario]);
 
   const enviar = async () => {

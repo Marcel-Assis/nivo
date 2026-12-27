@@ -23,8 +23,10 @@ export type Plano = {
   fundadorRestam: number;
   /* vagas que ainda restam do vitalício (200 no lançamento) */
   vitalicioRestam: number;
-  /* a amostra do Nivo no grátis: um plano e 2 ajustes (3 propostas) */
-  amostra: { total: number; restam: number };
+  /* o Nivo no grátis (Marcel, 27/12/2026): o plano do onboarding com 5 ajustes, depois 1 plano por mês com 3 ajustes cada.
+     Os ajustes ficam num saldo: cada plano soma os seus. null no Plus e nas contas de teste. */
+  gratis: { onboarding: boolean; planosRestam: number; ajustesRestam: number } | null;
+  noGratis: { onboardingAjustes: number; planosMes: number; ajustesPorPlano: number; conversasMes: number };
   admin: boolean;
 };
 
@@ -36,13 +38,14 @@ export const GRATIS: Plano = {
   fundador: false,
   vitalicio: false,
   areasMax: 2,
-  conversas: { usadas: 0, limite: 10 },
-  planos: { usadas: 0, limite: null },
+  conversas: { usadas: 0, limite: 30 },
+  planos: { usadas: 0, limite: 1 },
   refazer: { usadas: 0, limite: null },
   noPlus: { conversasPrimeiroMes: 100, conversasMes: 50, planosMes: 3, refazerMes: 10 },
   fundadorRestam: 0,
   vitalicioRestam: 200,
-  amostra: { total: 3, restam: 3 },
+  gratis: { onboarding: true, planosRestam: 2, ajustesRestam: 0 },
+  noGratis: { onboardingAjustes: 5, planosMes: 1, ajustesPorPlano: 3, conversasMes: 30 },
   admin: false,
 };
 
@@ -62,6 +65,8 @@ const contador = (x: unknown, padrao: Contador): Contador => {
 export function lerPlano(d: Record<string, unknown> | null): Plano {
   if (!d) return GRATIS;
   const np = (d.no_plus ?? {}) as Record<string, unknown>;
+  const ng = (d.no_gratis ?? {}) as Record<string, unknown>;
+  const g = d.gratis as Record<string, unknown> | null | undefined;
   return {
     plus: d.plus === true,
     origem: d.origem === 'loja' || d.origem === 'admin' || d.origem === 'teste' ? d.origem : null,
@@ -80,9 +85,17 @@ export function lerPlano(d: Record<string, unknown> | null): Plano {
     },
     fundadorRestam: num(d.fundador_restam, 0) ?? 0,
     vitalicioRestam: num(d.vitalicio_restam, 200) ?? 200,
-    amostra: {
-      total: num((d.amostra as Record<string, unknown> | undefined)?.total, 3) ?? 3,
-      restam: num((d.amostra as Record<string, unknown> | undefined)?.restam, 3) ?? 3,
+    gratis:
+      g === null
+        ? null
+        : g && typeof g === 'object'
+          ? { onboarding: g.onboarding === true, planosRestam: num(g.planos_restam, 0) ?? 0, ajustesRestam: num(g.ajustes_restam, 0) ?? 0 }
+          : GRATIS.gratis,
+    noGratis: {
+      onboardingAjustes: num(ng.onboarding_ajustes, 5) ?? 5,
+      planosMes: num(ng.planos_mes, 1) ?? 1,
+      ajustesPorPlano: num(ng.ajustes_por_plano, 3) ?? 3,
+      conversasMes: num(ng.conversas_mes, 30) ?? 30,
     },
     admin: d.admin === true,
   };
@@ -96,6 +109,20 @@ export async function atualizarPlano() {
   atual = lerPlano(data as Record<string, unknown>);
   avisar();
   AsyncStorage.setItem(CHAVE, JSON.stringify({ dono, plano: atual })).catch(() => {});
+}
+
+/* a resposta do Nivo traz o que ainda cabe no grátis (planos e ajustes): atualiza sem pedir de novo */
+export function anotarGratis(restamPlanos: number | null, ajustes: number | undefined, onboarding: boolean | undefined) {
+  if (!atual.gratis) return;
+  atual = {
+    ...atual,
+    gratis: {
+      onboarding: onboarding ?? atual.gratis.onboarding,
+      planosRestam: restamPlanos ?? atual.gratis.planosRestam,
+      ajustesRestam: ajustes ?? atual.gratis.ajustesRestam,
+    },
+  };
+  avisar();
 }
 
 /* a resposta do Nivo traz as conversas usadas: atualiza sem pedir de novo */

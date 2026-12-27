@@ -98,13 +98,10 @@ export default function Plus() {
   /* o que muda, com o que a pessoa já usa no grátis */
   const mudancas: [string, string, string][] = [
     ['Áreas', `${areas.length} de ${plano.areasMax ?? 2}`, 'quantas quiser'],
-    ['Planos do Nivo', plano.amostra.restam === plano.amostra.total ? '1 de amostra' : 'amostra usada', `${plano.noPlus.planosMes} novos por mês`],
-    [
-      'Refazer um plano',
-      `${plano.amostra.restam === plano.amostra.total ? plano.amostra.total - 1 : plano.amostra.restam} de amostra`,
-      `até ${plano.noPlus.refazerMes} por mês`,
-    ],
-    ['Conversas', `${plano.conversas.limite ?? 10} de amostra`, `${plano.noPlus.conversasPrimeiroMes} no 1º mês, depois ${plano.noPlus.conversasMes}`],
+    /* o grátis (Marcel, 27/12/2026): o plano do começo com 5 ajustes, depois 1 por mês com 3 ajustes cada */
+    ['Planos do Nivo', `${plano.noGratis.planosMes} por mês`, `${plano.noPlus.planosMes} novos por mês`],
+    ['Ajustar um plano', `${plano.noGratis.ajustesPorPlano} em cada plano`, `até ${plano.noPlus.refazerMes} por mês`],
+    ['Conversas', `${plano.noGratis.conversasMes} por mês`, `${plano.noPlus.conversasPrimeiroMes} no 1º mês, depois ${plano.noPlus.conversasMes}`],
     ['Revisão da semana', 'o resumo', 'com o ajuste pronto'],
   ];
   const podeComprar = !!usuario && comprasAbertas && !!loja[opcao];
@@ -128,7 +125,9 @@ export default function Plus() {
           <Text className="w-[34%] text-[15px] font-bold text-texto">{plus}</Text>
         </View>
       ))}
-      <Text className="mt-3 text-[15px] text-apagado">Hábitos, listas, anotações e planos feitos à mão seguem sem limite no grátis.</Text>
+      <Text className="mt-3 text-[15px] text-apagado">
+        No começo, o Nivo monta o seu primeiro plano com {plano.noGratis.onboardingAjustes} ajustes, fora o do mês. Hábitos, listas, anotações e planos feitos à mão seguem sem limite no grátis.
+      </Text>
 
       <Secao>Escolha</Secao>
       <View accessibilityRole="radiogroup">
