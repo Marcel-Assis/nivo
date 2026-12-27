@@ -14,7 +14,7 @@ import { configurado } from '../dados/supabase';
 type Modo = 'entrar' | 'criar' | 'esqueci';
 
 export default function Entrar() {
-  const { usuario, entrar, criar, esqueci, recuperando, novaSenha } = useConta();
+  const { usuario, entrar, criar, esqueci, recuperando, novaSenha, veioDoLink } = useConta();
   /* depois: para onde voltar ao entrar (o link que a pessoa abriu antes de entrar) */
   const { depois } = useLocalSearchParams<{ depois?: string }>();
   const [modo, setModo] = useState<Modo>('criar');
@@ -27,6 +27,15 @@ export default function Entrar() {
   useEffect(() => {
     if ((usuario && !recuperando) || !configurado) router.replace(destinoSeguro(depois) as never);
   }, [usuario, recuperando]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  /* veio do link de confirmar aberto em outro navegador (ou no celular, com a conta criada no computador): a conta já está
+     confirmada, falta entrar */
+  useEffect(() => {
+    if (!veioDoLink) return;
+    setModo('entrar');
+    setErro(null);
+    setOk('Seu e-mail está confirmado. Agora entre com o e-mail e a senha que você criou.');
+  }, [veioDoLink]);
 
   const enviar = async () => {
     setErro(null);
