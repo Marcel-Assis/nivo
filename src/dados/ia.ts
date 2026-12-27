@@ -163,7 +163,9 @@ export async function perguntar(
       return { texto: '', plano: null, erro: limiteDoMes(typeof data.limite === 'number' ? data.limite : null, ac?.nivel === 'livre'), tipoErro: LIMITE_MES };
     }
     if (st === 429) return { texto: '', plano: null, erro: 'Você chegou ao limite de mensagens de hoje. Amanhã libera de novo.' };
-    return { texto: '', plano: null, erro: 'Não consegui responder agora. Confira a internet e tente de novo.' };
+    /* st 0 = o pedido nem chegou (sem internet); o resto é erro do nosso lado, e a frase não culpa a internet */
+    if (st === 0) return { texto: '', plano: null, erro: 'Não consegui responder agora. Confira a internet e tente de novo.' };
+    return { texto: '', plano: null, erro: 'Deu um erro do nosso lado e não consegui responder. Tente de novo daqui a pouco.' };
   }
   const sug = data?.area as AreaSugerida | null | undefined;
   const valida = sug && typeof sug.nome === 'string' && (sug.nova || areas.some(a => a.id === sug.id)) ? sug : null;

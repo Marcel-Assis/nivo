@@ -248,7 +248,7 @@ Estes arquivos recebem **só linhas acrescentadas**, nunca reescrita, de qualque
 - A v9 já entrou neste PR, no lugar da v4.
 
 ### 4.7 Como um lado avisa o outro
-1. **`docs/status-frentes.md`** neste repositório: cada lado atualiza **só as linhas das suas frentes** (dono, branch, PR, situação) e acrescenta recados no fim (com data, hora e quem), sem apagar os do outro.
+1. **`docs/status-frentes.md`** neste repositório: cada lado atualiza **só as linhas das suas frentes** (dono, branch, PR, situação) e acrescenta recados no fim (com data, hora e quem), sem apagar os do outro. **Todo PR atualiza o quadro no mesmo PR** (linha da frente, migração, "Onde estamos agora" e decisão nova), para o outro lado ver o que mudou sem perguntar.
 2. **Pelo Gus:** ao abrir ou mesclar um PR que o outro lado precisa saber, a conta escreve no fim da resposta uma frase pronta para o Gus colar do outro lado, por exemplo: "Leia o status-frentes.md: a frente 01 entrou na main; podem começar as telas da 04."
 3. Antes de começar qualquer trabalho: `git fetch`, ler `docs/status-frentes.md` e a lista de PRs abertos.
 
@@ -269,6 +269,9 @@ Estes arquivos recebem **só linhas acrescentadas**, nunca reescrita, de qualque
 - **O Nivo (toda a IA) é só do Plus** (Marcel, 22:50Z). No grátis a pessoa monta os próprios planos à mão (`/plano/editar`), e o grátis tem uma amostra: um plano do Nivo com até 2 ajustes. A trava está ligada (`privado.ia_config.so_plus`, frente 05). Todo fluxo precisa funcionar sem o Nivo.
 - **Banco e publicação sem perguntar** (Marcel, 22:48Z): o Claude aplica e publica e avisa depois; pergunta só o que apaga dados ou custa dinheiro.
 - **Símbolo:** a escada com o pingo lima (Marcel, 21:32Z), lima sobre tinta.
+
+## 5c. Decisões de 27/12/2026
+As decisões do dia (IA chamada Nivo, sem hábito pré-programado novo, dinheiro só como plano de juntar, limites do grátis, Plus vitalício, login obrigatório) estão no alto de [status-frentes.md](status-frentes.md), em "Decisões". Onde a seção 5b disser outra coisa (a amostra do grátis), vale o quadro.
 
 ## 6. Onde está cada material
 O que a conta N precisa ler **já está neste repositório**, em [referencias/](referencias/): `caderno/`, `seda/`, `hoje-junto/`, `lista-100/` (lista e frentes) e `planos-e-limites.md`; o combinado v9 está em [integracao-homya.md](integracao-homya.md).

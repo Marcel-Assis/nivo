@@ -210,7 +210,7 @@ export const criar: Bloco = {
               required: ['unidade', 'alvo', 'passo'],
               properties: { unidade: { type: 'string' }, alvo: { type: 'number' }, passo: { type: 'number' } },
             },
-            jeito: { type: ['string', 'null'], enum: ['parar', 'peso', null], description: 'Hábito: parar (dias sem) ou peso; senão null' },
+            jeito: { anyOf: [{ type: 'string', enum: ['parar', 'peso'] }, { type: 'null' }], description: 'Hábito: parar (dias sem) ou peso; senão null' },
             lugar: { type: ['string', 'null'], description: 'Compromisso: onde, curto' },
             aviso: { type: ['integer', 'null'], description: 'Compromisso: avisar quantos minutos antes (0, 15, 30, 60, 120 ou 1440 = na véspera)' },
             escala: {
@@ -260,7 +260,7 @@ export const criar: Bloco = {
               required: ['dose', 'horarios', 'por_dias'],
               properties: { dose: { type: ['string', 'null'] }, horarios: { type: 'array', items: { type: 'string' } }, por_dias: { type: ['integer', 'null'] } },
             },
-            ciclo: { type: ['string', 'null'], enum: ['comecou', 'terminou', null], description: 'Ciclo: comecou ou terminou (o dia vai em em_dias)' },
+            ciclo: { anyOf: [{ type: 'string', enum: ['comecou', 'terminou'] }, { type: 'null' }], description: 'Ciclo: comecou ou terminou (o dia vai em em_dias)' },
           },
         },
       },
