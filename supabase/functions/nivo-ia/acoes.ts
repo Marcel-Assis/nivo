@@ -149,7 +149,7 @@ export const criar: Bloco = {
     'jeito "parar" para parar de algo, contando os dias sem; jeito "peso" para anotar o peso; sem medida nem jeito, só marcar); ' +
     'area (uma área nova da vida, só o nome). Datas: em_dias (0 = hoje, 1 = amanhã) ou dia_da_semana (0 = domingo … 6 = sábado), nunca a data. ' +
     'Área: o apelido de uma que já existe (a1, a2…) ou area_nova com o nome curto de uma nova; as coisas do mesmo pedido podem ir juntas para a mesma área nova. ' +
-    'Plano com etapas e prazo é montar_plano, não aqui. Remédio não: diga que se põe pelo + do app. Campos que não valem para o tipo vão null. Depois, diga numa frase curta o que preparou.',
+    'Tarefa e hábito com hora e compromisso com aviso viram lembrete no celular, quando a pessoa ligou os avisos. Plano com etapas e prazo é montar_plano, não aqui. Remédio não: diga que se põe pelo + do app. Campos que não valem para o tipo vão null. Depois, diga numa frase curta o que preparou.',
   tipo: 'gravar',
   tabelas: ['itens', 'planos', 'areas'],
   esquema: {
