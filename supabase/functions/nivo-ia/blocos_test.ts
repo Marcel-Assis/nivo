@@ -130,9 +130,9 @@ Deno.test('criar por frase: só prévia, com a data calculada no código', async
   ctx.areas = [{ id: 'A1', ref: 'a1', nome: 'Saúde' }];
   await rodar(blocosAtivos(true), 'criar', {
     coisas: [
-      { tipo: 'tarefa', nome: 'Dentista', em_dias: null, dia_da_semana: 4, hora: '14:00', area: 'a1', area_nova: null, itens: null, repete: null, dias: null, medida: null, jeito: null, lugar: null, aviso: null, escala: null, rotina: null, comida: null, kcal: null },
-      { tipo: 'compra', nome: 'Leite', em_dias: 0, dia_da_semana: null, hora: '9h', area: null, area_nova: null, itens: null, repete: null, dias: null, medida: null, jeito: null, lugar: null, aviso: null, escala: null, rotina: null, comida: null, kcal: null },
-      { tipo: 'anotacao', nome: '  ', em_dias: null, dia_da_semana: null, hora: null, area: null, area_nova: null, itens: null, repete: null, dias: null, medida: null, jeito: null, lugar: null, aviso: null, escala: null, rotina: null, comida: null, kcal: null },
+      { tipo: 'tarefa', nome: 'Dentista', em_dias: null, dia_da_semana: 4, hora: '14:00', area: 'a1', area_nova: null, itens: null, repete: null, dias: null, medida: null, jeito: null, lugar: null, aviso: null, escala: null, rotina: null, comida: null, kcal: null, remedio: null, ciclo: null },
+      { tipo: 'compra', nome: 'Leite', em_dias: 0, dia_da_semana: null, hora: '9h', area: null, area_nova: null, itens: null, repete: null, dias: null, medida: null, jeito: null, lugar: null, aviso: null, escala: null, rotina: null, comida: null, kcal: null, remedio: null, ciclo: null },
+      { tipo: 'anotacao', nome: '  ', em_dias: null, dia_da_semana: null, hora: null, area: null, area_nova: null, itens: null, repete: null, dias: null, medida: null, jeito: null, lugar: null, aviso: null, escala: null, rotina: null, comida: null, kcal: null, remedio: null, ciclo: null },
     ],
   }, ctx);
   // 26/12/2026 é sábado: a quinta seguinte é 31/12
@@ -146,7 +146,7 @@ Deno.test('criar por frase: só prévia, com a data calculada no código', async
 Deno.test('criar por frase: hábito solto de qualquer medida, parar de, compromisso, projeto e área nova', async () => {
   const { ctx } = ctxFalso();
   ctx.areas = [{ id: 'A1', ref: 'a1', nome: 'Saúde' }];
-  const vazio = { em_dias: null, dia_da_semana: null, hora: null, area: null, area_nova: null, itens: null, repete: null, dias: null, medida: null, jeito: null, lugar: null, aviso: null, escala: null, rotina: null, comida: null, kcal: null };
+  const vazio = { em_dias: null, dia_da_semana: null, hora: null, area: null, area_nova: null, itens: null, repete: null, dias: null, medida: null, jeito: null, lugar: null, aviso: null, escala: null, rotina: null, comida: null, kcal: null, remedio: null, ciclo: null };
   const r = await rodar(blocosAtivos(true), 'criar', {
     coisas: [
       { ...vazio, tipo: 'habito', nome: 'Flexões', dias: [1, 3, 5, 5, 9], medida: { unidade: 'flexões', alvo: 30, passo: 0 }, area_nova: 'Treino' },
@@ -171,7 +171,7 @@ Deno.test('criar por frase: hábito solto de qualquer medida, parar de, compromi
 
 Deno.test('criar por frase: escala, rotina, comida e meta de calorias', async () => {
   const { ctx } = ctxFalso();
-  const vazio = { em_dias: null, dia_da_semana: null, hora: null, area: 'a1', area_nova: 'X', itens: null, repete: null, dias: null, medida: null, jeito: null, lugar: null, aviso: null, escala: null, rotina: null, comida: null, kcal: null };
+  const vazio = { em_dias: null, dia_da_semana: null, hora: null, area: 'a1', area_nova: 'X', itens: null, repete: null, dias: null, medida: null, jeito: null, lugar: null, aviso: null, escala: null, rotina: null, comida: null, kcal: null, remedio: null, ciclo: null };
   const r = await rodar(blocosAtivos(true), 'criar', {
     coisas: [
       { ...vazio, tipo: 'escala', nome: '12x36', escala: { pronta: '12x36', primeiro_em_dias: -1, entrada: '19:00', saida: '07:00' } },
@@ -190,4 +190,21 @@ Deno.test('criar por frase: escala, rotina, comida e meta de calorias', async ()
   ]);
   assertEquals(r.texto.includes('Sem horário'), true);
   assertEquals(r.texto.includes('pão'), true);
+});
+
+Deno.test('criar por frase: remédio e ciclo', async () => {
+  const { ctx } = ctxFalso();
+  const vazio = { em_dias: null, dia_da_semana: null, hora: null, area: null, area_nova: null, itens: null, repete: null, dias: null, medida: null, jeito: null, lugar: null, aviso: null, escala: null, rotina: null, comida: null, kcal: null, remedio: null, ciclo: null };
+  const r = await rodar(blocosAtivos(true), 'criar', {
+    coisas: [
+      { ...vazio, tipo: 'remedio', nome: 'Amoxicilina', remedio: { dose: '1 cápsula', horarios: ['20:00', '08:00', '8h'], por_dias: 7 } },
+      { ...vazio, tipo: 'remedio', nome: 'Sem hora', remedio: { dose: null, horarios: [], por_dias: null } },
+      { ...vazio, tipo: 'ciclo', nome: 'Menstruação', em_dias: -1, ciclo: 'comecou', area: 'a1' },
+    ],
+  }, ctx);
+  assertEquals(ctx.saida.criar, [
+    { tipo: 'remedio', nome: 'Amoxicilina', dia: null, hora: null, area: null, remedio: { dose: '1 cápsula', horarios: ['08:00', '20:00'], ate: '2027-01-01' } },
+    { tipo: 'ciclo', nome: 'Menstruação', dia: '2026-12-25', hora: null, area: null, ciclo: 'comecou' },
+  ]);
+  assert(r.texto.includes('Sem hora'));
 });
