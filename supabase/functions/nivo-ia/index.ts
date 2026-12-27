@@ -1,4 +1,4 @@
-// nivo-ia: a conversa com o Ivo, o coach do Nivo. Recebe as últimas mensagens da pessoa (com login) e responde em pt-BR.
+// nivo-ia: a conversa com o Nivo, a IA do app (até 27/12/2026 se chamava Ivo). Recebe as últimas mensagens da pessoa (com login) e responde em pt-BR.
 // Dois modelos (Marcel, 22/12/2026, pelo custo): o Haiku conversa e usa os blocos (blocos.ts: memória, o que sei fazer) e,
 // quando é hora de montar ou refazer um plano, chama montar_plano; aí o Sonnet monta o plano inteiro com propor_plano
 // (objetivo → etapas com o "cheguei" → hábitos e tarefas da semana), e o app mostra a prévia para a pessoa aceitar ou mudar.
@@ -17,7 +17,7 @@ const LIMITE_DIA = 30; // mensagens por pessoa por dia (o contador por mês do P
 const LIMITE_AMOSTRA = 10;
 
 type Acesso = { nivel: 'livre' | 'amostra' | 'fechado'; restam: number | null };
-/* quem pode usar o Ivo agora; sem a função no banco (ou com erro), livre, para não tirar o Ivo de ninguém por engano */
+/* quem pode usar o Nivo agora; sem a função no banco (ou com erro), livre, para não tirar o Nivo de ninguém por engano */
 async function lerAcesso(db: SupabaseClient): Promise<Acesso> {
   const { data, error } = await db.rpc('acesso_ia');
   const a = data as Partial<Acesso> | null;
@@ -100,12 +100,12 @@ const proporPlano: Anthropic.Tool = {
         items: { type: 'object', additionalProperties: false, required: ['hora', 'nome'], properties: { hora: { type: 'string' }, nome: { type: 'string' } } },
       },
       dicas: { type: 'array', items: { type: 'string' } },
-      usou: { type: 'array', items: { type: 'string' }, description: 'Onde o plano usou o que o Ivo sabe da pessoa, uma frase curta cada; vazio se nada' },
+      usou: { type: 'array', items: { type: 'string' }, description: 'Onde o plano usou o que o Nivo sabe da pessoa, uma frase curta cada; vazio se nada' },
     },
   },
 };
 
-/* "O que o Ivo sabe de você"; null quando a tabela ainda não existe no banco (aí o Ivo conversa sem memória) */
+/* "O que o Nivo sabe de você"; null quando a tabela ainda não existe no banco (aí o Nivo conversa sem memória) */
 async function lerMemoria(db: SupabaseClient): Promise<ItemMemoria[] | null> {
   const { data, error } = await db.from('memoria').select('id, texto, assunto').order('criado_em').limit(MEMORIA_MAX);
   if (error) return null;
@@ -153,7 +153,7 @@ Deno.serve(async req => {
   while (mensagens.length && mensagens[0].role !== 'user') mensagens.shift();
   if (!mensagens.length) return json({ erro: 'sem mensagem' }, 400);
 
-  /* o Ivo é do Plus (Marcel, 26/12/2026): no grátis, só a amostra (um plano, com até 2 ajustes) e menos mensagens por dia.
+  /* a IA é do Plus (Marcel, 26/12/2026): no grátis, só a amostra (um plano, com até 2 ajustes) e menos mensagens por dia.
      A trava fica no banco (acesso_ia, privado.ia_config.so_plus); sem a função, segue livre, como antes. */
   const acesso = await lerAcesso(db);
   if (acesso.nivel === 'fechado') return json({ erro: 'plus' }, 402);

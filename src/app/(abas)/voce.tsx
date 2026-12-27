@@ -75,9 +75,9 @@ export default function Voce() {
         </>
       ) : null}
 
-      <Secao>Ivo</Secao>
+      <Secao>IA do Nivo</Secao>
       <Linha
-        texto="O que o Ivo sabe de você"
+        texto="O que o Nivo sabe de você"
         valor={memoria.pronto ? (memoria.itens.length ? String(memoria.itens.length) : 'nada ainda') : undefined}
         onPress={() => router.push('/memoria')}
       />
@@ -95,7 +95,7 @@ export default function Voce() {
       {email ? <Linha texto="Sair deste aparelho" onPress={sair} /> : null}
       {!email ? (
         <Text className="mb-4 mt-2 text-[15px] text-apagado">
-          {configurado ? 'Com a conta, seus planos ficam em qualquer aparelho e o Ivo responde de verdade.' : 'Por enquanto tudo fica neste aparelho.'}
+          {configurado ? 'Com a conta, seus planos ficam em qualquer aparelho e o Nivo responde de verdade.' : 'Por enquanto tudo fica neste aparelho.'}
         </Text>
       ) : null}
       {!email && configurado ? <Acao href="/entrar">Entrar ou criar conta</Acao> : null}

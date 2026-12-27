@@ -7,7 +7,7 @@
 Pedido do Gus (24/12): o Nivo sobe às lojas com **as mesmas funções que o Pessoal do Homya tinha**, no modelo **áreas organizam, Hoje executa**,
 com **escolha de tema**: o tema do Nivo (padrão) e um **tema extra no estilo Homya Seda**, seguindo os mesmos padrões de tela do Nivo.
 
-**Nome do assistente (Gus, 24/12/2026): Ivo.** Em todo texto que a pessoa lê, o assistente do Nivo se chama Ivo (o app continua Nivo). Isso substitui "o assistente é o próprio Nivo, sem nome" do pacote de design.
+**Nome do assistente (Gus, 24/12/2026): Nivo.** Em todo texto que a pessoa lê, o assistente do Nivo se chama Nivo (o app continua Nivo). Isso substitui "o assistente é o próprio Nivo, sem nome" do pacote de design.
 
 Pacotes que já foram passados (leia antes):
 - Visual oficial: `nivo-design/LEIA-ME-para-outro-claude.md` + pranchas m1 a m5 + `fonte/min.css`.
@@ -31,7 +31,7 @@ Pacotes que já foram passados (leia antes):
 - [ ] **Áreas:** lista das áreas (cada linha é o resumo da área), + Nova área, cor da área (Céu, Pêssego, Menta, Lilás), editar, reordenar, arquivar.
 - [ ] **Uma área por dentro:** resumo em blocos (Planos, Hábitos, Listas, Anotações e os outros abaixo que a pessoa ligar), cada bloco com o seu +. Blocos que a pessoa não usa não aparecem.
 - [ ] **Hoje:** junta o que é de hoje de todas as áreas, agrupado por área; marca no círculo de 44 px; frase grande no alto ("Faltam 4 coisas, uns 50 minutos"); "versão curta" do dia pelo assistente; ver amanhã e outro dia.
-- [ ] **Você:** constância, "O que o Ivo sabe de você", Aparência (tema), Plus, avisos, conta, ajuda, "Abrir o Homya" (só para quem trouxe do Homya).
+- [ ] **Você:** constância, "O que o Nivo sabe de você", Aparência (tema), Plus, avisos, conta, ajuda, "Abrir o Homya" (só para quem trouxe do Homya).
 - [ ] Assistente na primeira linha de toda tela, com microfone.
 - [ ] Começar: "Aonde você quer chegar?", 3 perguntas, prévia do plano (prancha m1). Sem conta no começo; os dados ficam no aparelho até entrar.
 - [ ] Toda tela vazia com uma frase e uma ação só.
@@ -93,7 +93,7 @@ Fonte das regras de cada item: `docs/product/catalogos/funcionalidades/*.yaml` e
 
 ### Semana e assistente que lembra
 - [ ] Nota da semana (como foi, etiquetas) e o resumo da semana pelo assistente (no Plus com o ajuste pronto para aceitar).
-- [ ] O assistente lembra da pessoa (era a "Mya lembrar de você"): vira "O que o Ivo sabe de você" (item 3).
+- [ ] O assistente lembra da pessoa (era a "Mya lembrar de você"): vira "O que o Nivo sabe de você" (item 3).
 
 ### Fora do celular
 - [ ] Widget da tela inicial: Hoje/hábitos com círculo de marcar (iPhone e Android).
@@ -103,21 +103,21 @@ Fonte das regras de cada item: `docs/product/catalogos/funcionalidades/*.yaml` e
 - [ ] Carro ou moto (abastecer, etanol x gasolina, km, IPVA/revisão): entra como bloco de uma área, ou fica fora da 1.0?
 - [ ] Para assistir (filmes e séries): bloco de lista com tipo, ou fica fora?
 
-## 3. O assistente: Ivo
+## 3. O assistente: Nivo
 - [ ] **Qualquer objetivo, em texto livre** (Gus, 25/12/2026): competências ("quero desenvolver liderança e comunicação"), carreira, dinheiro, saúde, estudo, mudança de vida. Não só "aprender algo" ou "hábito": nada de lista fechada de tipos de plano.
 - [ ] Monta a **estratégia inteira**: entende o objetivo, faz até 3 perguntas (ponto de partida, prazo, tempo livre), divide em etapas/níveis com o que conta como "cheguei" em cada uma, e põe na semana os hábitos e tarefas de cada etapa, já com dias e horários que cabem na rotina e na escala da pessoa.
-- [ ] Usa "O que o Ivo sabe de você" para montar (horário em que rende, tempo livre, o que já não funcionou) e diz onde usou.
+- [ ] Usa "O que o Nivo sabe de você" para montar (horário em que rende, tempo livre, o que já não funcionou) e diz onde usou.
 - [ ] Mostra a prévia (etapas, primeira semana, data de chegada) e só grava depois do sim; a pessoa edita qualquer parte antes.
-- [ ] Objetivo grande demais ou vago: o Ivo propõe um primeiro recorte ("começar por falar em reunião") em vez de recusar.
+- [ ] Objetivo grande demais ou vago: o Nivo propõe um primeiro recorte ("começar por falar em reunião") em vez de recusar.
 - [ ] Objetivo que pede profissional (saúde, dívida grave, jurídico): monta o que dá e diz com clareza onde procurar ajuda.
 - [ ] Refaz o plano quando a vida muda ("Você ficou 4 dias fora. Tudo bem." + 3 caminhos + data nova).
 - [ ] Acompanha: revisão da semana mede o avanço da etapa e sugere o ajuste (no Plus, pronto para aceitar); passa de etapa quando o "cheguei" acontece.
-- [ ] "O que o Ivo sabe de você": sempre à vista, editável e apagável; o Ivo diz quando usou uma preferência ("pus de manhã porque você rende mais cedo").
+- [ ] "O que o Nivo sabe de você": sempre à vista, editável e apagável; o Nivo diz quando usou uma preferência ("pus de manhã porque você rende mais cedo").
 - [ ] Cria e marca coisas por frase (hábito, tarefa, gasto, anotação) com prévia.
 - [ ] Fala pelo microfone (reconhecimento do próprio aparelho; microfone opcional no Android para não excluir aparelhos na Play).
 - [ ] Datas, carga e contas ficam no código, não na IA.
 - [ ] Custo: no máximo R$ 3 por assinante por mês. Cache do começo fixo do contexto, Haiku no dia a dia, modelo maior só para montar/refazer plano.
-- [ ] Contador de conversas (só a conversa com o Ivo conta; marcar, criar e editar à mão nunca contam) e botão de parar (pedido parado não conta).
+- [ ] Contador de conversas (só a conversa com o Nivo conta; marcar, criar e editar à mão nunca contam) e botão de parar (pedido parado não conta).
 
 ## 4. Temas (escolha da pessoa em Você › Aparência)
 - [ ] Tokens de cor num arquivo só (nada de cor fixa nas telas); trocar o tema não muda o layout.

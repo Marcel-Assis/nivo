@@ -1,6 +1,6 @@
 /* Para onde foi (frente 04): só o que já saiu até hoje, sem previsão e sem o guardar (o guardar não é gasto). Por tipo, comparado
    com o mês anterior; as contas que mudaram (10% e R$ 5 contra a média dos 3 meses antes); o que parece assinatura; e os últimos
-   6 meses. Tudo por regra, sem o Ivo. */
+   6 meses. Tudo por regra, sem o Nivo. */
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Text, View } from 'react-native';

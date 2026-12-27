@@ -5,12 +5,12 @@ import { configurado, supabase } from './supabase';
 import type { Area, CriarPorFrase, Mensagem, Plano, PropostaIA } from './tipos';
 import type { Marcou, ParaOIvo } from '../assistente/porFrase';
 
-/* a área que o Ivo sugere para o plano: uma que existe (id) ou uma nova (nova = true, só o nome) */
+/* a área que o Nivo sugere para o plano: uma que existe (id) ou uma nova (nova = true, só o nome) */
 export type AreaSugerida = { id: string | null; nome: string; nova: boolean };
-/* o que o Ivo guardou em "O que o Ivo sabe de você" nesta resposta (a conversa mostra "Guardei: …" com Desfazer) */
+/* o que o Nivo guardou em "O que o Nivo sabe de você" nesta resposta (a conversa mostra "Guardei: …" com Desfazer) */
 export type Lembrou = { id: string; texto: string; trocou: string | null };
-/* a frase do 402 (o Ivo é do Plus); a conversa mostra junto o caminho para o plano feito à mão */
-export const PLUS = 'O Ivo é do Nivo Plus. Você pode montar o seu plano à mão.';
+/* a frase do 402 (a IA é do Plus); a conversa mostra junto o caminho para o plano feito à mão */
+export const PLUS = 'Conversar com o Nivo faz parte do Nivo Plus. Você pode montar o seu plano à mão.';
 
 export type Resposta = { texto: string; plano: PropostaIA | null; area?: AreaSugerida | null; lembrou?: Lembrou[]; marcou?: Marcou[]; criar?: CriarPorFrase[]; erro?: string };
 
@@ -22,7 +22,7 @@ const comPlano = (m: Mensagem, planos: Plano[]) => {
   return `${m.texto}\n\n[plano proposto] ${JSON.stringify({ nome, objetivo, semanas, habitos: habitos.map(({ id: _i, ...h }) => h), tarefas: tarefas.map(({ id: _i, ...t }) => t), rotina, dicas })}`;
 };
 
-/* area = a área de onde a pessoa veio (a conversa daquela área); areas vai junto para o Ivo sugerir onde o plano entra */
+/* area = a área de onde a pessoa veio (a conversa daquela área); areas vai junto para o Nivo sugerir onde o plano entra */
 export async function perguntar(historico: Mensagem[], logado: boolean, planos: Plano[] = [], areas: Area[] = [], area?: string, doDia: ParaOIvo[] = []): Promise<Resposta> {
   const ultima = historico.at(-1)?.texto ?? '';
   if (!configurado || !logado) {

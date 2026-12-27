@@ -72,7 +72,7 @@ export function textoRepetir(r: Repetir | null, inicio?: string): string {
   return r.cada > 1 ? `A cada ${r.cada} semanas: ${base[0].toLowerCase() + base.slice(1)}` : base;
 }
 
-/* confere o que veio do Ivo ou de um pacote do Homya; devolve null quando não dá para usar */
+/* confere o que veio do Nivo ou de um pacote do Homya; devolve null quando não dá para usar */
 export function repetirValido(r: unknown): Repetir | null {
   if (!r || typeof r !== 'object') return null;
   const x = r as Record<string, unknown>;

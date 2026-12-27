@@ -1,5 +1,5 @@
 /* O modelo do Nivo (Gus, 24/12/2026): as áreas organizam, o Hoje executa. Uma Área (Estudo, Saúde, Leitura…) guarda blocos
-   (Planos, Hábitos e os que as frentes acrescentarem em src/blocos/registro.ts). Um Plano mora numa área: o Ivo propõe, a pessoa
+   (Planos, Hábitos e os que as frentes acrescentarem em src/blocos/registro.ts). Um Plano mora numa área: o Nivo propõe, a pessoa
    aceita, e o plano vira os hábitos, as tarefas e a rotina do dia.
    Datas em texto AAAA-MM-DD, no fuso do aparelho. dias da semana: 0 = domingo … 6 = sábado. */
 import type { CorArea } from '../tema/useCores';
@@ -26,7 +26,7 @@ export type Plano = {
   dicas: string[];
   /* a área onde o plano mora; sem área, aparece em "Sem área" (os planos antigos ganham uma ao abrir, ver loja.tsx) */
   area?: string;
-  /* área nova que o Ivo sugeriu para a proposta (só o nome): o app cria quando a pessoa começa o plano */
+  /* área nova que o Nivo sugeriu para a proposta (só o nome): o app cria quando a pessoa começa o plano */
   areaSugerida?: string;
   /* frente 05: o último dia em que a pessoa escolheu um caminho no "Você ficou N dias fora" (conta os dias fora a partir dele) */
   revisto?: string;
@@ -45,5 +45,5 @@ export type PropostaIA = {
 };
 
 export type Mensagem = { id: string; quem: 'eu' | 'ia'; texto: string; plano?: string; area?: string; criar?: CriarPorFrase[] };
-/* o que o Ivo preparou para criar por frase (prévia com Criar); criado = a pessoa já tocou em Criar */
+/* o que o Nivo preparou para criar por frase (prévia com Criar); criado = a pessoa já tocou em Criar */
 export type CriarPorFrase = { tipo: 'tarefa' | 'anotacao' | 'compra'; nome: string; dia: string | null; hora: string | null; area: string | null; criado?: boolean }; // plano = id da proposta mostrada no cartão; area = a conversa daquela área (sem area = a conversa geral)

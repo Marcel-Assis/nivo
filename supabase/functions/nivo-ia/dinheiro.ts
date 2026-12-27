@@ -1,7 +1,7 @@
-// Os blocos do dinheiro (frente 04): o Ivo vê o mês (falta pagar, gastos por tipo, contas, dívidas) e anota um gasto por frase.
+// Os blocos do dinheiro (frente 04): o Nivo vê o mês (falta pagar, gastos por tipo, contas, dívidas) e anota um gasto por frase.
 // Lê e grava a tabela dinheiro com o cliente da pessoa (o RLS vale), no mesmo formato de documento do app (src/blocos/dinheiro/regras.ts).
 // As contas aqui são a parte mínima das regras do app (contas do mês, troca de valor, pagos); a conta completa continua no app.
-// O gasto anotado pelo Ivo aparece no app na próxima leitura (o Dinheiro relê ao abrir). O Ivo nunca indica banco, empréstimo
+// O gasto anotado pelo Nivo aparece no app na próxima leitura (o Dinheiro relê ao abrir). O Nivo nunca indica banco, empréstimo
 // nem investimento: dívida grave, ele diz onde procurar ajuda.
 import type { Bloco, Contexto } from './blocos.ts';
 

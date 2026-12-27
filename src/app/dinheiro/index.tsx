@@ -1,6 +1,6 @@
 /* Dinheiro (frente 04), no Caderno: o mês numa tela. A frase grande responde "quanto falta pagar?" (o número principal, como no
    Homya), com o que entrou, saiu e sobra embaixo. Depois: o próximo passo do caminho, as contas do mês (marcar = pagar, com Desfazer),
-   os últimos gastos, os limites, o guardar, as dívidas e as outras páginas. Tudo funciona sem o Ivo. */
+   os últimos gastos, os limites, o guardar, as dívidas e as outras páginas. Tudo funciona sem o Nivo. */
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';

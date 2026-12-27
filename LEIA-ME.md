@@ -11,7 +11,7 @@ Feito em **Expo (React Native) com TypeScript**, expo-router e NativeWind, no me
 
 Tema **Caderno** (padrão oficial, Gus 24/12/2026; referência em `docs/referencias/caderno/`): quase só texto, sem cartões, contornos nem sombras; o único destaque é o
 marca-texto lima (`Marca`). Claro por padrão, escuro quando o aparelho está no escuro (variáveis CSS em `src/global.css`, geradas de `src/tema/cores.js` por
-`node tools/cores-css.js`). Menu: **Áreas · Hoje · Você**, três palavras, a aberta em negrito com o marca-texto. O assistente se chama **Ivo**: a linha "Pergunte ao Ivo"
+`node tools/cores-css.js`). Menu: **Áreas · Hoje · Você**, três palavras, a aberta em negrito com o marca-texto. O assistente se chama **Nivo**: a linha "Pergunte ao Nivo"
 (`CampoIA`) no alto de cada tela abre a Conversa com a sugestão da tela. Letras na web: Bricolage Grotesque (títulos) e Instrument Sans (Google Fonts, em `public/index.html`).
 Símbolo: a escada de 3 degraus com o quadradinho no alto, lima sobre tinta; no nome, o quadradinho é o pingo do i (`Simbolo` e `Logo` em `src/components/ui.tsx`;
 ícones do app por `python3 tools/icones.py`).
@@ -19,12 +19,12 @@ Símbolo: a escada de 3 degraus com o quadradinho no alto, lima sobre tinta; no 
 - **Áreas** (`src/app/(abas)/areas.tsx`): as partes da vida (Estudo, Saúde, Leitura…), cada uma com o nome, o ponto da cor e um resumo; "+ Nova área" (nome e uma de 4 cores:
   Céu, Pêssego, Menta, Lilás). Os planos sem área ficam em "Sem área". **As áreas organizam, o Hoje executa.**
 - **A área por dentro** (`/area/[id]`): "● Área", o nome e os blocos do registro (`src/blocos/registro.ts`: Planos e Hábitos por enquanto), cada um com o + que cria ali
-  (o + de Planos abre o Ivo já sabendo a área). "Editar" no alto muda o nome e a cor, e apaga a área com Desfazer (os planos vão para Sem área).
+  (o + de Planos abre o Nivo já sabendo a área). "Editar" no alto muda o nome e a cor, e apaga a área com Desfazer (os planos vão para Sem área).
   Bloco novo (Rotina, Tarefas, Listas, Anotações, Dinheiro…) entra com uma linha no fim de `BLOCOS`, sem mexer na tela.
 - **Hoje** (início, a do meio, `src/app/(abas)/index.tsx`): a frase grande responde "quanto falta?" ("2 de 5 feitos. Falta 40 min."); depois o que os planos pedem hoje,
   **agrupado por área** (o nome da área em cinza com o ponto), com o marcar à direita e o "+250 ml" do hábito que se mede; "Adicionar um passo para hoje" (avulso, no plano
-  escondido `avulsos`) e a rotina do dia. O que ficou para trás **não amontoa**: fica recolhido em "Ficou para trás (N)", com "Hoje" em cada linha e "Reorganizar com o Ivo".
-- **Conversa** (`src/app/conversa.tsx`): sem balões; a fala da pessoa em negrito, à direita, a do Ivo em texto corrido com o símbolo. O plano proposto (`CartaoPlano`)
+  escondido `avulsos`) e a rotina do dia. O que ficou para trás **não amontoa**: fica recolhido em "Ficou para trás (N)", com "Hoje" em cada linha e "Reorganizar com o Nivo".
+- **Conversa** (`src/app/conversa.tsx`): sem balões; a fala da pessoa em negrito, à direita, a do Nivo em texto corrido com o símbolo. O plano proposto (`CartaoPlano`)
   pergunta "Em qual área?" (`EscolherArea`, já marcada quando a pessoa veio de uma área; sem área nenhuma, cria a primeira ali) e "Começar este plano" cria tudo de uma vez.
 - **Plano** (`/plano/[id]`): hábitos, tarefas com data, rotina e dicas, em blocos de texto; Pausar, Retomar, Terminar, Mudar de área e Apagar (com Desfazer).
 - **Hábito que se mede** (trazido do Pessoal do Homya, lote 1): água em ml, páginas, minutos, km, horas ou vezes (`src/dados/medidas.ts`,
@@ -54,15 +54,15 @@ e o **Sonnet** (`claude-sonnet-5-6`, esforço médio, reserva automático em cas
 o app mostra o cartão. Escolha do Marcel (22/12/2026), pelo custo: cerca de R$ 2 por assinante por mês no uso moderado. A chave fica só na função:
 `supabase secrets set ANTHROPIC_API_KEY=...` e `supabase functions deploy nivo-ia`.
 
-**O Ivo (frente 05, 26/12/2026).** O assistente se chama Ivo nos textos. A função está em partes:
-- `blocos.ts`: os **blocos** do Ivo, cada coisa que ele vê, cria ou muda (hoje: `ver_capacidades`, `montar_plano`, `lembrar`, `esquecer`), com o esquema e as tabelas que toca.
+**O Nivo (frente 05, 26/12/2026).** O assistente se chama Nivo nos textos. A função está em partes:
+- `blocos.ts`: os **blocos** do Nivo, cada coisa que ele vê, cria ou muda (hoje: `ver_capacidades`, `montar_plano`, `lembrar`, `esquecer`), com o esquema e as tabelas que toca.
   As instruções e o "o que você sabe fazer?" saem desta lista. Frente que cria tabela acrescenta o bloco dela, ou um motivo em `SEM_BLOCO`; o teste de cobertura confere.
   Apagar ou mudar 3 ou mais coisas pede o sim da pessoa antes (regra de todos os blocos). O que ainda não faz fica em `AINDA_NAO`; o que é da casa responde "isso fica no Homya".
 - `instrucoes.ts`: o começo fixo (no cache) e a parte de cada pessoa (memória e o dia), depois dele.
 - `datas.ts`: datas no código: hoje em São Paulo, as semanas do plano pela soma das etapas e a data de chegada.
-- O plano agora tem `etapas` (nome, o "cheguei" e as semanas) e `usou` (onde usou o que o Ivo sabe da pessoa). A resposta traz ainda `chegada`, `lembrou` e `esqueceu`
+- O plano agora tem `etapas` (nome, o "cheguei" e as semanas) e `usou` (onde usou o que o Nivo sabe da pessoa). A resposta traz ainda `chegada`, `lembrou` e `esqueceu`
   (para o app mostrar "Guardei: …" com Desfazer). O app de hoje ignora os campos novos; as telas vêm depois da frente 01.
-- Memória ("O que o Ivo sabe de você"): tabela `memoria` (`20261226220000_f05_memoria.sql`, até 80 itens por pessoa). Sem a tabela no banco, o Ivo conversa sem memória.
+- Memória ("O que o Nivo sabe de você"): tabela `memoria` (`20261226220000_f05_memoria.sql`, até 80 itens por pessoa). Sem a tabela no banco, o Nivo conversa sem memória.
 - Áreas: o app manda `area` (a área da conversa) e `areas` ([{ id, nome }]); sem a lista, a função lê a tabela `areas`. A resposta traz `area` { id, nome, nova } para a prévia já vir marcada; área nova o app cria só no "Começar este plano".
 - Parar: o app cancela o pedido e a geração para junto (`signal`).
 - Testes sem rede nem banco: `deno test -A --node-modules-dir=none supabase/functions/nivo-ia`.
@@ -74,7 +74,7 @@ O banco do Nivo de vagas foi limpo em 22/12/2026 (com o ok do Marcel). O esquema
 `20261222100000_nivo_registros.sql`: `registros` (o valor do dia de um hábito que se mede, pela chave do feito). Sem ela no banco, os registros ficam só no aparelho.
 `20261226215107_f01_areas.sql` (frente 01): `areas` (nome e cor; a área de cada plano fica no documento dele). Sem ela, as áreas ficam só no aparelho.
 Quem já tinha planos antes das áreas ganha uma área "Meus planos" com eles, para nada sumir.
-`20261226220000_f05_memoria.sql`: `memoria` ("O que o Ivo sabe de você": texto, assunto, quem escreveu), RLS por `owner_id`.
+`20261226220000_f05_memoria.sql`: `memoria` ("O que o Nivo sabe de você": texto, assunto, quem escreveu), RLS por `owner_id`.
 
 ## Rodar
 
