@@ -6,13 +6,13 @@ import os
 TINTA=(21,20,15); PAPEL=(244,242,236); LIMA=(215,255,60); CINZA=(168,164,152)
 B=TRAB+'/brico.ttf'; I=TRAB+'/inst.ttf'
 # ordem da loja: (arquivo, texto, parte marcada)
-TELAS=[('2-conversa','Conte o que quer mudar.','O Nivo monta o plano.'),
- ('1-hoje','Abra e veja','o que fazer hoje.'),
- ('3-plano','Etapas, hábitos e datas','num plano só.'),
- ('4b-area','Cada parte da vida','na sua área.'),
- ('5-habito','Um dia sem nada','não zera nada.'),
- ('6-voce','Você contra','você mesmo.'),
- ('7-manual','Prefere montar sozinho?','Também dá.')]
+TELAS=[('2-conversa','Diga o que quer.','O Nivo monta o plano.'),
+ ('1-hoje','Do objetivo grande','ao passo de hoje.'),
+ ('3-plano','A vida apertou?','O Nivo refaz o plano.'),
+ ('4b-area','Estudo, saúde, leitura.','Cada coisa no lugar.'),
+ ('5-habito','Falhou um dia?','Nada zera.'),
+ ('6-voce','Veja o quanto','você já andou.'),
+ ('7-manual','Prefere do seu jeito?','Monte você mesmo.')]
 
 def tela(img, w, raio, corte_altura=None):
     im=img.convert('RGB')

@@ -23,7 +23,7 @@ for p in partes:
         bb=d.textbbox((x,yb),'ı',font=f)
         d.rectangle((x+w/2-q/2,bb[1]-q-14*S,x+w/2+q/2,bb[1]-14*S),fill=LIMA)
     x+=d.textlength(p,font=f)
-d.text((x0+6*S,300*S),'Conte o que quer mudar.',font=ft,fill=PAPEL)
+d.text((x0+6*S,300*S),'Diga o que quer.',font=ft,fill=PAPEL)
 d.text((x0+6*S,358*S),'O Nivo monta o plano.',font=ft,fill=LIMA)
 im.resize((1024,500),Image.LANCZOS).save(SAIDA+'/play-arte-destaque-1024x500.png')
 # ícone da loja do Google Play 512 (lima, escada em tinta) e o escuro, igual ao do celular
