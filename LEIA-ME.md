@@ -27,6 +27,11 @@ Símbolo: a escada de 3 degraus com o quadradinho no alto, lima sobre tinta; no 
 - **Conversa** (`src/app/conversa.tsx`): sem balões; a fala da pessoa em negrito, à direita, a do Nivo em texto corrido com o símbolo. O plano proposto (`CartaoPlano`)
   pergunta "Em qual área?" (`EscolherArea`, já marcada quando a pessoa veio de uma área; sem área nenhuma, cria a primeira ali) e "Começar este plano" cria tudo de uma vez.
 - **Plano** (`/plano/[id]`): hábitos, tarefas com data, rotina e dicas, em blocos de texto; Pausar, Retomar, Terminar, Mudar de área e Apagar (com Desfazer).
+- **Plano feito à mão** (`/plano/editar`, Marcel 27/12/2026: "como um onboarding de telas, enxuto mas completo se quiser"): telas curtas no jeito do começo
+  (`TelaDePassos` em `src/components/Passos.tsx`): o que você quer · área · por quanto tempo · etapas · hábitos · tarefas com data · mais (juntar dinheiro, listas,
+  datas marcadas) · resumo com "Começar este plano". Só o nome e a área são obrigatórios; "Resumo", no alto, pula o resto. Hábito, etapa e lista abrem uma tela própria
+  (dias, horário, como medir com unidade livre, "Parar de…", etapa; "cheguei", datas, que empurram as etapas seguintes, e quanto ter guardado; itens). Voltar não perde nada.
+  **Editar** abre no resumo e cada parte abre só a tela dela; `?passo=habitos` abre direto numa parte (o + de Hábitos da área usa). Funciona sem a IA.
 - **Hábito que se mede** (trazido do Pessoal do Homya, lote 1): água em ml, páginas, minutos, km, horas ou vezes (`src/dados/medidas.ts`,
   `PRONTAS`). No Hoje a linha tem o "+" (+250 ml) e mostra "750 ml de 2 L"; chegou no alvo, o dia conta como feito. A página do hábito
   (`/habito/[plano]/[id]`) tem o dia com − e +, "Completar", as últimas 4 semanas em bolinhas (sem sequência que zera), dias no alvo,
@@ -47,7 +52,7 @@ Símbolo: a escada de 3 degraus com o quadradinho no alto, lima sobre tinta; no 
 - `src/dados/ia.ts`: com login chama a função `nivo-ia`; sem login responde a IA de demonstração (`src/dados/exemplo.ts`: corrida, estudo, sono, leitura, juntar dinheiro).
 - `src/dados/juntar.ts`: **o objetivo de dinheiro é um plano** (Marcel, 27/12/2026: o Nivo apoia o plano e não vira app de finanças). `Plano.juntar` guarda quanto juntar,
   até que mês e o que a pessoa guardou (centavos); cada etapa pode ter `juntado` (quanto ter ao fim dela). A página do plano mostra quanto falta, o ritmo e "Guardei"/"Tirei" com Desfazer;
-  o Nivo preenche `juntar` no `propor_plano`, e à mão é o campo "Se for juntar dinheiro, quanto". O Dinheiro completo da frente 04 (contas, gastos, renda, dívidas, 50/30/20)
+  o Nivo preenche `juntar` no `propor_plano`, e à mão é "É para juntar dinheiro", na tela "Mais alguma coisa?". O Dinheiro completo da frente 04 (contas, gastos, renda, dívidas, 50/30/20)
   está fora das telas e da IA (`DINHEIRO_COMPLETO` em `src/blocos/dinheiro/ligado.ts`), sem apagar nada; os objetivos de guardar dele e os do Homya viram planos de juntar.
 
 ## IA (função `nivo-ia`)

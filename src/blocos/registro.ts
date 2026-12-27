@@ -75,7 +75,7 @@ export const BLOCOS: Bloco[] = [
        com mais de um ou nenhum, abre um plano novo na área */
     novo: c => {
       const ativos = planosDa(c).filter(p => p.status === 'ativo' && !p.juntar);
-      return ativos.length === 1 ? { pathname: '/plano/editar', params: { id: ativos[0].id } } : { pathname: '/plano/editar', params: { area: c.area.id } };
+      return ativos.length === 1 ? { pathname: '/plano/editar', params: { id: ativos[0].id, passo: 'habitos' } } : { pathname: '/plano/editar', params: { area: c.area.id } };
     },
   },
   // frentes 02 a 04: acrescente os blocos abaixo desta linha (Rotina, Tarefas, Listas, Anotações, Dinheiro…)

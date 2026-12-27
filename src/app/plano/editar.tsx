@@ -1,25 +1,68 @@
-/* Montar um plano à mão (o grátis: a IA é do Plus, a pessoa monta os próprios planos; Marcel 26/12/2026), e editar um que já existe (?id=).
-   Na ordem o quê → onde → até quando → como: o nome e, se quiser, aonde quer chegar; a área; quantas semanas (com o dia de chegada);
-   as etapas (o nome, o "cheguei" e o começo e o fim de cada uma; com etapas, o fim do plano é o fim da última), os hábitos (o nome,
-   os dias da semana e a etapa; a medida, como 2 L de água, muda na página do hábito) e as tarefas com data (e a etapa).
-   ?area= já deixa a área marcada (veio do + de uma área). O botão cheio só no fim: "Começar este plano" ou "Salvar". */
+/* Montar um plano à mão, em telas curtas (Marcel, 27/12/2026: "como um onboarding de telas, com funcionalidades enxutas mas completas
+   se o usuário quiser"). É o caminho do grátis (a IA é do Plus) e funciona sem o Nivo.
+   Criar: uma pergunta por tela, no jeito do começo (/comecar): 1. o que você quer (e aonde quer chegar) · 2. a área · 3. por quanto
+   tempo · 4. etapas · 5. hábitos · 6. tarefas · 7. mais (juntar dinheiro, listas, datas marcadas) · o resumo, com "Começar este plano".
+   Só o nome e a área são obrigatórios; o resto se pula com "Continuar" ou com "Resumo", no alto. Hábito, etapa e lista abrem uma tela
+   própria com tudo o que aceitam (dias, horário, como medir com unidade livre, "Parar de…", etapa; o "cheguei", as datas e quanto ter
+   guardado; os itens). Voltar não perde nada: tudo fica num rascunho só, na tela.
+   Editar (?id=): abre direto no resumo, e cada parte abre só a tela dela (trocar a data de uma etapa: tocar nela, mudar, Pronto, Salvar).
+   ?passo= abre já numa parte (habitos, etapas, tarefas) a partir do resumo. ?area= deixa a área marcada e pula a tela da área.
+   ?nome= e ?comeco= vêm do começo: ao criar, vai para o Hoje com o primeiro passo. */
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { useEffect, useState, type ReactNode } from 'react';
+import { ChevronRight } from 'lucide-react-native';
+import { BackHandler, Pressable, Text, TextInput, View } from 'react-native';
+import { usePorFrase } from '../../assistente/porFrase';
 import { EscolherArea } from '../../components/EscolherArea';
-import { Acao, BlocoCab, Botao, Campo, Marca, Pequena, Redondo, Secao, Tela, Titulo } from '../../components/ui';
-import { curto, entre, hoje, novoId, SEMANA_CURTA, somarDias } from '../../dados/datas';
+import { TelaDePassos, TituloPasso } from '../../components/Passos';
+import { Acao, Botao, Campo, Chave, Desfazer, Escolha, Ficha, LinhaBloco, Marca, Pequena, Ponto, Redondo, Secao } from '../../components/ui';
+import { curto, diasPorExtenso, entre, hoje, novoId, SEMANA_CURTA, somarDias } from '../../dados/datas';
 import { useLoja } from '../../dados/loja';
 import { etapasDe, type EtapaComDatas } from '../../dados/etapas';
-import type { Habito, Tarefa } from '../../dados/tipos';
+import { medidaDe, PRONTAS, valor } from '../../dados/medidas';
+import type { CompromissoDoPlano, Habito, Tarefa } from '../../dados/tipos';
 import { COR } from '../../tema/cores';
 import { comecouPlano } from '../../lib/comeco';
 import { evento } from '../../lib/funil';
+import { usePlano } from '../../plus/plano';
 import { CampoValor } from '../../blocos/dinheiro/pecas';
+import { nomeDoMesComAno, reais } from '../../blocos/dinheiro/regras';
 
 const TODOS = [0, 1, 2, 3, 4, 5, 6];
+type Passo = 'nome' | 'area' | 'prazo' | 'etapas' | 'habitos' | 'tarefas' | 'mais' | 'resumo';
+type Vista = { k: Passo } | { k: 'habito' | 'etapa' | 'lista'; n: number };
+type Lista = { nome: string; itens: string[] };
+type Rascunho = {
+  nome: string;
+  objetivo: string;
+  area?: string;
+  semanas: number;
+  etapas: EtapaComDatas[];
+  habitos: Habito[];
+  tarefas: Tarefa[];
+  /* objetivo de dinheiro: quanto juntar (centavos); o mês é o do fim do plano */
+  alvo: number | null;
+  /* listas e datas marcadas nascem na área ao começar (como as do plano do Nivo); depois mudam nas páginas delas */
+  listas: Lista[];
+  datas: CompromissoDoPlano[];
+};
 
-/* abrindo direto pelo endereço (?id=), espera os dados do aparelho, para o formulário nascer com o plano */
+/* "7", "7h", "7h30", "730", "07:30" → "07:30"; o que não for hora → null */
+function horaDe(t: string): string | null {
+  const m = t.trim().toLowerCase().match(/^(\d{1,2})(?:\s*[:h.]\s*(\d{2})?)?$/) ?? t.trim().match(/^(\d{1,2})(\d{2})$/);
+  if (!m) return null;
+  const h = Number(m[1]);
+  const min = Number(m[2] ?? 0);
+  return h < 24 && min < 60 ? `${String(h).padStart(2, '0')}:${String(min).padStart(2, '0')}` : null;
+}
+
+/* o jeito de um hábito, numa linha: "seg, qua, sex · 07:30 · 20 min por dia" */
+function jeitoDe(h: Habito) {
+  const m = medidaDe(h);
+  return [diasPorExtenso(h.dias), h.hora, h.tipo === 'quit' ? 'dias sem' : m ? `${valor(m.alvo, m.unidade)} por dia` : null].filter(Boolean).join(' · ');
+}
+
+/* abrindo direto pelo endereço (?id=), espera os dados do aparelho, para o rascunho nascer com o plano */
 export default function MontarPlanoPronto() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const { pronto } = useLoja();
@@ -28,267 +71,661 @@ export default function MontarPlanoPronto() {
 }
 
 function MontarPlano() {
-  /* nome: o objetivo que veio do começo (onboarding); comeco: ao criar, vai para o Hoje com o primeiro passo */
-  const { id, area: areaParam, nome: nomeParam, comeco } = useLocalSearchParams<{ id?: string; area?: string; nome?: string; comeco?: string }>();
+  const { id, area: areaParam, nome: nomeParam, comeco, passo: passoParam } = useLocalSearchParams<{ id?: string; area?: string; nome?: string; comeco?: string; passo?: string }>();
   const { planos, areas, criarPlano, editarPlano } = useLoja();
+  const porFrase = usePorFrase();
+  const plano = usePlano();
   const atual = planos.find(p => p.id === id);
-  const [nome, setNome] = useState(atual?.nome ?? nomeParam ?? '');
-  const [objetivo, setObjetivo] = useState(atual?.objetivo ?? '');
-  const [area, setArea] = useState<string | undefined>(atual?.area ?? areaParam ?? (areas.length === 1 ? areas[0].id : undefined));
-  const [semanas, setSemanas] = useState(atual?.semanas ?? 4);
-  /* o valor a juntar só aparece quando a pessoa diz que o plano é de dinheiro (curadoria, 27/12/2026) */
-  const [comDinheiro, setComDinheiro] = useState(!!atual?.juntar);
-  const [habitos, setHabitos] = useState<Habito[]>(atual?.habitos ?? []);
-  const [tarefas, setTarefas] = useState<Tarefa[]>(atual?.tarefas ?? []);
-  const [novoHabito, setNovoHabito] = useState('');
-  const [novaTarefa, setNovaTarefa] = useState('');
-  const [etapas, setEtapas] = useState<EtapaComDatas[]>(() => (atual ? etapasDe(atual) : []));
-  const [novaEtapa, setNovaEtapa] = useState('');
-  /* objetivo de dinheiro (se for): quanto juntar; o mês é o do fim do plano */
-  const [alvo, setAlvo] = useState<number | null>(atual?.juntar?.alvo ?? null);
-  const [erro, setErro] = useState<{ campo: 'nome' | 'itens' | 'area'; texto: string } | null>(null);
   const inicio = atual?.inicio ?? hoje();
-  const chega = etapas.length ? etapas[etapas.length - 1].fim : somarDias(inicio, semanas * 7 - 1);
-  const ultimoDia = etapas.length ? entre(inicio, chega) : semanas * 7 - 1;
-  /* a etapa seguinte começa no dia depois da última, com uma semana */
-  const addEtapa = () => {
-    if (!novaEtapa.trim()) return;
-    const ini = etapas.length ? somarDias(etapas[etapas.length - 1].fim, 1) : inicio;
-    setEtapas(l => [...l, { id: novoId(), nome: novaEtapa.trim(), cheguei: '', semanas: 1, inicio: ini, fim: somarDias(ini, 6), chegou: null }]);
-    setNovaEtapa('');
+  const areaFixa = !atual && !!areaParam && areas.some(a => a.id === areaParam);
+
+  const [r, setR] = useState<Rascunho>(() => ({
+    nome: atual?.nome ?? nomeParam ?? '',
+    objetivo: atual?.objetivo ?? '',
+    area: atual?.area ?? areaParam ?? (areas.length === 1 ? areas[0].id : undefined),
+    semanas: atual?.semanas ?? 4,
+    etapas: atual ? etapasDe(atual) : [],
+    habitos: atual?.habitos ?? [],
+    tarefas: atual?.tarefas ?? [],
+    alvo: atual?.juntar?.alvo ?? null,
+    listas: [],
+    datas: [],
+  }));
+  const mudar = (m: Partial<Rascunho>) => (setR(x => ({ ...x, ...m })), setErro(''));
+
+  /* a ordem das telas ao criar (sem a da área quando ela já veio marcada) */
+  const ORDEM: Passo[] = ['nome', ...(areaFixa ? [] : (['area'] as Passo[])), 'prazo', 'etapas', 'habitos', 'tarefas', 'mais'];
+  const [pilha, setPilha] = useState<Vista[]>(() => {
+    if (!atual) return [{ k: 'nome' }];
+    const p = passoParam as Passo | undefined;
+    return p && p !== 'resumo' && ['nome', 'area', 'prazo', 'etapas', 'habitos', 'tarefas', 'mais'].includes(p) ? [{ k: 'resumo' }, { k: p }] : [{ k: 'resumo' }];
+  });
+  const [erro, setErro] = useState('');
+  const [tirado, setTirado] = useState<{ texto: string; volta: Rascunho } | null>(null);
+  const vista = pilha[pilha.length - 1];
+  const doResumo = pilha.some(v => v.k === 'resumo');
+
+  const ir = (v: Vista) => (setErro(''), setPilha(p => [...p, v]));
+  const sair = () => (router.canGoBack() ? router.back() : router.replace(atual ? `/plano/${atual.id}` : '/areas'));
+  /* o hábito precisa de pelo menos um dia para sair da tela dele */
+  const podeSair = () => {
+    if (vista.k === 'habito' && !r.habitos[vista.n]?.dias.length) return (setErro('Escolha pelo menos um dia da semana.'), false);
+    if (vista.k === 'etapa' && !r.etapas[vista.n]?.nome.trim()) return (setErro('Dê um nome à etapa, como "Base de Português".'), false);
+    return true;
   };
-  const mudaEtapa = (n: number, f: (e: EtapaComDatas) => EtapaComDatas) => setEtapas(l => l.map((x, i) => (i === n ? f(x) : x)));
-  /* a etapa de um hábito ou de uma tarefa: um toque passa para a próxima (Plano todo → 1 → 2 …) */
-  const proxEtapa = (atualId?: string) => {
-    const i = etapas.findIndex(e => e.id === atualId);
-    return i + 1 < etapas.length ? etapas[i + 1].id : undefined;
+  const voltar = () => {
+    if (!podeSair()) return true;
+    setErro('');
+    if (pilha.length > 1) return (setPilha(p => p.slice(0, -1)), true);
+    sair();
+    return true;
   };
-  const nomeEtapa = (id?: string) => {
-    const i = etapas.findIndex(e => e.id === id);
+  /* Android: o voltar do aparelho recua uma tela por vez, sem perder o rascunho */
+  useEffect(() => {
+    const s = BackHandler.addEventListener('hardwareBackPress', () => (pilha.length > 1 ? voltar() : false));
+    return () => s.remove();
+  });
+
+  /* o botão do fim de cada tela: segue para a próxima ou, vindo do resumo, volta para ele */
+  const seguir = () => {
+    if (!podeSair()) return;
+    if (vista.k === 'nome' && !r.nome.trim()) return setErro('Dê um nome ao plano, como "Voltar a correr".');
+    if (vista.k === 'area' && !r.area) return setErro('Escolha a área do plano, ou crie uma.');
+    if (vista.k === 'habito' || vista.k === 'etapa' || vista.k === 'lista' || doResumo) return voltar();
+    const i = ORDEM.indexOf(vista.k as Passo);
+    ir({ k: i + 1 < ORDEM.length ? ORDEM[i + 1] : 'resumo' });
+  };
+  const aoResumo = () => {
+    if (!r.nome.trim()) return setErro('Dê um nome ao plano, como "Voltar a correr".');
+    if (!r.area) return (setPilha([{ k: 'nome' }, ...(areaFixa ? [] : [{ k: 'area' } as Vista])]), setErro('Escolha a área do plano, ou crie uma.'));
+    ir({ k: 'resumo' });
+  };
+  const tirar = (texto: string, m: Partial<Rascunho>) => {
+    setTirado({ texto, volta: r });
+    setR(x => ({ ...x, ...m }));
+    setErro('');
+    setPilha(p => p.slice(0, -1));
+  };
+
+  /* datas do plano: com etapas, o fim é o da última */
+  const chega = r.etapas.length ? r.etapas[r.etapas.length - 1].fim : somarDias(inicio, r.semanas * 7 - 1);
+  const ultimoDia = entre(inicio, chega);
+  const nomeEtapa = (eid?: string) => {
+    const i = r.etapas.findIndex(e => e.id === eid);
     return i < 0 ? 'Plano todo' : `Etapa ${i + 1}`;
   };
+  const proxEtapa = (eid?: string) => {
+    const i = r.etapas.findIndex(e => e.id === eid);
+    return i + 1 < r.etapas.length ? r.etapas[i + 1].id : undefined;
+  };
+  const mudaHabito = (n: number, m: Partial<Habito>) => mudar({ habitos: r.habitos.map((x, i) => (i === n ? { ...x, ...m } : x)) });
+  /* mudar as datas de uma etapa empurra as seguintes junto (sem sobrepor nem deixar buraco); começar mais tarde leva a etapa inteira */
+  const mudaEtapa = (n: number, m: Partial<EtapaComDatas>) => {
+    const e = r.etapas[n];
+    const novo = { ...e, ...m };
+    if (m.inicio && m.inicio !== e.inicio && !m.fim) novo.fim = somarDias(e.fim, entre(e.inicio, m.inicio));
+    const anda = entre(e.fim, novo.fim);
+    mudar({ etapas: r.etapas.map((x, i) => (i === n ? novo : i > n && anda ? { ...x, inicio: somarDias(x.inicio, anda), fim: somarDias(x.fim, anda) } : x)) });
+  };
+  const mudaTarefa = (n: number, m: Partial<Tarefa>) => mudar({ tarefas: r.tarefas.map((x, i) => (i === n ? { ...x, ...m } : x)) });
+  const mudaLista = (n: number, m: Partial<Lista>) => mudar({ listas: r.listas.map((x, i) => (i === n ? { ...x, ...m } : x)) });
 
-  const addHabito = () => {
-    if (!novoHabito.trim()) return;
-    setHabitos(h => [...h, { id: '', nome: novoHabito.trim(), alvo: null, dias: TODOS, hora: null }]);
-    setNovoHabito('');
-    setErro(null);
-  };
-  const addTarefa = () => {
-    if (!novaTarefa.trim()) return;
-    setTarefas(t => [...t, { id: '', nome: novaTarefa.trim(), dia: 0 }]);
-    setNovaTarefa('');
-    setErro(null);
-  };
   const salvar = () => {
-    if (!nome.trim()) return setErro({ campo: 'nome', texto: 'Dê um nome ao plano, como "Voltar a correr".' });
-    const hs = novoHabito.trim() ? [...habitos, { id: '', nome: novoHabito.trim(), alvo: null, dias: TODOS, hora: null }] : habitos;
-    const ts = novaTarefa.trim() ? [...tarefas, { id: '', nome: novaTarefa.trim(), dia: 0 }] : tarefas;
-    if (!hs.length && !ts.length && !alvo) return setErro({ campo: 'itens', texto: 'Ponha pelo menos um hábito ou uma tarefa, como "Correr 20 min".' });
-    if (hs.some(h => !h.dias.length)) return setErro({ campo: 'itens', texto: 'Cada hábito precisa de pelo menos um dia da semana.' });
-    if (!area) return setErro({ campo: 'area', texto: 'Escolha a área do plano, ou crie uma.' });
-    if (etapas.some(e => e.fim < e.inicio)) return setErro({ campo: 'itens', texto: 'Cada etapa precisa terminar depois de começar.' });
-    const es = novaEtapa.trim() ? [...etapas, { id: novoId(), nome: novaEtapa.trim(), cheguei: '', semanas: 1, inicio: etapas.length ? somarDias(etapas[etapas.length - 1].fim, 1) : inicio, fim: somarDias(etapas.length ? somarDias(etapas[etapas.length - 1].fim, 1) : inicio, 6), chegou: null }] : etapas;
-    const fimDoPlano = es.length ? es[es.length - 1].fim : somarDias(inicio, semanas * 7 - 1);
-    const juntar = alvo ? { alvo, ate: fimDoPlano.slice(0, 7) } : atual?.juntar ? null : undefined;
-    const m = { nome, objetivo, semanas, habitos: hs, tarefas: ts, area, juntar, ...(es.length || atual?.etapas?.length ? { etapas: es } : {}) };
+    if (!r.nome.trim()) return setErro('Dê um nome ao plano, como "Voltar a correr".');
+    if (!r.area) return setErro('Escolha a área do plano, ou crie uma.');
+    if (!r.habitos.some(h => h.nome.trim()) && !r.tarefas.some(t => t.nome.trim()) && !r.alvo)
+      return setErro('Ponha pelo menos um hábito ou uma tarefa, como "Correr 20 min".');
+    const fim = r.etapas.length ? r.etapas[r.etapas.length - 1].fim : somarDias(inicio, r.semanas * 7 - 1);
+    const juntar = r.alvo ? { alvo: r.alvo, ate: fim.slice(0, 7) } : atual?.juntar ? null : undefined;
+    const m = {
+      nome: r.nome,
+      objetivo: r.objetivo,
+      semanas: r.semanas,
+      habitos: r.habitos,
+      tarefas: r.tarefas,
+      area: r.area,
+      juntar,
+      ...(r.etapas.length || atual?.etapas?.length ? { etapas: r.etapas.map(e => (r.alvo ? e : { ...e, juntado: null })) } : {}),
+    };
     if (atual) {
       editarPlano(atual.id, m);
-      router.back();
-    } else {
-      const p = criarPlano(m);
-      if (comeco) {
-        evento('onboarding_plano');
-        comecouPlano();
-        return router.replace({ pathname: '/', params: { primeiro: '1' } });
-      }
-      router.replace(`/plano/${p.id}`);
+      return sair();
     }
+    const listas = r.listas.map(l => ({ nome: l.nome.trim().slice(0, 60), itens: l.itens.map(i => i.trim()).filter(Boolean).slice(0, 30) })).filter(l => l.nome);
+    const compromissos = r.datas.filter(d => d.nome.trim()).map(d => ({ ...d, nome: d.nome.trim().slice(0, 80) }));
+    const p = criarPlano({ ...m, ...(listas.length ? { listas } : {}), ...(compromissos.length ? { compromissos } : {}) });
+    porFrase.criarDoPlano(p, r.area);
+    if (comeco) {
+      evento('onboarding_plano');
+      comecouPlano();
+      return router.replace({ pathname: '/', params: { primeiro: '1' } });
+    }
+    router.replace(`/plano/${p.id}`);
   };
 
-  return (
-    <Tela voltar={atual ? `/plano/${atual.id}` : '/areas'} estreito>
-      <Titulo sobre={atual ? 'Editar' : undefined}>{atual ? atual.nome : 'Novo plano'}</Titulo>
-      <Campo
-        rotulo="O que você quer?"
-        value={nome}
-        onChangeText={t => (setNome(t), setErro(null))}
-        placeholder="Ex.: Voltar a correr"
-        maxLength={80}
-        autoFocus={!atual}
-        erro={erro?.campo === 'nome' ? erro.texto : undefined}
-      />
-      <Campo rotulo="Aonde quer chegar (se quiser)" value={objetivo} onChangeText={setObjetivo} placeholder="Ex.: Correr 5 km sem parar" maxLength={200} />
-      {comDinheiro ? (
-        <CampoValor rotulo="Quanto quer juntar" valor={alvo} onValor={v => (setAlvo(v), setErro(null))} placeholder="Ex.: 5.000" />
-      ) : (
-        <View className="-mt-2 mb-2">
-          <Acao mais onPress={() => setComDinheiro(true)}>É para juntar dinheiro</Acao>
+  const i = ORDEM.indexOf(vista.k as Passo);
+  const contador = !atual && i >= 0 && !doResumo ? `${i + 1} de ${ORDEM.length}` : atual ? 'Editar' : undefined;
+  /* "Resumo", no alto: quem quer o enxuto pula o resto (depois do nome e da área) */
+  const direita = !atual && i >= 2 && !doResumo ? { texto: 'Resumo', onPress: aoResumo } : undefined;
+  const textoBotao = vista.k === 'habito' || vista.k === 'etapa' || vista.k === 'lista' || doResumo ? 'Pronto' : 'Continuar';
+  const fim = (
+    <>
+      {erro ? <Text className="mt-4 text-[15px] text-perigo">{erro}</Text> : null}
+      <View className="mt-8">
+        <Botao onPress={seguir}>{textoBotao}</Botao>
+      </View>
+    </>
+  );
+  const avisoTirado = tirado ? <Desfazer texto={tirado.texto} onDesfazer={() => (setR(tirado.volta), setTirado(null))} onFim={() => setTirado(null)} /> : null;
+  const casca = (filhos: ReactNode) => (
+    <TelaDePassos onVoltar={voltar} fechar={pilha.length === 1} contador={contador} direita={direita} embaixo={avisoTirado}>
+      {filhos}
+    </TelaDePassos>
+  );
+
+  /* ---------- 1. o que você quer ---------- */
+  if (vista.k === 'nome')
+    return casca(
+      <>
+        <TituloPasso frase="Um nome curto para o plano. Se quiser, diga também aonde quer chegar.">O que você quer?</TituloPasso>
+        <TextInput
+          value={r.nome}
+          onChangeText={t => mudar({ nome: t })}
+          placeholder="Ex.: Voltar a correr"
+          placeholderTextColor={COR.apagado}
+          accessibilityLabel="O que você quer"
+          autoFocus={!r.nome}
+          maxLength={80}
+          returnKeyType="next"
+          onSubmitEditing={seguir}
+          className="min-h-[52px] rounded-2xl bg-fraco px-4 py-3 text-texto"
+          style={{ fontSize: 17 }}
+        />
+        <View className="mt-5">
+          <Campo rotulo="Aonde quer chegar (se quiser)" value={r.objetivo} onChangeText={t => mudar({ objetivo: t })} placeholder="Ex.: Correr 5 km sem parar" maxLength={200} />
         </View>
-      )}
-
-      <EscolherArea valor={area} onEscolher={a => (setArea(a), setErro(null))} />
-      {erro?.campo === 'area' ? <Text className="mt-1 text-[15px] text-perigo">{erro.texto}</Text> : null}
-
-      {etapas.length ? null : (
-        <>
-      <Secao>Até quando?</Secao>
-      <View className="flex-row items-center gap-4">
-        <Redondo onPress={() => setSemanas(s => Math.max(1, s - 1))} rotulo="Uma semana a menos" sinal="menos" />
-        <Text className="text-xl font-bold text-texto">
-          <Marca>{semanas === 1 ? '1\u00a0semana' : `${semanas}\u00a0semanas`}</Marca>
-        </Text>
-        <Redondo onPress={() => setSemanas(s => Math.min(52, s + 1))} rotulo="Uma semana a mais" sinal="mais" />
-      </View>
-      <Text className="text-[15px] text-apagado">Chega em {curto(somarDias(inicio, semanas * 7 - 1))}</Text>
-        </>
-      )}
-
-      <View className="mt-6">
-        <BlocoCab titulo="Etapas" />
-        <Text className="mb-1 text-[15px] text-apagado">{etapas.length ? `O caminho em partes. O plano chega em ${curto(chega)}.` : 'Se quiser, divida o caminho em partes, cada uma com começo e fim.'}</Text>
-        {etapas.map((e, n) => (
-          <View key={e.id} className="py-2">
-            <View className="min-h-toque flex-row items-center gap-2">
-              <Text className="text-[17px] text-apagado">{n + 1}.</Text>
-              <TextInput
-                value={e.nome}
-                onChangeText={t => mudaEtapa(n, x => ({ ...x, nome: t }))}
-                accessibilityLabel={`Nome da etapa ${n + 1}`}
-                className="flex-1 py-2 text-lg font-semibold text-texto"
-                style={{ fontSize: 18 }}
-                maxLength={60}
-              />
-              <Pequena onPress={() => setEtapas(l => l.filter((_, i) => i !== n))} rotulo={`Tirar a etapa ${e.nome}`}>
-                Tirar
-              </Pequena>
-            </View>
-            <TextInput
-              value={e.cheguei}
-              onChangeText={t => mudaEtapa(n, x => ({ ...x, cheguei: t }))}
-              placeholder="Cheguei quando… (como acertar 7 de 10)"
-              placeholderTextColor={COR.apagado}
-              accessibilityLabel={`O que conta como cheguei na etapa ${n + 1}`}
-              className="py-2 text-texto"
-              style={{ fontSize: 17 }}
-              maxLength={140}
-            />
-            <Dia rotulo="Começa" dia={e.inicio} mudar={d => mudaEtapa(n, x => ({ ...x, inicio: d, fim: x.fim < d ? d : x.fim }))} />
-            <Dia rotulo="Termina" dia={e.fim} minimo={e.inicio} mudar={d => mudaEtapa(n, x => ({ ...x, fim: d }))} />
+        {fim}
+        {!atual && !(plano.gratis && !plano.plus && plano.gratis.planosRestam === 0) ? (
+          <View className="mt-4 items-center">
+            <Acao href={{ pathname: '/conversa', params: r.area ? { area: r.area } : {} }}>Ou peça ao Nivo para montar</Acao>
           </View>
-        ))}
-        <Adicionar valor={novaEtapa} mudar={setNovaEtapa} enviar={addEtapa} dica="Nova etapa, como Base de Português" />
-      </View>
+        ) : null}
+      </>,
+    );
 
-      <View className="mt-6">
-        <BlocoCab titulo="Hábitos" />
-        <Text className="mb-1 text-[15px] text-apagado">O que se repete. Toque nos dias para escolher.</Text>
-        {habitos.map((h, n) => (
-          <View key={h.id || `n${n}`} className="py-2">
-            <View className="min-h-toque flex-row items-center gap-2">
-              <TextInput
-                value={h.nome}
-                onChangeText={t => setHabitos(l => l.map((x, i) => (i === n ? { ...x, nome: t } : x)))}
-                accessibilityLabel="Nome do hábito"
-                className="flex-1 py-2 text-lg font-semibold text-texto"
-                style={{ fontSize: 18 }}
-                maxLength={80}
-              />
-              <Pequena onPress={() => setHabitos(l => l.filter((_, i) => i !== n))} rotulo={`Tirar ${h.nome}`}>
-                Tirar
-              </Pequena>
+  /* ---------- 2. a área ---------- */
+  if (vista.k === 'area')
+    return casca(
+      <>
+        <TituloPasso frase="As áreas guardam seus planos: Saúde, Estudo, Leitura…">Em qual área?</TituloPasso>
+        <EscolherArea valor={r.area} onEscolher={a => mudar({ area: a })} titulo={null} />
+        {fim}
+      </>,
+    );
+
+  /* ---------- 3. por quanto tempo ---------- */
+  if (vista.k === 'prazo')
+    return casca(
+      <>
+        <TituloPasso frase="Comece pequeno: dá para estender depois.">Por quanto tempo?</TituloPasso>
+        {r.etapas.length ? (
+          <>
+            <Text className="text-[17px] leading-6 text-texto">Com etapas, o plano chega no fim da última: {curto(chega)}.</Text>
+            <Acao onPress={() => ir({ k: 'etapas' })} ir>
+              Mudar as etapas
+            </Acao>
+          </>
+        ) : (
+          <>
+            <View className="flex-row items-center gap-4">
+              <Redondo onPress={() => mudar({ semanas: Math.max(1, r.semanas - 1) })} rotulo="Uma semana a menos" sinal="menos" />
+              <Text className="text-xl font-bold text-texto">
+                <Marca>{r.semanas === 1 ? '1\u00a0semana' : `${r.semanas}\u00a0semanas`}</Marca>
+              </Text>
+              <Redondo onPress={() => mudar({ semanas: Math.min(52, r.semanas + 1) })} rotulo="Uma semana a mais" sinal="mais" />
             </View>
-            <View className="flex-row" accessibilityRole="radiogroup" accessibilityLabel={`Dias de ${h.nome}`}>
-              {TODOS.map(dia => {
-                const sel = h.dias.includes(dia);
-                return (
-                  <Pressable
-                    key={dia}
-                    onPress={() => setHabitos(l => l.map((x, i) => (i === n ? { ...x, dias: sel ? x.dias.filter(y => y !== dia) : [...x.dias, dia] } : x)))}
-                    accessibilityRole="checkbox"
-                    accessibilityState={{ checked: sel }}
-                    accessibilityLabel={SEMANA_CURTA[dia]}
-                    className="min-h-toque flex-1 items-center justify-center"
-                  >
-                    <Text className={`text-[15px] ${sel ? 'font-bold text-texto' : 'text-apagado'}`}>{sel ? <Marca>{SEMANA_CURTA[dia]}</Marca> : SEMANA_CURTA[dia]}</Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-            {etapas.length ? (
-              <View className="items-start">
-              <Pequena onPress={() => setHabitos(l => l.map((x, i) => (i === n ? { ...x, etapa: proxEtapa(x.etapa) } : x)))} rotulo={`Em que etapa: ${nomeEtapa(h.etapa)}. Toque para trocar`}>
-                {nomeEtapa(h.etapa)}
-              </Pequena>
-              </View>
-            ) : null}
+            <Text className="mt-3 text-[17px] text-apagado">Chega em {curto(chega)}</Text>
+          </>
+        )}
+        {fim}
+      </>,
+    );
+
+  /* ---------- 4. etapas ---------- */
+  if (vista.k === 'etapas') {
+    const addEtapa = (nome: string) => {
+      const ini = r.etapas.length ? somarDias(r.etapas[r.etapas.length - 1].fim, 1) : inicio;
+      mudar({ etapas: [...r.etapas, { id: novoId(), nome, cheguei: '', semanas: 1, inicio: ini, fim: somarDias(ini, 6), chegou: null }] });
+    };
+    return casca(
+      <>
+        <TituloPasso frase="Se o caminho é longo, divida em partes, cada uma com começo e fim. Pode pular.">Quer dividir em etapas?</TituloPasso>
+        {r.etapas.map((e, n) => (
+          <LinhaBloco key={e.id} nome={`${n + 1}. ${e.nome}`} estado={`${curto(e.inicio)} a ${curto(e.fim)}`} onPress={() => ir({ k: 'etapa', n })} />
+        ))}
+        <Adicionar enviar={addEtapa} dica={r.etapas.length ? 'Próxima etapa' : 'Primeira etapa, como Base de Português'} />
+        {r.etapas.length ? <Text className="mt-1 text-[15px] text-apagado">Toque numa etapa para o "cheguei" e as datas. O plano chega em {curto(chega)}.</Text> : null}
+        {fim}
+      </>,
+    );
+  }
+
+  /* ---------- uma etapa ---------- */
+  if (vista.k === 'etapa') {
+    const n = vista.n;
+    const e = r.etapas[n];
+    if (!e) return casca(fim);
+    return casca(
+      <>
+        <TituloPasso>{`Etapa ${n + 1}`}</TituloPasso>
+        <Campo rotulo="Nome" value={e.nome} onChangeText={t => mudaEtapa(n, { nome: t })} placeholder="Ex.: Base de Português" maxLength={60} />
+        <Campo rotulo="Cheguei quando… (se quiser)" value={e.cheguei} onChangeText={t => mudaEtapa(n, { cheguei: t })} placeholder="Ex.: Acertar 7 de 10 no simulado" maxLength={140} />
+        <Secao>Quando</Secao>
+        <Dia rotulo="Começa" dia={e.inicio} mudar={d => mudaEtapa(n, { inicio: d })} />
+        <Dia rotulo="Termina" dia={e.fim} minimo={e.inicio} mudar={d => mudaEtapa(n, { fim: d })} />
+        {n + 1 < r.etapas.length ? <Text className="mt-1 text-[15px] text-apagado">As etapas seguintes andam junto.</Text> : null}
+        {r.alvo ? (
+          <View className="mt-4">
+            <CampoValor rotulo="Quanto ter guardado no fim (se quiser)" valor={e.juntado ?? null} onValor={v => mudaEtapa(n, { juntado: v })} placeholder="Ex.: 1.000" />
           </View>
-        ))}
-        <Adicionar valor={novoHabito} mudar={setNovoHabito} enviar={addHabito} dica="Novo hábito, como Correr 20 min" />
-      </View>
+        ) : null}
+        <View className="mt-4">
+          <Acao perigo onPress={() => tirar('Etapa tirada', { etapas: r.etapas.filter((_, x) => x !== n) })}>
+            Tirar esta etapa
+          </Acao>
+        </View>
+        {fim}
+      </>,
+    );
+  }
 
-      <View className="mt-6">
-        <BlocoCab titulo="Tarefas com data" />
-        <Text className="mb-1 text-[15px] text-apagado">O que se faz uma vez. Use − e + para mudar o dia.</Text>
-        {tarefas.map((t, n) => (
+  /* ---------- 5. hábitos ---------- */
+  if (vista.k === 'habitos')
+    return casca(
+      <>
+        <TituloPasso frase="O que se repete. Toque num hábito para os dias, o horário e como medir.">O que você vai repetir?</TituloPasso>
+        {r.habitos.map((h, n) => (
+          <LinhaHabito key={h.id || `h${n}`} h={h} onPress={() => ir({ k: 'habito', n })} />
+        ))}
+        <Adicionar enviar={nome => mudar({ habitos: [...r.habitos, { id: '', nome, alvo: null, dias: TODOS, hora: null }] })} dica={r.habitos.length ? 'Outro hábito' : 'Novo hábito, como Correr 20 min'} />
+        {fim}
+      </>,
+    );
+
+  /* ---------- um hábito ---------- */
+  if (vista.k === 'habito') {
+    const n = vista.n;
+    const h = r.habitos[n];
+    if (!h) return casca(fim);
+    return casca(
+      <>
+        <TituloPasso>{h.nome || 'Hábito'}</TituloPasso>
+        <EditarHabito
+          h={h}
+          etapas={r.etapas}
+          mudar={m => mudaHabito(n, m)}
+          tirar={() => tirar('Hábito tirado', { habitos: r.habitos.filter((_, x) => x !== n) })}
+        />
+        {fim}
+      </>,
+    );
+  }
+
+  /* ---------- 6. tarefas ---------- */
+  if (vista.k === 'tarefas')
+    return casca(
+      <>
+        <TituloPasso frase="O que se faz uma vez, num dia certo. Use o − e o + para mudar o dia.">Alguma tarefa com data?</TituloPasso>
+        {r.tarefas.map((t, n) => (
           <View key={t.id || `t${n}`} className="py-2">
             <View className="min-h-toque flex-row items-center gap-2">
               <TextInput
                 value={t.nome}
-                onChangeText={v => setTarefas(l => l.map((x, i) => (i === n ? { ...x, nome: v } : x)))}
+                onChangeText={v => mudaTarefa(n, { nome: v })}
                 accessibilityLabel="Nome da tarefa"
                 className="flex-1 py-2 text-texto"
                 style={{ fontSize: 18 }}
                 maxLength={80}
               />
-              <Pequena onPress={() => setTarefas(l => l.filter((_, i) => i !== n))} rotulo={`Tirar ${t.nome}`}>
+              <Pequena onPress={() => tirar('Tarefa tirada', { tarefas: r.tarefas.filter((_, x) => x !== n) })} rotulo={`Tirar ${t.nome}`}>
                 Tirar
               </Pequena>
             </View>
-            <View className="flex-row items-center gap-1">
-              <Pequena onPress={() => setTarefas(l => l.map((x, i) => (i === n ? { ...x, dia: Math.max(0, x.dia - 1) } : x)))} rotulo="Um dia antes">
-                −
-              </Pequena>
-              <Text className="text-[17px] text-texto">{curto(somarDias(inicio, t.dia))}</Text>
-              <Pequena onPress={() => setTarefas(l => l.map((x, i) => (i === n ? { ...x, dia: Math.min(ultimoDia, x.dia + 1) } : x)))} rotulo="Um dia depois">
-                +
-              </Pequena>
-              {t.dia === 0 ? <Text className="ml-1 text-[15px] text-apagado">o primeiro dia</Text> : null}
-              {etapas.length ? (
-                <Pequena onPress={() => setTarefas(l => l.map((x, i) => (i === n ? { ...x, etapa: proxEtapa(x.etapa) } : x)))} rotulo={`Em que etapa: ${nomeEtapa(t.etapa)}. Toque para trocar`}>
+            <View className="flex-row items-center gap-3">
+              <Redondo onPress={() => mudaTarefa(n, { dia: Math.max(0, t.dia - 1) })} rotulo="Um dia antes" sinal="menos" />
+              <Text className="min-w-[64px] text-center text-[17px] text-texto">{t.dia === 0 ? 'Hoje' : curto(somarDias(inicio, t.dia))}</Text>
+              <Redondo onPress={() => mudaTarefa(n, { dia: Math.min(ultimoDia, t.dia + 1) })} rotulo="Um dia depois" sinal="mais" />
+              {r.etapas.length ? (
+                <Pequena onPress={() => mudaTarefa(n, { etapa: proxEtapa(t.etapa) })} rotulo={`Em que etapa: ${nomeEtapa(t.etapa)}. Toque para trocar`}>
                   {nomeEtapa(t.etapa)}
                 </Pequena>
               ) : null}
             </View>
           </View>
         ))}
-        <Adicionar valor={novaTarefa} mudar={setNovaTarefa} enviar={addTarefa} dica="Nova tarefa, como Comprar tênis" />
-      </View>
-      {erro?.campo === 'itens' ? <Text className="mt-2 text-[15px] text-perigo">{erro.texto}</Text> : null}
+        <Adicionar enviar={nome => mudar({ tarefas: [...r.tarefas, { id: '', nome, dia: 0 }] })} dica={r.tarefas.length ? 'Outra tarefa' : 'Nova tarefa, como Comprar tênis'} />
+        {fim}
+      </>,
+    );
 
+  /* ---------- 7. mais (juntar dinheiro, listas, datas marcadas) ---------- */
+  if (vista.k === 'mais')
+    return casca(
+      <>
+        <TituloPasso frase="Tudo aqui é opcional.">Mais alguma coisa?</TituloPasso>
+        <Chave ligada={r.alvo !== null} onPress={() => mudar({ alvo: r.alvo === null ? 0 : null })}>
+          É para juntar dinheiro
+        </Chave>
+        {r.alvo !== null ? (
+          <View className="mt-2">
+            <CampoValor rotulo="Quanto quer juntar" valor={r.alvo || null} onValor={v => mudar({ alvo: v ?? 0 })} placeholder="Ex.: 5.000" autoFocus />
+            <Text className="-mt-2 text-[15px] text-apagado">Até {nomeDoMesComAno(chega.slice(0, 7), hoje().slice(0, 7))}, o fim do plano.</Text>
+          </View>
+        ) : null}
+        {!atual ? (
+          <>
+            <Secao>Listas</Secao>
+            {r.listas.map((l, n) => (
+              <LinhaBloco key={`l${n}`} nome={l.nome} estado={l.itens.length === 1 ? '1 item' : `${l.itens.length} itens`} onPress={() => ir({ k: 'lista', n })} />
+            ))}
+            <Adicionar enviar={nome => (mudar({ listas: [...r.listas, { nome, itens: [] }] }), ir({ k: 'lista', n: r.listas.length }))} dica="Nova lista, como Material da prova" />
+            <Secao>Datas marcadas</Secao>
+            {r.datas.map((d, n) => (
+              <View key={`d${n}`} className="py-2">
+                <View className="min-h-toque flex-row items-center gap-2">
+                  <TextInput
+                    value={d.nome}
+                    onChangeText={v => mudar({ datas: r.datas.map((x, y) => (y === n ? { ...x, nome: v } : x)) })}
+                    accessibilityLabel="Nome da data"
+                    className="flex-1 py-2 text-texto"
+                    style={{ fontSize: 18 }}
+                    maxLength={80}
+                  />
+                  <Pequena onPress={() => tirar('Data tirada', { datas: r.datas.filter((_, y) => y !== n) })} rotulo={`Tirar ${d.nome}`}>
+                    Tirar
+                  </Pequena>
+                </View>
+                <Dia rotulo="Dia" dia={d.dia} minimo={somarDias(hoje(), 1)} mudar={dia => mudar({ datas: r.datas.map((x, y) => (y === n ? { ...x, dia } : x)) })} />
+              </View>
+            ))}
+            <Adicionar enviar={nome => mudar({ datas: [...r.datas, { nome, dia: somarDias(hoje(), 7), hora: null }] })} dica="Nova data, como Dia da prova" />
+            <Text className="mt-1 text-[15px] text-apagado">As datas entram na agenda, com aviso na véspera.</Text>
+          </>
+        ) : null}
+        {fim}
+      </>,
+    );
+
+  /* ---------- uma lista ---------- */
+  if (vista.k === 'lista') {
+    const n = vista.n;
+    const l = r.listas[n];
+    if (!l) return casca(fim);
+    return casca(
+      <>
+        <TituloPasso>{l.nome || 'Lista'}</TituloPasso>
+        <Campo rotulo="Nome" value={l.nome} onChangeText={t => mudaLista(n, { nome: t })} maxLength={60} />
+        <Secao>Itens</Secao>
+        {l.itens.map((it, x) => (
+          <View key={`i${x}`} className="min-h-toque flex-row items-center gap-2">
+            <TextInput
+              value={it}
+              onChangeText={v => mudaLista(n, { itens: l.itens.map((y, z) => (z === x ? v : y)) })}
+              accessibilityLabel="Item da lista"
+              className="flex-1 py-2 text-texto"
+              style={{ fontSize: 17 }}
+              maxLength={80}
+            />
+            <Pequena onPress={() => mudaLista(n, { itens: l.itens.filter((_, z) => z !== x) })} rotulo={`Tirar ${it}`}>
+              Tirar
+            </Pequena>
+          </View>
+        ))}
+        <Adicionar enviar={nome => mudaLista(n, { itens: [...l.itens, nome] })} dica="Novo item" />
+        <View className="mt-4">
+          <Acao perigo onPress={() => tirar('Lista tirada', { listas: r.listas.filter((_, x) => x !== n) })}>
+            Tirar esta lista
+          </Acao>
+        </View>
+        {fim}
+      </>,
+    );
+  }
+
+  /* ---------- o resumo ---------- */
+  const area = areas.find(a => a.id === r.area);
+  const habitos = r.habitos.filter(h => h.nome.trim());
+  const tarefas = r.tarefas.filter(t => t.nome.trim());
+  return casca(
+    <>
+      <View className="mb-1 flex-row items-center gap-1.5">
+        {area ? <Ponto cor={area.cor} /> : null}
+        <Text className="text-[15px] text-apagado">{area?.nome ?? 'Sem área'}</Text>
+      </View>
+      <TituloPasso frase={r.objetivo || undefined}>{r.nome.trim() || 'Novo plano'}</TituloPasso>
+      <Parte titulo="O plano">
+        <LinhaBloco nome="Nome" estado={r.nome.trim() || 'sem nome'} onPress={() => ir({ k: 'nome' })} />
+        <LinhaBloco nome="Área" estado={area?.nome ?? 'escolha a área'} onPress={() => ir({ k: 'area' })} />
+        <LinhaBloco
+          nome="Prazo"
+          estado={`${r.etapas.length ? '' : r.semanas === 1 ? '1 semana · ' : `${r.semanas} semanas · `}chega em ${curto(chega)}`}
+          onPress={() => ir({ k: r.etapas.length ? 'etapas' : 'prazo' })}
+        />
+      </Parte>
+      <Parte titulo="Etapas" onMudar={() => ir({ k: 'etapas' })} vazio={!r.etapas.length ? 'Pôr etapas' : undefined}>
+        {r.etapas.map((e, n) => (
+          <LinhaBloco key={e.id} nome={`${n + 1}. ${e.nome}`} estado={`${curto(e.inicio)} a ${curto(e.fim)}`} onPress={() => ir({ k: 'etapa', n })} />
+        ))}
+      </Parte>
+      <Parte titulo="Hábitos" onMudar={() => ir({ k: 'habitos' })} vazio={!habitos.length ? 'Pôr hábitos' : undefined}>
+        {r.habitos.map((h, n) => (h.nome.trim() ? <LinhaHabito key={h.id || `h${n}`} h={h} onPress={() => ir({ k: 'habito', n })} /> : null))}
+      </Parte>
+      <Parte titulo="Tarefas" onMudar={() => ir({ k: 'tarefas' })} vazio={!tarefas.length ? 'Pôr tarefas' : undefined}>
+        {tarefas.map((t, n) => (
+          <LinhaBloco key={t.id || `t${n}`} nome={t.nome} estado={t.dia === 0 ? 'hoje' : curto(somarDias(inicio, t.dia))} onPress={() => ir({ k: 'tarefas' })} />
+        ))}
+      </Parte>
+      {r.alvo || r.listas.length || r.datas.length ? (
+        <Parte titulo="Mais" onMudar={() => ir({ k: 'mais' })}>
+          {r.alvo ? <LinhaBloco nome="Juntar" estado={`${reais(r.alvo)} até ${nomeDoMesComAno(chega.slice(0, 7), hoje().slice(0, 7))}`} /> : null}
+          {r.listas.map((l, n) => (
+            <LinhaBloco key={`l${n}`} nome={l.nome} estado={l.itens.length === 1 ? '1 item' : `${l.itens.length} itens`} onPress={() => ir({ k: 'lista', n })} />
+          ))}
+          {r.datas.map((d, n) => (
+            <LinhaBloco key={`d${n}`} nome={d.nome} estado={curto(d.dia)} />
+          ))}
+        </Parte>
+      ) : (
+        <Parte titulo="Mais" onMudar={() => ir({ k: 'mais' })} vazio={atual ? 'Juntar dinheiro' : 'Juntar dinheiro, listas, datas'} />
+      )}
+      {erro ? <Text className="mt-4 text-[15px] text-perigo">{erro}</Text> : null}
       <View className="mt-8">
         <Botao onPress={salvar}>{atual ? 'Salvar' : 'Começar este plano'}</Botao>
       </View>
-      {!atual ? (
-        <View className="mt-2 items-center">
-          <Acao href={{ pathname: '/conversa', params: area ? { area } : {} }}>Ou peça ao Nivo para montar</Acao>
-        </View>
-      ) : null}
-    </Tela>
+    </>,
   );
 }
 
-/* a linha de acrescentar: o + e o campo; Enter ou o botão acrescenta */
-function Adicionar({ valor, mudar, enviar, dica }: { valor: string; mudar: (t: string) => void; enviar: () => void; dica: string }) {
+/* o hábito em duas linhas: o nome e, embaixo, em cinza, o jeito (dias · horário · medida), que não cabe ao lado */
+function LinhaHabito({ h, onPress }: { h: Habito; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" className="min-h-toque flex-row items-center gap-3 py-1.5 active:opacity-70">
+      <View className="flex-1">
+        <Text className="text-[17px] text-texto">{h.nome}</Text>
+        <Text className="text-[15px] text-apagado">{jeitoDe(h)}</Text>
+      </View>
+      <ChevronRight size={18} color={COR.apagado} strokeWidth={2} />
+    </Pressable>
+  );
+}
+
+/* uma parte do resumo: o rótulo, o "Mudar" à direita e o que já tem (ou o + para pôr) */
+function Parte({ titulo, onMudar, children, vazio }: { titulo: string; onMudar?: () => void; children?: ReactNode; vazio?: string }) {
+  return (
+    <View className="mt-4">
+      <View className="flex-row items-center justify-between">
+        <Text className="text-sm text-apagado" accessibilityRole="header">
+          {titulo}
+        </Text>
+        {vazio || !onMudar ? null : (
+          <Pequena onPress={onMudar} rotulo={`Mudar ${titulo.toLowerCase()}`}>
+            Mudar
+          </Pequena>
+        )}
+      </View>
+      {vazio && onMudar ? (
+        <Acao mais onPress={onMudar}>
+          {vazio}
+        </Acao>
+      ) : (
+        children
+      )}
+    </View>
+  );
+}
+
+/* tudo o que um hábito aceita: nome, dias, como medir (com unidade livre e "Parar de…"), horário e etapa */
+function EditarHabito({ h, etapas, mudar, tirar }: { h: Habito; etapas: EtapaComDatas[]; mudar: (m: Partial<Habito>) => void; tirar: () => void }) {
+  const m = medidaDe(h);
+  const pronta = m ? PRONTAS.find(p => p.unidade === m.unidade) : undefined;
+  const [outra, setOutra] = useState(!!m && !pronta);
+  const [alvoT, setAlvoT] = useState(m ? String(m.alvo).replace('.', ',') : '');
+  const [horaT, setHoraT] = useState(h.hora ?? '');
+  const alvoRuim = !!m && alvoT.trim() !== '' && !(Number(alvoT.replace(',', '.')) > 0);
+  const horaRuim = horaT.trim() !== '' && !horaDe(horaT);
+  const usar = (unidade: string, alvo: number, passo: number) => (setAlvoT(String(alvo).replace('.', ',')), mudar({ medida: { unidade, alvo, passo }, tipo: undefined }));
+  return (
+    <>
+      <Campo rotulo="Nome" value={h.nome} onChangeText={t => mudar({ nome: t })} placeholder="Ex.: Correr 20 min" maxLength={80} />
+
+      <Secao>Em que dias</Secao>
+      <View className="flex-row" accessibilityLabel={`Dias de ${h.nome}`}>
+        {TODOS.map(dia => {
+          const sel = h.dias.includes(dia);
+          return (
+            <Pressable
+              key={dia}
+              onPress={() => mudar({ dias: sel ? h.dias.filter(y => y !== dia) : [...h.dias, dia].sort() })}
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: sel }}
+              accessibilityLabel={SEMANA_CURTA[dia]}
+              className="min-h-toque flex-1 items-center justify-center"
+            >
+              <Text className={`text-[17px] ${sel ? 'font-bold text-texto' : 'text-texto'}`}>{sel ? <Marca>{SEMANA_CURTA[dia]}</Marca> : SEMANA_CURTA[dia]}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      <Text className="text-[15px] text-apagado">{h.dias.length ? diasPorExtenso(h.dias) : 'Nenhum dia escolhido'}</Text>
+
+      <Secao>Como medir</Secao>
+      <View className="flex-row flex-wrap gap-x-3">
+        {h.tipo === 'numero' ? (
+          <Ficha ativa onPress={() => {}}>
+            Peso
+          </Ficha>
+        ) : null}
+        <Ficha ativa={!m && !h.tipo} onPress={() => (setOutra(false), mudar({ medida: null, tipo: undefined }))}>
+          Só marcar
+        </Ficha>
+        <Ficha ativa={h.tipo === 'quit'} onPress={() => (setOutra(false), mudar({ medida: null, tipo: 'quit' }))}>
+          Parar de…
+        </Ficha>
+        {PRONTAS.map(p => (
+          <Ficha key={p.unidade} ativa={!outra && m?.unidade === p.unidade} onPress={() => (setOutra(false), usar(p.unidade, p.alvo, p.passo))}>
+            {p.rotulo}
+          </Ficha>
+        ))}
+        <Ficha ativa={outra} onPress={() => (setOutra(true), usar(m && !pronta ? m.unidade : '', m?.alvo ?? 1, 1))}>
+          Outra
+        </Ficha>
+      </View>
+      {h.tipo === 'quit' ? <Text className="mt-1 text-[15px] text-apagado">Conta os dias sem fazer. Se escorregar, recomeça sem zerar o que já foi.</Text> : null}
+      {outra && m ? (
+        <View className="mt-3">
+          <Campo rotulo="Unidade" value={m.unidade} onChangeText={t => mudar({ medida: { ...m, unidade: t.slice(0, 16) } })} placeholder="Ex.: flexões, copos, questões" maxLength={16} autoFocus={!m.unidade} />
+        </View>
+      ) : null}
+      {m ? (
+        <View className="mt-3">
+          <Campo
+            rotulo={`Alvo por dia${m.unidade ? ` (${m.unidade})` : ''}`}
+            keyboardType="decimal-pad"
+            value={alvoT}
+            onChangeText={t => {
+              setAlvoT(t);
+              const n = Number(t.replace(',', '.'));
+              if (n > 0 && n < 1e6) mudar({ medida: { ...m, alvo: n, passo: Math.min(m.passo, n) } });
+            }}
+            erro={alvoRuim ? 'Use um número maior que zero, como 20 ou 1,5.' : undefined}
+          />
+        </View>
+      ) : null}
+
+      <Secao>Horário</Secao>
+      <Chave ligada={h.hora !== null || horaT !== ''} onPress={() => (h.hora !== null || horaT !== '' ? (setHoraT(''), mudar({ hora: null })) : (setHoraT('07:00'), mudar({ hora: '07:00' })))}>
+        Num horário certo
+      </Chave>
+      {h.hora !== null || horaT !== '' ? (
+        <Campo
+          rotulo="Hora"
+          value={horaT}
+          onChangeText={t => {
+            setHoraT(t);
+            const x = horaDe(t);
+            if (x) mudar({ hora: x });
+          }}
+          onBlur={() => horaDe(horaT) && setHoraT(horaDe(horaT)!)}
+          placeholder="Ex.: 07:30"
+          keyboardType="numbers-and-punctuation"
+          maxLength={5}
+          erro={horaRuim ? 'Escreva a hora assim: 07:30.' : undefined}
+        />
+      ) : null}
+
+      {etapas.length ? (
+        <>
+          <Secao>Em que etapa</Secao>
+          <View accessibilityRole="radiogroup">
+            <Escolha ativa={!h.etapa || !etapas.some(e => e.id === h.etapa)} onPress={() => mudar({ etapa: undefined })}>
+              O plano todo
+            </Escolha>
+            {etapas.map((e, n) => (
+              <Escolha key={e.id} ativa={h.etapa === e.id} onPress={() => mudar({ etapa: e.id })}>
+                {`${n + 1}. ${e.nome}`}
+              </Escolha>
+            ))}
+          </View>
+        </>
+      ) : null}
+
+      <View className="mt-4">
+        <Acao perigo onPress={tirar}>
+          Tirar este hábito
+        </Acao>
+      </View>
+    </>
+  );
+}
+
+/* a linha de acrescentar: o + e o campo; Enter ou o + acrescenta (o campo é dela, e limpa sozinho) */
+function Adicionar({ enviar, dica }: { enviar: (nome: string) => void; dica: string }) {
+  const [valor, setValor] = useState('');
+  const ok = () => {
+    if (!valor.trim()) return;
+    enviar(valor.trim());
+    setValor('');
+  };
   return (
     <View className="min-h-[52px] flex-row items-center gap-3">
-      <Pressable onPress={enviar} accessibilityRole="button" accessibilityLabel={dica} className="min-h-toque min-w-toque items-center justify-center -ml-2.5">
+      <Pressable onPress={ok} accessibilityRole="button" accessibilityLabel={dica} className="-ml-2.5 min-h-toque min-w-toque items-center justify-center">
         <Text className="text-2xl text-texto">+</Text>
       </Pressable>
       <TextInput
         value={valor}
-        onChangeText={mudar}
-        onSubmitEditing={enviar}
+        onChangeText={setValor}
+        onSubmitEditing={ok}
+        blurOnSubmit={false}
         placeholder={dica}
         placeholderTextColor={COR.apagado}
         returnKeyType="done"
@@ -301,18 +738,14 @@ function Adicionar({ valor, mudar, enviar, dica }: { valor: string; mudar: (t: s
   );
 }
 
-/* um dia com − e +, como a data das tarefas */
+/* um dia com o − e o + em círculo (curadoria: número muda no Redondo) */
 function Dia({ rotulo, dia, mudar, minimo }: { rotulo: string; dia: string; mudar: (d: string) => void; minimo?: string }) {
   return (
-    <View className="flex-row items-center gap-1">
-      <Text className="w-20 text-[15px] text-apagado">{rotulo}</Text>
-      <Pequena onPress={() => mudar(minimo && somarDias(dia, -1) < minimo ? minimo : somarDias(dia, -1))} rotulo={`${rotulo} um dia antes`}>
-        −
-      </Pequena>
-      <Text className="text-[17px] text-texto">{curto(dia)}</Text>
-      <Pequena onPress={() => mudar(somarDias(dia, 1))} rotulo={`${rotulo} um dia depois`}>
-        +
-      </Pequena>
+    <View className="min-h-[52px] flex-row items-center gap-3">
+      <Text className="w-20 text-[17px] text-apagado">{rotulo}</Text>
+      <Redondo onPress={() => mudar(minimo && somarDias(dia, -1) < minimo ? minimo : somarDias(dia, -1))} rotulo={`${rotulo} um dia antes`} sinal="menos" />
+      <Text className="min-w-[64px] text-center text-[17px] text-texto">{curto(dia)}</Text>
+      <Redondo onPress={() => mudar(somarDias(dia, 1))} rotulo={`${rotulo} um dia depois`} sinal="mais" />
     </View>
   );
 }

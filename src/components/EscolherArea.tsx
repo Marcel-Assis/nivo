@@ -10,7 +10,8 @@ import { Acao, Escolha, Secao } from './ui';
 /* valor NOVA = a área nova que o Nivo sugeriu (sugerida), ainda não criada: quem chama cria ao começar o plano */
 export const NOVA = '__nova__';
 
-export function EscolherArea({ valor, onEscolher, sugerida }: { valor?: string; onEscolher: (area: string) => void; sugerida?: string }) {
+/* titulo null = sem o rótulo (a tela já pergunta "Em qual área?" no título) */
+export function EscolherArea({ valor, onEscolher, sugerida, titulo = 'Em qual área?' }: { valor?: string; onEscolher: (area: string) => void; sugerida?: string; titulo?: string | null }) {
   const { areas, criarArea } = useLoja();
   const [nova, setNova] = useState(areas.length === 0 && !sugerida);
   const [nome, setNome] = useState('');
@@ -23,7 +24,7 @@ export function EscolherArea({ valor, onEscolher, sugerida }: { valor?: string; 
   };
   return (
     <View accessibilityRole="radiogroup">
-      <Secao>Em qual área?</Secao>
+      {titulo ? <Secao>{titulo}</Secao> : null}
       {sugerida ? (
         <Escolha ativa={valor === NOVA} onPress={() => onEscolher(NOVA)}>
           {`${sugerida} (nova)`}
@@ -55,7 +56,7 @@ export function EscolherArea({ valor, onEscolher, sugerida }: { valor?: string; 
           Nova área
         </Acao>
       )}
-      {areas.length === 0 && !sugerida ? <Text className="mt-1 text-[15px] text-apagado">As áreas guardam seus planos: Saúde, Estudo, Leitura…</Text> : null}
+      {areas.length === 0 && !sugerida && titulo ? <Text className="mt-1 text-[15px] text-apagado">As áreas guardam seus planos: Saúde, Estudo, Leitura…</Text> : null}
     </View>
   );
 }
