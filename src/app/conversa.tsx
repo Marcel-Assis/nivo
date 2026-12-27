@@ -38,6 +38,7 @@ export default function Conversa() {
   /* criar e marcar por frase: o dia vai para o Nivo, e o que ele devolve o app aplica (marcar na hora, criar com o toque em Criar) */
   const porFrase = usePorFrase();
   const [aviso, setAviso] = useState<{ texto: string; desfazer: () => void } | null>(null);
+  const [naoCriou, setNaoCriou] = useState<Record<string, string>>({});
   /* substitui: o plano que a versão mais leve troca ("Você ficou N dias fora"): ao começar a nova, o antigo fica pausado */
   /* etapaDe e etapa: a conversa monta a próxima etapa de um plano que já existe; o "sim" põe o que veio nela (não cria outro plano) */
   const { texto: inicial, sugestao, area, substitui, etapaDe, etapa } = useLocalSearchParams<{
@@ -237,10 +238,12 @@ export default function Conversa() {
                   ) : (
                     <View key={i} className="mb-2">
                       <Text className="text-[15px] text-apagado">{[tipoCurto(c), quandoCurto(c)].filter(Boolean).join(' · ')}</Text>
+                      {naoCriou[`${m.id}:${i}`] ? <Text className="text-[15px] text-perigo">{naoCriou[`${m.id}:${i}`]}</Text> : null}
                       <Acao
                         mais
                         onPress={() => {
                           const desfazer = porFrase.criar(c);
+                          if (typeof desfazer === 'string') return setNaoCriou(n => ({ ...n, [`${m.id}:${i}`]: desfazer }));
                           marcarCriado(m.id, i, true);
                           setAviso({
                             texto: `Criei: ${c.nome}`,

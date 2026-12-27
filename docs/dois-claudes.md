@@ -121,7 +121,7 @@ Escolha do Gus (24/12 23:12Z): **o Seda do Nivo fica igual ao Homya Seda**, com 
 
 ### 2.6 Plus e limites (Gus, 24/12 22:46Z, "ok aprovado")
 - **Grátis:** 2 áreas; hábitos, listas e anotações sem limite; 1 plano; refazer 1 vez; **10 conversas com o Nivo por mês**; memória vê e edita; revisão da semana só o resumo.
-- **Plus:** **R$ 19,90/mês ou R$ 159,90/ano**; fundador R$ 119,90 no 1º ano para os 300 primeiros. Áreas sem limite; 3 planos novos/mês; refazer até 10/mês; conversas **100 no 1º mês e 50/mês depois**; revisão com o ajuste pronto para aceitar.
+- **Plus:** **R$ 19,90/mês ou R$ 159,90/ano**; vitalício R$ 399,90 uma vez, só as 200 primeiras vagas, com os mesmos limites do mês (Marcel, 27/12/2026; substitui o fundador). Áreas sem limite; 3 planos novos/mês; refazer até 10/mês; conversas **100 no 1º mês e 50/mês depois**; revisão com o ajuste pronto para aceitar.
 - Só conta a conversa com o Nivo. Marcar, criar e editar à mão nunca conta. Contadores no servidor.
 - Toda trava mostra o que a pessoa perde, com dado real dela ("Faltam 2 conversas este mês. No Plus são 50.").
 - Sem pacote com o Homya: as assinaturas não se conhecem.

@@ -12,6 +12,8 @@ export type Plano = {
   origem: 'loja' | 'admin' | 'teste' | null;
   ate: string | null;
   fundador: boolean;
+  /* comprou o vitalício (sem fim; os limites do mês valem igual) */
+  vitalicio: boolean;
   /* null = sem limite (Plus, contas de teste ou trava desligada no servidor) */
   areasMax: number | null;
   conversas: Contador;
@@ -19,6 +21,8 @@ export type Plano = {
   refazer: Contador;
   noPlus: { conversasPrimeiroMes: number; conversasMes: number; planosMes: number; refazerMes: number };
   fundadorRestam: number;
+  /* vagas que ainda restam do vitalício (200 no lançamento) */
+  vitalicioRestam: number;
   /* o Nivo no grátis (Marcel, 27/12/2026): o plano do onboarding com 5 ajustes, depois 1 plano por mês com 3 ajustes cada.
      Os ajustes ficam num saldo: cada plano soma os seus. null no Plus e nas contas de teste. */
   gratis: { onboarding: boolean; planosRestam: number; ajustesRestam: number } | null;
@@ -32,12 +36,14 @@ export const GRATIS: Plano = {
   origem: null,
   ate: null,
   fundador: false,
+  vitalicio: false,
   areasMax: 2,
   conversas: { usadas: 0, limite: 30 },
   planos: { usadas: 0, limite: 1 },
   refazer: { usadas: 0, limite: null },
   noPlus: { conversasPrimeiroMes: 100, conversasMes: 50, planosMes: 3, refazerMes: 10 },
-  fundadorRestam: 300,
+  fundadorRestam: 0,
+  vitalicioRestam: 200,
   gratis: { onboarding: true, planosRestam: 2, ajustesRestam: 0 },
   noGratis: { onboardingAjustes: 5, planosMes: 1, ajustesPorPlano: 3, conversasMes: 30 },
   admin: false,
@@ -66,6 +72,7 @@ export function lerPlano(d: Record<string, unknown> | null): Plano {
     origem: d.origem === 'loja' || d.origem === 'admin' || d.origem === 'teste' ? d.origem : null,
     ate: typeof d.ate === 'string' ? d.ate : null,
     fundador: d.fundador === true,
+    vitalicio: d.vitalicio === true,
     areasMax: d.areas_max === null ? null : num(d.areas_max, GRATIS.areasMax),
     conversas: contador(d.conversas, GRATIS.conversas),
     planos: contador(d.planos, GRATIS.planos),
@@ -76,7 +83,8 @@ export function lerPlano(d: Record<string, unknown> | null): Plano {
       planosMes: num(np.planos_mes, 3) ?? 3,
       refazerMes: num(np.refazer_mes, 10) ?? 10,
     },
-    fundadorRestam: num(d.fundador_restam, 300) ?? 300,
+    fundadorRestam: num(d.fundador_restam, 0) ?? 0,
+    vitalicioRestam: num(d.vitalicio_restam, 200) ?? 200,
     gratis:
       g === null
         ? null

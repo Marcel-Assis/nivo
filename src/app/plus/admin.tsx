@@ -132,7 +132,7 @@ export default function Admin() {
             <Linha
               key={x.email}
               texto={x.email}
-              valor={`${x.origem === 'loja' ? (x.fundador ? 'fundador' : 'loja') : 'dado'}${x.ate ? ` · até ${dia(x.ate.slice(0, 10))}` : ''}`}
+              valor={`${x.origem === 'loja' ? (!x.ate ? 'vitalício' : x.fundador ? 'fundador' : 'loja') : 'dado'}${x.ate ? ` · até ${dia(x.ate.slice(0, 10))}` : ''}`}
             />
           ))}
         </>
