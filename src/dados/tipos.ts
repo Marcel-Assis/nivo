@@ -37,8 +37,11 @@ export type Plano = {
   usou?: string[];
   listas?: { nome: string; itens: string[] }[];
   anotacoes?: string[];
+  /* compromissos com data que vêm de fora (o dia da prova, a inscrição), criados na agenda da frente 03 ao começar */
+  compromissos?: CompromissoDoPlano[];
   atualizado: number;
 };
+export type CompromissoDoPlano = { nome: string; dia: string; hora: string | null };
 export type Etapa = { nome: string; cheguei: string; semanas: number };
 export type Fonte = { texto: string; fonte: string; url: string };
 
@@ -56,6 +59,7 @@ export type PropostaIA = {
   usou?: string[];
   listas?: { nome: string; itens: string[] }[];
   anotacoes?: string[];
+  compromissos?: CompromissoDoPlano[];
 };
 
 export type Mensagem = { id: string; quem: 'eu' | 'ia'; texto: string; plano?: string; area?: string; criar?: CriarPorFrase[]; opcoes?: string[] };

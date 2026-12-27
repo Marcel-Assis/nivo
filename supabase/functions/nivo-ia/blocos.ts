@@ -23,6 +23,8 @@ export type Saida = {
   /* o que o app aplica: marcar (na hora, com Desfazer) e criar (prévia com Criar) */
   marcou: Marcou[];
   criar: Criar[];
+  /* frente 08: o pedido é para mudar um plano que já existe (conta no "refazer" do mês, não nos planos novos) */
+  refazer?: boolean;
   /* respostas prontas para a pergunta do Nivo: o app mostra para tocar (o campo continua livre) */
   opcoes: string[];
 };
@@ -141,11 +143,15 @@ const montarPlano: Bloco = {
   esquema: {
     type: 'object',
     additionalProperties: false,
-    required: ['pedido'],
-    properties: { pedido: { type: 'string', description: 'O que montar ou mudar, numa frase, com o que já se sabe (prazo, tempo livre, nível)' } },
+    required: ['pedido', 'refazer'],
+    properties: {
+      pedido: { type: 'string', description: 'O que montar ou mudar, numa frase, com o que já se sabe (prazo, tempo livre, nível)' },
+      refazer: { type: 'boolean', description: 'true quando é para mudar ou refazer um plano que já existe ou que acabou de ser proposto; false para um plano novo' },
+    },
   },
   async executar(e, ctx) {
     ctx.saida.pedidoPlano = texto(e.pedido, 600) || 'Montar o plano da conversa';
+    ctx.saida.refazer = e.refazer === true;
     return 'Ok, montando.';
   },
 };

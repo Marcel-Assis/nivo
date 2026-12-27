@@ -1,6 +1,7 @@
 /* A IA de demonstração: sem login (ou sem a função no ar), o Nivo responde daqui, para dar para usar e tirar prints.
    Reconhece alguns assuntos comuns e propõe um plano pronto; o resto ganha uma resposta que explica como pedir. */
 import type { PropostaIA } from './tipos';
+import { hoje, somarDias } from './datas';
 
 const TODO_DIA = [0, 1, 2, 3, 4, 5, 6];
 const UTEIS = [1, 2, 3, 4, 5];
@@ -63,6 +64,7 @@ const MODELOS: { chaves: string[]; area: string; texto: string; plano: PropostaI
       ],
       listas: [{ nome: 'Material', itens: ['Resumo de cada assunto', 'Provas antigas', 'Caderno de erros'] }],
       anotacoes: ['Errou uma questão? Anote o motivo, não só a resposta.'],
+      compromissos: [{ nome: 'Prova', dia: somarDias(hoje(), 42), hora: '08:00' }],
     },
   },
   {

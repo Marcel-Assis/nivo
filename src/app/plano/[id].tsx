@@ -1,11 +1,12 @@
-/* A página de um plano (Caderno): "● Área" em cinza, o nome grande, o ritmo e o caminho (hábitos, tarefas com data, rotina, dicas),
-   tudo em texto. Na proposta, "Em qual área?" e o botão cheio "Começar este plano" no fim. Pausar, retomar, terminar, mudar de área
+/* A página de um plano (Caderno): "● Área" em cinza, o nome grande, o ritmo e o caminho (etapas com a de agora marcada e o "cheguei",
+   compromissos, hábitos, tarefas com data, rotina, dicas) e, no fim, de onde veio (De fora, com a fonte, e De você), tudo em texto. Na proposta, "Em qual área?" e o botão cheio "Começar este plano" no fim. Pausar, retomar, terminar, mudar de área
    e apagar ficam no fim, em texto; apagar tem Desfazer em vez de pedir confirmação. */
 import { Link, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Linking, Pressable, Text, View } from 'react-native';
 import { DIAS_FORA, chegadaDe, diasFora, pedidoMaisLeve } from '../../assistente/refazer';
 import { pedidoRevisao, semanaDo, temRevisao } from '../../assistente/revisao';
+import { diaEHora, dominio } from '../../components/CartaoPlano';
 import { EscolherArea } from '../../components/EscolherArea';
 import { Acao, BlocoCab, Botao, Desfazer, Frase, Item, LinhaBloco, Secao, Tela, Titulo } from '../../components/ui';
 import { curto, diasPorExtenso, entre, hoje, somarDias } from '../../dados/datas';
@@ -69,7 +70,18 @@ export default function PaginaPlano() {
         <Revisao plano={p} feitos={feitos} registros={registros} />
       ) : null}
 
-      <View className="mt-3">
+      {p.etapas?.length ? <Etapas plano={p} semana={proposta ? 1 : semana} /> : null}
+
+      {p.compromissos?.length ? (
+        <View className="mt-5">
+          <BlocoCab titulo={p.compromissos.length === 1 ? 'Compromisso' : 'Compromissos'} />
+          {p.compromissos.map(c => (
+            <LinhaBloco key={c.dia + c.nome} nome={c.nome} estado={diaEHora(c.dia, c.hora)} />
+          ))}
+        </View>
+      ) : null}
+
+      <View className="mt-5">
         <BlocoCab titulo="Hábitos" />
         {p.habitos.map(h => {
           const m = medidaDe(h);
@@ -122,6 +134,29 @@ export default function PaginaPlano() {
           {p.dicas.map(d => (
             <Text key={d} className="mb-2 text-[17px] leading-6 text-texto">
               {d}
+            </Text>
+          ))}
+        </View>
+      ) : null}
+
+      {p.fontes?.length ? (
+        <View className="mt-5">
+          <BlocoCab titulo="De fora" />
+          {p.fontes.map(f => (
+            <Pressable key={f.url + f.texto} accessibilityRole="link" accessibilityHint="Abre a fonte" onPress={() => Linking.openURL(f.url)} className="min-h-toque justify-center py-1 active:opacity-70">
+              <Text className="text-[17px] leading-6 text-texto">{f.texto}</Text>
+              <Text className="text-[15px] text-apagado">{[f.fonte, dominio(f.url)].filter(Boolean).join(' · ')}</Text>
+            </Pressable>
+          ))}
+        </View>
+      ) : null}
+
+      {p.usou?.length ? (
+        <View className="mt-5">
+          <BlocoCab titulo="De você" />
+          {p.usou.map(u => (
+            <Text key={u} className="mb-2 text-[17px] leading-6 text-texto">
+              {u}
             </Text>
           ))}
         </View>
@@ -195,6 +230,24 @@ function Revisao({ plano: p, feitos, registros }: { plano: Plano; feitos: Record
         Nos últimos 7 dias, você fez {s.feitos} de {s.previstos} passos.
       </Text>
       <Acao href={{ pathname: '/conversa', params: { texto: pedidoRevisao(p, s), ...(p.area ? { area: p.area } : null) } }}>Revisar a semana com o Nivo</Acao>
+    </View>
+  );
+}
+
+/* as etapas em ordem; a de agora (pelas semanas passadas) fica marcada, com o "cheguei" embaixo */
+function Etapas({ plano: p, semana }: { plano: Plano; semana: number }) {
+  let fim = 0;
+  const agora = p.etapas!.findIndex(e => (fim += e.semanas) >= semana);
+  const atual = agora < 0 ? p.etapas!.length - 1 : agora;
+  return (
+    <View className="mt-5">
+      <BlocoCab titulo="Etapas" />
+      {p.etapas!.map((e, i) => (
+        <View key={`${i}-${e.nome}`}>
+          <LinhaBloco nome={`${i + 1}. ${e.nome}`} estado={`${e.semanas} sem`} destaque={i === atual} />
+          {i === atual && e.cheguei ? <Text className="-mt-1 pb-1 text-[15px] text-apagado">Cheguei: {e.cheguei}</Text> : null}
+        </View>
+      ))}
     </View>
   );
 }

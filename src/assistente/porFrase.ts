@@ -10,6 +10,7 @@ import type { ItemHoje } from '../blocos/tarefas/comum';
 import * as L from '../blocos/listas/regras';
 import * as N from '../blocos/notas/regras';
 import * as T from '../blocos/tarefas/regras';
+import * as A from '../blocos/agenda/regras';
 
 /* como o servidor devolve (supabase/functions/nivo-ia/acoes.ts) */
 export type Marcou = { chave: string; tipo: string; titulo: string; somar: number | null; desfazer: boolean };
@@ -106,6 +107,8 @@ export function usePorFrase() {
   function criarDoPlano(p: Plano, area: string) {
     for (const l of p.listas ?? []) f03.gravar('listas', l.itens.reduce((x, nome) => L.comItem(x, nome), L.nova(l.nome, 'outra', { area })));
     for (const a of p.anotacoes ?? []) f03.gravar('notas', N.nova({ titulo: a, area }));
+    /* o dia da prova e afins: na agenda, com aviso na véspera */
+    for (const c of p.compromissos ?? []) f03.gravar('compromissos', A.novo(c.nome, c.dia, { area, hora: c.hora, aviso: 1440 }));
   }
 
   return { paraOIvo, aplicar, criar, criarDoPlano };
