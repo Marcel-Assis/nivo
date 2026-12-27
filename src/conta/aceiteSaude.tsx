@@ -77,7 +77,7 @@ export async function juntarAceiteComConta(usuario: string) {
 }
 
 export const aceitarSaude = () => mudar(new Date().toISOString());
-/* tirar o aceite: as telas de saúde voltam a pedir antes de anotar */
+/* tirar o aceite: as telas de saúde voltam a pedir antes de anotar. Quem apaga os dados é useDesligarSaude (desligarSaude.ts) */
 export const tirarAceiteSaude = () => mudar(null);
 
 export function useAceiteSaude() {

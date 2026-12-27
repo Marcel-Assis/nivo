@@ -47,3 +47,32 @@ export function useExtras() {
     },
   };
 }
+
+/* ---------- desligar os dados de saúde (frente 09) ---------- */
+/* o que é de saúde aqui: a dieta inteira, o ciclo e, em cada hábito, os pesos anotados e o peso dado para o alvo da água */
+const CAMPOS_SAUDE = ['pesos', 'kg'];
+export function contarSaude(e: Extras = estado) {
+  const dieta = (() => { try { return (JSON.parse(String(e.dieta?.comidos ?? '[]')) as unknown[]).length; } catch { return 0; } })();
+  const ciclo = (() => { try { return ((JSON.parse(String(e.ciclo?.dados ?? '{}')) as { inicios?: unknown[] }).inicios ?? []).length; } catch { return 0; } })();
+  const pesos = Object.entries(e).filter(([k, v]) => k !== 'dieta' && k !== 'ciclo' && CAMPOS_SAUDE.some(c => c in v)).length;
+  return { dieta, metaDieta: !!e.dieta && Object.keys(e.dieta).length > 0, ciclo, pesos };
+}
+export function semSaude(e: Extras): Extras {
+  const novo: Extras = {};
+  for (const [k, v] of Object.entries(e)) {
+    if (k === 'dieta' || k === 'ciclo') continue;
+    novo[k] = Object.fromEntries(Object.entries(v).filter(([c]) => !CAMPOS_SAUDE.includes(c)));
+  }
+  return novo;
+}
+/* apaga no aparelho e marca os dois documentos para subir: o banco fica com a versão sem saúde (a mais nova ganha nos outros aparelhos) */
+export async function apagarSaudeDosHabitos() {
+  await ler();
+  trocar({ ...semSaude(estado), dieta: {} });
+  mudou('habitos');
+  mudou('dieta');
+}
+export async function lerContagemSaude() {
+  await ler();
+  return contarSaude();
+}

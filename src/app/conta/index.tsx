@@ -5,7 +5,7 @@ import { ChevronRight, ExternalLink } from 'lucide-react-native';
 import { useState } from 'react';
 import { Linking, Pressable, Text, View } from 'react-native';
 import { Aviso, Secao, Tela, Titulo } from '../../components/ui';
-import { tirarAceiteSaude, useAceiteSaude } from '../../conta/aceiteSaude';
+import { useAceiteSaude } from '../../conta/aceiteSaude';
 import { baixarOQueEMeu } from '../../conta/dados';
 import { LINKS } from '../../conta/links';
 import { useConta } from '../../dados/conta';
@@ -27,8 +27,8 @@ export default function Conta() {
     setBaixando(false);
     if (r.erro) setErro(r.erro);
   };
-  /* tirar o aceite: as telas de saúde voltam a pedir antes de anotar; o que já foi anotado se apaga em cada tela ou com Excluir conta */
-  const tirarAceite = () => void tirarAceiteSaude();
+  /* tirar o aceite apaga os dados de saúde: a tela diz antes o que sai (src/app/conta/desligar-saude.tsx) */
+  const tirarAceite = () => router.push('/conta/desligar-saude' as Href);
 
   return (
     <Tela voltar="/voce" estreito>

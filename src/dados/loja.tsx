@@ -64,6 +64,8 @@ type Api = Dados & {
   somar: (chave: string, delta: number, m: Medida) => number;
   definirValor: (chave: string, valor: number, m: Medida) => void;
   mudarHabito: (planoId: string, habitoId: string, patch: Partial<Habito>) => void;
+  /* tira hábitos de um plano junto com os feitos e os registros deles (desligar os dados de saúde, frente 09) */
+  tirarHabitos: (planoId: string, ids: string[]) => void;
   falar: (m: Mensagem) => void;
   /* sem área, limpa todas as conversas; com área, só a daquela área */
   limparConversa: (area?: string) => void;
@@ -497,6 +499,18 @@ export function LojaProvider({ children }: { children: ReactNode }) {
       },
       definirValor: (chave, v, m) => porValor(chave, v, m),
       mudarHabito: (planoId, habitoId, patch) => mudarPlano(planoId, p => ({ ...p, habitos: p.habitos.map(h => (h.id === habitoId ? { ...h, ...patch } : h)) })),
+      tirarHabitos: (planoId, ids) => {
+        if (!ids.length) return;
+        const daqui = (k: string) => { const [, , p, h] = k.split(':'); return k.startsWith('h:') && p === planoId && ids.includes(h); };
+        mudarPlano(planoId, p => ({ ...p, habitos: p.habitos.filter(h => !ids.includes(h.id)) }));
+        setD(a => {
+          const feitos = { ...a.feitos };
+          const registros = { ...a.registros };
+          for (const k of Object.keys(feitos)) if (daqui(k)) { delete feitos[k]; subir.current.feitos.add(k); }
+          for (const k of Object.keys(registros)) if (daqui(k)) { delete registros[k]; subir.current.registros.add(k); }
+          return { ...a, feitos, registros };
+        });
+      },
       falar: m => (m.quem === 'eu' && evento('conversou'), setD(a => ({ ...a, conversa: [...a.conversa, m].slice(-300) }))),
       marcarCriado: (mensagem, i, criado) =>
         setD(a => ({
