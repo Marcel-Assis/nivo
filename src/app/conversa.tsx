@@ -18,9 +18,9 @@ import { useVoz } from '../assistente/voz';
 import { useConta } from '../dados/conta';
 import { novoId } from '../dados/datas';
 import { desfazerLembrou } from '../assistente/memoria';
-import { type Acesso, type Fase, type Lembrou, LIMITE_MES, PARADO, PLUS, lerAcesso, perguntar } from '../dados/ia';
+import { type Acesso, type Fase, type Lembrou, LIMITE_MES, PARADO, PLUS, lerAcesso, perguntar, textoGratis } from '../dados/ia';
 import { quandoCurto, tipoCurto, usePorFrase } from '../assistente/porFrase';
-import { anotarConversas, restam, usePlano } from '../plus/plano';
+import { anotarConversas, anotarGratis, restam, usePlano } from '../plus/plano';
 import { useLoja } from '../dados/loja';
 import { COR } from '../tema/cores';
 
@@ -64,7 +64,8 @@ export default function Conversa() {
   /* "Avisar sobre esta resposta": a mensagem aberta para escolher o motivo e as já avisadas */
   const [avisando, setAvisando] = useState<string | null>(null);
   const [avisadas, setAvisadas] = useState<string[]>([]);
-  /* a IA é do Plus: no grátis, a amostra (um plano com até 2 ajustes); acabou, o campo dá lugar ao plano feito à mão */
+  /* a IA é do Plus. No grátis: o plano do começo com 5 ajustes, depois 1 plano por mês com 3 ajustes cada; sem plano nem ajuste
+     que caiba, o campo dá lugar ao plano feito à mão */
   const [acesso, setAcesso] = useState<Acesso | null>(null);
   useEffect(() => {
     if (usuario) lerAcesso().then(setAcesso);
@@ -94,7 +95,10 @@ export default function Conversa() {
     setPensando(false);
     setSemConversas(r.tipoErro === LIMITE_MES);
     if (r.conversas) anotarConversas(r.conversas);
-    if (r.acesso) setAcesso(r.acesso);
+    if (r.acesso) {
+      setAcesso(r.acesso);
+      if (r.acesso.nivel === 'amostra') anotarGratis(r.acesso.restam, r.acesso.ajustes, r.acesso.onboarding);
+    }
     if (r.erro === PARADO) return;
     if (r.erro) return setErro(r.erro);
     /* a área de onde a pessoa veio vale primeiro; senão a que o Nivo sugeriu (a nova só é criada ao começar o plano) */
@@ -282,8 +286,10 @@ export default function Conversa() {
 
         {usuario && acesso?.nivel === 'fechado' ? (
           <View className={`w-full max-w-2xl self-center pb-6 ${largo ? 'px-12 pb-8' : 'px-[26px]'}`}>
-            <Text className="text-[17px] font-semibold text-texto">A sua amostra do Nivo acabou</Text>
-            <Text className="mt-1 text-[15px] leading-[22px] text-apagado">Com o Nivo Plus, você conversa e ajusta os planos sem limite. No grátis, você monta os seus planos à mão.</Text>
+            <Text className="text-[17px] font-semibold text-texto">O plano do Nivo deste mês já saiu</Text>
+            <Text className="mt-1 text-[15px] leading-[22px] text-apagado">
+              No grátis, o Nivo monta {plano.noGratis.planosMes === 1 ? '1 plano' : `${plano.noGratis.planosMes} planos`} por mês, e no dia 1º libera de novo. Até lá, você monta e muda os planos à mão. No Plus, são {plano.noPlus.planosMes} planos por mês.
+            </Text>
             <Acao href={{ pathname: '/plano/editar', params: area ? { area } : {} }}>Montar o plano eu mesmo</Acao>
             {!plano.plus ? <Acao href="/plus">Conhecer o Plus</Acao> : null}
           </View>
@@ -330,7 +336,7 @@ export default function Conversa() {
           </View>
           {voz.erro ? <Text className="mt-2 text-center text-sm text-apagado">{voz.erro}</Text> : null}
           {!usuario ? <Text className="mt-2 text-center text-sm text-apagado">Sem conta, o Nivo responde com planos de exemplo.</Text> : null}
-          {usuario && acesso?.nivel === 'amostra' ? <Text className="mt-2 text-center text-sm text-apagado">{textoAmostra(acesso.restam ?? 0)}</Text> : null}
+          {usuario && acesso?.nivel === 'amostra' ? <Text className="mt-2 text-center text-sm text-apagado">{textoGratis(acesso)}</Text> : null}
           {/* frente 08: quando faltam poucas conversas no mês, avisa antes, com o número real e sem bronca */}
           {faltam !== null && faltam > 0 && faltam <= 3 ? (
             <Text className="mt-2 text-center text-sm text-apagado">
@@ -405,10 +411,4 @@ function AntesDeComecar({ onConcordar }: { onConcordar: () => void }) {
       </ScrollView>
     </SafeAreaView>
   );
-}
-
-/* a linha da amostra, embaixo do campo: quanto do plano de amostra ainda cabe (o primeiro plano e até 2 ajustes) */
-function textoAmostra(restam: number) {
-  if (restam >= 3) return 'Amostra do Nivo Plus: eu monto 1 plano para você, com até 2 ajustes.';
-  return restam === 1 ? 'Amostra do Nivo Plus: resta 1 ajuste no seu plano.' : `Amostra do Nivo Plus: restam ${restam} ajustes no seu plano.`;
 }

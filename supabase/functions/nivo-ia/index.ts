@@ -16,21 +16,34 @@ const PLANOS = 'claude-sonnet-5-6';
 const LIMITE_DIA = 30; // mensagens por pessoa por dia: só uma guarda contra abuso; o que vale para a pessoa é o contador do mês (frente 08)
 const LIMITE_AMOSTRA = 10;
 
-type Acesso = { nivel: 'livre' | 'amostra' | 'fechado'; restam: number | null };
+/* no grátis (nivel 'amostra'): restam = planos que ainda cabem (o do onboarding e o do mês), ajustes = ajustes que ainda cabem */
+type Acesso = { nivel: 'livre' | 'amostra' | 'fechado'; restam: number | null; ajustes?: number; onboarding?: boolean };
 /* quem pode usar o Nivo agora; sem a função no banco (ou com erro), livre, para não tirar o Nivo de ninguém por engano */
 async function lerAcesso(db: SupabaseClient): Promise<Acesso> {
   const { data, error } = await db.rpc('acesso_ia');
   const a = data as Partial<Acesso> | null;
   if (error || !a || !['livre', 'amostra', 'fechado'].includes(a.nivel as string)) return { nivel: 'livre', restam: null };
-  return { nivel: a.nivel as Acesso['nivel'], restam: typeof a.restam === 'number' ? a.restam : null };
+  return {
+    nivel: a.nivel as Acesso['nivel'],
+    restam: typeof a.restam === 'number' ? a.restam : null,
+    ...(typeof a.ajustes === 'number' ? { ajustes: a.ajustes } : {}),
+    ...(typeof a.onboarding === 'boolean' ? { onboarding: a.onboarding } : {}),
+  };
 }
 /* frente 08: contadores do mês no banco (usar_ia_mes). gastar = false só confere; true conta. Sem a função, segue livre. */
-type Uso = { cabe: boolean; usadas: number; limite: number | null };
+/* no grátis vem também de onde saiu (onboarding, mes ou ajuste) e o saldo de ajustes depois */
+type Uso = { cabe: boolean; usadas: number; limite: number | null; de?: 'onboarding' | 'mes' | 'ajuste'; ajustes?: number };
 async function usarMes(db: SupabaseClient, tipo: 'conversa' | 'plano' | 'refazer', gastar: boolean): Promise<Uso> {
   const { data, error } = await db.rpc('usar_ia_mes', { p_tipo: tipo, p_gastar: gastar });
   const u = data as Partial<Uso> | null;
   if (error || !u || typeof u.cabe !== 'boolean') return { cabe: true, usadas: 0, limite: null };
-  return { cabe: u.cabe, usadas: Number(u.usadas) || 0, limite: typeof u.limite === 'number' ? u.limite : null };
+  return {
+    cabe: u.cabe,
+    usadas: Number(u.usadas) || 0,
+    limite: typeof u.limite === 'number' ? u.limite : null,
+    ...(u.de ? { de: u.de } : {}),
+    ...(typeof u.ajustes === 'number' ? { ajustes: u.ajustes } : {}),
+  };
 }
 /* frente 08: tokens de cada chamada (só números) para o painel ver o custo; falhar aqui não atrapalha a resposta */
 async function anotarCusto(db: SupabaseClient, modelo: string, u: Partial<Anthropic.Usage> | undefined) {
@@ -245,8 +258,9 @@ Deno.serve(async req => {
   while (mensagens.length && mensagens[0].role !== 'user') mensagens.shift();
   if (!mensagens.length) return json({ erro: 'sem mensagem' }, 400);
 
-  /* a IA é do Plus (Marcel, 26/12/2026): no grátis, só a amostra (um plano, com até 2 ajustes) e menos mensagens por dia.
-     A trava fica no banco (acesso_ia, privado.ia_config.so_plus); sem a função, segue livre, como antes. */
+  /* a IA é do Plus (Marcel, 26/12/2026). No grátis (Marcel, 27/12/2026): o plano do onboarding com 5 ajustes, depois 1 plano
+     por mês com 3 ajustes cada, e menos mensagens por dia. A trava fica no banco (acesso_ia, usar_ia_mes, privado.plus_limites);
+     sem a função, segue livre, como antes. */
   const acesso = await lerAcesso(db);
   if (acesso.nivel === 'fechado') return json({ erro: 'plus' }, 402);
   const { data: cabe, error: e } = await db.rpc('usar_ia', { p_limite: acesso.nivel === 'amostra' ? LIMITE_AMOSTRA : LIMITE_DIA });
@@ -380,14 +394,12 @@ async function trabalhar(
     }
     if (!ctx.saida.pedidoPlano) return resposta(textoConversa || 'Pode me contar um pouco mais?');
 
-    /* frente 08: no Plus, 3 planos novos e 10 refeitos por mês; confere antes de gastar o Sonnet, conta quando o plano sai */
+    /* frente 08: no Plus, 3 planos novos e 10 refeitos por mês; no grátis, o do onboarding e 1 por mês, com os ajustes de cada um.
+       Confere antes de gastar o Sonnet, conta quando o plano sai */
     const tipoPlano = ctx.saida.refazer ? 'refazer' : 'plano';
     const plano0 = await usarMes(db, tipoPlano, false);
     if (!plano0.cabe) {
-      const t =
-        tipoPlano === 'plano'
-          ? `Este mês você já começou ${plano0.limite} planos novos. No dia 1º libera de novo. Enquanto isso, posso ajustar um plano que você já tem.`
-          : `Este mês você já refez planos ${plano0.limite} vezes. No dia 1º libera de novo. Você pode mudar o plano à mão em Editar.`;
+      const t = textoDoLimite(tipoPlano, plano0, acesso.nivel === 'amostra');
       return resposta(textoConversa ? `${textoConversa}\n\n${t}` : t, null, { limite: { tipo: tipoPlano, usadas: plano0.usadas, limite: plano0.limite } });
     }
 
@@ -406,10 +418,12 @@ async function trabalhar(
       }
       if (!plano) return resposta(texto.trim() || textoConversa);
       /* datas no código: as semanas do plano são a soma das etapas, e a chegada conta a partir de hoje */
-      await usarMes(db, tipoPlano, true);
+      const gasto = await usarMes(db, tipoPlano, true);
+      /* no grátis, o app mostra na hora quantos planos e ajustes ainda cabem */
       if (acesso.nivel === 'amostra') {
-        await db.rpc('gastar_amostra_ia');
-        acesso.restam = Math.max(0, (acesso.restam ?? 1) - 1);
+        if (tipoPlano === 'plano') acesso.restam = Math.max(0, (acesso.restam ?? 1) - 1);
+        if (typeof gasto.ajustes === 'number') acesso.ajustes = gasto.ajustes;
+        if (gasto.de === 'onboarding') acesso.onboarding = false;
       }
       const semanas = semanasDoPlano(plano as { semanas?: unknown; etapas?: { semanas?: unknown }[] });
       plano = { ...plano, semanas };
@@ -426,6 +440,19 @@ async function trabalhar(
     if (err instanceof Anthropic.APIError) return erro(`ia ${err.status}`, 502);
     return erro('falha', 500);
   }
+}
+
+/* a frase de quando não cabe mais um plano ou um ajuste: no Plus, o limite do mês; no grátis, o que ainda dá para fazer */
+export function textoDoLimite(tipo: 'plano' | 'refazer', u: Uso, gratis: boolean) {
+  if (!gratis)
+    return tipo === 'plano'
+      ? `Este mês você já começou ${u.limite} planos novos. No dia 1º libera de novo. Enquanto isso, posso ajustar um plano que você já tem.`
+      : `Este mês você já refez planos ${u.limite} vezes. No dia 1º libera de novo. Você pode mudar o plano à mão em Editar.`;
+  if (tipo === 'plano')
+    return (u.ajustes ?? 0) > 0
+      ? 'No grátis, eu monto 1 plano novo por mês, e o deste mês já saiu. No dia 1º libera outro. Enquanto isso, posso ajustar o plano que você já tem, ou você monta um à mão.'
+      : 'No grátis, eu monto 1 plano novo por mês, e o deste mês já saiu. No dia 1º libera outro. Você também pode montar um plano à mão, ou conhecer o Plus.';
+  return 'Os ajustes deste plano acabaram. Você pode mudar o plano à mão em Editar, ou pedir um plano novo quando ele liberar.';
 }
 
 /* monta o plano no Sonnet, em partes: cada busca na web e cada grupo do plano (etapas, hábitos, tarefas, listas) vira uma fase.
