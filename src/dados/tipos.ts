@@ -72,9 +72,12 @@ export type PropostaIA = {
 };
 
 export type Mensagem = { id: string; quem: 'eu' | 'ia'; texto: string; plano?: string; area?: string; criar?: CriarPorFrase[]; opcoes?: string[] };
+/* tudo o que o Nivo cria por frase: a mesma lista de TIPOS_CRIAR da função nivo-ia (acoes.ts). O app só mostra a prévia dos tipos
+   daqui, então um tipo novo no servidor entra aqui também (src/dados/criarTipos.test.mjs confere que as duas listas são iguais) */
+export const TIPOS_CRIAR = ['tarefa', 'anotacao', 'compra', 'compromisso', 'lista', 'projeto', 'habito', 'area', 'escala', 'rotina', 'comida', 'meta_calorias', 'remedio', 'ciclo'] as const;
 /* o que o Nivo preparou para criar por frase (prévia com Criar); criado = a pessoa já tocou em Criar */
 export type CriarPorFrase = {
-  tipo: 'tarefa' | 'anotacao' | 'compra' | 'compromisso' | 'lista' | 'projeto' | 'habito' | 'area' | 'escala' | 'rotina' | 'comida' | 'meta_calorias' | 'remedio' | 'ciclo';
+  tipo: (typeof TIPOS_CRIAR)[number];
   nome: string;
   dia: string | null;
   hora: string | null;

@@ -1,9 +1,10 @@
 /* A conversa com a IA. Com login, pergunta à função nivo-ia (Claude, no servidor: a chave nunca fica no app);
    sem login, responde a IA de demonstração (exemplo.ts). Erro vira uma frase que diz o que fazer. */
 import { responderExemplo } from './exemplo';
+import { semMarkdown } from '../lib/semMarkdown';
 import { fetch as fetchVivo } from 'expo/fetch';
 import { SUPABASE_CHAVE, SUPABASE_URL, configurado, supabase } from './supabase';
-import type { Area, CriarPorFrase, Mensagem, Plano, PropostaIA } from './tipos';
+import { TIPOS_CRIAR, type Area, type CriarPorFrase, type Mensagem, type Plano, type PropostaIA } from './tipos';
 import type { Marcou, ParaOIvo } from '../assistente/porFrase';
 
 /* a área que o Nivo sugere para o plano: uma que existe (id) ou uma nova (nova = true, só o nome) */
@@ -81,7 +82,9 @@ export type Fase =
   | { fase: 'montando' }
   | { fase: 'buscando'; busca: string }
   | { fase: 'juntando' }
-  | { fase: 'grupo'; grupo: 'etapas' | 'habitos' | 'tarefas' | 'listas' };
+  | { fase: 'grupo'; grupo: 'etapas' | 'habitos' | 'tarefas' | 'listas' }
+  /* a resposta enquanto é escrita: o texto inteiro até agora */
+  | { fase: 'texto'; texto: string };
 
 /* pede ao vivo: a resposta chega em partes (data: {fase} … data: {fim, status}); devolve o corpo final e o status */
 async function aoVivo(body: Record<string, unknown>, sinal: AbortSignal | undefined, onFase: (f: Fase) => void): Promise<{ data: Record<string, unknown> | null; status: number }> {
@@ -110,7 +113,7 @@ async function aoVivo(body: Record<string, unknown>, sinal: AbortSignal | undefi
       try {
         const o = JSON.parse(linha.slice(6));
         if (o && typeof o === 'object' && 'fim' in o) fim = { data: o.fim, status: Number(o.status) || 200 };
-        else if (o?.fase) onFase(o as Fase);
+        else if (o?.fase) onFase(o.fase === 'texto' && typeof o.texto === 'string' ? { fase: 'texto', texto: semMarkdown(o.texto) } : (o as Fase));
       } catch {
         /* parte incompleta: espera a próxima */
       }
@@ -163,17 +166,20 @@ export async function perguntar(
       return { texto: '', plano: null, erro: limiteDoMes(typeof data.limite === 'number' ? data.limite : null, ac?.nivel === 'livre'), tipoErro: LIMITE_MES };
     }
     if (st === 429) return { texto: '', plano: null, erro: 'Você chegou ao limite de mensagens de hoje. Amanhã libera de novo.' };
-    return { texto: '', plano: null, erro: 'Não consegui responder agora. Confira a internet e tente de novo.' };
+    /* st 0 = o pedido nem chegou (sem internet); o resto é erro do nosso lado, e a frase não culpa a internet */
+    if (st === 0) return { texto: '', plano: null, erro: 'Não consegui responder agora. Confira a internet e tente de novo.' };
+    return { texto: '', plano: null, erro: 'Deu um erro do nosso lado e não consegui responder. Tente de novo daqui a pouco.' };
   }
   const sug = data?.area as AreaSugerida | null | undefined;
   const valida = sug && typeof sug.nome === 'string' && (sug.nova || areas.some(a => a.id === sug.id)) ? sug : null;
   const lembrou = Array.isArray(data?.lembrou) ? (data.lembrou as Lembrou[]).filter(l => typeof l?.id === 'string' && typeof l?.texto === 'string') : [];
   const marcou = Array.isArray(data?.marcou) ? (data.marcou as Marcou[]).filter(m => typeof m?.chave === 'string') : [];
-  const tipos = ['tarefa', 'anotacao', 'compra'];
+  /* todos os tipos que o servidor cria (antes ficavam só tarefa, anotação e compra, e o resto sumia da prévia sem aviso) */
+  const tipos: readonly string[] = TIPOS_CRIAR;
   const criar = Array.isArray(data?.criar)
     ? (data.criar as CriarPorFrase[]).filter(c => tipos.includes(c?.tipo) && typeof c.nome === 'string' && c.nome.trim()).slice(0, 8)
     : [];
   const c = (data?.uso as { conversas?: { usadas?: unknown; limite?: unknown } } | undefined)?.conversas;
   const conversas = c && typeof c.usadas === 'number' ? { usadas: c.usadas, limite: typeof c.limite === 'number' ? c.limite : null } : undefined;
-  return { texto: String(data?.texto ?? ''), plano: (data?.plano as PropostaIA) ?? null, area: valida, lembrou, marcou, criar, opcoes: Array.isArray(data?.opcoes) ? (data.opcoes as unknown[]).filter((o): o is string => typeof o === 'string' && !!o.trim()).slice(0, 4) : [], acesso: acessoValido(data?.acesso), conversas };
+  return { texto: semMarkdown(String(data?.texto ?? '')), plano: (data?.plano as PropostaIA) ?? null, area: valida, lembrou, marcou, criar, opcoes: Array.isArray(data?.opcoes) ? (data.opcoes as unknown[]).filter((o): o is string => typeof o === 'string' && !!o.trim()).slice(0, 4) : [], acesso: acessoValido(data?.acesso), conversas };
 }

@@ -9,6 +9,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Linking, Text, View } from 'react-native';
 import { Botao, Tela, Titulo } from '../components/ui';
 import { configurado, supabase } from '../dados/supabase';
+import { aoTrocarConta } from './dono';
 import { LINKS } from './links';
 
 /* No aparelho: a data do aceite (ou null), quando mudou e se a mudança ainda não subiu para a conta. Aceitar e tirar valem pela
@@ -22,6 +23,11 @@ let tentativa = 0;
 let relogio: ReturnType<typeof setTimeout> | null = null;
 const ouvintes = new Set<(v: string | null) => void>();
 const avisar = () => ouvintes.forEach(f => f(estado?.em ?? null));
+/* outra conta entrou neste aparelho: o aceite é lido de novo, da conta nova (src/conta/dono.ts) */
+aoTrocarConta(() => {
+  estado = undefined;
+  avisar();
+});
 
 async function lerLocal(): Promise<Estado> {
   if (!estado) {
@@ -77,7 +83,7 @@ export async function juntarAceiteComConta(usuario: string) {
 }
 
 export const aceitarSaude = () => mudar(new Date().toISOString());
-/* tirar o aceite: as telas de saúde voltam a pedir antes de anotar */
+/* tirar o aceite: as telas de saúde voltam a pedir antes de anotar. Quem apaga os dados é useDesligarSaude (desligarSaude.ts) */
 export const tirarAceiteSaude = () => mudar(null);
 
 export function useAceiteSaude() {

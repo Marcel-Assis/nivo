@@ -41,6 +41,8 @@ export type ItemDoDia =
 
 type Api = Dados & {
   pronto: boolean;
+  /* a primeira leitura da conta já terminou (no aparelho novo, o que é da pessoa ainda pode estar chegando) */
+  lida: boolean;
   criarArea: (nome: string, cor: CorArea) => Area;
   mudarArea: (id: string, patch: Partial<Pick<Area, 'nome' | 'cor'>>) => void;
   /* apaga a área e tira os planos dela (eles ficam em "Sem área"); devolve o que precisa para o Desfazer */
@@ -64,6 +66,8 @@ type Api = Dados & {
   somar: (chave: string, delta: number, m: Medida) => number;
   definirValor: (chave: string, valor: number, m: Medida) => void;
   mudarHabito: (planoId: string, habitoId: string, patch: Partial<Habito>) => void;
+  /* tira hábitos de um plano junto com os feitos e os registros deles (desligar os dados de saúde, frente 09) */
+  tirarHabitos: (planoId: string, ids: string[]) => void;
   falar: (m: Mensagem) => void;
   /* sem área, limpa todas as conversas; com área, só a daquela área */
   limparConversa: (area?: string) => void;
@@ -88,7 +92,8 @@ type Api = Dados & {
 };
 
 /* o que a pessoa preenche ao montar ou editar um plano à mão */
-export type PlanoManual = Pick<Plano, 'nome' | 'objetivo' | 'semanas' | 'habitos' | 'tarefas'> & { area?: string; etapas?: Etapa[]; juntar?: Pick<Juntar, 'alvo' | 'ate'> | null };
+/* listas e compromissos: só ao criar (nascem na frente 03 pelo criarDoPlano, como os do plano do Nivo) */
+export type PlanoManual = Pick<Plano, 'nome' | 'objetivo' | 'semanas' | 'habitos' | 'tarefas'> & { area?: string; etapas?: Etapa[]; juntar?: Pick<Juntar, 'alvo' | 'ate'> | null; listas?: Plano['listas']; compromissos?: Plano['compromissos'] };
 function limparManual(m: PlanoManual) {
   const semanas = Math.max(1, Math.min(52, Math.round(m.semanas || 4)));
   return {
@@ -138,9 +143,11 @@ function comEtapas(base: ReturnType<typeof limparManual>, inicio: string, etapas
 const Ctx = createContext<Api | null>(null);
 
 export function LojaProvider({ children }: { children: ReactNode }) {
-  const { usuario } = useConta();
+  const { usuario, geracao } = useConta();
   const [d, setD] = useState<Dados>(VAZIO);
   const [pronto, setPronto] = useState(false);
+  /* a primeira leitura da conta terminou (ou não precisa): no aparelho novo, o Hoje espera por ela antes de abrir o começo */
+  const [lida, setLida] = useState(!configurado);
   /* a fila de gravações (src/dados/fila.ts): o que mudou e ainda não subiu; guardada no aparelho junto com os dados */
   const subir = useRef<Fila>(filaVazia());
   const enviando = useRef(false);
@@ -149,7 +156,17 @@ export function LojaProvider({ children }: { children: ReactNode }) {
   const [lerDeNovo, setLerDeNovo] = useState(0);
 
   useEffect(() => {
+    let vivo = true;
+    /* outra conta entrou neste aparelho (src/conta/dono.ts): começa do vazio e lê de novo */
+    if (geracao) {
+      setPronto(false);
+      setD(VAZIO);
+      setLida(false);
+      subir.current = filaVazia();
+      ultimaLeitura.current = 0;
+    }
     Promise.all([AsyncStorage.getItem(CHAVE), lerFila()]).then(([t, fila]) => {
+      if (!vivo) return;
       subir.current = fila;
       if (t) {
         const lido = comAreas({ ...VAZIO, ...JSON.parse(t) });
@@ -160,7 +177,10 @@ export function LojaProvider({ children }: { children: ReactNode }) {
       }
       setPronto(true);
     });
-  }, []);
+    return () => {
+      vivo = false;
+    };
+  }, [geracao]);
   useEffect(() => {
     if (!pronto) return;
     AsyncStorage.setItem(CHAVE, JSON.stringify(d));
@@ -193,6 +213,7 @@ export function LojaProvider({ children }: { children: ReactNode }) {
     (async () => {
       const marca = await lerMarca(usuario);
       const completa = !marca.desde.planos;
+      if (!completa) setLida(true);
       const desde = (t: Tabela) => aPartir(marca.desde[t]);
       const pedir = <Q extends { gt: (c: string, v: string) => Q }>(q: Q, t: Tabela, coluna: string) => (desde(t) ? q.gt(coluna, desde(t)!) : q);
       const [p, f, rg, ar] = await Promise.all([
@@ -201,6 +222,7 @@ export function LojaProvider({ children }: { children: ReactNode }) {
         pedir(supabase.from('registros').select('chave, valor, atualizado_em'), 'registros', 'atualizado_em'),
         pedir(supabase.from('areas').select('id, nome, cor, criada_em, atualizado_em'), 'areas', 'atualizado_em'),
       ]);
+      setLida(true); // deu certo ou não (sem internet), o Hoje não espera mais
       if (p.error || f.error) return;
       setD(atual => {
         const porId = new Map(atual.planos.map(x => [x.id, x]));
@@ -345,6 +367,7 @@ export function LojaProvider({ children }: { children: ReactNode }) {
     return {
       ...d,
       pronto,
+      lida,
       criarArea: (nome, cor) => {
         const a: Area = { id: novoId(), nome: nome.trim().slice(0, 40) || 'Nova área', cor, criada: Date.now(), atualizado: Date.now() };
         subir.current.areas.add(a.id);
@@ -445,7 +468,7 @@ export function LojaProvider({ children }: { children: ReactNode }) {
       ),
       mudarStatus: (id, s) => mudarPlano(id, p => ({ ...p, status: s })),
       criarPlano: m => {
-        const p: Plano = { id: novoId(), status: 'ativo', inicio: hoje(), rotina: [], dicas: [], ...limparManual(m), ...comEtapas(limparManual(m), hoje(), m.etapas, m), ...juntarManual(m), atualizado: Date.now() };
+        const p: Plano = { id: novoId(), status: 'ativo', inicio: hoje(), rotina: [], dicas: [], ...limparManual(m), ...comEtapas(limparManual(m), hoje(), m.etapas, m), ...juntarManual(m), ...(m.listas?.length ? { listas: m.listas } : {}), ...(m.compromissos?.length ? { compromissos: m.compromissos } : {}), atualizado: Date.now() };
         evento('plano_comecado');
         subir.current.planos.add(p.id);
         setD(a => ({ ...a, planos: [...a.planos, p] }));
@@ -497,6 +520,18 @@ export function LojaProvider({ children }: { children: ReactNode }) {
       },
       definirValor: (chave, v, m) => porValor(chave, v, m),
       mudarHabito: (planoId, habitoId, patch) => mudarPlano(planoId, p => ({ ...p, habitos: p.habitos.map(h => (h.id === habitoId ? { ...h, ...patch } : h)) })),
+      tirarHabitos: (planoId, ids) => {
+        if (!ids.length) return;
+        const daqui = (k: string) => { const [, , p, h] = k.split(':'); return k.startsWith('h:') && p === planoId && ids.includes(h); };
+        mudarPlano(planoId, p => ({ ...p, habitos: p.habitos.filter(h => !ids.includes(h.id)) }));
+        setD(a => {
+          const feitos = { ...a.feitos };
+          const registros = { ...a.registros };
+          for (const k of Object.keys(feitos)) if (daqui(k)) { delete feitos[k]; subir.current.feitos.add(k); }
+          for (const k of Object.keys(registros)) if (daqui(k)) { delete registros[k]; subir.current.registros.add(k); }
+          return { ...a, feitos, registros };
+        });
+      },
       falar: m => (m.quem === 'eu' && evento('conversou'), setD(a => ({ ...a, conversa: [...a.conversa, m].slice(-300) }))),
       marcarCriado: (mensagem, i, criado) =>
         setD(a => ({
@@ -584,7 +619,7 @@ export function LojaProvider({ children }: { children: ReactNode }) {
         });
       },
     };
-  }, [d, pronto]);
+  }, [d, pronto, lida]);
 
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
 }

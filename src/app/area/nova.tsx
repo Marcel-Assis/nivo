@@ -3,14 +3,14 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
-import { Acao, Botao, Campo, Desfazer, Escolha, Secao, Tela, Titulo } from '../../components/ui';
+import { Acao, Botao, Campo, Desfazer, Escolha, Ficha, Secao, Tela, Titulo } from '../../components/ui';
 import { useLoja } from '../../dados/loja';
 import type { Area } from '../../dados/tipos';
 import { CORES_AREA, type CorArea } from '../../tema/useCores';
 import { TravaAreas } from '../../plus/Trava';
 import { cabeArea, usePlano } from '../../plus/plano';
+import { prontasQueFaltam } from '../../dados/areasProntas';
 
-const SUGESTOES = ['Estudo', 'Saúde', 'Leitura', 'Trabalho'];
 
 export default function NovaArea() {
   const { id } = useLocalSearchParams<{ id?: string }>();
@@ -52,13 +52,23 @@ export default function NovaArea() {
           setNome(t);
           setErro('');
         }}
-        placeholder={`Ex.: ${SUGESTOES.find(s => !areas.some(a => a.nome === s)) ?? 'Estudo'}`}
+        placeholder={`Ex.: ${prontasQueFaltam(areas)[0] ?? 'Estudo'}`}
         maxLength={40}
         autoFocus={!atual}
         returnKeyType="done"
         onSubmitEditing={salvar}
         erro={erro}
       />
+      {/* as áreas prontas (Marcel, 27/12/2026): um toque põe o nome */}
+      {!atual && prontasQueFaltam(areas).length ? (
+        <View className="-mt-2 mb-2 flex-row flex-wrap gap-x-3">
+          {prontasQueFaltam(areas).map(p => (
+            <Ficha key={p} ativa={nome === p} onPress={() => (setNome(p), setErro(''))}>
+              {p}
+            </Ficha>
+          ))}
+        </View>
+      ) : null}
       <Secao>Cor</Secao>
       <View accessibilityRole="radiogroup">
         {CORES_AREA.map(c => (

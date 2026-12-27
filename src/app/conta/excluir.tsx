@@ -26,7 +26,7 @@ export default function Excluir() {
       <Titulo>{email ? 'Excluir conta' : 'Apagar tudo deste aparelho'}</Titulo>
       <Text className="-mt-1 mb-4 text-[17px] leading-6 text-texto">
         {email
-          ? 'Apaga a sua conta e tudo o que o Nivo guarda de você: áreas, planos, hábitos, tarefas, anotações, o que o Ivo sabe de você e o que está neste aparelho. Não dá para desfazer.'
+          ? 'Apaga a sua conta e tudo o que o Nivo guarda de você: áreas, planos, hábitos, tarefas, anotações, o que o Nivo sabe de você e o que está neste aparelho. Não dá para desfazer.'
           : 'Apaga tudo o que o Nivo guardou neste aparelho: áreas, planos, hábitos, tarefas e anotações. Não dá para desfazer.'}
       </Text>
       {email ? (

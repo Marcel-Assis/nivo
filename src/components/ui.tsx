@@ -453,8 +453,9 @@ export function BlocoCab({ titulo, novo }: { titulo: string; novo?: Href }) {
   );
 }
 
-/* Linha de bloco: o nome à esquerda e o estado em cinza à direita (17 px). destaque = estado com o marca-texto ("em dia"). */
-export function LinhaBloco({ nome, estado, href, destaque }: { nome: string; estado?: string; href?: Href; destaque?: boolean }) {
+/* Linha de bloco: o nome à esquerda e o estado em cinza à direita (17 px). destaque = estado com o marca-texto ("em dia").
+   onPress: abre algo na mesma tela (uma tela dos passos do plano), com o mesmo › do href. */
+export function LinhaBloco({ nome, estado, href, destaque, onPress }: { nome: string; estado?: string; href?: Href; destaque?: boolean; onPress?: () => void }) {
   const seda = useSeda();
   const cor = useContext(CorDoCartao);
   if (seda)
@@ -462,19 +463,25 @@ export function LinhaBloco({ nome, estado, href, destaque }: { nome: string; est
       <LinhaSeda
         titulo={nome}
         cor={cor}
-        onAbrir={href ? () => router.push(href) : undefined}
+        onAbrir={onPress ?? (href ? () => router.push(href) : undefined)}
         direita={estado ? <Text className="ml-2 text-[14px] text-apagado">{destaque ? <Marca>{estado}</Marca> : estado}</Text> : null}
       />
     );
   const corpo = (
     <View className="min-h-toque flex-row items-center justify-between gap-3 py-1.5">
-      <Text className="flex-1 text-[17px] text-texto" numberOfLines={1}>
+      <Text className="grow shrink-0 basis-auto text-[17px] text-texto" numberOfLines={1}>
         {nome}
       </Text>
-      {estado ? <Text className="text-[17px] text-apagado">{destaque ? <Marca>{estado}</Marca> : estado}</Text> : null}
-      {href ? <ChevronRight size={18} color={COR.apagado} strokeWidth={2} /> : null}
+      {estado ? <Text className="shrink text-right text-[17px] text-apagado" numberOfLines={1}>{destaque ? <Marca>{estado}</Marca> : estado}</Text> : null}
+      {href || onPress ? <ChevronRight size={18} color={COR.apagado} strokeWidth={2} /> : null}
     </View>
   );
+  if (onPress)
+    return (
+      <Pressable onPress={onPress} accessibilityRole="button" className="active:opacity-70">
+        {corpo}
+      </Pressable>
+    );
   return href ? (
     <Link href={href} asChild>
       <Pressable accessibilityRole="link" className="active:opacity-70">

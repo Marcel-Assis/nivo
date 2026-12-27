@@ -46,10 +46,10 @@ export function Linha({ texto, valor, href, onPress, destaque, perigo }: { texto
   const abre = href || onPress;
   const corpo = (
     <>
-      <Text className="flex-1 text-[17px] text-texto" numberOfLines={1}>
+      <Text className="grow shrink-0 basis-auto text-[17px] text-texto" numberOfLines={1}>
         {texto}
       </Text>
-      {valor ? <Text className={`text-[17px] ${perigo ? 'text-perigo' : 'text-apagado'}`}>{destaque ? <Marca>{valor}</Marca> : valor}</Text> : null}
+      {valor ? <Text numberOfLines={1} className={`shrink text-right text-[17px] ${perigo ? 'text-perigo' : 'text-apagado'}`}>{destaque ? <Marca>{valor}</Marca> : valor}</Text> : null}
       {abre ? <ChevronRight size={18} color={COR.apagado} /> : null}
     </>
   );

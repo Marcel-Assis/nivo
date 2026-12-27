@@ -7,8 +7,9 @@ import { Platform } from 'react-native';
 
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL ?? '';
 const chave = process.env.EXPO_PUBLIC_SUPABASE_KEY ?? '';
-/* O login fica sempre ligado (frente 09, 26/12/2026): o Nivo não terá domínio próprio, então a trava "até ter domínio" saiu.
-   Só EXPO_PUBLIC_LOGIN=nao desliga (para testar o app sem conta); desligado, nada fala com o Supabase e tudo fica no aparelho. */
+/* O login fica sempre ligado (frente 09, 26/12/2026) e é obrigatório (27/12/2026): sem conta, só a tela de entrar abre.
+   Só EXPO_PUBLIC_LOGIN=nao desliga, e só no build (para prints e testes sem conta): o endereço publicado é feito com o login ligado,
+   então ninguém consegue desligar a porta de fora. Desligado, nada fala com o Supabase e tudo fica no aparelho. */
 export const LOGIN_LIGADO = process.env.EXPO_PUBLIC_LOGIN !== 'nao';
 export const configurado = !!url && !!chave && LOGIN_LIGADO;
 /* para a resposta em partes da IA (src/dados/ia.ts), que vai por fetch e não pelo cliente */
@@ -26,6 +27,14 @@ export const supabase = createClient(url || 'https://configure-o-env.supabase.co
 });
 
 export const BUCKET = 'documentos';
+/* onde o Supabase guarda a sessão no aparelho (o nome padrão dele), para continuar dentro sem internet (src/dados/conta.tsx) */
+export const CHAVE_SESSAO = `sb-${(() => {
+  try {
+    return new URL(url || 'https://configure-o-env.supabase.co').hostname.split('.')[0];
+  } catch {
+    return 'nivo';
+  }
+})()}-auth-token`;
 
 /* Mensagens de erro do login em uma frase que diz o que fazer. */
 export function traduzirErro(msg: string): string {

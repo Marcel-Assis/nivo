@@ -3,6 +3,7 @@
 import { router } from 'expo-router';
 import { ChevronRight } from 'lucide-react-native';
 import { Pressable, Text, View } from 'react-native';
+import { AvisoSair, useSair } from '../../conta/Sair';
 import { Acao, Cartao, CampoIA, Frase, Marca, Ponto, Secao, Tela, Titulo } from '../../components/ui';
 import { diasComFeito, placar, semanas } from '../../dados/constancia';
 import { hoje, SEMANA_CURTA, somarDias } from '../../dados/datas';
@@ -18,7 +19,8 @@ import { resumo, useAparencia } from '../../tema/aparencia';
 import { DINHEIRO_COMPLETO } from '../../blocos/dinheiro/ligado';
 
 export default function Voce() {
-  const { email, sair } = useConta();
+  const { email } = useConta();
+  const saida = useSair();
   const { limparConversa, conversa, planos, feitos, areas } = useLoja();
   const dia = hoje();
   const grade = semanas(dia, 5);
@@ -112,7 +114,8 @@ export default function Voce() {
       <Linha texto="Homya" valor={homya.ligado ? 'Hoje junto' : homya.trazidoEm ? 'trazido' : undefined} onPress={() => router.push('/homya')} />
       {homya.trazidoEm || homya.ligado ? <Linha texto="Abrir o Homya" onPress={abrirHomya} /> : null}
       <Linha texto="Conta" onPress={() => router.push('/conta' as never)} />
-      {email ? <Linha texto="Sair deste aparelho" onPress={sair} /> : null}
+      {email ? <Linha texto="Sair deste aparelho" onPress={() => void saida.tentar()} /> : null}
+      <AvisoSair aviso={saida.aviso} tentar={() => void saida.tentar()} />
       </Cartao>
       {!email ? (
         <Text className="mb-4 mt-2 text-[15px] text-apagado">
@@ -127,8 +130,8 @@ export default function Voce() {
 function Linha({ texto, valor, onPress }: { texto: string; valor?: string; onPress?: () => void }) {
   const conteudo = (
     <>
-      <Text className="flex-1 text-[17px] text-texto">{texto}</Text>
-      {valor ? <Text className="text-[17px] text-apagado">{valor}</Text> : null}
+      <Text className="grow shrink-0 basis-auto text-[17px] text-texto">{texto}</Text>
+      {valor ? <Text className="shrink text-right text-[17px] text-apagado" numberOfLines={1}>{valor}</Text> : null}
       {onPress ? <ChevronRight size={18} color={COR.apagado} /> : null}
     </>
   );

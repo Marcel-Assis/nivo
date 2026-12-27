@@ -169,6 +169,7 @@ export const criar: Bloco = {
     'Tarefa e hábito com hora e compromisso com aviso viram lembrete no celular, quando a pessoa ligou os avisos. Plano com etapas e prazo é montar_plano, não aqui. Campos que não valem para o tipo vão null. Depois, diga numa frase curta o que preparou.',
   tipo: 'gravar',
   tabelas: ['itens', 'planos', 'areas'],
+  estrito: false, // tem mais de 16 campos que podem ser null (o limite da API para strict); o executar confere tudo
   esquema: {
     type: 'object',
     additionalProperties: false,
@@ -210,7 +211,7 @@ export const criar: Bloco = {
               required: ['unidade', 'alvo', 'passo'],
               properties: { unidade: { type: 'string' }, alvo: { type: 'number' }, passo: { type: 'number' } },
             },
-            jeito: { type: ['string', 'null'], enum: ['parar', 'peso', null], description: 'Hábito: parar (dias sem) ou peso; senão null' },
+            jeito: { anyOf: [{ type: 'string', enum: ['parar', 'peso'] }, { type: 'null' }], description: 'Hábito: parar (dias sem) ou peso; senão null' },
             lugar: { type: ['string', 'null'], description: 'Compromisso: onde, curto' },
             aviso: { type: ['integer', 'null'], description: 'Compromisso: avisar quantos minutos antes (0, 15, 30, 60, 120 ou 1440 = na véspera)' },
             escala: {
@@ -260,7 +261,7 @@ export const criar: Bloco = {
               required: ['dose', 'horarios', 'por_dias'],
               properties: { dose: { type: ['string', 'null'] }, horarios: { type: 'array', items: { type: 'string' } }, por_dias: { type: ['integer', 'null'] } },
             },
-            ciclo: { type: ['string', 'null'], enum: ['comecou', 'terminou', null], description: 'Ciclo: comecou ou terminou (o dia vai em em_dias)' },
+            ciclo: { anyOf: [{ type: 'string', enum: ['comecou', 'terminou'] }, { type: 'null' }], description: 'Ciclo: comecou ou terminou (o dia vai em em_dias)' },
           },
         },
       },
@@ -384,7 +385,7 @@ export const criar: Bloco = {
       prontas.push(`${tipo}: ${nome}${dia ? ` (${dia})` : ''}${x.areaNova && tipo !== 'area' ? ` na área nova ${x.areaNova}` : ''}`);
     }
     const aviso = faltou.length ? ` Não preparei: ${faltou.join('; ')}.` : '';
-    return prontas.length ? `Prévia pronta: ${prontas.join('; ')}. A pessoa toca em Criar no app.${aviso}` : `Nada preparado.${aviso || ' Veio sem nome.'}`;
+    return prontas.length ? `Prévia pronta: ${prontas.join('; ')}. A pessoa vê a prévia logo abaixo da sua resposta e toca em Criar (diga só "toque em Criar").${aviso}` : `Nada preparado.${aviso || ' Veio sem nome.'}`;
   },
 };
 

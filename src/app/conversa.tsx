@@ -15,6 +15,7 @@ import { CartaoPlano } from '../components/CartaoPlano';
 import { Montagem } from '../components/Montagem';
 import { Acao, Aviso, Botao, Desfazer, Ponto, Simbolo, useLargo } from '../components/ui';
 import { useAceite } from '../assistente/aceite';
+import { useEscrita } from '../assistente/escrita';
 import { MOTIVOS, avisar } from '../assistente/avisar';
 import { useVoz } from '../assistente/voz';
 import { useConta } from '../dados/conta';
@@ -37,7 +38,7 @@ const IDEIAS: { texto: string; frase: string }[] = [
 
 export default function Conversa() {
   const largo = useLargo();
-  const { usuario } = useConta();
+  const { usuario, carregando } = useConta();
   const { conversa: todas, planos, areas, falar, proposta, aceitar, mudarStatus, marcarCriado, juntarNaEtapa } = useLoja();
   /* criar e marcar por frase: o dia vai para o Nivo, e o que ele devolve o app aplica (marcar na hora, criar com o toque em Criar) */
   const porFrase = usePorFrase();
@@ -60,6 +61,8 @@ export default function Conversa() {
   const [pensando, setPensando] = useState(false);
   /* a montagem ao vivo do plano (com conta): cada busca e cada grupo que o Nivo começa */
   const [fases, setFases] = useState<Fase[]>([]);
+  /* a resposta aparecendo aos poucos (as respostas prontas e as prévias só vêm quando o texto termina) */
+  const escrita = useEscrita();
   const [erro, setErro] = useState<string | null>(null);
   const [semConversas, setSemConversas] = useState(false); // frente 08: acabaram as conversas do mês
   const plano = usePlano();
@@ -95,11 +98,23 @@ export default function Conversa() {
     falar(minha);
     setPensando(true);
     setFases([]);
+    escrita.limpar();
     const ctl = new AbortController();
     pedido.current = ctl;
-    const r = await perguntar([...conversa, minha], !!usuario, planos, areas, area, porFrase.paraOIvo, ctl.signal, usuario ? f => setFases(a => [...a, f]) : undefined);
+    /* com conta, a resposta chega em partes: o texto vai aparecendo; o plano tem a montagem dele (e um texto próprio) */
+    const aoVivo = (f: Fase) => {
+      if (f.fase === 'texto') return escrita.por(f.texto);
+      if (f.fase === 'montando') escrita.limpar();
+      setFases(a => [...a, f]);
+    };
+    const r = await perguntar([...conversa, minha], !!usuario, planos, areas, area, porFrase.paraOIvo, ctl.signal, usuario ? aoVivo : undefined);
     pedido.current = null;
+    /* parou no meio: fica o que a pessoa já leu */
+    const lido = r.erro === PARADO ? escrita.atual() : '';
+    if (!r.erro && !r.plano && r.texto) await escrita.terminar(r.texto);
+    escrita.limpar();
     setPensando(false);
+    if (lido) falar({ id: novoId(), quem: 'ia', texto: lido, ...naArea });
     setSemConversas(r.tipoErro === LIMITE_MES);
     if (r.conversas) anotarConversas(r.conversas);
     if (r.acesso) {
@@ -127,10 +142,12 @@ export default function Conversa() {
   const jaEnviou = useRef(false);
   useEffect(() => {
     if (!enviarJa || jaEnviou.current || !inicial) return;
+    /* enquanto a conta carrega (a tela abre por baixo da porta), ainda não se sabe quem é: mandar agora iria para o exemplo e se perderia */
+    if (carregando) return;
     if (usuario && aceito !== true) return;
     jaEnviou.current = true;
     enviar(inicial);
-  }, [enviarJa, usuario, aceito]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [enviarJa, usuario, aceito, carregando]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* com conta, a mensagem vai para a IA da Anthropic: antes da primeira, a pessoa lê e concorda (sem conta, a resposta é do exemplo) */
   if (usuario && aceito === false) return <AntesDeComecar onConcordar={concordar} />;
@@ -298,7 +315,18 @@ export default function Conversa() {
               </View>
             );
           })}
-          {pensando && fases.length ? <Montagem fases={fases} /> : pensando ? <Text className="mb-4 text-[17px] text-apagado">Pensando…</Text> : null}
+          {escrita.mostra ? (
+            <View className="mb-6 flex-row gap-3">
+              <View className="mt-0.5">
+                <Simbolo />
+              </View>
+              <Text className="flex-1 text-[17px] leading-6 text-texto">{escrita.mostra}</Text>
+            </View>
+          ) : pensando && fases.length ? (
+            <Montagem fases={fases} />
+          ) : pensando ? (
+            <Text className="mb-4 text-[17px] text-apagado">Pensando…</Text>
+          ) : null}
           {erro ? <Aviso>{erro}</Aviso> : null}
           {(erro === PLUS && acesso?.nivel !== 'fechado') || semConversas ? <Acao href={{ pathname: '/plano/editar', params: area ? { area } : {} }}>Montar o plano eu mesmo</Acao> : null}
           {(erro === PLUS || semConversas) && acesso?.nivel !== 'fechado' && !plano.plus ? <Acao href="/plus">Conhecer o Plus</Acao> : null}

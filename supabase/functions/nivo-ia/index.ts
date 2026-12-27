@@ -72,7 +72,10 @@ export type Fase =
   | { fase: 'montando' }
   | { fase: 'buscando'; busca: string }
   | { fase: 'juntando' }
-  | { fase: 'grupo'; grupo: 'etapas' | 'habitos' | 'tarefas' | 'listas' };
+  | { fase: 'grupo'; grupo: 'etapas' | 'habitos' | 'tarefas' | 'listas' }
+  /* a resposta da conversa enquanto é escrita (Marcel, 27/12/2026: aparecer aos poucos): o texto inteiro até agora, não só o pedaço novo,
+     para o app só trocar (e voltar atrás quando uma volta é descartada) */
+  | { fase: 'texto'; texto: string };
 const GRUPOS = ['etapas', 'habitos', 'tarefas', 'listas'] as const;
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -171,7 +174,7 @@ const proporPlano: Anthropic.Tool = {
               required: ['unidade', 'alvo', 'passo'],
               properties: { unidade: { type: 'string' }, alvo: { type: 'number' }, passo: { type: 'number' } },
             },
-            jeito: { type: ['string', 'null'], enum: ['parar', 'peso', null], description: 'parar = parar de algo (fumar, beber), contando os dias sem; peso = anotar o peso de vez em quando; null nos outros' },
+            jeito: { anyOf: [{ type: 'string', enum: ['parar', 'peso'] }, { type: 'null' }], description: 'parar = parar de algo (fumar, beber), contando os dias sem; peso = anotar o peso de vez em quando; null nos outros' },
             dias: { type: 'array', items: { type: 'integer' } },
             hora: { type: ['string', 'null'] },
           },
@@ -302,7 +305,10 @@ async function trabalhar(
   sinal: AbortSignal,
   fase: (f: Fase) => void,
 ): Promise<{ corpo: Record<string, unknown>; status: number }> {
-  const memoria = await lerMemoria(db);
+  /* aceite de dados de saúde (frente 09): sem ele, a memória de saúde (assunto cuidado) não vai para a IA nem é guardada */
+  const { data: aceite } = await db.from('aceites').select('saude_em').maybeSingle();
+  const saude = !!(aceite as { saude_em?: string | null } | null)?.saude_em;
+  const memoria = (await lerMemoria(db))?.filter(m => saude || m.assunto !== 'cuidado').map((m, i) => ({ ...m, ref: `m${i + 1}` })) ?? null;
   const areas = await lerAreas(db, corpo.areas);
   const daConversa = areas.find(a => a.id === corpo.area) ?? null;
   const bs = blocosAtivos(memoria !== null);
@@ -317,6 +323,7 @@ async function trabalhar(
     areas,
     daConversa,
     hoje: hoje.dia,
+    saude,
   };
   /* toda resposta que sai conta uma conversa do mês e leva o uso, para o app mostrar quantas faltam (frente 08) */
   const resposta = async (texto: string, plano: unknown = null, extra: Record<string, unknown> = {}) => {
@@ -356,7 +363,9 @@ async function trabalhar(
     let textoConversa = '';
     let falhas = 0;
     for (let volta = 0; volta < VOLTAS; volta++) {
-      const c = await claude.messages.create(
+      /* em partes: cada pedaço de texto vai para o app na hora (ao vivo); sem ao vivo, fase não faz nada */
+      const antes = textoConversa;
+      const s = claude.messages.stream(
         {
           model: CONVERSA,
           max_tokens: 4000,
@@ -367,10 +376,18 @@ async function trabalhar(
         },
         op,
       );
+      let escrito = '';
+      s.on('text', d => {
+        escrito += d;
+        const t = escrito.trim();
+        if (t) fase({ fase: 'texto', texto: antes ? `${antes}\n\n${t}` : t });
+      });
+      const c = await s.finalMessage();
       await anotarCusto(db, CONVERSA, c.usage);
       if (c.stop_reason === 'refusal') return resposta(recusa);
       /* saída fora do formato: descarta (nenhum bloco roda) e pede de novo uma vez */
       if (c.stop_reason === 'schema_enforcement_failed') {
+        if (escrito.trim()) fase({ fase: 'texto', texto: antes }); // o texto desta volta foi descartado
         if (falhas++ < 1) {
           volta--;
           continue;
@@ -438,6 +455,8 @@ async function trabalhar(
     return resposta('Não consegui montar o plano agora. Tente de novo em um instante.');
   } catch (err) {
     if (err instanceof Anthropic.APIUserAbortError || sinal.aborted) return erro('parado', 499);
+    /* nos registros da função: só o status e a mensagem da API (nunca o que a pessoa escreveu) */
+    console.error('nivo-ia falhou', err instanceof Anthropic.APIError ? `${err.status} ${err.message}` : String(err));
     if (err instanceof Anthropic.RateLimitError) return erro('ocupado', 503);
     if (err instanceof Anthropic.APIError) return erro(`ia ${err.status}`, 502);
     return erro('falha', 500);

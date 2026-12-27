@@ -40,6 +40,8 @@ export type Contexto = {
   areas: Area[];
   daConversa: Area | null;
   hoje: string;
+  /* a pessoa deu o aceite de dados de saúde (tabela aceites); false = o Nivo não guarda nem lê memória de saúde (assunto cuidado) */
+  saude?: boolean;
 };
 
 export type Bloco = {
@@ -55,6 +57,9 @@ export type Bloco = {
   precisaMemoria?: boolean;
   /* quantas coisas o pedido apaga ou muda: 3 ou mais pedem confirmação antes (a regra é de todos os blocos) */
   alcance?: (e: Record<string, unknown>) => number;
+  /* false = sem strict na API: a API aceita no máximo 16 campos com tipo em lista ou anyOf somando os blocos strict
+     (o criar tem bem mais); o executar do bloco confere cada campo, então o que vier errado cai fora ali */
+  estrito?: boolean;
   executar: (e: Record<string, unknown>, ctx: Contexto) => Promise<string>;
 };
 
@@ -87,6 +92,8 @@ const lembrar: Bloco = {
     const t = texto(e.texto, 160);
     if (!t) return 'Nada guardado: o texto veio vazio.';
     const a = assunto(e.assunto);
+    if (a === 'cuidado' && ctx.saude === false)
+      return 'Não guardei: é dado de saúde, e a pessoa não deu o aceite de saúde. Diga que, para o Nivo lembrar disso, ela aceita em Você › Conta.';
     const velho = e.troca ? porRef(ctx, e.troca) : undefined;
     if (velho) {
       const { error } = await ctx.db.from('memoria').update({ texto: t, assunto: a, atualizado_em: new Date().toISOString() }).eq('id', velho.id);
@@ -251,7 +258,7 @@ export const capacidades = (bs: Bloco[]) =>
 export const blocosAtivos = (memoriaOk: boolean) => BLOCOS.filter(b => !b.precisaMemoria || memoriaOk);
 
 export const ferramentas = (bs: Bloco[]): Anthropic.Tool[] =>
-  bs.map(b => ({ name: b.nome, description: b.descricao, strict: true, input_schema: b.esquema }));
+  bs.map(b => ({ name: b.nome, description: b.descricao, ...(b.estrito === false ? {} : { strict: true }), input_schema: b.esquema }));
 
 /* roda um bloco pedido pelo modelo; mudança grande sem confirmação volta como pergunta */
 export async function rodar(bs: Bloco[], nome: string, e: Record<string, unknown>, ctx: Contexto): Promise<{ texto: string; erro: boolean }> {
