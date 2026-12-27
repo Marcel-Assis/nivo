@@ -47,7 +47,7 @@ export default function Plus() {
     setAviso(null);
     const r = await comprar(usuario, p);
     setOcupado(false);
-    if (r === 'ok') setAviso({ texto: 'Pronto, você é Plus. O Ivo já está liberado.', tipo: 'ok' });
+    if (r === 'ok') setAviso({ texto: 'Pronto, você é Plus. O Nivo já está liberado.', tipo: 'ok' });
     else if (r !== 'cancelou') setAviso({ texto: r, tipo: 'erro' });
   };
   const recuperar = async () => {
@@ -67,7 +67,7 @@ export default function Plus() {
 
   if (plano.plus) {
     const linhas: [string, ReturnType<typeof restam>, number | null][] = [
-      ['Conversas com o Ivo', restam(plano.conversas), plano.conversas.limite],
+      ['Conversas com o Nivo', restam(plano.conversas), plano.conversas.limite],
       ['Planos novos', restam(plano.planos), plano.planos.limite],
       ['Refazer um plano', restam(plano.refazer), plano.refazer.limite],
     ];
@@ -97,7 +97,7 @@ export default function Plus() {
   /* o que muda, com o que a pessoa já usa no grátis */
   const mudancas: [string, string, string][] = [
     ['Áreas', `${areas.length} de ${plano.areasMax ?? 2}`, 'quantas quiser'],
-    ['Planos do Ivo', plano.amostra.restam === plano.amostra.total ? '1 de amostra' : 'amostra usada', `${plano.noPlus.planosMes} novos por mês`],
+    ['Planos do Nivo', plano.amostra.restam === plano.amostra.total ? '1 de amostra' : 'amostra usada', `${plano.noPlus.planosMes} novos por mês`],
     [
       'Refazer um plano',
       `${plano.amostra.restam === plano.amostra.total ? plano.amostra.total - 1 : plano.amostra.restam} de amostra`,
@@ -112,7 +112,7 @@ export default function Plus() {
     <Tela voltar="/voce" estreito>
       <Titulo sobre="Nivo">Plus</Titulo>
       <Frase>
-        O Ivo monta o caminho e <Marca>refaz quando a vida aperta</Marca>.
+        O Nivo monta o caminho e <Marca>refaz quando a vida aperta</Marca>.
       </Frase>
 
       <View className="flex-row pb-1">

@@ -29,10 +29,10 @@ const DURACOES = [
 const FUNIL: [string, string][] = [
   ['abriu', 'Abriram o Nivo'],
   ['criou_area', 'Criaram uma área'],
-  ['plano_proposto', 'Receberam um plano do Ivo'],
+  ['plano_proposto', 'Receberam um plano do Nivo'],
   ['plano_comecado', 'Começaram um plano'],
   ['marcou_passo', 'Marcaram um passo'],
-  ['conversou', 'Conversaram com o Ivo'],
+  ['conversou', 'Conversaram com o Nivo'],
 ];
 const usd = (n: number) => `US$ ${n.toFixed(2).replace('.', ',')}`;
 const dia = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' });
@@ -102,7 +102,7 @@ export default function Admin() {
           {aviso ? <Aviso tipo={aviso.tipo}>{aviso.texto}</Aviso> : null}
 
           <Secao>Uso deste mês</Secao>
-          <Linha texto="Pessoas que usaram o Ivo" valor={String(p.uso_mes.pessoas)} />
+          <Linha texto="Pessoas que usaram o Nivo" valor={String(p.uso_mes.pessoas)} />
           <Linha texto="Conversas" valor={String(p.uso_mes.conversas)} />
           <Linha texto="Planos novos" valor={String(p.uso_mes.planos)} />
           <Linha texto="Planos refeitos" valor={String(p.uso_mes.refazer)} />

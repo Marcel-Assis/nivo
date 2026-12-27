@@ -19,7 +19,7 @@ export type Plano = {
   refazer: Contador;
   noPlus: { conversasPrimeiroMes: number; conversasMes: number; planosMes: number; refazerMes: number };
   fundadorRestam: number;
-  /* a amostra do Ivo no grátis: um plano e 2 ajustes (3 propostas) */
+  /* a amostra do Nivo no grátis: um plano e 2 ajustes (3 propostas) */
   amostra: { total: number; restam: number };
   admin: boolean;
 };
@@ -80,7 +80,7 @@ export function lerPlano(d: Record<string, unknown> | null): Plano {
   };
 }
 
-/* pede de novo ao servidor (depois de comprar, restaurar, abrir a tela do Plus ou uma resposta do Ivo) */
+/* pede de novo ao servidor (depois de comprar, restaurar, abrir a tela do Plus ou uma resposta do Nivo) */
 export async function atualizarPlano() {
   if (!configurado) return;
   const { data, error } = await supabase.rpc('meu_plano');
@@ -90,7 +90,7 @@ export async function atualizarPlano() {
   AsyncStorage.setItem(CHAVE, JSON.stringify({ dono, plano: atual })).catch(() => {});
 }
 
-/* a resposta do Ivo traz as conversas usadas: atualiza sem pedir de novo */
+/* a resposta do Nivo traz as conversas usadas: atualiza sem pedir de novo */
 export function anotarConversas(c: Contador) {
   atual = { ...atual, conversas: c };
   avisar();
