@@ -9,7 +9,7 @@ export type Area = { id: string; nome: string; cor: CorArea; criada: number; atu
    prontos do Pessoal do Homya. alvo = quanto por dia; passo = quanto soma cada toque no "+". Sem medida, o hábito só se marca. */
 export type Medida = { unidade: string; alvo: number; passo: number };
 /* etapa: o id da etapa do plano a que o hábito ou a tarefa pertence (sem etapa = o plano inteiro; ver src/dados/etapas.ts) */
-export type Habito = { id: string; nome: string; alvo: string | null; dias: number[]; hora: string | null; medida?: Medida | null; etapa?: string; tipo?: 'quit' | 'numero' }; // tipo: Parar de… (dias sem) ou peso, que não têm medida
+export type Habito = { id: string; nome: string; alvo: string | null; dias: number[]; hora: string | null; medida?: Medida | null; etapa?: string; tipo?: 'quit' | 'numero' | 'gym' }; // tipo: Parar de… (dias sem), peso ou treino (fichas e séries), que não têm medida
 export type Tarefa = { id: string; nome: string; dia: number; etapa?: string }; // dia = quantos dias depois do início (0 = no primeiro dia)
 export type Bloco = { hora: string; nome: string };
 export type Status = 'proposta' | 'ativo' | 'pausado' | 'concluido';
