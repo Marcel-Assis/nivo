@@ -74,7 +74,7 @@ export type PropostaIA = {
 export type Mensagem = { id: string; quem: 'eu' | 'ia'; texto: string; plano?: string; area?: string; criar?: CriarPorFrase[]; opcoes?: string[] };
 /* o que o Nivo preparou para criar por frase (prévia com Criar); criado = a pessoa já tocou em Criar */
 export type CriarPorFrase = {
-  tipo: 'tarefa' | 'anotacao' | 'compra' | 'compromisso' | 'lista' | 'projeto' | 'habito' | 'area';
+  tipo: 'tarefa' | 'anotacao' | 'compra' | 'compromisso' | 'lista' | 'projeto' | 'habito' | 'area' | 'escala' | 'rotina' | 'comida' | 'meta_calorias';
   nome: string;
   dia: string | null;
   hora: string | null;
@@ -87,5 +87,9 @@ export type CriarPorFrase = {
   jeito?: 'parar' | 'peso';
   lugar?: string;
   aviso?: number;
+  escala?: { pronta: string; primeiro: string; entrada: string; saida: string }; // escala de trabalho (PRONTAS da frente 02)
+  rotina?: { dia: 'trabalho' | 'folga' | 'descanso'; acordar: string | null; dormir: string | null; blocos: { hora: string; fim: string | null; nome: string }[] | null };
+  comida?: { gramas: number; refeicao: string }; // dieta: nome = o alimento (o app acha na TACO); precisa do aceite de saúde
+  kcal?: number; // dieta: meta de calorias
   criado?: boolean;
 }; // plano = id da proposta mostrada no cartão; area = a conversa daquela área (sem area = a conversa geral)
