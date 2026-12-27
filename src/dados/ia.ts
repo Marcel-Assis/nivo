@@ -16,7 +16,28 @@ export const PLUS = 'Conversar com o Nivo faz parte do Nivo Plus. Você pode mon
 /* quem pode usar o Nivo agora (a IA é do Plus): livre, amostra (restam = planos propostos que ainda cabem: o plano e os ajustes) ou fechado */
 export type Acesso = { nivel: 'livre' | 'amostra' | 'fechado'; restam: number | null };
 
-export type Resposta = { texto: string; plano: PropostaIA | null; area?: AreaSugerida | null; lembrou?: Lembrou[]; marcou?: Marcou[]; criar?: CriarPorFrase[]; opcoes?: string[]; acesso?: Acesso; erro?: string };
+/* frente 08: acabaram as conversas do mês (o texto vem pronto de limiteDoMes, com o número real) */
+export const LIMITE_MES = 'limite do mês';
+export function limiteDoMes(limite: number | null, plus: boolean) {
+  return plus
+    ? `Você usou as ${limite ?? ''} conversas deste mês com o Nivo. No dia 1º libera de novo. Até lá, tudo à mão segue igual.`
+    : `Você usou as ${limite ?? ''} conversas da amostra do Nivo. No Plus são 100 no primeiro mês e 50 nos outros.`;
+}
+
+export type Resposta = {
+  texto: string;
+  plano: PropostaIA | null;
+  area?: AreaSugerida | null;
+  lembrou?: Lembrou[];
+  marcou?: Marcou[];
+  criar?: CriarPorFrase[];
+  opcoes?: string[];
+  acesso?: Acesso;
+  erro?: string;
+  /* frente 08: conversas usadas no mês, para mostrar quantas faltam; tipoErro = LIMITE_MES quando acabaram */
+  conversas?: { usadas: number; limite: number | null };
+  tipoErro?: typeof LIMITE_MES;
+};
 
 const acessoValido = (a: unknown): Acesso | undefined => {
   const x = a as Partial<Acesso> | null;
@@ -55,7 +76,8 @@ async function aoVivo(body: Record<string, unknown>, sinal: AbortSignal | undefi
     body: JSON.stringify({ ...body, aoVivo: true }),
     signal: sinal,
   });
-  if (!r.ok || !r.body) return { data: null, status: r.status || 500 };
+  /* frente 08: o 429 do limite do mês traz o número no corpo */
+  if (!r.ok || !r.body) return { data: r.status === 429 ? await r.json().catch(() => null) : null, status: r.status || 500 };
   const leitor = r.body.getReader();
   const dec = new TextDecoder();
   let resto = '';
@@ -111,6 +133,8 @@ export async function perguntar(
       const r = await supabase.functions.invoke('nivo-ia', { body, signal: sinal });
       data = r.data;
       st = r.error ? ((r.error as { context?: { status?: number } }).context?.status ?? 500) : 200;
+      /* frente 08: o 429 do limite do mês traz o número no corpo */
+      if (r.error && st === 429) data = (await (r.error as { context?: Response }).context?.json?.().catch(() => null)) ?? null;
     }
   } catch {
     st = 0;
@@ -118,6 +142,10 @@ export async function perguntar(
   if (sinal?.aborted) return { texto: '', plano: null, erro: PARADO };
   if (st !== 200 || !data) {
     if (st === 402) return { texto: '', plano: null, erro: PLUS, acesso: { nivel: 'fechado', restam: 0 } };
+    if (st === 429 && data?.erro === LIMITE_MES) {
+      const ac = data.acesso as Partial<Acesso> | undefined;
+      return { texto: '', plano: null, erro: limiteDoMes(typeof data.limite === 'number' ? data.limite : null, ac?.nivel === 'livre'), tipoErro: LIMITE_MES };
+    }
     if (st === 429) return { texto: '', plano: null, erro: 'Você chegou ao limite de mensagens de hoje. Amanhã libera de novo.' };
     return { texto: '', plano: null, erro: 'Não consegui responder agora. Confira a internet e tente de novo.' };
   }
@@ -129,5 +157,7 @@ export async function perguntar(
   const criar = Array.isArray(data?.criar)
     ? (data.criar as CriarPorFrase[]).filter(c => tipos.includes(c?.tipo) && typeof c.nome === 'string' && c.nome.trim()).slice(0, 8)
     : [];
-  return { texto: String(data?.texto ?? ''), plano: (data?.plano as PropostaIA) ?? null, area: valida, lembrou, marcou, criar, opcoes: Array.isArray(data?.opcoes) ? (data.opcoes as unknown[]).filter((o): o is string => typeof o === 'string' && !!o.trim()).slice(0, 4) : [], acesso: acessoValido(data?.acesso) };
+  const c = (data?.uso as { conversas?: { usadas?: unknown; limite?: unknown } } | undefined)?.conversas;
+  const conversas = c && typeof c.usadas === 'number' ? { usadas: c.usadas, limite: typeof c.limite === 'number' ? c.limite : null } : undefined;
+  return { texto: String(data?.texto ?? ''), plano: (data?.plano as PropostaIA) ?? null, area: valida, lembrou, marcou, criar, opcoes: Array.isArray(data?.opcoes) ? (data.opcoes as unknown[]).filter((o): o is string => typeof o === 'string' && !!o.trim()).slice(0, 4) : [], acesso: acessoValido(data?.acesso), conversas };
 }

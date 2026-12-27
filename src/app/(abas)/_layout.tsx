@@ -5,20 +5,23 @@ import { router } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
 import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ITENS, PalavraMenu } from '../../components/Menu';
+import { ITENS, MenuVidro, PalavraMenu } from '../../components/Menu';
 import { useLargo } from '../../components/ui';
-import { useCores } from '../../tema/useCores';
+import { useCores, useSeda } from '../../tema/useCores';
 
 export const unstable_settings = { initialRouteName: 'index' };
 
 export default function Abas() {
   const largo = useLargo();
   const cor = useCores();
+  const seda = useSeda(); // frente 06: no Seda, o menu de vidro flutuante
   const baixo = useSafeAreaInsets().bottom;
   return (
     <Tabs
       tabBar={({ state }) =>
-        largo ? null : (
+        largo ? null : seda ? (
+          <MenuVidro ativo={state.routes[state.index]?.name ?? 'index'} baixo={baixo} />
+        ) : (
           <View className="flex-row items-center justify-around bg-fundo px-6 pt-2" style={{ paddingBottom: Math.max(14, baixo) }} accessibilityRole="tablist">
             {ITENS.map(({ rota, href, titulo }) => {
               const sel = state.routes[state.index]?.name === rota;

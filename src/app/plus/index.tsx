@@ -1,0 +1,211 @@
+/* Nivo Plus (frente 08). Caderno: texto, sem cartões. No grátis, a frase grande diz o que a pessoa já usa (dado real) e a lista
+   mostra o que muda no Plus, linha por linha; as 3 opções de preço são escolhas de texto e o botão cheio fica só no fim.
+   No Plus, o que ela já usou no mês e "Gerenciar assinatura". Restaurar compras e os links de termos e privacidade ficam perto
+   do botão (regras das lojas). As páginas legais moram no site do Homya (homya.app/nivo/…). */
+import { router } from 'expo-router';
+import { openBrowserAsync } from 'expo-web-browser';
+import { useEffect, useState } from 'react';
+import { Platform, Pressable, Text, View } from 'react-native';
+import { Acao, Aviso, Botao, Frase, Marca, Secao, Tela, Titulo } from '../../components/ui';
+import { useConta } from '../../dados/conta';
+import { useLoja } from '../../dados/loja';
+import { comprar, comprasAbertas, type Opcao, type Pacotes, pacotes, PRECOS, restaurar } from '../../plus/compras';
+import { atualizarPlano, restam, usePlano } from '../../plus/plano';
+import { Check } from 'lucide-react-native';
+import { COR } from '../../tema/cores';
+
+const TERMOS = 'https://homya.app/nivo/termos';
+const PRIVACIDADE = 'https://homya.app/nivo/privacidade';
+const GERENCIAR = Platform.select({
+  ios: 'https://apps.apple.com/account/subscriptions',
+  android: 'https://play.google.com/store/account/subscriptions',
+  default: 'https://play.google.com/store/account/subscriptions',
+});
+
+const data = (iso: string) => new Date(iso).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' });
+
+export default function Plus() {
+  const { usuario } = useConta();
+  const { areas } = useLoja();
+  const plano = usePlano();
+  const [loja, setLoja] = useState<Pacotes>({});
+  const [opcao, setOpcao] = useState<Opcao>(plano.fundadorRestam > 0 ? 'fundador' : 'anual');
+  const [ocupado, setOcupado] = useState(false);
+  const [aviso, setAviso] = useState<{ texto: string; tipo: 'erro' | 'ok' } | null>(null);
+
+  useEffect(() => {
+    atualizarPlano();
+    if (usuario && comprasAbertas) pacotes(usuario).then(setLoja, () => setLoja({}));
+  }, [usuario]);
+
+  const opcoes: Opcao[] = plano.fundadorRestam > 0 ? ['fundador', 'anual', 'mensal'] : ['anual', 'mensal'];
+
+  const assinar = async () => {
+    const p = loja[opcao]?.pacote;
+    if (!usuario || !p) return;
+    setOcupado(true);
+    setAviso(null);
+    const r = await comprar(usuario, p);
+    setOcupado(false);
+    if (r === 'ok') setAviso({ texto: 'Pronto, você é Plus. O Nivo já está liberado.', tipo: 'ok' });
+    else if (r !== 'cancelou') setAviso({ texto: r, tipo: 'erro' });
+  };
+  const recuperar = async () => {
+    if (!usuario) return router.push('/entrar');
+    setOcupado(true);
+    setAviso(null);
+    const r = await restaurar(usuario);
+    setOcupado(false);
+    setAviso(
+      r === 'ok'
+        ? { texto: 'Achei a sua assinatura. O Plus voltou.', tipo: 'ok' }
+        : r === 'nada'
+          ? { texto: 'Não achei uma assinatura do Nivo nesta conta da loja.', tipo: 'erro' }
+          : { texto: r, tipo: 'erro' },
+    );
+  };
+
+  if (plano.plus) {
+    const linhas: [string, ReturnType<typeof restam>, number | null][] = [
+      ['Conversas com o Nivo', restam(plano.conversas), plano.conversas.limite],
+      ['Planos novos', restam(plano.planos), plano.planos.limite],
+      ['Refazer um plano', restam(plano.refazer), plano.refazer.limite],
+    ];
+    return (
+      <Tela voltar="/voce" estreito>
+        <Titulo sobre="Nivo">Plus</Titulo>
+        <Frase>
+          Você é <Marca>Plus</Marca>
+          {plano.ate ? ` até ${data(plano.ate)}.` : '.'}
+        </Frase>
+        <Secao>Este mês</Secao>
+        {linhas.map(([t, r, lim]) => (
+          <Linha key={t} texto={t} valor={lim === null ? 'à vontade' : `faltam ${r} de ${lim}`} />
+        ))}
+        <Text className="mt-2 text-[15px] text-apagado">No dia 1º tudo volta ao começo. Marcar, criar e editar à mão nunca contam.</Text>
+        {plano.origem === 'loja' ? (
+          <View className="mt-6">
+            <Acao onPress={() => openBrowserAsync(GERENCIAR)}>Gerenciar assinatura</Acao>
+          </View>
+        ) : null}
+        <Rodape onRestaurar={recuperar} ocupado={ocupado} />
+        {aviso ? <Aviso tipo={aviso.tipo}>{aviso.texto}</Aviso> : null}
+      </Tela>
+    );
+  }
+
+  /* o que muda, com o que a pessoa já usa no grátis */
+  const mudancas: [string, string, string][] = [
+    ['Áreas', `${areas.length} de ${plano.areasMax ?? 2}`, 'quantas quiser'],
+    ['Planos do Nivo', plano.amostra.restam === plano.amostra.total ? '1 de amostra' : 'amostra usada', `${plano.noPlus.planosMes} novos por mês`],
+    [
+      'Refazer um plano',
+      `${plano.amostra.restam === plano.amostra.total ? plano.amostra.total - 1 : plano.amostra.restam} de amostra`,
+      `até ${plano.noPlus.refazerMes} por mês`,
+    ],
+    ['Conversas', `${plano.conversas.limite ?? 10} de amostra`, `${plano.noPlus.conversasPrimeiroMes} no 1º mês, depois ${plano.noPlus.conversasMes}`],
+    ['Revisão da semana', 'o resumo', 'com o ajuste pronto'],
+  ];
+  const podeComprar = !!usuario && comprasAbertas && !!loja[opcao];
+
+  return (
+    <Tela voltar="/voce" estreito>
+      <Titulo sobre="Nivo">Plus</Titulo>
+      <Frase>
+        O Nivo monta o caminho e <Marca>refaz quando a vida aperta</Marca>.
+      </Frase>
+
+      <View className="flex-row pb-1">
+        <Text className="flex-1 text-sm text-apagado" />
+        <Text className="w-[30%] text-sm text-apagado">Agora</Text>
+        <Text className="w-[34%] text-sm text-apagado">No Plus</Text>
+      </View>
+      {mudancas.map(([t, agora, plus]) => (
+        <View key={t} className="min-h-[52px] flex-row items-center py-2">
+          <Text className="flex-1 pr-2 text-[17px] text-texto">{t}</Text>
+          <Text className="w-[30%] pr-2 text-[15px] text-apagado">{agora}</Text>
+          <Text className="w-[34%] text-[15px] font-bold text-texto">{plus}</Text>
+        </View>
+      ))}
+      <Text className="mt-3 text-[15px] text-apagado">Hábitos, listas, anotações e planos feitos à mão seguem sem limite no grátis.</Text>
+
+      <Secao>Escolha</Secao>
+      <View accessibilityRole="radiogroup">
+        {opcoes.map(o => {
+          const ativa = o === opcao;
+          const nome = o === 'fundador' ? 'Fundador' : o === 'anual' ? 'Anual' : 'Mensal';
+          const detalhe = o === 'fundador' ? `faltam ${plano.fundadorRestam} vagas · depois R$ 159,90 por ano` : PRECOS[o].detalhe;
+          return (
+            <Pressable
+              key={o}
+              onPress={() => setOpcao(o)}
+              accessibilityRole="radio"
+              accessibilityState={{ selected: ativa }}
+              className="min-h-[64px] flex-row items-center justify-between py-2 active:opacity-70"
+            >
+              <View className="flex-1">
+                <Text className={`text-xl ${ativa ? 'font-bold text-texto' : 'text-texto'}`}>
+                  {ativa ? <Marca>{nome}</Marca> : nome} <Text className="text-[17px] font-normal text-texto">{loja[o]?.preco ?? PRECOS[o].preco}</Text>
+                </Text>
+                <Text className="mt-0.5 text-[15px] text-apagado">{detalhe}</Text>
+              </View>
+              {ativa ? <Check size={20} color={COR.texto} strokeWidth={2.4} /> : null}
+            </Pressable>
+          );
+        })}
+      </View>
+
+      <View className="mt-6">
+        {!usuario ? (
+          <Botao href="/entrar">Entrar para assinar</Botao>
+        ) : podeComprar ? (
+          <Botao onPress={assinar} desligado={ocupado}>
+            {ocupado ? 'Abrindo a loja…' : 'Assinar o Plus'}
+          </Botao>
+        ) : (
+          <>
+            <Botao desligado>Assinar o Plus</Botao>
+            <Text className="mt-2 text-center text-[15px] text-apagado">
+              {Platform.OS === 'web' ? 'A assinatura é feita no app do Nivo, no iPhone ou no Android.' : 'As assinaturas abrem em breve.'}
+            </Text>
+          </>
+        )}
+      </View>
+      {aviso ? (
+        <View className="mt-3">
+          <Aviso tipo={aviso.tipo}>{aviso.texto}</Aviso>
+        </View>
+      ) : null}
+      <Text className="mt-3 text-[15px] leading-5 text-apagado">
+        Renova sozinha no fim de cada período. Cancele quando quiser na loja, até 24 horas antes de renovar.
+      </Text>
+      <Rodape onRestaurar={recuperar} ocupado={ocupado} />
+    </Tela>
+  );
+}
+
+/* Restaurar compras e os links legais: as lojas pedem que fiquem perto da compra */
+function Rodape({ onRestaurar, ocupado }: { onRestaurar: () => void; ocupado: boolean }) {
+  return (
+    <View className="mb-6 mt-4">
+      <Acao onPress={ocupado ? undefined : onRestaurar}>Restaurar compras</Acao>
+      <View className="mt-1 flex-row gap-5">
+        <Pressable accessibilityRole="link" onPress={() => openBrowserAsync(TERMOS)} className="min-h-toque justify-center active:opacity-70">
+          <Text className="text-[15px] text-apagado underline">Termos de uso</Text>
+        </Pressable>
+        <Pressable accessibilityRole="link" onPress={() => openBrowserAsync(PRIVACIDADE)} className="min-h-toque justify-center active:opacity-70">
+          <Text className="text-[15px] text-apagado underline">Privacidade</Text>
+        </Pressable>
+      </View>
+    </View>
+  );
+}
+
+function Linha({ texto, valor }: { texto: string; valor: string }) {
+  return (
+    <View className="min-h-[48px] flex-row items-center gap-3 py-1.5">
+      <Text className="flex-1 text-[17px] text-texto">{texto}</Text>
+      <Text className="text-[17px] text-apagado">{valor}</Text>
+    </View>
+  );
+}

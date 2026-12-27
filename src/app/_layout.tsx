@@ -1,7 +1,6 @@
 import '../global.css';
 import '../lib/pwa';
 import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { LinhaVersaoNova, TelaAtualize } from '../components/Atualize';
@@ -19,6 +18,7 @@ import { evento } from '../lib/funil';
 import { useVersao } from '../lib/versao';
 import { useEffect } from 'react';
 import { COR } from '../tema/cores';
+import { AparenciaProvider, BarraDoCelular } from '../tema/aparencia';
 
 export default function Raiz() {
   const largo = useLargo();
@@ -35,11 +35,12 @@ export default function Raiz() {
   return (
     <SafeAreaProvider>
       <ContaProvider>
+      <AparenciaProvider>
       <LojaProvider>
       <Loja03Provider>
       <HomyaProvider>
       <Loja04Provider>
-        <StatusBar style="auto" />
+        <BarraDoCelular />
         <Sincronizar02 />
         <Avisos02 />
         <Avisos03 />
@@ -54,6 +55,7 @@ export default function Raiz() {
       </HomyaProvider>
       </Loja03Provider>
       </LojaProvider>
+      </AparenciaProvider>
       </ContaProvider>
     </SafeAreaProvider>
   );
