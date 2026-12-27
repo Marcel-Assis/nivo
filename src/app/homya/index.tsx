@@ -69,7 +69,7 @@ export default function Homya() {
       {h.ligado && h.entrar ? (
         <>
           <Text className="mb-1 text-[15px] text-apagado">A entrada no Homya venceu. Entre de novo para o Hoje voltar a mostrar a casa.</Text>
-          <Acao onPress={() => entrar('juntar')}>Entrar com o Homya</Acao>
+          <Acao ir onPress={() => entrar('juntar')}>Entrar com o Homya</Acao>
         </>
       ) : null}
 

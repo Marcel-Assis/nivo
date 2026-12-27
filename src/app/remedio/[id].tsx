@@ -59,7 +59,7 @@ function RemedioTela({ id, area }: { id: string; area: string | null }) {
         {it.salvo ? r.nome || 'Remédio' : 'Novo remédio'}
       </Titulo>
       {it.salvo ? <Text className="mb-4 text-[15px] text-apagado">{R.textoPrazo(r, dia)}</Text> : null}
-      <Campo rotulo="Nome" value={r.nome} onChangeText={x => (it.mudar({ ...r, nome: x }), setErro(''))} placeholder="Vitamina D" maxLength={80} autoFocus={!it.salvo} />
+      <Campo rotulo="Nome" value={r.nome} onChangeText={x => (it.mudar({ ...r, nome: x }), setErro(''))} placeholder="Ex.: Vitamina D" maxLength={80} autoFocus={!it.salvo} />
       <Campo rotulo="Dose (opcional)" value={r.dose ?? ''} onChangeText={x => it.mudar({ ...r, dose: x.trim() ? x : null })} placeholder="1 comprimido" maxLength={60} />
 
       <Secao>Horários</Secao>
@@ -128,7 +128,7 @@ function RemedioTela({ id, area }: { id: string; area: string | null }) {
         {it.salvo ? (
           <>
             {r.parado ? <Acao onPress={() => it.mudar(R.retomar(r))}>Voltar a tomar</Acao> : <Acao onPress={() => (it.mudar(R.parar(r, dia)), router.back())}>Parar o tratamento</Acao>}
-            <Acao onPress={() => setApagado(it.apagar() ?? null)}>Apagar</Acao>
+            <Acao perigo onPress={() => setApagado(it.apagar() ?? null)}>Apagar</Acao>
           </>
         ) : (
           <Botao onPress={criar}>Criar remédio</Botao>

@@ -209,7 +209,7 @@ export default function PaginaPlano() {
           <Acao onPress={() => mudarStatus(p.id, 'ativo')}>{p.status === 'pausado' ? 'Retomar' : 'Reabrir'}</Acao>
         ) : null}
         {!proposta && !mudando ? <Acao onPress={() => setMudando(true)}>{area ? 'Mudar de área' : 'Escolher a área'}</Acao> : null}
-        <Acao onPress={() => setApagado(apagar(p.id) ?? null)}>Apagar</Acao>
+        <Acao perigo onPress={() => setApagado(apagar(p.id) ?? null)}>Apagar</Acao>
       </View>
       {guardou ? <Desfazer texto={guardou.texto} onDesfazer={() => (restaurar(guardou.antes), setGuardou(null))} onFim={() => setGuardou(null)} /> : null}
       {chegou ? <Desfazer texto={`Chegou: ${chegou.nome}`} onDesfazer={() => (restaurar(chegou.antes), setChegou(null))} onFim={() => setChegou(null)} /> : null}

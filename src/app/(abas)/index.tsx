@@ -67,7 +67,10 @@ export default function Hoje() {
   const vazio = casa === 0 && ativos.length === 0 && itens.length === 0 && atras.length === 0 && itens03.length === 0 && atras03.length === 0 && itens04.length === 0;
   const d = new Date();
   const data = `${DIAS[d.getDay()]}, ${d.getDate()} de ${MESES[d.getMonth()]}`;
-  const faltaMin = itens.reduce((s, i) => s + minutosDe(i), 0);
+  /* o tempo só quando todo passo que falta tem tempo: com uma parte só, "Faltam 10 min" enganava (curadoria, 27/12/2026) */
+  const pendentes = itens.filter(i => !i.feito);
+  const comTempo = pendentes.length > 0 && pendentes.every(i => minutosDe(i) > 0) && !marc03.some(i => !i.feito);
+  const faltaMin = comTempo ? pendentes.reduce((s, i) => s + minutosDe(i), 0) : 0;
   const total = itens.length + marc03.length;
   const feitosTodos = feitos + marc03.filter(i => i.feito).length;
   const falta = total - feitosTodos;
@@ -109,7 +112,7 @@ export default function Hoje() {
               </>
             ) : (
               <>
-                {feitosTodos} de {total} feitos. {(faltaMin ? faltaMin === 1 : falta === 1) ? 'Falta' : 'Faltam'} <Marca>{faltaMin ? tempo(faltaMin) : falta === 1 ? '1\u00a0passo' : `${falta}\u00a0passos`}</Marca>.{casa ? ` E ${casa} da casa.` : ''}
+                {feitosTodos ? `${feitosTodos} de ${total} feitos. ` : ''}{(faltaMin ? faltaMin === 1 : falta === 1) ? 'Falta' : 'Faltam'} <Marca>{faltaMin ? tempo(faltaMin) : falta === 1 ? '1\u00a0passo' : `${falta}\u00a0passos`}</Marca>{feitosTodos ? '' : ' hoje'}.{casa ? ` E ${casa} da casa.` : ''}
               </>
             )}
           </Frase>
@@ -127,7 +130,7 @@ export default function Hoje() {
                     detalhe={detalheDe(i)}
                     feito={i.feito}
                     onMarcar={() => marcar(i)}
-                    onAbrir={i.tipo === 'habito' ? () => router.push({ pathname: '/habito/[plano]/[id]', params: { plano: i.plano.id, id: i.habito.id } }) : undefined}
+                    onAbrir={i.tipo === 'habito' ? () => router.push({ pathname: '/habito/[plano]/[id]', params: { plano: i.plano.id, id: i.habito.id } }) : () => router.push({ pathname: '/plano/[id]', params: { id: i.plano.id } })}
                     direita={
                       medida && !i.feito ? (
                         <Pequena onPress={() => somar(i.chave, medida.passo, medida)} rotulo={`Somar ${maisPasso(medida)} em ${nomeDe(i)}`}>
@@ -212,7 +215,7 @@ export default function Hoje() {
                     />
                   ))}
                   <Text className="mb-2 mt-1 text-[15px] text-apagado">Nada disso entra sozinho no seu dia. Traga o que couber, ou peça ao Nivo para redistribuir.</Text>
-                  <Acao onPress={() => router.push({ pathname: '/conversa', params: { texto: `Ficaram ${atras.length + atras03.length} passos para trás. Reorganize sem me sobrecarregar.` } })}>
+                  <Acao ir onPress={() => router.push({ pathname: '/conversa', params: { texto: `Ficaram ${atras.length + atras03.length} passos para trás. Reorganize sem me sobrecarregar.` } })}>
                     Reorganizar com o Nivo
                   </Acao>
                 </>
@@ -239,9 +242,10 @@ export default function Hoje() {
 
 /* "Plano · quanto": de qual plano vem e quanto leva (ou quanto já foi, no hábito que se mede). A área já está no rótulo do grupo. */
 function detalheDe(i: ItemDoDia) {
-  const origem = visivel(i.plano) ? i.plano.nome : i.tipo === 'habito' ? 'Hábito' : 'Passo solto';
+  /* o que importa hoje (20 questões, 0 ml de 2 L) vem primeiro; o nome do plano só quando não há outra coisa a dizer */
   const quanto = i.tipo === 'habito' ? (i.medida ? progresso(i.valor, i.medida) : i.habito.alvo) : null;
-  return [origem, quanto].filter(Boolean).join(' · ');
+  if (quanto) return quanto;
+  return visivel(i.plano) ? i.plano.nome : i.tipo === 'habito' ? 'Hábito' : 'Passo solto';
 }
 
 /* frente 03: onde abre cada linha do Hoje (a tarefa, a anotação ou a lista) */

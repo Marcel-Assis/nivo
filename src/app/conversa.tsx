@@ -221,7 +221,7 @@ export default function Conversa() {
                     </View>
                   ) : (
                     <Pressable accessibilityRole="button" onPress={() => setAvisando(m.id)} className="-mt-3 mb-2 min-h-toque justify-center self-start pl-8 active:opacity-70">
-                      <Text className="text-sm text-apagado">Avisar sobre esta resposta</Text>
+                      <Text className="text-sm text-apagado">Algo errado nesta resposta?</Text>
                     </Pressable>
                   )
                 ) : null}

@@ -6,7 +6,7 @@
    linha com a faixa da área à esquerda e o check de 24 px à direita, campo do Nivo em pílula, menu de vidro). O layout das telas não muda:
    no Caderno, Cartao é só um grupo sem caixa. Peça nova diz o que vira no Seda. */
 import { Link, router, type Href } from 'expo-router';
-import { ArrowRight, Check, ChevronLeft, Mic, Plus } from 'lucide-react-native';
+import { ArrowRight, Check, ChevronLeft, ChevronRight, Mic, Minus, Plus } from 'lucide-react-native';
 import Svg, { Path } from 'react-native-svg';
 import { createContext, useContext, useEffect, type ReactNode } from 'react';
 import { Image, Platform, Pressable, ScrollView, Text, TextInput, View, useWindowDimensions, type TextInputProps } from 'react-native';
@@ -185,12 +185,13 @@ export function Secao({ children, ponto }: { children: ReactNode; ponto?: CorAre
 }
 
 /* Ação: texto em negrito com seta ("Usar a versão curta →") ou com + ("+ Nova área"), 18 px. destaque = com o marca-texto. */
-export function Acao({ children, onPress, href, mais, destaque }: { children: string; onPress?: () => void; href?: Href; mais?: boolean; destaque?: boolean }) {
+/* A seta só no que leva a outra tela (href, ou ir quando o onPress navega); o que faz algo ali mesmo (Pausar) fica sem seta. perigo = apagar, em vermelho. */
+export function Acao({ children, onPress, href, mais, destaque, perigo, ir }: { children: string; onPress?: () => void; href?: Href; mais?: boolean; destaque?: boolean; perigo?: boolean; ir?: boolean }) {
   const corpo = (
     <Pressable onPress={onPress} accessibilityRole={href ? 'link' : 'button'} className="min-h-toque flex-row items-center gap-2 self-start active:opacity-70">
       {mais ? <Plus size={20} color={COR.texto} strokeWidth={2} /> : null}
-      <Text className="text-lg font-bold text-texto">{destaque ? <Marca>{children}</Marca> : children}</Text>
-      {mais ? null : <ArrowRight size={20} color={COR.texto} strokeWidth={2} />}
+      <Text className={`text-lg font-bold ${perigo ? 'text-perigo' : 'text-texto'}`}>{destaque ? <Marca>{children}</Marca> : children}</Text>
+      {mais || !(href || ir) ? null : <ArrowRight size={20} color={COR.texto} strokeWidth={2} />}
     </Pressable>
   );
   return href ? (
@@ -226,7 +227,7 @@ export function Botao({
       accessibilityRole="button"
       accessibilityState={{ disabled: !!desligado }}
     >
-      <Text className={`text-[17px] font-semibold ${principal ? (desligado ? 'text-apagado' : 'text-sobre-acao') : 'text-apagado'}`}>{children}</Text>
+      <Text className={`text-[17px] font-semibold ${principal ? (desligado ? 'text-apagado' : 'text-sobre-acao') : 'text-texto'}`}>{children}</Text>
     </Pressable>
   );
   return href && !desligado ? (
@@ -239,7 +240,7 @@ export function Botao({
 }
 
 /* Escolha numa lista de opções: linha de 20 px; a escolhida em negrito, com o marca-texto e o check */
-export function Escolha({ children, ativa, onPress }: { children: string; ativa?: boolean; onPress: () => void }) {
+export function Escolha({ children, ativa, onPress, ponto }: { children: string; ativa?: boolean; onPress: () => void; ponto?: CorArea }) {
   return (
     <Pressable
       onPress={onPress}
@@ -247,7 +248,10 @@ export function Escolha({ children, ativa, onPress }: { children: string; ativa?
       accessibilityState={{ selected: !!ativa }}
       className="min-h-[52px] flex-row items-center justify-between active:opacity-70"
     >
-      <Text className={`text-xl ${ativa ? 'font-bold text-texto' : 'text-apagado'}`}>{ativa ? <Marca>{children}</Marca> : children}</Text>
+      <View className="flex-row items-center gap-2.5">
+        {ponto ? <View className="h-3.5 w-3.5 rounded-full" style={{ backgroundColor: corVar(ponto) }} /> : null}
+        <Text className={`text-xl ${ativa ? 'font-bold text-texto' : 'text-texto'}`}>{ativa ? <Marca>{children}</Marca> : children}</Text>
+      </View>
       {ativa ? <Check size={20} color={COR.texto} strokeWidth={2.4} /> : null}
     </Pressable>
   );
@@ -257,7 +261,7 @@ export function Escolha({ children, ativa, onPress }: { children: string; ativa?
 export function Ficha({ children, ativa, onPress }: { children: string; ativa?: boolean; onPress: () => void }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: !!ativa }} className="min-h-toque justify-center px-1 active:opacity-70">
-      <Text className={`text-lg ${ativa ? 'font-bold text-texto' : 'text-apagado'}`}>{ativa ? <Marca>{children}</Marca> : children}</Text>
+      <Text className={`text-lg ${ativa ? 'font-bold text-texto' : 'text-texto'}`}>{ativa ? <Marca>{children}</Marca> : children}</Text>
     </Pressable>
   );
 }
@@ -407,6 +411,16 @@ export function Pequena({ children, onPress, rotulo }: { children: string; onPre
   );
 }
 
+/* O − e o + de mudar um número (semanas, dias): círculo de 44 px com o anel de 3:1, o mesmo do "−" do hábito */
+export function Redondo({ sinal, onPress, rotulo }: { sinal: 'mais' | 'menos'; onPress: () => void; rotulo: string }) {
+  const I = sinal === 'mais' ? Plus : Minus;
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={rotulo} className="h-11 w-11 items-center justify-center rounded-full border-[1.5px] border-anel active:opacity-70">
+      <I size={20} color={COR.texto} strokeWidth={2} />
+    </Pressable>
+  );
+}
+
 /* Cabeçalho de bloco de uma área: título em Bricolage 22 px e o + à direita (cria ali) */
 export function BlocoCab({ titulo, novo }: { titulo: string; novo?: Href }) {
   const seda = useSeda();
@@ -445,6 +459,7 @@ export function LinhaBloco({ nome, estado, href, destaque }: { nome: string; est
         {nome}
       </Text>
       {estado ? <Text className="text-[17px] text-apagado">{destaque ? <Marca>{estado}</Marca> : estado}</Text> : null}
+      {href ? <ChevronRight size={18} color={COR.apagado} strokeWidth={2} /> : null}
     </View>
   );
   return href ? (

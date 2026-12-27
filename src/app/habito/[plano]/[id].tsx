@@ -79,13 +79,13 @@ export default function PaginaHabito() {
       </Titulo>
       <Text className="-mt-1 mb-8 text-[17px] text-apagado">{[m ? `${fmt(m.alvo, m.unidade)} por dia` : h.alvo, diasPorExtenso(h.dias), h.hora].filter(Boolean).join(' · ')}</Text>
 
-      <Text className="text-sm font-semibold text-texto">{hojeVale ? 'Hoje' : 'Hoje não está no plano'}</Text>
+      <Text className="text-sm font-semibold text-texto">{hojeVale ? 'Hoje' : 'Hoje é folga deste hábito. Se fizer, anote assim mesmo.'}</Text>
       {m ? (
         <>
           <Text className="mt-2 text-5xl font-titulo font-bold text-texto" accessibilityLiveRegion="polite">
             {fmt(valor, m.unidade)}
           </Text>
-          <Text className="mt-1 text-sm text-apagado">{feitoHoje ? 'Alvo do dia feito' : `Faltam ${fmt(Math.max(0, m.alvo - valor), m.unidade)}`}</Text>
+          <Text className="mt-1 text-sm text-apagado">{feitoHoje ? 'Alvo do dia feito' : !hojeVale && valor === 0 ? 'Nada anotado hoje' : `Faltam ${fmt(Math.max(0, m.alvo - valor), m.unidade)}`}</Text>
           <View className="mt-3 h-[3px] bg-fraco">
             <View className="h-[3px] bg-texto" style={{ width: `${Math.min(100, (valor / m.alvo) * 100)}%` }} />
           </View>

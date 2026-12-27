@@ -52,7 +52,7 @@ export default function NovaArea() {
           setNome(t);
           setErro('');
         }}
-        placeholder={SUGESTOES.find(s => !areas.some(a => a.nome === s)) ?? 'Estudo'}
+        placeholder={`Ex.: ${SUGESTOES.find(s => !areas.some(a => a.nome === s)) ?? 'Estudo'}`}
         maxLength={40}
         autoFocus={!atual}
         returnKeyType="done"
@@ -62,7 +62,7 @@ export default function NovaArea() {
       <Secao>Cor</Secao>
       <View accessibilityRole="radiogroup">
         {CORES_AREA.map(c => (
-          <Escolha key={c.k} ativa={cor === c.k} onPress={() => setCor(c.k)}>
+          <Escolha key={c.k} ativa={cor === c.k} onPress={() => setCor(c.k)} ponto={c.k}>
             {c.nome}
           </Escolha>
         ))}
@@ -73,6 +73,7 @@ export default function NovaArea() {
       {atual && !apagada ? (
         <View className="mt-4">
           <Acao
+            perigo
             onPress={() => {
               const r = apagarArea(atual.id);
               if (r) setApagada(r);
