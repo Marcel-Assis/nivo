@@ -16,6 +16,7 @@ import { ObjetivosViramPlanos } from '../blocos/dinheiro/ViramPlanos';
 import { Sincronizar02 } from '../blocos/habitos/Sincronizar02';
 import { Avisos02 } from '../blocos/avisos/Avisos02';
 import { Avisos03 } from '../blocos/tarefas/Avisos03';
+import { AtualizarWidget } from '../widget/AtualizarWidget';
 import { HomyaProvider } from '../hojeJunto/HojeJunto';
 import { evento } from '../lib/funil';
 import { useVersao } from '../lib/versao';
@@ -47,6 +48,7 @@ export default function Raiz() {
         <Sincronizar02 />
         <Avisos02 />
         <Avisos03 />
+        <AtualizarWidget />
         <ObjetivosViramPlanos />
         {versao === 'nova' ? <LinhaVersaoNova /> : null}
         <Corpo largo={largo} />
