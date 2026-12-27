@@ -30,8 +30,17 @@ export type Plano = {
   areaSugerida?: string;
   /* frente 05: o último dia em que a pessoa escolheu um caminho no "Você ficou N dias fora" (conta os dias fora a partir dele) */
   revisto?: string;
+  /* frente 05 (Marcel, 27/12/2026: o de fora com o de dentro): o caminho em etapas, o que o Nivo achou na web (fontes), onde usou o
+     que sabe da pessoa (usou), e as listas e anotações que nascem com o plano (criadas na frente 03 ao começar) */
+  etapas?: Etapa[];
+  fontes?: Fonte[];
+  usou?: string[];
+  listas?: { nome: string; itens: string[] }[];
+  anotacoes?: string[];
   atualizado: number;
 };
+export type Etapa = { nome: string; cheguei: string; semanas: number };
+export type Fonte = { texto: string; fonte: string; url: string };
 
 /* o que a IA devolve na ferramenta propor_plano (sem ids nem datas: o app completa) */
 export type PropostaIA = {
@@ -42,6 +51,11 @@ export type PropostaIA = {
   tarefas: { nome: string; dia: number }[];
   rotina: Bloco[];
   dicas: string[];
+  etapas?: Etapa[];
+  fontes?: Fonte[];
+  usou?: string[];
+  listas?: { nome: string; itens: string[] }[];
+  anotacoes?: string[];
 };
 
 export type Mensagem = { id: string; quem: 'eu' | 'ia'; texto: string; plano?: string; area?: string; criar?: CriarPorFrase[]; opcoes?: string[] };

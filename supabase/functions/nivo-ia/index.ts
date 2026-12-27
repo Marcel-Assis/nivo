@@ -25,6 +25,18 @@ async function lerAcesso(db: SupabaseClient): Promise<Acesso> {
   return { nivel: a.nivel as Acesso['nivel'], restam: typeof a.restam === 'number' ? a.restam : null };
 }
 const VOLTAS = 4; // quantas vezes o Haiku pode usar blocos numa mensagem
+/* busca na web ao montar o plano (Marcel, 27/12/2026: juntar o de fora com o de dentro): até 3 buscas por plano,
+   cerca de US$ 0,05 a mais (US$ 10 por mil buscas, mais a leitura dos resultados); só no Sonnet, nunca na conversa */
+const BUSCAS = 3;
+const buscaNaWeb = { type: 'web_search_20260318', name: 'web_search', max_uses: BUSCAS, user_location: { type: 'approximate', country: 'BR', timezone: 'America/Sao_Paulo' } };
+
+/* a montagem ao vivo: o que o app mostra enquanto o plano é montado (cada evento vira uma linha na conversa) */
+export type Fase =
+  | { fase: 'montando' }
+  | { fase: 'buscando'; busca: string }
+  | { fase: 'juntando' }
+  | { fase: 'grupo'; grupo: 'etapas' | 'habitos' | 'tarefas' | 'listas' };
+const GRUPOS = ['etapas', 'habitos', 'tarefas', 'listas'] as const;
 const cors = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
@@ -34,13 +46,14 @@ const json = (corpo: unknown, status = 200) => new Response(JSON.stringify(corpo
 
 const proporPlano: Anthropic.Tool = {
   name: 'propor_plano',
+  eager_input_streaming: true,
   description:
     'Mostra à pessoa a prévia de um plano para ela aceitar ou pedir mudança. dias: 0 = domingo … 6 = sábado. tarefas.dia: quantos dias depois do início (0 = hoje). hora no formato HH:MM ou null.',
   strict: true,
   input_schema: {
     type: 'object',
     additionalProperties: false,
-    required: ['area', 'nome', 'objetivo', 'semanas', 'etapas', 'habitos', 'tarefas', 'rotina', 'dicas', 'usou'],
+    required: ['area', 'nome', 'objetivo', 'semanas', 'fontes', 'usou', 'etapas', 'habitos', 'tarefas', 'rotina', 'listas', 'anotacoes', 'dicas'],
     properties: {
       area: {
         type: 'object',
@@ -55,6 +68,17 @@ const proporPlano: Anthropic.Tool = {
       nome: { type: 'string', description: 'Nome curto do plano, até 60 caracteres' },
       objetivo: { type: 'string', description: 'Aonde a pessoa quer chegar, em uma frase' },
       semanas: { type: 'integer', description: 'Duração total, de 1 a 104 (a soma das etapas)' },
+      fontes: {
+        type: 'array',
+        description: 'O que você achou na busca e usou no plano (de 0 a 4): o fato em uma frase curta, o nome da fonte e o endereço. Vazio se não buscou.',
+        items: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['texto', 'fonte', 'url'],
+          properties: { texto: { type: 'string' }, fonte: { type: 'string', description: 'Ex.: "Edital de 2025", "Ministério da Saúde"' }, url: { type: 'string' } },
+        },
+      },
+      usou: { type: 'array', items: { type: 'string' }, description: 'Onde o plano usou o que o Nivo sabe da pessoa, uma frase curta cada; vazio se nada' },
       etapas: {
         type: 'array',
         description: 'De 1 a 5 etapas, em ordem. Os hábitos e tarefas abaixo são os da primeira etapa.',
@@ -99,8 +123,18 @@ const proporPlano: Anthropic.Tool = {
         type: 'array',
         items: { type: 'object', additionalProperties: false, required: ['hora', 'nome'], properties: { hora: { type: 'string' }, nome: { type: 'string' } } },
       },
+      listas: {
+        type: 'array',
+        description: 'De 0 a 2 listas que ajudam no plano (material, o que comprar, o que levar), com até 8 itens curtos cada',
+        items: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['nome', 'itens'],
+          properties: { nome: { type: 'string', description: 'Curto, ex.: "Material"' }, itens: { type: 'array', items: { type: 'string' } } },
+        },
+      },
+      anotacoes: { type: 'array', items: { type: 'string' }, description: 'De 0 a 2 anotações para guardar (um lembrete, um cuidado), uma frase cada' },
       dicas: { type: 'array', items: { type: 'string' } },
-      usou: { type: 'array', items: { type: 'string' }, description: 'Onde o plano usou o que o Nivo sabe da pessoa, uma frase curta cada; vazio se nada' },
     },
   },
 };
@@ -140,7 +174,7 @@ Deno.serve(async req => {
   const { data: u } = await db.auth.getUser();
   if (!u.user) return json({ erro: 'entre na conta' }, 401);
 
-  let corpo: { mensagens?: { role: string; content: string }[]; area?: unknown; areas?: unknown; doDia?: unknown };
+  let corpo: { mensagens?: { role: string; content: string }[]; area?: unknown; areas?: unknown; doDia?: unknown; aoVivo?: unknown };
   try {
     corpo = await req.json();
   } catch {
@@ -161,6 +195,38 @@ Deno.serve(async req => {
   if (e) return json({ erro: 'limite' }, 500);
   if (!cabe) return json({ erro: 'limite do dia' }, 429);
 
+  /* ao vivo (o app pede): a resposta vem em partes (text/event-stream), uma linha "data:" por fase e a última com { fim }.
+     Sem ele, um JSON só, como antes (o app antigo continua funcionando). */
+  if (corpo.aoVivo === true) {
+    const cod = new TextEncoder();
+    const fluxo = new ReadableStream({
+      async start(c) {
+        const mandar = (o: unknown) => {
+          try {
+            c.enqueue(cod.encode(`data: ${JSON.stringify(o)}\n\n`));
+          } catch {
+            /* o app parou de ouvir */
+          }
+        };
+        const r = await trabalhar(db, corpo, mensagens, acesso, req.signal, f => mandar(f));
+        mandar({ fim: r.corpo, status: r.status });
+        c.close();
+      },
+    });
+    return new Response(fluxo, { headers: { ...cors, 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache' } });
+  }
+  const r = await trabalhar(db, corpo, mensagens, acesso, req.signal, () => {});
+  return json(r.corpo, r.status);
+});
+
+async function trabalhar(
+  db: SupabaseClient,
+  corpo: { area?: unknown; areas?: unknown; doDia?: unknown },
+  mensagens: Anthropic.MessageParam[],
+  acesso: Acesso,
+  sinal: AbortSignal,
+  fase: (f: Fase) => void,
+): Promise<{ corpo: Record<string, unknown>; status: number }> {
   const memoria = await lerMemoria(db);
   const areas = await lerAreas(db, corpo.areas);
   const daConversa = areas.find(a => a.id === corpo.area) ?? null;
@@ -177,8 +243,11 @@ Deno.serve(async req => {
     daConversa,
     hoje: hoje.dia,
   };
-  const resposta = (texto: string, plano: unknown = null, extra: Record<string, unknown> = {}) =>
-    json({ texto, plano, lembrou: ctx.saida.lembrou, esqueceu: ctx.saida.esqueceu, marcou: ctx.saida.marcou, criar: ctx.saida.criar, opcoes: plano ? [] : ctx.saida.opcoes, acesso, ...extra });
+  const resposta = (texto: string, plano: unknown = null, extra: Record<string, unknown> = {}) => ({
+    corpo: { texto, plano, lembrou: ctx.saida.lembrou, esqueceu: ctx.saida.esqueceu, marcou: ctx.saida.marcou, criar: ctx.saida.criar, opcoes: plano ? [] : ctx.saida.opcoes, acesso, ...extra },
+    status: 200,
+  });
+  const erro = (erro: string, status: number) => ({ corpo: { erro }, status });
 
   const claude = new Anthropic({ apiKey: Deno.env.get('ANTHROPIC_API_KEY') });
   /* o começo fixo fica no cache; a memória e o dia vêm depois, num bloco que também guarda o cache da pessoa entre mensagens */
@@ -187,7 +256,7 @@ Deno.serve(async req => {
     { type: 'text' as const, text: pessoa, cache_control: { type: 'ephemeral' as const } },
   ];
   /* parar: o app cancela o pedido e a geração para junto */
-  const op = { signal: req.signal };
+  const op = { signal: sinal };
   const recusa = 'Não posso ajudar com isso. Quer montar um plano para outra coisa?';
   try {
     // 1) a conversa, no Haiku, com os blocos (sem fallback no servidor para o Haiku; a recusa vira uma frase)
@@ -234,28 +303,17 @@ Deno.serve(async req => {
     }
     if (!ctx.saida.pedidoPlano) return resposta(textoConversa || 'Pode me contar um pouco mais?');
 
-    // 2) o plano, no Sonnet; a saída fora do formato (schema_enforcement_failed) é descartada e pedida uma vez de novo
+    // 2) o plano, no Sonnet, com a busca na web; a saída fora do formato (schema_enforcement_failed) é descartada e pedida uma vez de novo
+    fase({ fase: 'montando' });
     const pessoa = contextoDaPessoa(memoria && ctx.memoria, hoje.dia, hoje.semana, ctx.saida.pedidoPlano, areas, daConversa);
     for (let tentativa = 0; tentativa < 2; tentativa++) {
-      const r = await claude.beta.messages.create(
-        {
-          model: PLANOS,
-          max_tokens: 16000,
-          betas: ['server-side-fallback-2026-07-01'],
-          fallbacks: 'default',
-          output_config: { effort: 'medium' },
-          system: sistema(SISTEMA_PLANO, pessoa),
-          tools: [proporPlano],
-          messages: mensagens,
-        },
-        op,
-      );
+      const r = await montar(claude, sistema(SISTEMA_PLANO, pessoa), mensagens, op, fase);
       if (r.stop_reason === 'refusal') return resposta(recusa);
       if (r.stop_reason === 'schema_enforcement_failed') continue;
       let texto = '';
       let plano: Record<string, unknown> | null = null;
       for (const b of r.content) {
-        if (b.type === 'text') texto += b.text;
+        if (b.type === 'text') texto = b.text; // fica a última fala (antes da busca vem um "vou procurar…")
         else if (b.type === 'tool_use' && b.name === 'propor_plano' && r.stop_reason === 'tool_use') plano = b.input as Record<string, unknown>;
       }
       if (!plano) return resposta(texto.trim() || textoConversa);
@@ -274,9 +332,67 @@ Deno.serve(async req => {
     }
     return resposta('Não consegui montar o plano agora. Tente de novo em um instante.');
   } catch (err) {
-    if (err instanceof Anthropic.APIUserAbortError) return json({ erro: 'parado' }, 499);
-    if (err instanceof Anthropic.RateLimitError) return json({ erro: 'ocupado' }, 503);
-    if (err instanceof Anthropic.APIError) return json({ erro: `ia ${err.status}` }, 502);
-    return json({ erro: 'falha' }, 500);
+    if (err instanceof Anthropic.APIUserAbortError || sinal.aborted) return erro('parado', 499);
+    if (err instanceof Anthropic.RateLimitError) return erro('ocupado', 503);
+    if (err instanceof Anthropic.APIError) return erro(`ia ${err.status}`, 502);
+    return erro('falha', 500);
   }
-});
+}
+
+/* monta o plano no Sonnet, em partes: cada busca na web e cada grupo do plano (etapas, hábitos, tarefas, listas) vira uma fase.
+   pause_turn (a busca demorou): continua de onde parou, até 3 vezes. */
+async function montar(
+  claude: Anthropic,
+  system: { type: 'text'; text: string; cache_control: { type: 'ephemeral' } }[],
+  mensagens: Anthropic.MessageParam[],
+  op: { signal: AbortSignal },
+  fase: (f: Fase) => void,
+) {
+  const msgs = [...mensagens];
+  for (let i = 0; ; i++) {
+    const s = claude.beta.messages.stream(
+      {
+        model: PLANOS,
+        max_tokens: 16000,
+        betas: ['server-side-fallback-2026-07-01'],
+        fallbacks: 'default',
+        output_config: { effort: 'medium' },
+        system,
+        tools: [buscaNaWeb as never, proporPlano as never],
+        messages: msgs as never,
+      },
+      op,
+    );
+    /* o que cada bloco que chega é: a busca (a pergunta chega aos poucos) e o plano (os grupos aparecem na ordem do esquema) */
+    let bloco: { tipo: string; nome?: string; json: string } | null = null;
+    const vistos = new Set<string>();
+    s.on('streamEvent', ev => {
+      if (ev.type === 'content_block_start') {
+        const b = ev.content_block as { type: string; name?: string };
+        bloco = { tipo: b.type, nome: b.name, json: '' };
+        if (b.type === 'tool_use' && b.name === 'propor_plano') fase({ fase: 'juntando' });
+      } else if (ev.type === 'content_block_delta' && bloco && ev.delta.type === 'input_json_delta') {
+        bloco.json += ev.delta.partial_json;
+        if (bloco.tipo === 'tool_use')
+          for (const g of GRUPOS)
+            if (!vistos.has(g) && bloco.json.includes(`"${g}"`)) {
+              vistos.add(g);
+              fase({ fase: 'grupo', grupo: g });
+            }
+      } else if (ev.type === 'content_block_stop' && bloco) {
+        if (bloco.tipo === 'server_tool_use' && bloco.nome === 'web_search') {
+          try {
+            const q = String(JSON.parse(bloco.json || '{}').query ?? '').trim();
+            if (q) fase({ fase: 'buscando', busca: q.slice(0, 80) });
+          } catch {
+            /* a pergunta da busca veio incompleta: segue sem mostrar */
+          }
+        }
+        bloco = null;
+      }
+    });
+    const r = await s.finalMessage();
+    if (r.stop_reason !== 'pause_turn' || i >= 2) return r;
+    msgs.push({ role: 'assistant', content: r.content as never });
+  }
+}

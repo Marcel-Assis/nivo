@@ -56,6 +56,13 @@ const MODELOS: { chaves: string[]; area: string; texto: string; plano: PropostaI
         { hora: '21:00', nome: 'Anotar o que ficou difícil' },
       ],
       dicas: ['Estude o que mais cai primeiro.', 'Errou uma questão? Anote o motivo, não só a resposta.'],
+      etapas: [
+        { nome: 'Ver todo o conteúdo', cheguei: 'cada assunto da lista estudado uma vez', semanas: 3 },
+        { nome: 'Revisar e treinar', cheguei: 'acertar 7 de 10 num simulado', semanas: 2 },
+        { nome: 'Reta final', cheguei: 'simulado final sem consultar nada', semanas: 1 },
+      ],
+      listas: [{ nome: 'Material', itens: ['Resumo de cada assunto', 'Provas antigas', 'Caderno de erros'] }],
+      anotacoes: ['Errou uma questão? Anote o motivo, não só a resposta.'],
     },
   },
   {

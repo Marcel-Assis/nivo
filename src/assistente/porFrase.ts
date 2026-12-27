@@ -3,7 +3,7 @@
    conversa, e só é criado quando a pessoa toca em Criar (a IA propõe, a pessoa decide).
    O Nivo recebe o dia como o Hoje mostra: hábitos e tarefas dos planos e as tarefas e etapas da frente 03. Remédio e compromisso não vão. */
 import { hoje } from '../dados/datas';
-import type { CriarPorFrase } from '../dados/tipos';
+import type { CriarPorFrase, Plano } from '../dados/tipos';
 import { useLoja, type ItemDoDia } from '../dados/loja';
 import { hojeDa03, useLoja03 } from '../blocos/tarefas/loja03';
 import type { ItemHoje } from '../blocos/tarefas/comum';
@@ -102,5 +102,11 @@ export function usePorFrase() {
     return () => f03.apagar('listas', nova.id);
   }
 
-  return { paraOIvo, aplicar, criar };
+  /* ao começar um plano (frente 05): as listas e as anotações que vieram com ele nascem na frente 03, na área do plano */
+  function criarDoPlano(p: Plano, area: string) {
+    for (const l of p.listas ?? []) f03.gravar('listas', l.itens.reduce((x, nome) => L.comItem(x, nome), L.nova(l.nome, 'outra', { area })));
+    for (const a of p.anotacoes ?? []) f03.gravar('notas', N.nova({ titulo: a, area }));
+  }
+
+  return { paraOIvo, aplicar, criar, criarDoPlano };
 }
