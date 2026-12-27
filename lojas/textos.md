@@ -93,26 +93,29 @@ Privacidade: https://homya.app/nivo/privacidade
 
 ## Legendas das capturas de tela
 
-As frases que aparecem em cima de cada imagem, na ordem da loja (a parte em lima é o destaque):
+As imagens são conversas em balões (Marcel, 27/12/2026: "bem marketing, como uma conversa normal"), com a tela de verdade do app embaixo
+(ao lado no iPad), porque a Apple pede que as capturas mostrem o app em uso (diretriz 2.3.3). Os balões são exemplos do que a IA do Nivo faz:
+montar e refazer o plano, marcar o que a pessoa conta e anotar compromissos. Na ordem da loja (a parte em lima é o destaque):
 
-0. Converse do seu jeito. **O Nivo monta o plano.** (a imagem de abertura: uma conversa em balões, `00-conversa-baloes.png`)
-1. Diga o que quer. **O Nivo monta o plano.** (a conversa e o plano proposto)
-2. Do objetivo grande **ao passo de hoje.** (o Hoje)
-3. A vida apertou? **O Nivo refaz o plano.** (a página do plano, com "Revisar a semana com o Nivo")
-4. Estudo, saúde, leitura. **Cada coisa no lugar.** (a área Estudo)
-5. Falhou um dia? **Nada zera.** (a página de um hábito)
-6. Veja o quanto **você já andou.** (Você, a constância)
-7. Prefere do seu jeito? **Monte você mesmo.** (o plano feito à mão)
+1. Converse do seu jeito. **O Nivo monta o plano.** (só a conversa)
+2. Abra e saiba **o que fazer hoje.** (o Hoje desenhado, com "Só o que é de hoje · Marque num toque · O que se mede soma ali")
+3. Veja o quanto **você já andou.** (o progresso: os dias com algum passo e cada plano)
+4. Cada parte da vida **na sua área.** (as áreas e o que cada uma guarda)
+5. A vida apertou? **O Nivo refaz o plano.** (conversa, com a página do plano)
+6. Falhou um dia? **Nada zera.** (conversa, com Você; só na App Store, porque o Play aceita 8 imagens)
+7. Conte o que fez. **O Nivo marca para você.** (conversa, com a página de um hábito)
+8. Meta de dinheiro? **Vira plano também.** (conversa, com o plano de juntar)
+9. Você decide. **Nada começa sem o seu sim.** (conversa, com o "Começar este plano")
 
-Texto alternativo para o Google Play (limite 140), na mesma ordem:
-0. Conversa em balões: a pessoa conta que quer passar no concurso e o Nivo propõe começar com um passo por dia.
-1. Conversa em que o Nivo propõe um plano de estudo com etapas, hábitos e tarefas.
-2. Tela Hoje com os passos do dia agrupados por área e três já marcados.
-3. Página do plano Estudar para a prova, com a semana, as etapas e os compromissos.
-4. Área Estudo com planos, hábitos, listas, anotações e compromissos.
-5. Página do hábito Treino de corrida com o tempo do dia e as últimas 4 semanas.
-6. Tela Você com os dias com algum passo nas últimas 5 semanas e cada plano.
-7. Primeira tela do plano feito à mão: o que você quer.
+Texto alternativo para o Google Play (limite 140), na ordem do Play:
+1. Conversa: a pessoa quer passar no concurso e o Nivo começa com um passo por dia, mais leve quando a semana aperta.
+2. O Hoje: os passos do dia por área, com o que já foi feito marcado e o que se mede somando num toque.
+3. O progresso: 22 dias com algum passo nas últimas 4 semanas e quanto cada plano já andou.
+4. As áreas Estudo, Saúde, Leitura e Trabalho, cada uma com os seus planos, hábitos e listas.
+5. A pessoa vai viajar e o Nivo deixa a semana mais leve; embaixo, a página do plano de estudo.
+6. A pessoa conta o que fez e o Nivo marca água, corrida e um compromisso; embaixo, a página do hábito.
+7. Conversa sobre juntar R$ 5 mil até junho; embaixo, o plano de juntar dinheiro.
+8. O Nivo propõe um plano de corrida, a pessoa muda um dia e toca em Começar este plano.
 
 ## Depois de testar no build (não entra agora)
 
