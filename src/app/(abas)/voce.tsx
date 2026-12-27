@@ -127,8 +127,8 @@ export default function Voce() {
 function Linha({ texto, valor, onPress }: { texto: string; valor?: string; onPress?: () => void }) {
   const conteudo = (
     <>
-      <Text className="flex-1 text-[17px] text-texto">{texto}</Text>
-      {valor ? <Text className="text-[17px] text-apagado">{valor}</Text> : null}
+      <Text className="grow shrink-0 basis-auto text-[17px] text-texto">{texto}</Text>
+      {valor ? <Text className="shrink text-right text-[17px] text-apagado" numberOfLines={1}>{valor}</Text> : null}
       {onPress ? <ChevronRight size={18} color={COR.apagado} /> : null}
     </>
   );

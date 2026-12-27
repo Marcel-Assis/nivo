@@ -19,7 +19,8 @@ export const ASSUNTOS: { k: Assunto; nome: string }[] = [
 ];
 export const MEMORIA_MAX = 80;
 
-const CHAVE = 'nivo-memoria-v1';
+export const CHAVE_MEMORIA = 'nivo-memoria-v1';
+const CHAVE = CHAVE_MEMORIA;
 /* uuid v4, para o item feito sem conta subir com o mesmo id */
 const uuid = () => 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => ((c === 'x' ? Math.random() * 16 : (Math.random() * 4) | 8) | 0).toString(16));
 const limpar = (t: string) => t.trim().replace(/\s+/g, ' ').slice(0, 160);

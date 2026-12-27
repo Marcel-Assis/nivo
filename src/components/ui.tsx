@@ -468,10 +468,10 @@ export function LinhaBloco({ nome, estado, href, destaque }: { nome: string; est
     );
   const corpo = (
     <View className="min-h-toque flex-row items-center justify-between gap-3 py-1.5">
-      <Text className="flex-1 text-[17px] text-texto" numberOfLines={1}>
+      <Text className="grow shrink-0 basis-auto text-[17px] text-texto" numberOfLines={1}>
         {nome}
       </Text>
-      {estado ? <Text className="text-[17px] text-apagado">{destaque ? <Marca>{estado}</Marca> : estado}</Text> : null}
+      {estado ? <Text className="shrink text-right text-[17px] text-apagado" numberOfLines={1}>{destaque ? <Marca>{estado}</Marca> : estado}</Text> : null}
       {href ? <ChevronRight size={18} color={COR.apagado} strokeWidth={2} /> : null}
     </View>
   );
