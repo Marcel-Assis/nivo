@@ -169,6 +169,7 @@ export const criar: Bloco = {
     'Tarefa e hábito com hora e compromisso com aviso viram lembrete no celular, quando a pessoa ligou os avisos. Plano com etapas e prazo é montar_plano, não aqui. Campos que não valem para o tipo vão null. Depois, diga numa frase curta o que preparou.',
   tipo: 'gravar',
   tabelas: ['itens', 'planos', 'areas'],
+  estrito: false, // tem mais de 16 campos que podem ser null (o limite da API para strict); o executar confere tudo
   esquema: {
     type: 'object',
     additionalProperties: false,
