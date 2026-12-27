@@ -11,6 +11,10 @@ import * as L from '../blocos/listas/regras';
 import * as N from '../blocos/notas/regras';
 import * as T from '../blocos/tarefas/regras';
 import * as A from '../blocos/agenda/regras';
+import * as P from '../blocos/projetos/regras';
+import { repetirValido } from '../blocos/tarefas/repetir';
+import { CORES_AREA } from '../tema/useCores';
+import { limpar } from '../dados/medidas';
 
 /* como o servidor devolve (supabase/functions/nivo-ia/acoes.ts) */
 export type Marcou = { chave: string; tipo: string; titulo: string; somar: number | null; desfazer: boolean };
@@ -31,10 +35,26 @@ export function quandoCurto(c: Criar, dia = hoje()) {
   const qual = n === 0 ? 'hoje' : n === 1 ? 'amanhã' : `${SEMANA[d.getDay()]}, ${d.getDate()} ${MESES[d.getMonth()]}`;
   return qual + h;
 }
-export const tipoCurto = (c: Criar) => (c.tipo === 'tarefa' ? 'Tarefa' : c.tipo === 'anotacao' ? 'Anotação' : 'Compra');
+const TIPO_CURTO: Record<Criar['tipo'], string> = {
+  tarefa: 'Tarefa', anotacao: 'Anotação', compra: 'Compra', compromisso: 'Compromisso', lista: 'Lista', projeto: 'Projeto', habito: 'Hábito', area: 'Área nova',
+};
+const DIAS_CURTO = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+/* a linha de cima da prévia: o tipo e o que ajuda a conferir (como mede, quantos itens, a área nova) */
+export function tipoCurto(c: Criar) {
+  const partes = [TIPO_CURTO[c.tipo] ?? 'Tarefa'];
+  if (c.tipo === 'habito') {
+    partes.push(c.jeito === 'parar' ? 'dias sem' : c.jeito === 'peso' ? 'peso' : c.medida ? `${c.medida.alvo} ${c.medida.unidade} por dia` : 'só marcar');
+    if (c.dias && c.dias.length < 7) partes.push(c.dias.map(d => DIAS_CURTO[d]).join(', '));
+  }
+  if ((c.tipo === 'lista' || c.tipo === 'projeto') && c.itens?.length) partes.push(`${c.itens.length} ${c.tipo === 'lista' ? (c.itens.length === 1 ? 'item' : 'itens') : c.itens.length === 1 ? 'etapa' : 'etapas'}`);
+  if (c.repete) partes.push('repete');
+  if (c.lugar) partes.push(c.lugar);
+  if (c.areaNova && c.tipo !== 'area') partes.push(`na área nova ${c.areaNova}`);
+  return partes.join(' · ');
+}
 
 export function usePorFrase() {
-  const { doDia, marcar, somar, definirValor } = useLoja();
+  const { doDia, marcar, somar, definirValor, areas, criarArea, apagarArea, criarPlano, apagar } = useLoja();
   const f03 = useLoja03();
   const dia = hoje();
   const dosPlanos = doDia(dia);
@@ -81,26 +101,71 @@ export function usePorFrase() {
     return volta.length ? () => volta.reverse().forEach(f => f()) : null;
   }
 
+  /* a área da coisa: a que já existe, a de mesmo nome, ou uma nova (criada agora; o Desfazer apaga se ficou vazia) */
+  const criadas: Record<string, string> = {};
+  function areaDe(c: Criar): { area: string | null; desfazer: () => void } {
+    if (c.area || !c.areaNova) return { area: c.area, desfazer: () => {} };
+    const nome = c.areaNova.trim();
+    const igual = areas.find(a => a.nome.toLocaleLowerCase('pt-BR') === nome.toLocaleLowerCase('pt-BR'));
+    if (igual) return { area: igual.id, desfazer: () => {} };
+    if (criadas[nome]) return { area: criadas[nome], desfazer: () => {} };
+    const nova = criarArea(nome, CORES_AREA[areas.length % 4].k);
+    criadas[nome] = nova.id;
+    return { area: nova.id, desfazer: () => (delete criadas[nome], apagarArea(nova.id)) };
+  }
+
   /* cria uma coisa da prévia; devolve como desfazer */
   function criar(c: Criar): () => void {
+    if (c.tipo === 'area') return areaDe({ ...c, areaNova: c.areaNova ?? c.nome }).desfazer;
+    const { area, desfazer: semArea } = areaDe(c);
+    const junto = (f: () => void) => () => (f(), semArea());
     if (c.tipo === 'tarefa') {
-      const t = T.nova(c.nome, { area: c.area, dia: c.dia, hora: c.dia ? c.hora : null });
+      const repetir = c.dia ? repetirValido(c.repete) : null;
+      const t = T.nova(c.nome, { area, dia: c.dia, hora: c.dia ? c.hora : null, repetir });
       f03.gravar('tarefas', t);
-      return () => f03.apagar('tarefas', t.id);
+      return junto(() => f03.apagar('tarefas', t.id));
     }
     if (c.tipo === 'anotacao') {
-      const n = N.nova({ titulo: c.nome, area: c.area, data: c.dia });
+      const n = (c.itens ?? []).reduce((x, i) => N.comItem(x, i), N.nova({ titulo: c.nome, area, data: c.dia }));
       f03.gravar('notas', n);
-      return () => f03.apagar('notas', n.id);
+      return junto(() => f03.apagar('notas', n.id));
+    }
+    if (c.tipo === 'compromisso' && c.dia) {
+      const x = A.novo(c.nome, c.dia, { area, hora: c.hora, lugar: c.lugar ?? null, aviso: c.aviso ?? null });
+      f03.gravar('compromissos', x);
+      return junto(() => f03.apagar('compromissos', x.id));
+    }
+    if (c.tipo === 'lista') {
+      const l = (c.itens ?? []).reduce((x, i) => L.comItem(x, i), L.nova(c.nome, 'outra', { area }));
+      f03.gravar('listas', l);
+      return junto(() => f03.apagar('listas', l.id));
+    }
+    if (c.tipo === 'projeto') {
+      const pr = P.novo(c.nome, c.itens ?? [], { area });
+      f03.gravar('projetos', pr);
+      return junto(() => f03.apagar('projetos', pr.id));
+    }
+    if (c.tipo === 'habito') {
+      /* hábito solto: um plano dele, de um ano, na área (o mesmo caminho do + de Hábitos, que abre um plano) */
+      const tipo = c.jeito === 'parar' ? ('quit' as const) : c.jeito === 'peso' ? ('numero' as const) : undefined;
+      const p = criarPlano({
+        nome: c.nome,
+        objetivo: '',
+        semanas: 52,
+        area: area ?? undefined,
+        habitos: [{ id: '', nome: c.nome, alvo: null, dias: c.dias?.length ? c.dias : [0, 1, 2, 3, 4, 5, 6], hora: c.hora, medida: tipo ? null : limpar(c.medida), ...(tipo ? { tipo } : {}) }],
+        tarefas: [],
+      });
+      return junto(() => apagar(p.id));
     }
     const lista = f03.listas.find(l => l.tipo === 'compras' && !l.arquivada);
     if (lista) {
       const antes = f03.gravar('listas', L.comItem(lista, c.nome));
-      return () => antes && f03.gravar('listas', { ...antes, atualizado: Date.now() });
+      return junto(() => antes && f03.gravar('listas', { ...antes, atualizado: Date.now() }));
     }
     const nova = L.comItem(L.nova('Compras', 'compras'), c.nome);
     f03.gravar('listas', nova);
-    return () => f03.apagar('listas', nova.id);
+    return junto(() => f03.apagar('listas', nova.id));
   }
 
   /* ao começar um plano (frente 05): as listas e as anotações que vieram com ele nascem na frente 03, na área do plano */

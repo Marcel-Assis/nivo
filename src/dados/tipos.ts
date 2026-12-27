@@ -9,7 +9,7 @@ export type Area = { id: string; nome: string; cor: CorArea; criada: number; atu
    prontos do Pessoal do Homya. alvo = quanto por dia; passo = quanto soma cada toque no "+". Sem medida, o hábito só se marca. */
 export type Medida = { unidade: string; alvo: number; passo: number };
 /* etapa: o id da etapa do plano a que o hábito ou a tarefa pertence (sem etapa = o plano inteiro; ver src/dados/etapas.ts) */
-export type Habito = { id: string; nome: string; alvo: string | null; dias: number[]; hora: string | null; medida?: Medida | null; etapa?: string };
+export type Habito = { id: string; nome: string; alvo: string | null; dias: number[]; hora: string | null; medida?: Medida | null; etapa?: string; tipo?: 'quit' | 'numero' }; // tipo: Parar de… (dias sem) ou peso, que não têm medida
 export type Tarefa = { id: string; nome: string; dia: number; etapa?: string }; // dia = quantos dias depois do início (0 = no primeiro dia)
 export type Bloco = { hora: string; nome: string };
 export type Status = 'proposta' | 'ativo' | 'pausado' | 'concluido';
@@ -57,7 +57,7 @@ export type PropostaIA = {
   objetivo: string;
   semanas: number;
   /* etapa: o número da etapa (1 = a primeira) */
-  habitos: { nome: string; alvo: string | null; dias: number[]; hora: string | null; medida?: Medida | null; etapa?: number }[];
+  habitos: { nome: string; alvo: string | null; dias: number[]; hora: string | null; medida?: Medida | null; jeito?: 'parar' | 'peso' | null; etapa?: number }[];
   tarefas: { nome: string; dia: number; etapa?: number }[];
   rotina: Bloco[];
   dicas: string[];
@@ -73,4 +73,19 @@ export type PropostaIA = {
 
 export type Mensagem = { id: string; quem: 'eu' | 'ia'; texto: string; plano?: string; area?: string; criar?: CriarPorFrase[]; opcoes?: string[] };
 /* o que o Nivo preparou para criar por frase (prévia com Criar); criado = a pessoa já tocou em Criar */
-export type CriarPorFrase = { tipo: 'tarefa' | 'anotacao' | 'compra'; nome: string; dia: string | null; hora: string | null; area: string | null; criado?: boolean }; // plano = id da proposta mostrada no cartão; area = a conversa daquela área (sem area = a conversa geral)
+export type CriarPorFrase = {
+  tipo: 'tarefa' | 'anotacao' | 'compra' | 'compromisso' | 'lista' | 'projeto' | 'habito' | 'area';
+  nome: string;
+  dia: string | null;
+  hora: string | null;
+  area: string | null;
+  areaNova?: string; // área nova (o app cria junto, ou usa a de mesmo nome)
+  itens?: string[]; // itens da lista, etapas do projeto, linhas da anotação
+  repete?: unknown; // tarefa que se repete (o app confere com repetirValido)
+  dias?: number[];
+  medida?: Medida | null;
+  jeito?: 'parar' | 'peso';
+  lugar?: string;
+  aviso?: number;
+  criado?: boolean;
+}; // plano = id da proposta mostrada no cartão; area = a conversa daquela área (sem area = a conversa geral)

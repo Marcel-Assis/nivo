@@ -34,7 +34,7 @@ export default function PaginaHabito() {
 
   const m = medidaDe(h);
   /* parar de e peso não têm medida: o tipo fica guardado junto com os dados deles (frente 02) */
-  const tipoExtra = String(extras.de(`${p.id}:${h.id}`).tipo ?? '');
+  const tipoExtra = String(extras.de(`${p.id}:${h.id}`).tipo ?? h.tipo ?? '');
   const semMedida: TipoSemMedida | null = !m && (tipoExtra === 'quit' || tipoExtra === 'numero') ? tipoExtra : null;
   const dia = hoje();
   const chave = chaveHabito(dia, p.id, h.id);
@@ -60,9 +60,10 @@ export default function PaginaHabito() {
     extras.gravar(`${p.id}:${h.id}`, { tipo });
     setErro('');
     setAlvoTexto(null);
-    if (!unidade) return mudarHabito(p.id, h.id, { medida: null });
+    const comTipo = tipo === 'quit' || tipo === 'numero' ? { tipo: tipo as 'quit' | 'numero' } : { tipo: undefined };
+    if (!unidade) return mudarHabito(p.id, h.id, { medida: null, ...comTipo });
     const pr = PRONTAS.find(x => x.unidade === unidade)!;
-    mudarHabito(p.id, h.id, { medida: { unidade: pr.unidade, alvo: pr.alvo, passo: pr.passo } });
+    mudarHabito(p.id, h.id, { medida: { unidade: pr.unidade, alvo: pr.alvo, passo: pr.passo }, tipo: undefined });
   };
   /* devolve false quando o alvo escrito não vale (o Editar fica aberto, com o erro embaixo do campo) */
   const salvarAlvo = () => {
@@ -98,6 +99,8 @@ export default function PaginaHabito() {
           <Ficha ativa={semMedida === 'numero'} onPress={() => trocarMedida(null, 'numero')}>
             Peso
           </Ficha>
+          {/* unidade que a IA do Nivo criou (flexões, clientes…): aparece marcada ao lado das prontas */}
+          {m && !PRONTAS.some(pr => pr.unidade === m.unidade) ? <Ficha ativa onPress={() => {}}>{m.unidade[0].toUpperCase() + m.unidade.slice(1)}</Ficha> : null}
           {PRONTAS.map(pr => (
             <Ficha key={pr.unidade} ativa={m?.unidade === pr.unidade} onPress={() => trocarMedida(pr.unidade)}>
               {pr.rotulo}
