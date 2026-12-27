@@ -13,6 +13,8 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { ChevronRight } from 'lucide-react-native';
 import { BackHandler, Pressable, Text, TextInput, View } from 'react-native';
 import { usePorFrase } from '../../assistente/porFrase';
+import { CampoDia } from '../../components/CampoDia';
+import { jeitoDaArea } from '../../dados/areasProntas';
 import { EscolherArea } from '../../components/EscolherArea';
 import { TelaDePassos, TituloPasso } from '../../components/Passos';
 import { Acao, Botao, Campo, Chave, Desfazer, Escolha, Ficha, LinhaBloco, Marca, Pequena, Ponto, Redondo, Secao } from '../../components/ui';
@@ -91,6 +93,8 @@ function MontarPlano() {
     listas: [],
     datas: [],
   }));
+  const jeito = jeitoDaArea(areas.find(a => a.id === r.area)?.nome);
+  const [maisOpcoes, setMaisOpcoes] = useState(false);
   const mudar = (m: Partial<Rascunho>) => (setR(x => ({ ...x, ...m })), setErro(''));
 
   /* a ordem das telas ao criar (sem a da área quando ela já veio marcada) */
@@ -149,7 +153,6 @@ function MontarPlano() {
 
   /* datas do plano: com etapas, o fim é o da última */
   const chega = r.etapas.length ? r.etapas[r.etapas.length - 1].fim : somarDias(inicio, r.semanas * 7 - 1);
-  const ultimoDia = entre(inicio, chega);
   const nomeEtapa = (eid?: string) => {
     const i = r.etapas.findIndex(e => e.id === eid);
     return i < 0 ? 'Plano todo' : `Etapa ${i + 1}`;
@@ -227,7 +230,7 @@ function MontarPlano() {
   if (vista.k === 'nome')
     return casca(
       <>
-        <TituloPasso frase="Um nome curto para o plano. Se quiser, diga também aonde quer chegar.">O que você quer?</TituloPasso>
+        <TituloPasso frase="Um nome curto para o plano.">O que você quer?</TituloPasso>
         <TextInput
           value={r.nome}
           onChangeText={t => mudar({ nome: t })}
@@ -242,7 +245,7 @@ function MontarPlano() {
           style={{ fontSize: 17 }}
         />
         <View className="mt-5">
-          <Campo rotulo="Aonde quer chegar (se quiser)" value={r.objetivo} onChangeText={t => mudar({ objetivo: t })} placeholder="Ex.: Correr 5 km sem parar" maxLength={200} />
+          <Campo rotulo="Como você vai saber que conseguiu? (opcional)" value={r.objetivo} onChangeText={t => mudar({ objetivo: t })} placeholder="Ex.: Correr 5 km sem parar" maxLength={200} />
         </View>
         {fim}
         {!atual && !(plano.gratis && !plano.plus && plano.gratis.planosRestam === 0) ? (
@@ -321,8 +324,8 @@ function MontarPlano() {
         <Campo rotulo="Nome" value={e.nome} onChangeText={t => mudaEtapa(n, { nome: t })} placeholder="Ex.: Base de Português" maxLength={60} />
         <Campo rotulo="Cheguei quando… (se quiser)" value={e.cheguei} onChangeText={t => mudaEtapa(n, { cheguei: t })} placeholder="Ex.: Acertar 7 de 10 no simulado" maxLength={140} />
         <Secao>Quando</Secao>
-        <Dia rotulo="Começa" dia={e.inicio} mudar={d => mudaEtapa(n, { inicio: d })} />
-        <Dia rotulo="Termina" dia={e.fim} minimo={e.inicio} mudar={d => mudaEtapa(n, { fim: d })} />
+        <CampoDia rotulo="Começa" dia={e.inicio} onDia={d => d && mudaEtapa(n, { inicio: d })} />
+        <CampoDia rotulo="Termina" dia={e.fim} minimo={e.inicio} onDia={d => d && mudaEtapa(n, { fim: d })} />
         {n + 1 < r.etapas.length ? <Text className="mt-1 text-[15px] text-apagado">As etapas seguintes andam junto.</Text> : null}
         {r.alvo ? (
           <View className="mt-4">
@@ -362,6 +365,7 @@ function MontarPlano() {
         <TituloPasso>{h.nome || 'Hábito'}</TituloPasso>
         <EditarHabito
           h={h}
+          medidas={jeito?.medidas ?? null}
           etapas={r.etapas}
           mudar={m => mudaHabito(n, m)}
           tirar={() => tirar('Hábito tirado', { habitos: r.habitos.filter((_, x) => x !== n) })}
@@ -375,7 +379,7 @@ function MontarPlano() {
   if (vista.k === 'tarefas')
     return casca(
       <>
-        <TituloPasso frase="O que se faz uma vez, num dia certo. Use o − e o + para mudar o dia.">Alguma tarefa com data?</TituloPasso>
+        <TituloPasso frase="O que se faz uma vez, num dia certo. Toque no dia para escolher no calendário.">Alguma tarefa com data?</TituloPasso>
         {r.tarefas.map((t, n) => (
           <View key={t.id || `t${n}`} className="py-2">
             <View className="min-h-toque flex-row items-center gap-2">
@@ -391,16 +395,15 @@ function MontarPlano() {
                 Tirar
               </Pequena>
             </View>
-            <View className="flex-row items-center gap-3">
-              <Redondo onPress={() => mudaTarefa(n, { dia: Math.max(0, t.dia - 1) })} rotulo="Um dia antes" sinal="menos" />
-              <Text className="min-w-[64px] text-center text-[17px] text-texto">{t.dia === 0 ? 'Hoje' : curto(somarDias(inicio, t.dia))}</Text>
-              <Redondo onPress={() => mudaTarefa(n, { dia: Math.min(ultimoDia, t.dia + 1) })} rotulo="Um dia depois" sinal="mais" />
-              {r.etapas.length ? (
+            <CampoDia rotulo="Dia" dia={somarDias(inicio, t.dia)} minimo={inicio} maximo={chega} onDia={d => d && mudaTarefa(n, { dia: entre(inicio, d) })} />
+            {r.etapas.length ? (
+              <View className="flex-row items-center justify-between">
+                <Text className="text-[17px] text-apagado">Etapa</Text>
                 <Pequena onPress={() => mudaTarefa(n, { etapa: proxEtapa(t.etapa) })} rotulo={`Em que etapa: ${nomeEtapa(t.etapa)}. Toque para trocar`}>
                   {nomeEtapa(t.etapa)}
                 </Pequena>
-              ) : null}
-            </View>
+              </View>
+            ) : null}
           </View>
         ))}
         <Adicionar enviar={nome => mudar({ tarefas: [...r.tarefas, { id: '', nome, dia: 0 }] })} dica={r.tarefas.length ? 'Outra tarefa' : 'Nova tarefa, como Comprar tênis'} />
@@ -413,9 +416,12 @@ function MontarPlano() {
     return casca(
       <>
         <TituloPasso frase="Tudo aqui é opcional.">Mais alguma coisa?</TituloPasso>
-        <Chave ligada={r.alvo !== null} onPress={() => mudar({ alvo: r.alvo === null ? 0 : null })}>
-          É para juntar dinheiro
-        </Chave>
+        {/* juntar dinheiro à vista nas áreas de dinheiro (e nas que a pessoa criou); nas outras, em "Mais opções" */}
+        {!jeito || jeito.juntar || r.alvo !== null || maisOpcoes ? (
+          <Chave ligada={r.alvo !== null} onPress={() => mudar({ alvo: r.alvo === null ? 0 : null })}>
+            É para juntar dinheiro
+          </Chave>
+        ) : null}
         {r.alvo !== null ? (
           <View className="mt-2">
             <CampoValor rotulo="Quanto quer juntar" valor={r.alvo || null} onValor={v => mudar({ alvo: v ?? 0 })} placeholder="Ex.: 5.000" autoFocus />
@@ -445,12 +451,19 @@ function MontarPlano() {
                     Tirar
                   </Pequena>
                 </View>
-                <Dia rotulo="Dia" dia={d.dia} minimo={somarDias(hoje(), 1)} mudar={dia => mudar({ datas: r.datas.map((x, y) => (y === n ? { ...x, dia } : x)) })} />
+                <CampoDia rotulo="Dia" dia={d.dia} minimo={somarDias(hoje(), 1)} onDia={dia => dia && mudar({ datas: r.datas.map((x, y) => (y === n ? { ...x, dia } : x)) })} />
               </View>
             ))}
             <Adicionar enviar={nome => mudar({ datas: [...r.datas, { nome, dia: somarDias(hoje(), 7), hora: null }] })} dica="Nova data, como Dia da prova" />
             <Text className="mt-1 text-[15px] text-apagado">As datas entram na agenda, com aviso na véspera.</Text>
           </>
+        ) : null}
+        {jeito && !jeito.juntar && r.alvo === null && !maisOpcoes ? (
+          <View className="mt-4">
+            <Acao mais onPress={() => setMaisOpcoes(true)}>
+              Mais opções
+            </Acao>
+          </View>
         ) : null}
         {fim}
       </>,
@@ -585,12 +598,16 @@ function Parte({ titulo, onMudar, children, vazio }: { titulo: string; onMudar?:
 }
 
 /* tudo o que um hábito aceita: nome, dias, como medir (com unidade livre e "Parar de…"), horário e etapa */
-function EditarHabito({ h, etapas, mudar, tirar }: { h: Habito; etapas: EtapaComDatas[]; mudar: (m: Partial<Habito>) => void; tirar: () => void }) {
+/* medidas: as que combinam com a área (jeitoDaArea), à vista; as outras em "Ver todas" (a escolhida fica sempre à vista) */
+function EditarHabito({ h, etapas, mudar, tirar, medidas }: { h: Habito; etapas: EtapaComDatas[]; mudar: (m: Partial<Habito>) => void; tirar: () => void; medidas: string[] | null }) {
   const m = medidaDe(h);
   const pronta = m ? PRONTAS.find(p => p.unidade === m.unidade) : undefined;
   const [outra, setOutra] = useState(!!m && !pronta);
   const [alvoT, setAlvoT] = useState(m ? String(m.alvo).replace('.', ',') : '');
   const [horaT, setHoraT] = useState(h.hora ?? '');
+  const [todas, setTodas] = useState(!medidas);
+  const ve = (k: string) => todas || !medidas || medidas.includes(k) || (k === 'quit' ? h.tipo === 'quit' : !outra && m?.unidade === k);
+  const escondidas = medidas ? ['quit', ...PRONTAS.map(p => p.unidade)].filter(k => !ve(k)).length : 0;
   const alvoRuim = !!m && alvoT.trim() !== '' && !(Number(alvoT.replace(',', '.')) > 0);
   const horaRuim = horaT.trim() !== '' && !horaDe(horaT);
   const usar = (unidade: string, alvo: number, passo: number) => (setAlvoT(String(alvo).replace('.', ',')), mudar({ medida: { unidade, alvo, passo }, tipo: undefined }));
@@ -628,10 +645,12 @@ function EditarHabito({ h, etapas, mudar, tirar }: { h: Habito; etapas: EtapaCom
         <Ficha ativa={!m && !h.tipo} onPress={() => (setOutra(false), mudar({ medida: null, tipo: undefined }))}>
           Só marcar
         </Ficha>
-        <Ficha ativa={h.tipo === 'quit'} onPress={() => (setOutra(false), mudar({ medida: null, tipo: 'quit' }))}>
-          Parar de…
-        </Ficha>
-        {PRONTAS.map(p => (
+        {ve('quit') ? (
+          <Ficha ativa={h.tipo === 'quit'} onPress={() => (setOutra(false), mudar({ medida: null, tipo: 'quit' }))}>
+            Parar de…
+          </Ficha>
+        ) : null}
+        {PRONTAS.filter(p => ve(p.unidade)).map(p => (
           <Ficha key={p.unidade} ativa={!outra && m?.unidade === p.unidade} onPress={() => (setOutra(false), usar(p.unidade, p.alvo, p.passo))}>
             {p.rotulo}
           </Ficha>
@@ -639,6 +658,11 @@ function EditarHabito({ h, etapas, mudar, tirar }: { h: Habito; etapas: EtapaCom
         <Ficha ativa={outra} onPress={() => (setOutra(true), usar(m && !pronta ? m.unidade : '', m?.alvo ?? 1, 1))}>
           Outra
         </Ficha>
+        {escondidas ? (
+          <Pressable onPress={() => setTodas(true)} accessibilityRole="button" className="min-h-toque justify-center px-1 active:opacity-70">
+            <Text className="text-lg text-apagado">Ver todas</Text>
+          </Pressable>
+        ) : null}
       </View>
       {h.tipo === 'quit' ? <Text className="mt-1 text-[15px] text-apagado">Conta os dias sem fazer. Se escorregar, recomeça sem zerar o que já foi.</Text> : null}
       {outra && m ? (
@@ -734,18 +758,6 @@ function Adicionar({ enviar, dica }: { enviar: (nome: string) => void; dica: str
         style={{ fontSize: 17 }}
         maxLength={80}
       />
-    </View>
-  );
-}
-
-/* um dia com o − e o + em círculo (curadoria: número muda no Redondo) */
-function Dia({ rotulo, dia, mudar, minimo }: { rotulo: string; dia: string; mudar: (d: string) => void; minimo?: string }) {
-  return (
-    <View className="min-h-[52px] flex-row items-center gap-3">
-      <Text className="w-20 text-[17px] text-apagado">{rotulo}</Text>
-      <Redondo onPress={() => mudar(minimo && somarDias(dia, -1) < minimo ? minimo : somarDias(dia, -1))} rotulo={`${rotulo} um dia antes`} sinal="menos" />
-      <Text className="min-w-[64px] text-center text-[17px] text-texto">{curto(dia)}</Text>
-      <Redondo onPress={() => mudar(somarDias(dia, 1))} rotulo={`${rotulo} um dia depois`} sinal="mais" />
     </View>
   );
 }

@@ -1,10 +1,11 @@
 /* Compromisso (frente 03): o quê → quando (dia, hora e fim) → onde → aviso → todo ano. Não se marca: aparece no Hoje no dia.
    Novo (id "nova", com ?area=) tem o botão cheio no fim; o que já existe grava a cada mudança e tem "Apagar" com Desfazer. */
+import { CampoDia } from '../../components/CampoDia';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import * as A from '../../blocos/agenda/regras';
-import { lerDia, lerHora, mostrarDia } from '../../blocos/tarefas/campos';
+import { lerHora } from '../../blocos/tarefas/campos';
 import { NaoExiste, Pronta, useItem } from '../../blocos/tarefas/telaItem';
 import { Acao, Botao, Campo, Desfazer, Ficha, Secao, Tela, Titulo } from '../../components/ui';
 import { hoje, somarDias } from '../../dados/datas';
@@ -18,7 +19,6 @@ function CompromissoTela({ id, area }: { id: string; area: string | null }) {
   const it = useItem('compromissos', id, () => A.novo('', dia, { area }));
   const c = it.x;
   const [escolher, setEscolher] = useState(c.dia !== dia && c.dia !== somarDias(dia, 1));
-  const [diaTexto, setDiaTexto] = useState(mostrarDia(c.dia));
   const [hora, setHora] = useState(c.hora ?? '');
   const [fim, setFim] = useState(c.fim ?? '');
   const [comHora, setComHora] = useState(!!c.hora);
@@ -56,18 +56,7 @@ function CompromissoTela({ id, area }: { id: string; area: string | null }) {
       </View>
       {escolher ? (
         <View className="mt-2">
-          <Campo
-            rotulo="Data"
-            value={diaTexto}
-            onChangeText={x => {
-              setDiaTexto(x);
-              const d = lerDia(x, dia);
-              if (d) it.mudar({ ...c, dia: d });
-            }}
-            placeholder="12/03"
-            keyboardType="numbers-and-punctuation"
-            erro={diaTexto && !lerDia(diaTexto, dia) ? 'Escreva o dia e o mês, como 12/03.' : undefined}
-          />
+          <CampoDia rotulo="Data" dia={c.dia} onDia={d => d && it.mudar({ ...c, dia: d })} aberto />
         </View>
       ) : null}
 

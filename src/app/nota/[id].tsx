@@ -1,6 +1,7 @@
 /* Anotação (frente 03): abre na leitura, com "Editar" no alto (como as Notas do iPhone). Na leitura, os itens se marcam ali mesmo.
    Editando: título, texto (as linhas "- [ ] leite" viram itens), pasta, fixar, lembrete; arquivar e apagar (com Desfazer) em texto.
    Nova (id "nova", com ?area=) já abre editando, com o botão cheio no fim. */
+import { CampoDia } from '../../components/CampoDia';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Plus } from 'lucide-react-native';
 import { useRef, useState } from 'react';
@@ -159,14 +160,8 @@ function NotaTela({ id, area }: { id: string; area?: string }) {
       </View>
 
       <Secao>Lembrete (opcional)</Secao>
-      <View className="flex-row gap-3">
-        <View className="flex-1">
-          <Campo rotulo="Dia" value={lembDia} onChangeText={setLembDia} placeholder="12/03" keyboardType="numbers-and-punctuation" />
-        </View>
-        <View className="flex-1">
-          <Campo rotulo="Hora" value={lembHora} onChangeText={setLembHora} placeholder="9h" keyboardType="numbers-and-punctuation" />
-        </View>
-      </View>
+      <CampoDia rotulo="Dia" dia={lembDia.trim() ? lerDia(lembDia, dia) : null} minimo={dia} semDia="Sem lembrete" onDia={d => setLembDia(d ? mostrarDia(d) : '')} />
+      {lembDia.trim() ? <Campo rotulo="Hora" value={lembHora} onChangeText={setLembHora} placeholder="Ex.: 9h" keyboardType="numbers-and-punctuation" /> : null}
       <Ficha ativa={n.fixada} onPress={() => setN({ ...n, fixada: !n.fixada })}>
         {n.fixada ? 'Fixada no alto' : 'Fixar no alto'}
       </Ficha>
