@@ -12,6 +12,8 @@ export type Plano = {
   origem: 'loja' | 'admin' | 'teste' | null;
   ate: string | null;
   fundador: boolean;
+  /* comprou o vitalício (sem fim; os limites do mês valem igual) */
+  vitalicio: boolean;
   /* null = sem limite (Plus, contas de teste ou trava desligada no servidor) */
   areasMax: number | null;
   conversas: Contador;
@@ -19,6 +21,8 @@ export type Plano = {
   refazer: Contador;
   noPlus: { conversasPrimeiroMes: number; conversasMes: number; planosMes: number; refazerMes: number };
   fundadorRestam: number;
+  /* vagas que ainda restam do vitalício (200 no lançamento) */
+  vitalicioRestam: number;
   /* a amostra do Nivo no grátis: um plano e 2 ajustes (3 propostas) */
   amostra: { total: number; restam: number };
   admin: boolean;
@@ -30,12 +34,14 @@ export const GRATIS: Plano = {
   origem: null,
   ate: null,
   fundador: false,
+  vitalicio: false,
   areasMax: 2,
   conversas: { usadas: 0, limite: 10 },
   planos: { usadas: 0, limite: null },
   refazer: { usadas: 0, limite: null },
   noPlus: { conversasPrimeiroMes: 100, conversasMes: 50, planosMes: 3, refazerMes: 10 },
-  fundadorRestam: 300,
+  fundadorRestam: 0,
+  vitalicioRestam: 200,
   amostra: { total: 3, restam: 3 },
   admin: false,
 };
@@ -61,6 +67,7 @@ export function lerPlano(d: Record<string, unknown> | null): Plano {
     origem: d.origem === 'loja' || d.origem === 'admin' || d.origem === 'teste' ? d.origem : null,
     ate: typeof d.ate === 'string' ? d.ate : null,
     fundador: d.fundador === true,
+    vitalicio: d.vitalicio === true,
     areasMax: d.areas_max === null ? null : num(d.areas_max, GRATIS.areasMax),
     conversas: contador(d.conversas, GRATIS.conversas),
     planos: contador(d.planos, GRATIS.planos),
@@ -71,7 +78,8 @@ export function lerPlano(d: Record<string, unknown> | null): Plano {
       planosMes: num(np.planos_mes, 3) ?? 3,
       refazerMes: num(np.refazer_mes, 10) ?? 10,
     },
-    fundadorRestam: num(d.fundador_restam, 300) ?? 300,
+    fundadorRestam: num(d.fundador_restam, 0) ?? 0,
+    vitalicioRestam: num(d.vitalicio_restam, 200) ?? 200,
     amostra: {
       total: num((d.amostra as Record<string, unknown> | undefined)?.total, 3) ?? 3,
       restam: num((d.amostra as Record<string, unknown> | undefined)?.restam, 3) ?? 3,
