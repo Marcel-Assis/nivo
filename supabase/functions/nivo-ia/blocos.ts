@@ -229,7 +229,8 @@ export const BLOCOS: Bloco[] = [verCapacidades, montarPlano, lembrar, esquecer, 
 export const AINDA_NAO = [
   'criar ou mudar remédio (dado de saúde: pelo + do app)',
   'anotar gastos, contas, renda, dívidas ou orçamento: do dinheiro, o Nivo só monta e acompanha o plano para juntar um valor ("Juntar R$ 5 mil até junho")',
-  'pôr lembrete no celular para tarefa ou hábito (o aviso na véspera ou antes só vale para compromisso)',
+  'montar a escala de trabalho (turnos e folgas) e os tipos de dia da rotina: a pessoa monta em Você › Rotina; num plano, a rotina do dia entra pelo plano',
+  'anotar o que comeu (dieta) e registros do ciclo menstrual (dado de saúde, pelo app)',
 ];
 
 /* fora do Nivo: o que é da casa fica no Homya */
