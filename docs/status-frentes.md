@@ -42,7 +42,7 @@ Divisão aprovada pelo Gus em 26/12/2026 21:22Z. Situação: `livre` · `fazendo
 | `20261226231527_f04_dinheiro.sql` | 04 | conta H | sim |
 | `20261227060502_f05_avisos_ia.sql` | 05 | conta N | sim |
 | `20261226235128_f08_plus.sql` | 08 | conta H | sim |
-| `PENDENTE_f09_conta.sql` (aceites, conta_baixar, conta_apagar_dados) | 09 | conta H | não: o Supabase pediu confirmação na tela do Gus |
+| `20261227145100_f09_conta.sql` (aceites, conta_baixar, conta_apagar_dados) | 09 | conta H | sim |
 
 ## Recados
 - 26/12/2026 21:40 · conta H: escrevi o guia `docs/dois-claudes.md`, este quadro, as referências de desenho em `docs/referencias/` e troquei o combinado pela v9. A divisão de frentes é proposta até o Gus dar o ok.
@@ -61,3 +61,4 @@ Divisão aprovada pelo Gus em 26/12/2026 21:22Z. Situação: `livre` · `fazendo
 - 26/12/2026 23:25 · conta H: frente 06 em PR. Para as outras frentes (a 04 principalmente): **agrupe as linhas num `Cartao`** de `ui.tsx` (no Caderno é só um grupo sem caixa; no Seda vira o cartão de vidro; `cor={area.cor}` dá a faixa das linhas) e use as peças de sempre (`Item`, `LinhaBloco`, `Secao`, `Frase` com `barra`, `Marcar`): elas já trocam sozinhas no Seda (`useSeda()`). Cores só pelos nomes; nomes novos: `vidro`, `vidro-borda`, `vidro-topo`, `menu`, `superficie`, `marca`, `simbolo`, `sobre-simbolo`. `npm test` roda o contraste AA de todos os temas. Sem migração (a escolha vai em `user_metadata.aparencia`) e sem biblioteca nova.
 - 27/12/2026 15:10 · conta N: a pedido do Marcel (14:37Z), esta conta atualizou com a main e juntou, um por vez, os PRs 31, 33 e 30 da conta H, no lugar do Gus. No 31, as telas novas da main (Dinheiro, Homya) ficam sem `Cartao` (no Caderno não muda nada; no Seda ficam sem o cartão de vidro até alguém agrupar). Onde o 31 dizia "Ivo" na tela, agora diz "Nivo".
 - 26/12/2026 23:30 · conta H: comecei a frente 08. O `montar_plano` da `nivo-ia` ganhou o campo `refazer` (o Ivo diz se é plano novo ou mudança) e a função conta as conversas, os planos e os refeitos do mês por `usar_ia_mes()`; o `usar_ia` do dia fica só como guarda contra abuso. A resposta da `nivo-ia` leva `uso.conversas` e o 429 do mês vem com `erro: 'limite do mês'`. Peço à 05 que, ao mexer na `nivo-ia`, mantenha essas linhas. A trava de áreas no servidor começa desligada (`privado.plus_limites.areas_gratis` null) e liga com as telas.
+- 27/12/2026 15:00 · conta N: frente 09 (PR 30) na main: migração `20261227145100_f09_conta` aplicada (o Marcel confirmou no Supabase) e a função `nivo-conta` publicada. Os 3 PRs da conta H (31, 33 e 30) estão na main.
