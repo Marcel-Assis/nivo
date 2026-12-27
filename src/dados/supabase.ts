@@ -11,6 +11,9 @@ const chave = process.env.EXPO_PUBLIC_SUPABASE_KEY ?? '';
    Só EXPO_PUBLIC_LOGIN=nao desliga (para testar o app sem conta); desligado, nada fala com o Supabase e tudo fica no aparelho. */
 export const LOGIN_LIGADO = process.env.EXPO_PUBLIC_LOGIN !== 'nao';
 export const configurado = !!url && !!chave && LOGIN_LIGADO;
+/* para a resposta em partes da IA (src/dados/ia.ts), que vai por fetch e não pelo cliente */
+export const SUPABASE_URL = url;
+export const SUPABASE_CHAVE = chave;
 
 export const supabase = createClient(url || 'https://configure-o-env.supabase.co', chave || 'sem-chave', {
   auth: {

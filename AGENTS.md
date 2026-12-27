@@ -14,7 +14,7 @@
   `Simbolo` e `Logo` em `ui.tsx`, ícones por `python3 tools/icones.py`).
 - Menu: três palavras, **Áreas · Hoje · Você**, com o Hoje no meio e como primeira tela. **As áreas organizam, o Hoje executa** (Gus, 24/12/2026):
   cada área (Estudo, Saúde…) é um resumo em blocos (Planos, Hábitos…) do registro `src/blocos/registro.ts`; o Hoje junta o que é do dia, agrupado por área.
-  Bloco novo = uma entrada no fim de `BLOCOS` (as frentes só acrescentam). O assistente se chama **Ivo**: a linha "Pergunte ao Ivo" (`CampoIA`) fica no alto de cada tela,
+  Bloco novo = uma entrada no fim de `BLOCOS` (as frentes só acrescentam). A IA se chama **Nivo**, o mesmo nome do app (Marcel, 27/12/2026; antes era Ivo; onde "Nivo" confundir o app com a IA, diga "a IA do Nivo"; no código e no banco os nomes `ivo`/`assistente` podem ficar): a linha "Pergunte ao Nivo" (`CampoIA`) fica no alto de cada tela,
   com a sugestão dela. Sem sequência que zera e sem amontoar atrasadas.
 - Cores só pelos nomes de `src/tema/cores.js` (fundo, texto, apagado, fraco, anel, linha, lima, sobre-lima, acao, sobre-acao, a1–a4, ok, perigo), que viram
   variáveis CSS em `src/global.css` (`node tools/cores-css.js` depois de mudar); `TEMAS` já prevê outros temas. A cor da área vem de `corVar()`.
@@ -22,14 +22,16 @@
   Ícones do Lucide. Toque com pelo menos 44 px. Campo com letra de 17 px. Apagar tem Desfazer (`Desfazer`), não pergunta "tem certeza?".
 - Dados: `src/dados/loja.tsx` guarda no aparelho e, com login, sobe para o banco (`areas`, `planos`, `feitos`, `registros`); a área de um plano fica no documento dele (`Plano.area`). Toda gravação passa pela fila (`src/dados/fila.ts`: guardada no aparelho, tenta de novo sozinha) e a leitura pede só o que mudou. Hábito que se mede: `medida` (`src/dados/medidas.ts`); o que vem do Pessoal do Homya entra por lotes. A proposta da IA e a conversa ficam só no aparelho.
   Tarefas, anotações e listas (frente 03) ficam em `src/blocos/tarefas/loja03.tsx` e sobem para a tabela `itens` (uma linha por item, documento inteiro).
+  O dinheiro (frente 04: contas, gastos, renda, dívidas, objetivos e o plano 50/30/20) fica em `src/blocos/dinheiro/` (regras puras e testadas em `regras.ts`, valores em centavos) e sobe para a tabela `dinheiro`, do mesmo jeito.
 - Versão em `public/versao.json` (`versao`, `minima`): publicar sobe a `versao`; a `minima` só quando o app velho não pode mais ser usado (abre "Atualize o Nivo").
 - IA: só pela função `supabase/functions/nivo-ia` (Haiku conversa, Sonnet monta o plano; chave só lá, limite por dia em `usar_ia`). Sem login, `src/dados/exemplo.ts` responde.
 - O repositório é público: nada de segredo nem dado pessoal. Só a chave pública do Supabase, e só no `.env`.
 - Banco (Supabase `nivo`) e publicação: **o Claude aplica e publica sem perguntar** e avisa depois (Marcel, 26/12/2026, 19:48). Pergunta antes só o que **apaga dados**
   ou **custa dinheiro**. A migração é um arquivo `supabase/migrations/AAAAMMDDHHMMSS_fNN_nome.sql` (com a versão que o banco registrou), aplicada direto no banco;
   sem `drop` no SQL quando der (o conector do Supabase pede confirmação na tela da pessoa). Layout novo: prints antes.
-- **O Ivo (toda a IA) é só do Plus** (Marcel, 26/12/2026; frente 08, trava em `privado.ia_config.so_plus`). No grátis a pessoa monta os próprios planos à mão
-  (`/plano/editar`: Hoje vazio, o + de Planos em cada área, Editar na página do plano). Todo fluxo precisa funcionar sem o Ivo.
+- **O Nivo (toda a IA) é só do Plus** (Marcel, 26/12/2026; frente 08, trava em `privado.ia_config.so_plus`). No grátis a pessoa monta os próprios planos à mão
+  (`/plano/editar`: Hoje vazio, o + de Planos em cada área, Editar na página do plano). Todo fluxo precisa funcionar sem o Nivo.
 - Princípios: a IA propõe e a pessoa decide (nada é criado sem "Começar este plano"); plano pequeno que dá para seguir; você contra você mesmo, sem ranking.
 - Com o Homya: o combinado está em [docs/integracao-homya.md](docs/integracao-homya.md) (o do Nivo é o principal). No Nivo tudo é individual. Mudou algo do combinado: suba a versão e escreva no histórico.
 - **Duas contas do Claude fazem o Nivo ao mesmo tempo** (Gus, 26/12/2026): antes de começar, leia [docs/dois-claudes.md](docs/dois-claudes.md) (todas as decisões, inclusive temas e design, e como dividir o trabalho) e [docs/status-frentes.md](docs/status-frentes.md). Onde este arquivo e o guia discordarem, vale o guia até este arquivo ser corrigido.
+- **Homya dentro do Nivo** (frente 07, conta H): Trazer do Homya e Hoje junto pelas funções `homya-levar` e `homya-hoje` (o token do Homya nunca vai ao aparelho; o refresh token do Hoje junto fica cifrado em `privado.homya_ligacao`). O pacote vira áreas, planos e itens da 03 com o id do Homya (`src/importar/mapear.ts`); o resto (dinheiro) fica em `do_homya` para a frente 04. Telas em `src/app/homya/`, o bloco "Da casa" em `src/hojeJunto/`.

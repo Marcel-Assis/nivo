@@ -1,7 +1,7 @@
 /* Frente 02 · Rotina e escala: as regras puras, sem tela e sem banco.
    A escala diz, para cada dia, se a pessoa trabalha e em qual turno. Serve para quem trabalha de segunda a sexta (semana fixa)
    e para quem trabalha em escala: 12x36, 24x48, 6x1, 4x4, turnos que giram. É o público de nicho do Nivo, então as contas ficam aqui,
-   no código, e não na IA (o Ivo pergunta a escala e grava estes dados; quem calcula o dia é esta função).
+   no código, e não na IA (o Nivo pergunta a escala e grava estes dados; quem calcula o dia é esta função).
 
    Regras:
    - Trocar a escala nunca reescreve o passado: a escala nova entra no histórico com "desde" e só vale dali para a frente.

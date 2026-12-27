@@ -10,12 +10,15 @@ import type { Area, Plano } from '../dados/tipos';
 import { semanaDoPlano } from '../dados/constancia';
 import { hoje } from '../dados/datas';
 import { blocos03, type Dados03 } from './tarefas/blocos03';
+import { blocos04, type Dados04 } from './dinheiro/blocos04';
 
 export type LinhaBloco = { id: string; nome: string; estado?: string; href?: Href; destaque?: boolean };
 /* o que um bloco recebe para montar as linhas da área (os dados da loja que importam) */
 export type ContextoBloco = { area: Area; planos: Plano[];
   /* frente 03: tarefas, anotações e listas (src/blocos/tarefas/loja03.tsx) */
   f03?: Dados03;
+  /* frente 04: o dinheiro (src/blocos/dinheiro/loja04.tsx) */
+  f04?: Dados04;
 };
 export type Bloco = {
   id: string;
@@ -46,7 +49,7 @@ export const BLOCOS: Bloco[] = [
         estado: ESTADO[p.status] ?? `semana ${semanaDoPlano(p, hoje())} de ${p.semanas}`,
         href: `/plano/${p.id}`,
       })),
-    /* o + monta o plano à mão (o grátis); o Ivo fica na linha do alto da área e no fim da tela de montar */
+    /* o + monta o plano à mão (o grátis); o Nivo fica na linha do alto da área e no fim da tela de montar */
     novo: c => ({ pathname: '/plano/editar', params: { area: c.area.id } }),
   },
   {
@@ -69,6 +72,7 @@ export const BLOCOS: Bloco[] = [
   },
   // frentes 02 a 04: acrescente os blocos abaixo desta linha (Rotina, Tarefas, Listas, Anotações, Dinheiro…)
   ...blocos03, // frente 03: Tarefas, Listas e Anotações
+  ...blocos04, // frente 04: Dinheiro
 ];
 
 export const blocosDa = (c: ContextoBloco) =>

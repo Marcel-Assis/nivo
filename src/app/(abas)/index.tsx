@@ -1,7 +1,7 @@
 /* Hoje: a tela inicial e a do meio (Caderno, Gus 24/12/2026). As áreas organizam, o Hoje executa: junta o que cada área manda para
-   o dia, agrupado por área (o nome da área em cinza com o ponto da cor dela, depois as linhas). No alto, a linha do Ivo; a frase
+   o dia, agrupado por área (o nome da área em cinza com o ponto da cor dela, depois as linhas). No alto, a linha do Nivo; a frase
    grande responde "quanto falta?" no lugar do cartão. O feito fica riscado no lugar. O que ficou para trás não amontoa no dia:
-   fica recolhido, com "Hoje" em cada linha e "Reorganizar com o Ivo". Depois, a rotina do dia. */
+   fica recolhido, com "Hoje" em cada linha e "Reorganizar com o Nivo". Depois, a rotina do dia. */
 import { router } from 'expo-router';
 import { ChevronDown, ChevronRight, Plus } from 'lucide-react-native';
 import { useState } from 'react';
@@ -14,7 +14,10 @@ import type { Area } from '../../dados/tipos';
 import { COR } from '../../tema/cores';
 import type { ItemHoje } from '../../blocos/tarefas/comum';
 import { hojeDa03, useLoja03 } from '../../blocos/tarefas/loja03';
+import { useLoja04 } from '../../blocos/dinheiro/loja04';
+import { abrirConta, ehConta, hojeDa04, marcarConta } from '../../blocos/dinheiro/blocos04';
 import { adiar, ficouParaTras } from '../../blocos/tarefas/regras';
+import { DaCasa, useFaltaDaCasa } from '../../hojeJunto/DaCasa';
 
 const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -49,12 +52,18 @@ export default function Hoje() {
   const itens03 = hojeDa03(f03, dia);
   const marc03 = itens03.filter(i => i.marcavel);
   const atras03 = ficouParaTras(f03.tarefas, dia);
+  /* frente 04: as contas que vencem hoje e uma linha só para as atrasadas */
+  const f04 = useLoja04();
+  const itens04 = hojeDa04(f04, dia);
+  marc03.push(...itens04.filter(i => i.marcavel));
   const feitos = itens.filter(i => i.feito).length;
   const ativos = planos.filter(p => p.status === 'ativo' && visivel(p));
   const rotina = ativos.flatMap(p => p.rotina.map(b => ({ ...b, plano: p.nome }))).sort((a, b) => a.hora.localeCompare(b.hora));
   const [abrirAtras, setAbrirAtras] = useState(false);
   const [nova, setNova] = useState('');
-  const vazio = ativos.length === 0 && itens.length === 0 && atras.length === 0 && itens03.length === 0 && atras03.length === 0;
+  /* frente 07: o que é seu da casa hoje, vindo do Homya (Hoje junto); entra na frase do alto */
+  const casa = useFaltaDaCasa();
+  const vazio = casa === 0 && ativos.length === 0 && itens.length === 0 && atras.length === 0 && itens03.length === 0 && atras03.length === 0 && itens04.length === 0;
   const d = new Date();
   const data = `${DIAS[d.getDay()]}, ${d.getDate()} de ${MESES[d.getMonth()]}`;
   const faltaMin = itens.reduce((s, i) => s + minutosDe(i), 0);
@@ -76,12 +85,20 @@ export default function Hoje() {
           <Acao href="/plano/editar" destaque>
             Montar um plano
           </Acao>
-          <Acao href="/conversa">Ou peça ao Ivo para montar</Acao>
+          <Acao href="/conversa">Ou peça ao Nivo para montar</Acao>
         </>
       ) : (
         <>
           <Frase>
-            {!total ? (
+            {casa && falta && !faltaMin ? (
+              <>
+                Faltam <Marca>{`${falta + casa}\u00a0coisas`}</Marca>, {falta} {falta === 1 ? 'sua' : 'suas'} e {casa} da casa.
+              </>
+            ) : casa && !falta ? (
+              <>
+                {total ? 'Seu dia está feito. ' : ''}{casa === 1 ? 'Falta' : 'Faltam'} <Marca>{`${casa}\u00a0da casa`}</Marca>.
+              </>
+            ) : !total ? (
               'Dia livre nos seus planos.'
             ) : falta === 0 ? (
               <>
@@ -89,12 +106,12 @@ export default function Hoje() {
               </>
             ) : (
               <>
-                {feitosTodos} de {total} feitos. {(faltaMin ? faltaMin === 1 : falta === 1) ? 'Falta' : 'Faltam'} <Marca>{faltaMin ? tempo(faltaMin) : falta === 1 ? '1\u00a0passo' : `${falta}\u00a0passos`}</Marca>.
+                {feitosTodos} de {total} feitos. {(faltaMin ? faltaMin === 1 : falta === 1) ? 'Falta' : 'Faltam'} <Marca>{faltaMin ? tempo(faltaMin) : falta === 1 ? '1\u00a0passo' : `${falta}\u00a0passos`}</Marca>.{casa ? ` E ${casa} da casa.` : ''}
               </>
             )}
           </Frase>
 
-          {porArea(itens, areas, itens03).map(g => (
+          {porArea(itens, areas, [...itens03, ...itens04]).map(g => (
             <View key={g.area?.id ?? 'soltos'}>
               <Secao ponto={g.area?.cor}>{g.area?.nome ?? 'Passos soltos'}</Secao>
               {g.itens.map(i => {
@@ -123,12 +140,14 @@ export default function Hoje() {
                   titulo={i.titulo}
                   detalhe={i.detalhe ?? undefined}
                   feito={i.feito}
-                  onMarcar={i.marcavel ? () => f03.marcarHoje(i, dia) : undefined}
-                  onAbrir={() => router.push(abrir03(i))}
+                  onMarcar={i.marcavel ? () => (ehConta(i) ? marcarConta(f04, c => f04.gravar('contas', c), i, dia) : f03.marcarHoje(i, dia)) : undefined}
+                  onAbrir={() => router.push(ehConta(i) ? abrirConta(i) : abrir03(i))}
                 />
               ))}
             </View>
           ))}
+          {/* frente 07: "Da casa", do Homya, depois do que é seu */}
+          <DaCasa />
           <View className="mt-1 min-h-[56px] flex-row items-center gap-3">
             <Plus size={20} color={COR.apagado} strokeWidth={2} />
             <TextInput
@@ -188,9 +207,9 @@ export default function Hoje() {
                       }
                     />
                   ))}
-                  <Text className="mb-2 mt-1 text-[15px] text-apagado">Nada disso entra sozinho no seu dia. Traga o que couber, ou peça ao Ivo para redistribuir.</Text>
+                  <Text className="mb-2 mt-1 text-[15px] text-apagado">Nada disso entra sozinho no seu dia. Traga o que couber, ou peça ao Nivo para redistribuir.</Text>
                   <Acao onPress={() => router.push({ pathname: '/conversa', params: { texto: `Ficaram ${atras.length + atras03.length} passos para trás. Reorganize sem me sobrecarregar.` } })}>
-                    Reorganizar com o Ivo
+                    Reorganizar com o Nivo
                   </Acao>
                 </>
               ) : null}

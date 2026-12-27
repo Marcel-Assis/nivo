@@ -1,8 +1,8 @@
 // Criar e marcar por frase (frente 05, com as frentes 02 e 03 na main).
-// O Ivo não grava direto nessas tabelas: devolve a ação e o app aplica pela loja dele (a fila, o Desfazer, o aparelho sem internet).
+// O Nivo não grava direto nessas tabelas: devolve a ação e o app aplica pela loja dele (a fila, o Desfazer, o aparelho sem internet).
 // Marcar ("bebi 500 ml", "fiz a corrida") o app aplica na hora, com Desfazer. Criar ("dentista quinta 14h") vira uma prévia com
-// "Criar": nada é criado sem o sim da pessoa. Datas no código: o Ivo diz "daqui a N dias" ou o dia da semana, nunca a data.
-// Remédios ficam de fora: dado de saúde não vai para o Ivo (frente 03; aceite da frente 09).
+// "Criar": nada é criado sem o sim da pessoa. Datas no código: o Nivo diz "daqui a N dias" ou o dia da semana, nunca a data.
+// Remédios ficam de fora: dado de saúde não vai para o Nivo (frente 03; aceite da frente 09).
 import type { Bloco, Contexto } from './blocos.ts';
 import { somarDias } from './datas.ts';
 

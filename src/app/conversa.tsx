@@ -1,20 +1,24 @@
-/* Conversa com o Ivo (Caderno: sem balões): abre pela linha do Ivo no alto das telas. Vazia, é o Começar: "Aonde você quer chegar?"
-   com ideias prontas em linhas de texto. As falas da pessoa ficam em negrito, à direita; as do Ivo, em texto corrido, com o símbolo.
-   O Ivo tira dúvidas e propõe um plano; "Começar este plano" cria tudo de uma vez, na área escolhida (o Hoje passa a mostrar).
+/* Conversa com o Nivo (Caderno: sem balões): abre pela linha do Nivo no alto das telas. Vazia, é o Começar: "Aonde você quer chegar?"
+   com ideias prontas em linhas de texto. As falas da pessoa ficam em negrito, à direita; as do Nivo, em texto corrido, com o símbolo.
+   O Nivo tira dúvidas e propõe um plano; "Começar este plano" cria tudo de uma vez, na área escolhida (o Hoje passa a mostrar).
    ?texto= já deixa a frase no campo; ?sugestao= é a dica da linha de onde veio; ?area= é a área de onde a pessoa veio.
    Cada área tem a sua conversa, como uma thread (Marcel, 26/12/2026): vinda de uma área, a conversa é só dela; das outras telas,
-   é a conversa geral, onde um objetivo novo vira uma área. O que o Ivo sabe de você vale para todas. */
+   é a conversa geral, onde um objetivo novo vira uma área. O que o Nivo sabe de você vale para todas. */
 import { router, useLocalSearchParams } from 'expo-router';
-import { ArrowUp, ChevronLeft } from 'lucide-react-native';
-import { useRef, useState, type ComponentRef } from 'react';
+import { ArrowRight, ArrowUp, ChevronLeft, Mic, Square } from 'lucide-react-native';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CartaoPlano } from '../components/CartaoPlano';
-import { Acao, Aviso, Desfazer, Ponto, Simbolo, useLargo } from '../components/ui';
+import { Montagem } from '../components/Montagem';
+import { Acao, Aviso, Botao, Desfazer, Ponto, Simbolo, useLargo } from '../components/ui';
+import { useAceite } from '../assistente/aceite';
+import { MOTIVOS, avisar } from '../assistente/avisar';
+import { useVoz } from '../assistente/voz';
 import { useConta } from '../dados/conta';
 import { novoId } from '../dados/datas';
 import { desfazerLembrou } from '../assistente/memoria';
-import { type Lembrou, PLUS, perguntar } from '../dados/ia';
+import { type Acesso, type Fase, type Lembrou, PARADO, PLUS, lerAcesso, perguntar } from '../dados/ia';
 import { quandoCurto, tipoCurto, usePorFrase } from '../assistente/porFrase';
 import { useLoja } from '../dados/loja';
 import { COR } from '../tema/cores';
@@ -29,16 +33,40 @@ const IDEIAS: { texto: string; frase: string }[] = [
 export default function Conversa() {
   const largo = useLargo();
   const { usuario } = useConta();
-  const { conversa: todas, planos, areas, falar, proposta, aceitar, mudarStatus, marcarCriado } = useLoja();
-  /* criar e marcar por frase: o dia vai para o Ivo, e o que ele devolve o app aplica (marcar na hora, criar com o toque em Criar) */
+  const { conversa: todas, planos, areas, falar, proposta, aceitar, mudarStatus, marcarCriado, juntarNaEtapa } = useLoja();
+  /* criar e marcar por frase: o dia vai para o Nivo, e o que ele devolve o app aplica (marcar na hora, criar com o toque em Criar) */
   const porFrase = usePorFrase();
   const [aviso, setAviso] = useState<{ texto: string; desfazer: () => void } | null>(null);
   /* substitui: o plano que a versão mais leve troca ("Você ficou N dias fora"): ao começar a nova, o antigo fica pausado */
-  const { texto: inicial, sugestao, area, substitui } = useLocalSearchParams<{ texto?: string; sugestao?: string; area?: string; substitui?: string }>();
+  /* etapaDe e etapa: a conversa monta a próxima etapa de um plano que já existe; o "sim" põe o que veio nela (não cria outro plano) */
+  const { texto: inicial, sugestao, area, substitui, etapaDe, etapa } = useLocalSearchParams<{
+    texto?: string;
+    sugestao?: string;
+    area?: string;
+    substitui?: string;
+    etapaDe?: string;
+    etapa?: string;
+  }>();
+  const naEtapa = !!(etapaDe && etapa && planos.some(x => x.id === etapaDe));
   const [texto, setTexto] = useState(inicial ?? '');
   const [pensando, setPensando] = useState(false);
+  /* a montagem ao vivo do plano (com conta): cada busca e cada grupo que o Nivo começa */
+  const [fases, setFases] = useState<Fase[]>([]);
   const [erro, setErro] = useState<string | null>(null);
   const [guardou, setGuardou] = useState<Lembrou[]>([]);
+  const { aceito, aceitar: concordar } = useAceite();
+  /* o pedido em andamento, para o botão Parar */
+  const pedido = useRef<AbortController | null>(null);
+  /* "Avisar sobre esta resposta": a mensagem aberta para escolher o motivo e as já avisadas */
+  const [avisando, setAvisando] = useState<string | null>(null);
+  const [avisadas, setAvisadas] = useState<string[]>([]);
+  /* a IA é do Plus: no grátis, a amostra (um plano com até 2 ajustes); acabou, o campo dá lugar ao plano feito à mão */
+  const [acesso, setAcesso] = useState<Acesso | null>(null);
+  useEffect(() => {
+    if (usuario) lerAcesso().then(setAcesso);
+  }, [usuario]);
+  /* falar em vez de escrever: a fala vira texto no campo, e a pessoa confere antes de enviar */
+  const voz = useVoz(setTexto);
   const daArea = areas.find(a => a.id === area);
   /* só as mensagens desta conversa: as da área de onde a pessoa veio, ou as gerais */
   const conversa = todas.filter(m => (m.area ?? '') === (daArea?.id ?? ''));
@@ -54,13 +82,19 @@ export default function Conversa() {
     const minha = { id: novoId(), quem: 'eu' as const, texto: msg, ...naArea };
     falar(minha);
     setPensando(true);
-    const r = await perguntar([...conversa, minha], !!usuario, planos, areas, area, porFrase.paraOIvo);
+    setFases([]);
+    const ctl = new AbortController();
+    pedido.current = ctl;
+    const r = await perguntar([...conversa, minha], !!usuario, planos, areas, area, porFrase.paraOIvo, ctl.signal, usuario ? f => setFases(a => [...a, f]) : undefined);
+    pedido.current = null;
     setPensando(false);
+    if (r.acesso) setAcesso(r.acesso);
+    if (r.erro === PARADO) return;
     if (r.erro) return setErro(r.erro);
-    /* a área de onde a pessoa veio vale primeiro; senão a que o Ivo sugeriu (a nova só é criada ao começar o plano) */
+    /* a área de onde a pessoa veio vale primeiro; senão a que o Nivo sugeriu (a nova só é criada ao começar o plano) */
     const sug = r.area;
     const p = r.plano ? proposta(r.plano, area ?? (sug && !sug.nova ? (sug.id ?? undefined) : undefined), sug?.nova ? sug.nome : undefined) : null;
-    falar({ id: novoId(), quem: 'ia', texto: r.texto, plano: p?.id, ...(r.criar?.length ? { criar: r.criar } : {}), ...naArea });
+    falar({ id: novoId(), quem: 'ia', texto: r.texto, plano: p?.id, ...(r.criar?.length ? { criar: r.criar } : {}), ...(r.opcoes?.length ? { opcoes: r.opcoes } : {}), ...naArea });
     if (r.lembrou?.length) setGuardou(r.lembrou);
     const volta = r.marcou?.length ? porFrase.aplicar(r.marcou) : null;
     if (volta && r.marcou) {
@@ -68,6 +102,11 @@ export default function Conversa() {
       setAviso({ texto: n === 1 ? `Marquei: ${r.marcou[0].titulo}` : `Marquei ${n} coisas de hoje`, desfazer: volta });
     }
   };
+
+  const parar = () => pedido.current?.abort();
+
+  /* com conta, a mensagem vai para a IA da Anthropic: antes da primeira, a pessoa lê e concorda (sem conta, a resposta é do exemplo) */
+  if (usuario && aceito === false) return <AntesDeComecar onConcordar={concordar} />;
 
   const vazia = conversa.length === 0;
   const pode = !!texto.trim() && !pensando;
@@ -91,7 +130,7 @@ export default function Conversa() {
             </Pressable>
             <View className="flex-row items-center gap-2">
               <Simbolo />
-              <Text className="text-[17px] font-semibold text-texto">Ivo</Text>
+              <Text className="text-[17px] font-semibold text-texto">Nivo</Text>
               {daArea ? (
                 <>
                   <Text className="text-[17px] text-apagado">·</Text>
@@ -142,6 +181,44 @@ export default function Conversa() {
                     <Text className="flex-1 text-[17px] leading-6 text-texto">{m.texto}</Text>
                   </View>
                 ) : null}
+                {/* respostas prontas: só na última fala do Nivo, enquanto a pessoa não respondeu; o campo continua livre */}
+                {m.opcoes?.length && !pensando && m.id === conversa.at(-1)?.id && acesso?.nivel !== 'fechado' ? (
+                  <View className="-mt-2 mb-3 pl-8">
+                    {[...m.opcoes, 'Ainda não sei'].map(o => (
+                      <Pressable key={o} accessibilityRole="button" onPress={() => enviar(o)} className="min-h-toque flex-row items-center gap-2 self-start active:opacity-70">
+                        <Text className={`text-lg font-bold ${o === 'Ainda não sei' ? 'text-apagado' : 'text-texto'}`}>{o}</Text>
+                        {o === 'Ainda não sei' ? null : <ArrowRight size={18} color={COR.texto} strokeWidth={2} />}
+                      </Pressable>
+                    ))}
+                  </View>
+                ) : null}
+                {m.texto ? (
+                  avisadas.includes(m.id) ? (
+                    <Text className="-mt-2 mb-3 pl-8 text-sm text-apagado">Obrigado. Vamos olhar esta resposta.</Text>
+                  ) : avisando === m.id ? (
+                    <View className="-mt-2 mb-3 pl-8">
+                      <Text className="text-sm text-apagado">O que há de errado com esta resposta?</Text>
+                      {MOTIVOS.map(({ k, nome }) => (
+                        <Pressable
+                          key={k}
+                          accessibilityRole="button"
+                          onPress={() => {
+                            avisar(m.texto, k, !!usuario);
+                            setAvisadas(a => [...a, m.id]);
+                            setAvisando(null);
+                          }}
+                          className="min-h-toque justify-center active:opacity-70"
+                        >
+                          <Text className="text-[17px] font-semibold text-texto">{nome}</Text>
+                        </Pressable>
+                      ))}
+                    </View>
+                  ) : (
+                    <Pressable accessibilityRole="button" onPress={() => setAvisando(m.id)} className="-mt-3 mb-2 min-h-toque justify-center self-start pl-8 active:opacity-70">
+                      <Text className="text-sm text-apagado">Avisar sobre esta resposta</Text>
+                    </Pressable>
+                  )
+                ) : null}
                 {m.criar?.map((c, i) =>
                   c.criado ? (
                     <Text key={i} className="mb-3 text-[17px] text-apagado">
@@ -171,8 +248,14 @@ export default function Conversa() {
                   <CartaoPlano
                     plano={p}
                     area={area}
+                    textoAceitar={naEtapa ? 'Pôr nesta etapa' : undefined}
                     onAceitar={a => {
+                      if (naEtapa) {
+                        juntarNaEtapa(etapaDe!, etapa!, p.id);
+                        return router.replace(`/plano/${etapaDe}`);
+                      }
                       aceitar(p.id, a);
+                      porFrase.criarDoPlano(p, a);
                       if (substitui && substitui !== p.id) mudarStatus(substitui, 'pausado');
                       router.replace('/');
                     }}
@@ -185,11 +268,18 @@ export default function Conversa() {
               </View>
             );
           })}
-          {pensando ? <Text className="mb-4 text-[17px] text-apagado">Pensando…</Text> : null}
+          {pensando && fases.length ? <Montagem fases={fases} /> : pensando ? <Text className="mb-4 text-[17px] text-apagado">Pensando…</Text> : null}
           {erro ? <Aviso>{erro}</Aviso> : null}
-          {erro === PLUS ? <Acao href={{ pathname: '/plano/editar', params: area ? { area } : {} }}>Montar o plano eu mesmo</Acao> : null}
+          {erro === PLUS && acesso?.nivel !== 'fechado' ? <Acao href={{ pathname: '/plano/editar', params: area ? { area } : {} }}>Montar o plano eu mesmo</Acao> : null}
         </ScrollView>
 
+        {usuario && acesso?.nivel === 'fechado' ? (
+          <View className={`w-full max-w-2xl self-center pb-6 ${largo ? 'px-12 pb-8' : 'px-[26px]'}`}>
+            <Text className="text-[17px] font-semibold text-texto">A sua amostra do Nivo acabou</Text>
+            <Text className="mt-1 text-[15px] leading-[22px] text-apagado">Com o Nivo Plus, você conversa e ajusta os planos sem limite. No grátis, você monta os seus planos à mão.</Text>
+            <Acao href={{ pathname: '/plano/editar', params: area ? { area } : {} }}>Montar o plano eu mesmo</Acao>
+          </View>
+        ) : (
         <View className={`w-full max-w-2xl self-center pb-3 ${largo ? 'px-12 pb-8' : 'px-[26px]'}`}>
           <View className="flex-row items-end gap-2.5 rounded-[26px] bg-fraco py-1.5 pl-3 pr-1.5">
             <TextInput
@@ -197,27 +287,44 @@ export default function Conversa() {
               autoFocus
               value={texto}
               onChangeText={setTexto}
-              placeholder={sugestao ? `${sugestao}…` : 'Escreva para o Ivo'}
+              placeholder={voz.ouvindo ? 'Ouvindo…' : sugestao ? `${sugestao}…` : 'Escreva ou fale com o Nivo'}
               placeholderTextColor={COR.apagado}
-              accessibilityLabel="Mensagem para o Ivo"
+              accessibilityLabel="Mensagem para o Nivo"
               multiline
               onSubmitEditing={() => enviar()}
               blurOnSubmit
               className="max-h-32 min-h-toque flex-1 py-2.5 text-texto"
               style={{ fontSize: 17 }}
             />
-            <Pressable
-              onPress={() => enviar()}
-              disabled={!pode}
-              accessibilityRole="button"
-              accessibilityLabel="Enviar"
-              className={`h-11 w-11 items-center justify-center rounded-full ${pode ? 'bg-acao' : ''}`}
-            >
-              <ArrowUp size={20} color={pode ? COR['sobre-acao'] : COR.apagado} strokeWidth={2.2} />
-            </Pressable>
+            {pensando ? (
+              <Pressable onPress={parar} accessibilityRole="button" accessibilityLabel="Parar a resposta" className="h-11 w-11 items-center justify-center rounded-full bg-acao">
+                <Square size={14} color={COR['sobre-acao']} fill={COR['sobre-acao']} />
+              </Pressable>
+            ) : voz.ouvindo ? (
+              <Pressable onPress={voz.parar} accessibilityRole="button" accessibilityLabel="Parar de ouvir" className="h-11 w-11 items-center justify-center rounded-full bg-acao">
+                <Square size={14} color={COR['sobre-acao']} fill={COR['sobre-acao']} />
+              </Pressable>
+            ) : !texto.trim() && voz.pode ? (
+              <Pressable onPress={voz.ouvir} accessibilityRole="button" accessibilityLabel="Falar com o Nivo" className="h-11 w-11 items-center justify-center rounded-full">
+                <Mic size={20} color={COR.texto} strokeWidth={2} />
+              </Pressable>
+            ) : (
+              <Pressable
+                onPress={() => enviar()}
+                disabled={!pode}
+                accessibilityRole="button"
+                accessibilityLabel="Enviar"
+                className={`h-11 w-11 items-center justify-center rounded-full ${pode ? 'bg-acao' : ''}`}
+              >
+                <ArrowUp size={20} color={pode ? COR['sobre-acao'] : COR.apagado} strokeWidth={2.2} />
+              </Pressable>
+            )}
           </View>
-          {!usuario ? <Text className="mt-2 text-center text-sm text-apagado">Sem conta, o Ivo responde com planos de exemplo.</Text> : null}
+          {voz.erro ? <Text className="mt-2 text-center text-sm text-apagado">{voz.erro}</Text> : null}
+          {!usuario ? <Text className="mt-2 text-center text-sm text-apagado">Sem conta, o Nivo responde com planos de exemplo.</Text> : null}
+          {usuario && acesso?.nivel === 'amostra' ? <Text className="mt-2 text-center text-sm text-apagado">{textoAmostra(acesso.restam ?? 0)}</Text> : null}
         </View>
+        )}
       </KeyboardAvoidingView>
       {aviso ? (
         <Desfazer
@@ -240,4 +347,53 @@ export default function Conversa() {
       ) : null}
     </SafeAreaView>
   );
+}
+
+/* "Antes de conversar com o Nivo": uma vez por aparelho, antes da primeira mensagem com conta (Apple 5.1.2, Google Play).
+   Diz para onde vai a mensagem, o que vai junto e o que não vai, e que a IA pode errar. O botão cheio é o passo final. */
+const ANTES: string[] = [
+  'Para responder, o Nivo manda a sua mensagem para a Anthropic, a empresa que faz o Claude, a IA por trás dele.',
+  'Vai junto só o que ajuda a responder: a conversa, o que o Nivo sabe de você, as suas áreas e o que é de hoje. Remédios não vão.',
+  'A Anthropic não usa as suas conversas para treinar a IA.',
+  'A IA pode errar. Confira o que for importante e, em saúde ou dinheiro, procure quem entende do assunto.',
+  'O que o Nivo guarda de você fica em Você › O que o Nivo sabe de você, e você muda ou apaga quando quiser.',
+];
+
+function AntesDeComecar({ onConcordar }: { onConcordar: () => void }) {
+  const largo = useLargo();
+  return (
+    <SafeAreaView edges={largo ? [] : ['top', 'bottom']} className="flex-1 bg-fundo">
+      <ScrollView contentContainerClassName={`w-full max-w-2xl self-center pb-8 ${largo ? 'px-12 pt-10' : 'px-[26px] pt-2'}`}>
+        <View className="mb-4 h-12 flex-row items-center">
+          <Pressable
+            onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+            accessibilityRole="link"
+            accessibilityLabel="Voltar"
+            className="-ml-2.5 min-h-toque min-w-toque items-center justify-center"
+          >
+            <ChevronLeft size={24} color={COR.texto} />
+          </Pressable>
+        </View>
+        <Simbolo />
+        <Text className="mt-4 font-titulo text-[40px] font-bold leading-[42px] tracking-tighter text-texto">Antes de conversar</Text>
+        {ANTES.map(t => (
+          <Text key={t} className="mt-4 text-[17px] leading-6 text-texto">
+            {t}
+          </Text>
+        ))}
+        <View className="mt-10 gap-1">
+          <Botao onPress={onConcordar}>Concordar e conversar</Botao>
+          <Botao tipo="secundario" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}>
+            Agora não
+          </Botao>
+        </View>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+/* a linha da amostra, embaixo do campo: quanto do plano de amostra ainda cabe (o primeiro plano e até 2 ajustes) */
+function textoAmostra(restam: number) {
+  if (restam >= 3) return 'Amostra do Nivo Plus: eu monto 1 plano para você, com até 2 ajustes.';
+  return restam === 1 ? 'Amostra do Nivo Plus: resta 1 ajuste no seu plano.' : `Amostra do Nivo Plus: restam ${restam} ajustes no seu plano.`;
 }

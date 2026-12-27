@@ -1,4 +1,4 @@
-// As áreas da vida (frente 01: tabela areas). O Ivo vê a lista pelo apelido (a1, a2…) e propõe em qual área o plano entra:
+// As áreas da vida (frente 01: tabela areas). O Nivo vê a lista pelo apelido (a1, a2…) e propõe em qual área o plano entra:
 // uma que já existe ou uma nova. Quem cria a área é o app, quando a pessoa começa o plano (a IA propõe, a pessoa decide).
 export type Area = { id: string; ref: string; nome: string };
 

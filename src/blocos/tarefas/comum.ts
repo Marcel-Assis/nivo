@@ -14,7 +14,7 @@ export type ItemHoje = {
   marcavel: boolean; // compromisso não se marca (não se conclui), como no Homya
 };
 
-/* ligação com o plano do Ivo: a tarefa ou o marco que nasceu de um plano guarda de onde veio */
+/* ligação com o plano do Nivo: a tarefa ou o marco que nasceu de um plano guarda de onde veio */
 export type DoPlano = { plano: string | null; etapa: string | null };
 
 export const minutos = (hora: string) => {

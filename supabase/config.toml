@@ -4,3 +4,9 @@ verify_jwt = true
 
 [functions.nivo-conta]
 verify_jwt = true
+
+[functions.homya-levar]
+verify_jwt = true
+
+[functions.homya-hoje]
+verify_jwt = true

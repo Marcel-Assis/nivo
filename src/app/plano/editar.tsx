@@ -1,20 +1,30 @@
 /* Montar um plano à mão (o grátis: a IA é do Plus, a pessoa monta os próprios planos; Marcel 26/12/2026), e editar um que já existe (?id=).
    Na ordem o quê → onde → até quando → como: o nome e, se quiser, aonde quer chegar; a área; quantas semanas (com o dia de chegada);
-   os hábitos (o nome e os dias da semana; a medida, como 2 L de água, muda na página do hábito) e as tarefas com data.
+   as etapas (o nome, o "cheguei" e o começo e o fim de cada uma; com etapas, o fim do plano é o fim da última), os hábitos (o nome,
+   os dias da semana e a etapa; a medida, como 2 L de água, muda na página do hábito) e as tarefas com data (e a etapa).
    ?area= já deixa a área marcada (veio do + de uma área). O botão cheio só no fim: "Começar este plano" ou "Salvar". */
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { EscolherArea } from '../../components/EscolherArea';
 import { Acao, BlocoCab, Botao, Campo, Marca, Pequena, Secao, Tela, Titulo } from '../../components/ui';
-import { curto, hoje, SEMANA_CURTA, somarDias } from '../../dados/datas';
+import { curto, entre, hoje, novoId, SEMANA_CURTA, somarDias } from '../../dados/datas';
 import { useLoja } from '../../dados/loja';
+import { etapasDe, type EtapaComDatas } from '../../dados/etapas';
 import type { Habito, Tarefa } from '../../dados/tipos';
 import { COR } from '../../tema/cores';
 
 const TODOS = [0, 1, 2, 3, 4, 5, 6];
 
-export default function MontarPlano() {
+/* abrindo direto pelo endereço (?id=), espera os dados do aparelho, para o formulário nascer com o plano */
+export default function MontarPlanoPronto() {
+  const { id } = useLocalSearchParams<{ id?: string }>();
+  const { pronto } = useLoja();
+  if (id && !pronto) return null;
+  return <MontarPlano />;
+}
+
+function MontarPlano() {
   const { id, area: areaParam } = useLocalSearchParams<{ id?: string; area?: string }>();
   const { planos, areas, criarPlano, editarPlano } = useLoja();
   const atual = planos.find(p => p.id === id);
@@ -26,8 +36,29 @@ export default function MontarPlano() {
   const [tarefas, setTarefas] = useState<Tarefa[]>(atual?.tarefas ?? []);
   const [novoHabito, setNovoHabito] = useState('');
   const [novaTarefa, setNovaTarefa] = useState('');
+  const [etapas, setEtapas] = useState<EtapaComDatas[]>(() => (atual ? etapasDe(atual) : []));
+  const [novaEtapa, setNovaEtapa] = useState('');
   const [erro, setErro] = useState<{ campo: 'nome' | 'itens' | 'area'; texto: string } | null>(null);
   const inicio = atual?.inicio ?? hoje();
+  const chega = etapas.length ? etapas[etapas.length - 1].fim : somarDias(inicio, semanas * 7 - 1);
+  const ultimoDia = etapas.length ? entre(inicio, chega) : semanas * 7 - 1;
+  /* a etapa seguinte começa no dia depois da última, com uma semana */
+  const addEtapa = () => {
+    if (!novaEtapa.trim()) return;
+    const ini = etapas.length ? somarDias(etapas[etapas.length - 1].fim, 1) : inicio;
+    setEtapas(l => [...l, { id: novoId(), nome: novaEtapa.trim(), cheguei: '', semanas: 1, inicio: ini, fim: somarDias(ini, 6), chegou: null }]);
+    setNovaEtapa('');
+  };
+  const mudaEtapa = (n: number, f: (e: EtapaComDatas) => EtapaComDatas) => setEtapas(l => l.map((x, i) => (i === n ? f(x) : x)));
+  /* a etapa de um hábito ou de uma tarefa: um toque passa para a próxima (Plano todo → 1 → 2 …) */
+  const proxEtapa = (atualId?: string) => {
+    const i = etapas.findIndex(e => e.id === atualId);
+    return i + 1 < etapas.length ? etapas[i + 1].id : undefined;
+  };
+  const nomeEtapa = (id?: string) => {
+    const i = etapas.findIndex(e => e.id === id);
+    return i < 0 ? 'Plano todo' : `Etapa ${i + 1}`;
+  };
 
   const addHabito = () => {
     if (!novoHabito.trim()) return;
@@ -48,7 +79,9 @@ export default function MontarPlano() {
     if (!hs.length && !ts.length) return setErro({ campo: 'itens', texto: 'Ponha pelo menos um hábito ou uma tarefa, como "Correr 20 min".' });
     if (hs.some(h => !h.dias.length)) return setErro({ campo: 'itens', texto: 'Cada hábito precisa de pelo menos um dia da semana.' });
     if (!area) return setErro({ campo: 'area', texto: 'Escolha a área do plano, ou crie uma.' });
-    const m = { nome, objetivo, semanas, habitos: hs, tarefas: ts, area };
+    if (etapas.some(e => e.fim < e.inicio)) return setErro({ campo: 'itens', texto: 'Cada etapa precisa terminar depois de começar.' });
+    const es = novaEtapa.trim() ? [...etapas, { id: novoId(), nome: novaEtapa.trim(), cheguei: '', semanas: 1, inicio: etapas.length ? somarDias(etapas[etapas.length - 1].fim, 1) : inicio, fim: somarDias(etapas.length ? somarDias(etapas[etapas.length - 1].fim, 1) : inicio, 6), chegou: null }] : etapas;
+    const m = { nome, objetivo, semanas, habitos: hs, tarefas: ts, area, ...(es.length || atual?.etapas?.length ? { etapas: es } : {}) };
     if (atual) {
       editarPlano(atual.id, m);
       router.back();
@@ -75,6 +108,8 @@ export default function MontarPlano() {
       <EscolherArea valor={area} onEscolher={a => (setArea(a), setErro(null))} />
       {erro?.campo === 'area' ? <Text className="mt-1 text-[15px] text-perigo">{erro.texto}</Text> : null}
 
+      {etapas.length ? null : (
+        <>
       <Secao>Até quando?</Secao>
       <View className="flex-row items-center gap-1">
         <Pequena onPress={() => setSemanas(s => Math.max(1, s - 1))} rotulo="Uma semana a menos">
@@ -88,6 +123,44 @@ export default function MontarPlano() {
         </Pequena>
       </View>
       <Text className="text-[15px] text-apagado">Chega em {curto(somarDias(inicio, semanas * 7 - 1))}</Text>
+        </>
+      )}
+
+      <View className="mt-6">
+        <BlocoCab titulo="Etapas" />
+        <Text className="mb-1 text-[15px] text-apagado">{etapas.length ? `O caminho em partes. O plano chega em ${curto(chega)}.` : 'Se quiser, divida o caminho em partes, cada uma com começo e fim.'}</Text>
+        {etapas.map((e, n) => (
+          <View key={e.id} className="py-2">
+            <View className="min-h-toque flex-row items-center gap-2">
+              <Text className="text-[17px] text-apagado">{n + 1}.</Text>
+              <TextInput
+                value={e.nome}
+                onChangeText={t => mudaEtapa(n, x => ({ ...x, nome: t }))}
+                accessibilityLabel={`Nome da etapa ${n + 1}`}
+                className="flex-1 py-2 text-lg font-semibold text-texto"
+                style={{ fontSize: 18 }}
+                maxLength={60}
+              />
+              <Pequena onPress={() => setEtapas(l => l.filter((_, i) => i !== n))} rotulo={`Tirar a etapa ${e.nome}`}>
+                Tirar
+              </Pequena>
+            </View>
+            <TextInput
+              value={e.cheguei}
+              onChangeText={t => mudaEtapa(n, x => ({ ...x, cheguei: t }))}
+              placeholder="Cheguei quando… (como acertar 7 de 10)"
+              placeholderTextColor={COR.apagado}
+              accessibilityLabel={`O que conta como cheguei na etapa ${n + 1}`}
+              className="py-2 text-texto"
+              style={{ fontSize: 17 }}
+              maxLength={140}
+            />
+            <Dia rotulo="Começa" dia={e.inicio} mudar={d => mudaEtapa(n, x => ({ ...x, inicio: d, fim: x.fim < d ? d : x.fim }))} />
+            <Dia rotulo="Termina" dia={e.fim} minimo={e.inicio} mudar={d => mudaEtapa(n, x => ({ ...x, fim: d }))} />
+          </View>
+        ))}
+        <Adicionar valor={novaEtapa} mudar={setNovaEtapa} enviar={addEtapa} dica="Nova etapa, como Base de Português" />
+      </View>
 
       <View className="mt-6">
         <BlocoCab titulo="Hábitos" />
@@ -124,6 +197,13 @@ export default function MontarPlano() {
                 );
               })}
             </View>
+            {etapas.length ? (
+              <View className="items-start">
+              <Pequena onPress={() => setHabitos(l => l.map((x, i) => (i === n ? { ...x, etapa: proxEtapa(x.etapa) } : x)))} rotulo={`Em que etapa: ${nomeEtapa(h.etapa)}. Toque para trocar`}>
+                {nomeEtapa(h.etapa)}
+              </Pequena>
+              </View>
+            ) : null}
           </View>
         ))}
         <Adicionar valor={novoHabito} mudar={setNovoHabito} enviar={addHabito} dica="Novo hábito, como Correr 20 min" />
@@ -152,10 +232,15 @@ export default function MontarPlano() {
                 −
               </Pequena>
               <Text className="text-[17px] text-texto">{curto(somarDias(inicio, t.dia))}</Text>
-              <Pequena onPress={() => setTarefas(l => l.map((x, i) => (i === n ? { ...x, dia: Math.min(semanas * 7 - 1, x.dia + 1) } : x)))} rotulo="Um dia depois">
+              <Pequena onPress={() => setTarefas(l => l.map((x, i) => (i === n ? { ...x, dia: Math.min(ultimoDia, x.dia + 1) } : x)))} rotulo="Um dia depois">
                 +
               </Pequena>
               {t.dia === 0 ? <Text className="ml-1 text-[15px] text-apagado">o primeiro dia</Text> : null}
+              {etapas.length ? (
+                <Pequena onPress={() => setTarefas(l => l.map((x, i) => (i === n ? { ...x, etapa: proxEtapa(x.etapa) } : x)))} rotulo={`Em que etapa: ${nomeEtapa(t.etapa)}. Toque para trocar`}>
+                  {nomeEtapa(t.etapa)}
+                </Pequena>
+              ) : null}
             </View>
           </View>
         ))}
@@ -168,7 +253,7 @@ export default function MontarPlano() {
       </View>
       {!atual ? (
         <View className="mt-2 items-center">
-          <Acao href={{ pathname: '/conversa', params: area ? { area } : {} }}>Ou peça ao Ivo para montar</Acao>
+          <Acao href={{ pathname: '/conversa', params: area ? { area } : {} }}>Ou peça ao Nivo para montar</Acao>
         </View>
       ) : null}
     </Tela>
@@ -194,6 +279,22 @@ function Adicionar({ valor, mudar, enviar, dica }: { valor: string; mudar: (t: s
         style={{ fontSize: 17 }}
         maxLength={80}
       />
+    </View>
+  );
+}
+
+/* um dia com − e +, como a data das tarefas */
+function Dia({ rotulo, dia, mudar, minimo }: { rotulo: string; dia: string; mudar: (d: string) => void; minimo?: string }) {
+  return (
+    <View className="flex-row items-center gap-1">
+      <Text className="w-20 text-[15px] text-apagado">{rotulo}</Text>
+      <Pequena onPress={() => mudar(minimo && somarDias(dia, -1) < minimo ? minimo : somarDias(dia, -1))} rotulo={`${rotulo} um dia antes`}>
+        −
+      </Pequena>
+      <Text className="text-[17px] text-texto">{curto(dia)}</Text>
+      <Pequena onPress={() => mudar(somarDias(dia, 1))} rotulo={`${rotulo} um dia depois`}>
+        +
+      </Pequena>
     </View>
   );
 }

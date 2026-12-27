@@ -7,7 +7,7 @@ import { COR } from '../tema/cores';
 import { CORES_AREA } from '../tema/useCores';
 import { Acao, Escolha, Secao } from './ui';
 
-/* valor NOVA = a área nova que o Ivo sugeriu (sugerida), ainda não criada: quem chama cria ao começar o plano */
+/* valor NOVA = a área nova que o Nivo sugeriu (sugerida), ainda não criada: quem chama cria ao começar o plano */
 export const NOVA = '__nova__';
 
 export function EscolherArea({ valor, onEscolher, sugerida }: { valor?: string; onEscolher: (area: string) => void; sugerida?: string }) {

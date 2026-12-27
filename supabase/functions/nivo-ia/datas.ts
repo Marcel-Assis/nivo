@@ -1,4 +1,4 @@
-// Datas do Ivo, no código (a IA nunca calcula data): o dia de hoje em São Paulo e a data de chegada de um plano.
+// Datas do Nivo, no código (a IA nunca calcula data): o dia de hoje em São Paulo e a data de chegada de um plano.
 const DIAS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 
 /* AAAA-MM-DD e o dia da semana em São Paulo */

@@ -46,7 +46,7 @@ export default function Entrar() {
       <Titulo>
         {modo === 'entrar' ? 'Entrar' : modo === 'criar' ? 'Criar conta' : 'Esqueci a senha'}
       </Titulo>
-      <Text className="-mt-1 mb-5 text-[17px] leading-6 text-apagado">Com a conta, seus planos e o que você já fez ficam guardados em qualquer aparelho, e o Ivo responde de verdade.</Text>
+      <Text className="-mt-1 mb-5 text-[17px] leading-6 text-apagado">Com a conta, seus planos e o que você já fez ficam guardados em qualquer aparelho, e o Nivo responde de verdade.</Text>
 
       <View className="max-w-md">
         {modo !== 'esqueci' ? <BotoesProvedor /> : null}

@@ -28,6 +28,14 @@
     "plugins": [
       "expo-router",
       [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "O Nivo usa o microfone para você falar em vez de escrever.",
+          "speechRecognitionPermission": "O Nivo transforma a sua fala em texto, no próprio celular, para você conversar com ele.",
+          "androidSpeechServicePackages": ["com.google.android.googlequicksearchbox"]
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "image": "./assets/abertura.png",

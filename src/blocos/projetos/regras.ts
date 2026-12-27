@@ -1,5 +1,5 @@
 /* Projetos da frente 03: um objetivo com etapas em ordem (vira um plano simples dentro da área).
-   A etapa pode ter prazo e o que conta como "cheguei"; o marco que nasce de um plano do Ivo guarda o plano e a etapa. */
+   A etapa pode ter prazo e o que conta como "cheguei"; o marco que nasce de um plano do Nivo guarda o plano e a etapa. */
 import { novoId } from '../../dados/datas';
 import { diaValido, type DoPlano, type ItemHoje } from '../tarefas/comum';
 
