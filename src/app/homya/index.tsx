@@ -142,8 +142,8 @@ function Explica({ titulo, resumo, texto, aberto, onPress }: { titulo: string; r
 function Linha({ texto, valor, onPress }: { texto: string; valor?: string; onPress: () => void }) {
   return (
     <Pressable accessibilityRole="button" onPress={onPress} className="min-h-[48px] flex-row items-center gap-3 py-1.5 active:opacity-70">
-      <Text className="flex-1 text-[17px] text-texto">{texto}</Text>
-      {valor ? <Text className="text-[17px] text-apagado">{valor}</Text> : null}
+      <Text className="grow shrink-0 basis-auto max-w-[70%] text-[17px] text-texto">{texto}</Text>
+      {valor ? <Text className="shrink text-right text-[17px] text-apagado" numberOfLines={1}>{valor}</Text> : null}
       <ChevronRight size={18} color={COR.apagado} />
     </Pressable>
   );

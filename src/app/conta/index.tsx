@@ -12,7 +12,7 @@ import { useConta } from '../../dados/conta';
 import { configurado } from '../../dados/supabase';
 import { COR } from '../../tema/cores';
 
-const dataCurta = (iso: string) => new Date(iso).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short', year: 'numeric' });
+const dataCurta = (iso: string) => new Date(iso).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' });
 
 export default function Conta() {
   const { email, usuario, sair } = useConta();
@@ -51,7 +51,7 @@ export default function Conta() {
       <Linha texto={baixando ? 'Preparando o arquivo…' : 'Baixar o que é meu'} onPress={baixando ? undefined : () => void baixar()} seta />
       <Linha
         texto="Dados de saúde"
-        valor={aceite ? `ligados desde ${dataCurta(aceite)}` : 'desligados'}
+        valor={aceite ? `desde ${dataCurta(aceite)}` : 'desligados'}
         onPress={aceite ? tirarAceite : () => router.push('/conta/saude' as Href)}
         acao={aceite ? 'Desligar' : 'Ligar'}
       />
@@ -84,9 +84,9 @@ function Linha({
 }) {
   const corpo = (
     <>
-      <Text className={`flex-1 text-[17px] ${perigo ? 'text-perigo' : 'text-texto'}`}>{texto}</Text>
+      <Text className={`grow shrink-0 basis-auto max-w-[70%] text-[17px] ${perigo ? 'text-perigo' : 'text-texto'}`}>{texto}</Text>
       {valor ? (
-        <Text className="text-[17px] text-apagado" numberOfLines={1}>
+        <Text className="shrink text-right text-[17px] text-apagado" numberOfLines={1}>
           {valor}
         </Text>
       ) : null}
