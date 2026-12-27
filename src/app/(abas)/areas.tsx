@@ -25,6 +25,7 @@ function resumo(a: Area, planos: Plano[]) {
 export default function Areas() {
   const { areas, planos } = useLoja();
   const plus = usePlano();
+  const todos = planos.filter(p => visivel(p) && p.status !== 'proposta').length;
   const semArea = planos.filter(p => visivel(p) && p.status !== 'proposta' && !areas.some(a => a.id === p.area));
   return (
     <Tela estreito>
@@ -54,6 +55,13 @@ export default function Areas() {
           </Pressable>
         </Link>
       ))}
+
+      {/* todos os planos num lugar só: ver, editar à mão ou com o Nivo, apagar */}
+      {todos ? (
+        <View className="mt-2">
+          <LinhaBloco nome="Todos os planos" estado={String(todos)} href="/planos" />
+        </View>
+      ) : null}
 
       <View className="mt-3">
         {cabeArea(plus, areas.length) ? (

@@ -26,7 +26,15 @@ Símbolo: a escada de 3 degraus com o quadradinho no alto, lima sobre tinta; no 
   escondido `avulsos`) e a rotina do dia. O que ficou para trás **não amontoa**: fica recolhido em "Ficou para trás (N)", com "Hoje" em cada linha e "Reorganizar com o Nivo".
 - **Conversa** (`src/app/conversa.tsx`): sem balões; a fala da pessoa em negrito, à direita, a do Nivo em texto corrido com o símbolo. O plano proposto (`CartaoPlano`)
   pergunta "Em qual área?" (`EscolherArea`, já marcada quando a pessoa veio de uma área; sem área nenhuma, cria a primeira ali) e "Começar este plano" cria tudo de uma vez.
-- **Plano** (`/plano/[id]`): hábitos, tarefas com data, rotina e dicas, em blocos de texto; Pausar, Retomar, Terminar, Mudar de área e Apagar (com Desfazer).
+- **Conversas** (`/conversas`, `src/assistente/conversas.ts`; Marcel, 27/12/2026): separadas, como threads. A linha do Nivo abre uma nova (com as últimas 3 para continuar);
+  o ícone do alto da conversa e Você › Conversas abrem a lista (nome do começo da primeira frase, ou o do plano). Editar mostra Apagar, que pergunta antes (`Confirmar`): somem as
+  mensagens e os planos propostos não começados; ficam os planos começados, o que foi criado por ela e a memória. As conversas de antes (uma por área e a geral) viraram
+  "Conversa de Saúde" e "Conversa geral". Tudo só no aparelho; para a IA vão só as últimas 20 mensagens da conversa aberta.
+- **Plano** (`/plano/[id]`): hábitos, tarefas com data, rotina e dicas, em blocos de texto; Editar (no alto, à mão), Mudar com o Nivo, Pausar, Retomar, Terminar, Mudar de área e Apagar
+  (pergunta antes: somem o plano, os hábitos, as tarefas e as marcações dele; ficam listas, anotações, compromissos, a conversa e a memória; e tem Desfazer).
+  **Mudar com o Nivo** abre a conversa do plano (`?plano=`): o app manda o plano como está (`resumoDoPlano`, até 2500 letras), o servidor conta como ajuste (refazer) e
+  "Usar esta versão no plano" põe a versão nova no lugar (`versaoNova`: mesmo id e área, hábitos e tarefas de mesmo nome ficam com o que foi marcado, recomeça hoje), com Desfazer.
+- **Planos** (`/planos`): todos num lugar, Andando, Pausados e Terminados, com a área e a semana; abre por Áreas › Todos os planos e por Você.
 - **Plano feito à mão** (`/plano/editar`, Marcel 27/12/2026: "como um onboarding de telas, enxuto mas completo se quiser"): telas curtas no jeito do começo
   (`TelaDePassos` em `src/components/Passos.tsx`): o que você quer · área · por quanto tempo · etapas · hábitos · tarefas com data · mais (juntar dinheiro, listas,
   datas marcadas) · resumo com "Começar este plano". Só o nome e a área são obrigatórios; "Resumo", no alto, pula o resto. Hábito, etapa e lista abrem uma tela própria
@@ -72,6 +80,7 @@ o app mostra o cartão. Escolha do Marcel (22/12/2026), pelo custo: cerca de R$ 
 - O plano agora tem `etapas` (nome, o "cheguei" e as semanas) e `usou` (onde usou o que o Nivo sabe da pessoa). A resposta traz ainda `chegada`, `lembrou` e `esqueceu`
   (para o app mostrar "Guardei: …" com Desfazer). O app de hoje ignora os campos novos; as telas vêm depois da frente 01.
 - Memória ("O que o Nivo sabe de você"): tabela `memoria` (`20261226220000_f05_memoria.sql`, até 80 itens por pessoa). Sem a tabela no banco, o Nivo conversa sem memória.
+- Plano da conversa: o app manda `plano` (o resumo do plano que a conversa cuida); com ele, a função põe o plano no contexto e conta o plano que sair como ajuste.
 - Áreas: o app manda `area` (a área da conversa) e `areas` ([{ id, nome }]); sem a lista, a função lê a tabela `areas`. A resposta traz `area` { id, nome, nova } para a prévia já vir marcada; área nova o app cria só no "Começar este plano".
 - Parar: o app cancela o pedido e a geração para junto (`signal`).
 - Testes sem rede nem banco: `deno test -A --node-modules-dir=none supabase/functions/nivo-ia`.

@@ -248,7 +248,7 @@ Deno.serve(async req => {
   const { data: u } = await db.auth.getUser();
   if (!u.user) return json({ erro: 'entre na conta' }, 401);
 
-  let corpo: { mensagens?: { role: string; content: string }[]; area?: unknown; areas?: unknown; doDia?: unknown; aoVivo?: unknown };
+  let corpo: { mensagens?: { role: string; content: string }[]; area?: unknown; areas?: unknown; doDia?: unknown; plano?: unknown; aoVivo?: unknown };
   try {
     corpo = await req.json();
   } catch {
@@ -299,7 +299,7 @@ Deno.serve(async req => {
 
 async function trabalhar(
   db: SupabaseClient,
-  corpo: { area?: unknown; areas?: unknown; doDia?: unknown },
+  corpo: { area?: unknown; areas?: unknown; doDia?: unknown; plano?: unknown },
   mensagens: Anthropic.MessageParam[],
   acesso: Acesso,
   sinal: AbortSignal,
@@ -314,6 +314,8 @@ async function trabalhar(
   const bs = blocosAtivos(memoria !== null);
   const hoje = hojeSP();
   const doDia = limparDoDia(corpo.doDia);
+  /* a conversa de um plano (Mudar com o Nivo): o plano como está, curto; o que sair dela é ajuste, não plano novo */
+  const doPlano = typeof corpo.plano === 'string' && corpo.plano.trim() ? corpo.plano.slice(0, 2500) : null;
   const ctx: Contexto = {
     db,
     memoria: memoria ?? [],
@@ -370,7 +372,7 @@ async function trabalhar(
           model: CONVERSA,
           max_tokens: 4000,
           output_config: { effort: 'low' },
-          system: sistema(fixo, contextoDaPessoa(memoria && ctx.memoria, hoje.dia, hoje.semana, undefined, areas, daConversa, ctx.doDia)),
+          system: sistema(fixo, contextoDaPessoa(memoria && ctx.memoria, hoje.dia, hoje.semana, undefined, areas, daConversa, ctx.doDia, doPlano)),
           tools,
           messages: conversa,
         },
@@ -413,7 +415,7 @@ async function trabalhar(
 
     /* frente 08: no Plus, 3 planos novos e 10 refeitos por mês; no grátis, o do onboarding e 1 por mês, com os ajustes de cada um.
        Confere antes de gastar o Sonnet, conta quando o plano sai */
-    const tipoPlano = ctx.saida.refazer ? 'refazer' : 'plano';
+    const tipoPlano = ctx.saida.refazer || doPlano ? 'refazer' : 'plano';
     const plano0 = await usarMes(db, tipoPlano, false);
     if (!plano0.cabe) {
       const t = textoDoLimite(tipoPlano, plano0, acesso.nivel === 'amostra');
@@ -422,7 +424,7 @@ async function trabalhar(
 
     // 2) o plano, no Sonnet, com a busca na web; a saída fora do formato (schema_enforcement_failed) é descartada e pedida uma vez de novo
     fase({ fase: 'montando' });
-    const pessoa = contextoDaPessoa(memoria && ctx.memoria, hoje.dia, hoje.semana, ctx.saida.pedidoPlano, areas, daConversa);
+    const pessoa = contextoDaPessoa(memoria && ctx.memoria, hoje.dia, hoje.semana, ctx.saida.pedidoPlano, areas, daConversa, [], doPlano);
     /* no grátis, a busca na web só ao montar o plano, não nos ajustes (coordenador, 27/12/2026; o Marcel pode mudar) */
     const buscar = !(acesso.nivel === 'amostra' && tipoPlano === 'refazer');
     for (let tentativa = 0; tentativa < 2; tentativa++) {

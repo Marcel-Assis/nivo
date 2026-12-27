@@ -19,14 +19,14 @@
 - Menu: três palavras, **Áreas · Hoje · Você**, com o Hoje no meio e como primeira tela. **As áreas organizam, o Hoje executa** (Gus, 24/12/2026):
   cada área (Estudo, Saúde…) é um resumo em blocos (Planos, Hábitos…) do registro `src/blocos/registro.ts`; o Hoje junta o que é do dia, agrupado por área.
   Bloco novo = uma entrada no fim de `BLOCOS` (as frentes só acrescentam). A IA se chama **Nivo**, o mesmo nome do app (Marcel, 27/12/2026; antes era Ivo; onde "Nivo" confundir o app com a IA, diga "a IA do Nivo"; no código e no banco os nomes `ivo`/`assistente` podem ficar): a linha "Pergunte ao Nivo" (`CampoIA`) fica no alto de cada tela,
-  com a sugestão dela. Sem sequência que zera e sem amontoar atrasadas.
+  com a sugestão dela, e abre uma conversa nova. As conversas são separadas, como threads (`src/assistente/conversas.ts`, lista em `/conversas`); cada plano pode ter a sua ("Mudar com o Nivo"), e a versão nova entra no lugar do plano. Todos os planos ficam em `/planos` (Áreas › Todos os planos). Sem sequência que zera e sem amontoar atrasadas.
 - Cores só pelos nomes de `src/tema/cores.js` (fundo, texto, apagado, fraco, anel, linha, lima, sobre-lima, acao, sobre-acao, a1–a4, ok, perigo), que viram
   variáveis CSS em `src/global.css` (`node tools/cores-css.js` depois de mudar); `TEMAS` já prevê outros temas. A cor da área vem de `corVar()`.
   Nunca texto lima sobre fundo claro. Peças em `src/components/ui.tsx` antes de criar outra.
   Onde tocar (curadoria de usabilidade, Marcel 27/12/2026): linha que abre outra tela tem o › cinza (`LinhaBloco`, `Linha`); a seta da `Acao` só no que leva a outra tela
   (`href`, ou `ir` quando o `onPress` navega), o que faz algo ali mesmo fica sem seta; Apagar em vermelho (`perigo`); opção não escolhida em tinta, nunca no cinza de desligado;
   exemplo de campo começa com "Ex.:"; o − e o + de um número em `Redondo` (44 px); ligar e desligar com a `Chave` (nunca duas linhas "Avisar" e "Não avisar"); configurar fica no Editar do alto, a página é para usar.
-  Ícones do Lucide. Toque com pelo menos 44 px. Campo com letra de 17 px. Apagar tem Desfazer (`Desfazer`), não pergunta "tem certeza?".
+  Ícones do Lucide. Toque com pelo menos 44 px. Campo com letra de 17 px. Apagar tem Desfazer (`Desfazer`), não pergunta "tem certeza?". Exceção (Marcel, 27/12/2026): apagar uma conversa ou um plano pergunta antes, no lugar (`Confirmar`), dizendo o que some e o que fica, e ainda tem Desfazer.
 - Dados: `src/dados/loja.tsx` guarda no aparelho e, com login, sobe para o banco (`areas`, `planos`, `feitos`, `registros`); a área de um plano fica no documento dele (`Plano.area`). Toda gravação passa pela fila (`src/dados/fila.ts`: guardada no aparelho, tenta de novo sozinha) e a leitura pede só o que mudou. Hábito que se mede: `medida` (`src/dados/medidas.ts`); o que vem do Pessoal do Homya entra por lotes. A proposta da IA e a conversa ficam só no aparelho.
   Tarefas, anotações e listas (frente 03) ficam em `src/blocos/tarefas/loja03.tsx` e sobem para a tabela `itens` (uma linha por item, documento inteiro).
   Do dinheiro, o Nivo fica **só com o objetivo de juntar, como plano** (Marcel, 27/12/2026: "Juntar R$ 5 mil até junho" é um objetivo como passar num concurso; o Nivo não vira app de finanças e as contas da casa ficam no Homya): `Plano.juntar` em `src/dados/juntar.ts`.

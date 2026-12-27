@@ -111,6 +111,7 @@
   "workspace": {
     "packageJson": {
       "dependencies": [
+        "npm:@expo/ui@~58.2.1",
         "npm:@react-native-async-storage/async-storage@2.2.0",
         "npm:@supabase/supabase-js@^2.120.1",
         "npm:@types/react@19.3",
@@ -125,6 +126,7 @@
         "npm:expo-splash-screen@~58.0.15",
         "npm:expo-status-bar@~58.0.5",
         "npm:expo-web-browser@58.1",
+        "npm:expo-widgets@~58.0.35",
         "npm:expo@~58.1.1",
         "npm:lucide-react-native@^1.60.0",
         "npm:nativewind@^4.2.7",
