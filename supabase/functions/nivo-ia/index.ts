@@ -145,7 +145,7 @@ const proporPlano: Anthropic.Tool = {
         items: {
           type: 'object',
           additionalProperties: false,
-          required: ['nome', 'alvo', 'dias', 'hora', 'medida', 'etapa'],
+          required: ['nome', 'alvo', 'dias', 'hora', 'medida', 'jeito', 'etapa'],
           properties: {
             nome: { type: 'string' },
             etapa: { type: ['integer', 'null'], description: 'Número da etapa do hábito (1 = a primeira); null se vale o plano todo' },
@@ -153,11 +153,12 @@ const proporPlano: Anthropic.Tool = {
             medida: {
               type: ['object', 'null'],
               description:
-                'Para hábito que se mede no dia: unidade (uma de: vezes, ml, páginas, min, km, h), alvo por dia e passo (quanto soma cada toque, ex.: 250 ml). null para hábito que só se marca (alongar, meditar sem tempo).',
+                'Para hábito que se mede no dia: unidade (qualquer uma: vezes, ml, páginas, min, km, h, passos, flexões, clientes, pontos…, até 16 letras), alvo por dia e passo (quanto soma cada toque, ex.: 250 ml). null para hábito que só se marca (alongar, meditar sem tempo) e para jeito parar ou peso.',
               additionalProperties: false,
               required: ['unidade', 'alvo', 'passo'],
-              properties: { unidade: { type: 'string', enum: ['vezes', 'ml', 'páginas', 'min', 'km', 'h'] }, alvo: { type: 'number' }, passo: { type: 'number' } },
+              properties: { unidade: { type: 'string' }, alvo: { type: 'number' }, passo: { type: 'number' } },
             },
+            jeito: { type: ['string', 'null'], enum: ['parar', 'peso', null], description: 'parar = parar de algo (fumar, beber), contando os dias sem; peso = anotar o peso de vez em quando; null nos outros' },
             dias: { type: 'array', items: { type: 'integer' } },
             hora: { type: ['string', 'null'] },
           },
