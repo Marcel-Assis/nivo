@@ -1,11 +1,12 @@
 /* A IA de demonstração: sem login (ou sem a função no ar), o Nivo responde daqui, para dar para usar e tirar prints.
    Reconhece alguns assuntos comuns e propõe um plano pronto; o resto ganha uma resposta que explica como pedir. */
 import type { PropostaIA } from './tipos';
+import { hoje, somarDias } from './datas';
 
 const TODO_DIA = [0, 1, 2, 3, 4, 5, 6];
 const UTEIS = [1, 2, 3, 4, 5];
 
-/* area: a área que o Ivo de demonstração sugere (como a função nivo-ia faz) */
+/* area: a área que o Nivo de demonstração sugere (como a função nivo-ia faz) */
 const MODELOS: { chaves: string[]; area: string; texto: string; plano: PropostaIA }[] = [
   {
     chaves: ['corr', 'caminh', '5 km', '5km'], area: 'Saúde',
@@ -46,16 +47,24 @@ const MODELOS: { chaves: string[]; area: string; texto: string; plano: PropostaI
         { nome: 'Questões de provas antigas', alvo: '20 questões', dias: [0], hora: '10:00' },
       ],
       tarefas: [
-        { nome: 'Listar os assuntos da prova', dia: 0 },
-        { nome: 'Dividir os assuntos pelas 6 semanas', dia: 1 },
-        { nome: 'Simulado completo', dia: 27 },
-        { nome: 'Simulado final', dia: 38 },
+        { nome: 'Listar os assuntos da prova', dia: 0, etapa: 1 },
+        { nome: 'Dividir os assuntos pelas 6 semanas', dia: 1, etapa: 1 },
+        { nome: 'Simulado completo', dia: 27, etapa: 2 },
+        { nome: 'Simulado final', dia: 38, etapa: 3 },
       ],
       rotina: [
         { hora: '19:00', nome: 'Estudo (celular em outro cômodo)' },
         { hora: '21:00', nome: 'Anotar o que ficou difícil' },
       ],
       dicas: ['Estude o que mais cai primeiro.', 'Errou uma questão? Anote o motivo, não só a resposta.'],
+      etapas: [
+        { nome: 'Ver todo o conteúdo', cheguei: 'cada assunto da lista estudado uma vez', semanas: 3 },
+        { nome: 'Revisar e treinar', cheguei: 'acertar 7 de 10 num simulado', semanas: 2 },
+        { nome: 'Reta final', cheguei: 'simulado final sem consultar nada', semanas: 1 },
+      ],
+      listas: [{ nome: 'Material', itens: ['Resumo de cada assunto', 'Provas antigas', 'Caderno de erros'] }],
+      anotacoes: ['Errou uma questão? Anote o motivo, não só a resposta.'],
+      compromissos: [{ nome: 'Prova', dia: somarDias(hoje(), 42), hora: '08:00' }],
     },
   },
   {

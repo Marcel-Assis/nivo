@@ -3,7 +3,7 @@
    Use estas antes de criar outra. Toque com pelo menos 44 px, campo com letra de 17 px.
    useLargo() diz se a tela é larga (computador: menu lateral).
    Tema Seda (frente 06, src/tema/aparencia.tsx): as mesmas peças, com variante de vidro quando useSeda() é verdade (cartão de vidro,
-   linha com a faixa da área à esquerda e o check de 24 px à direita, campo do Ivo em pílula, menu de vidro). O layout das telas não muda:
+   linha com a faixa da área à esquerda e o check de 24 px à direita, campo do Nivo em pílula, menu de vidro). O layout das telas não muda:
    no Caderno, Cartao é só um grupo sem caixa. Peça nova diz o que vira no Seda. */
 import { Link, router, type Href } from 'expo-router';
 import { ArrowRight, Check, ChevronLeft, Mic, Plus } from 'lucide-react-native';
@@ -19,7 +19,7 @@ export const LARGO = 900;
 export const useLargo = () => useWindowDimensions().width >= LARGO;
 
 /* O símbolo do Nivo: a escada de 3 degraus com o quadradinho lima no alto (aonde você quer chegar), em lima sobre um quadrado de
-   tinta (Marcel, 26/12/2026, opção A "Escada e pingo lima": troca o N ao contrário). É também a marca do Ivo: onde ele fala, aparece
+   tinta (Marcel, 26/12/2026, opção A "Escada e pingo lima": troca o N ao contrário). É também a marca do Nivo: onde ele fala, aparece
    este quadrado. No escuro, um fio em volta para o quadrado não sumir no fundo.
    Seda: o quadrado na cor escolhida, a escada em tinta (escuro) ou branca (claro): os nomes simbolo e sobre-simbolo trocam sozinhos. */
 export function Simbolo({ tamanho = 22 }: { tamanho?: number }) {
@@ -459,15 +459,15 @@ export function LinhaBloco({ nome, estado, href, destaque }: { nome: string; est
 }
 
 /* O assistente na primeira linha de toda tela (Caderno): uma linha de 48 px, sem caixa: o quadradinho lima à esquerda, a sugestão da
-   tela em cinza ("Pergunte ao Ivo…") e o microfone à direita. Um toque abre a conversa com o Ivo já com a sugestão.
+   tela em cinza ("Pergunte ao Nivo…") e o microfone à direita. Um toque abre a conversa com o Nivo já com a sugestão.
    area: a conversa já sabe de qual área a pessoa veio (o plano novo nasce nela). */
-export function CampoIA({ texto = 'Pergunte ao Ivo', area }: { texto?: string; area?: string }) {
+export function CampoIA({ texto = 'Pergunte ao Nivo', area }: { texto?: string; area?: string }) {
   const seda = useSeda();
   return (
     <Link href={{ pathname: '/conversa', params: { sugestao: texto.replace(/…$/, ''), ...(area ? { area } : null) } }} asChild>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Abrir a conversa com o Ivo"
+        accessibilityLabel="Abrir a conversa com o Nivo"
         /* Seda: pílula de vidro de 44 px */
         className={`mb-4 flex-row items-center gap-2.5 active:opacity-70 ${seda ? 'mt-1 h-11 rounded-full border border-vidro-borda bg-vidro pl-3 pr-3.5' : 'h-12'}`}
         style={seda ? vidroWeb(20) : undefined}

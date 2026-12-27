@@ -1,6 +1,7 @@
 /* Constância: os dias em que a pessoa fez algum passo, sem sequência que zera (Marcel, 22/12/2026: nada de culpa nem de dias perfeitos),
    e o placar de um plano (previstos e feitos num intervalo). Saiu da antiga aba Evolução, que agora mora em Você. */
 import { diaDaSemana, diaDe, entre, somarDias } from './datas';
+import { fimDoPlano, valeNoDia } from './etapas';
 import { chaveHabito, chaveTarefa } from './loja';
 import type { Plano } from './tipos';
 
@@ -17,10 +18,9 @@ export function placar(p: Plano, de: string, ate: string, feitos: Record<string,
   let previstos = 0;
   let feitosN = 0;
   for (let dia = de; dia <= ate; dia = somarDias(dia, 1)) {
-    const n = entre(p.inicio, dia);
-    if (n < 0 || n >= p.semanas * 7) continue;
+    if (dia < p.inicio || dia > fimDoPlano(p)) continue;
     for (const h of p.habitos) {
-      if (!h.dias.includes(diaDaSemana(dia))) continue;
+      if (!h.dias.includes(diaDaSemana(dia)) || !valeNoDia(p, h.etapa, dia)) continue;
       previstos++;
       if (chaveHabito(dia, p.id, h.id) in feitos) feitosN++;
     }

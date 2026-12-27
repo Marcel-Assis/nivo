@@ -68,7 +68,7 @@ export function janelasLivres(r: RotinaDoDia, minimo = 20): { inicio: string; fi
   return out;
 }
 
-/* tempo livre do dia, em minutos (para a carga da semana que o Ivo propõe caber na rotina) */
+/* tempo livre do dia, em minutos (para a carga da semana que o Nivo propõe caber na rotina) */
 export const livreNoDia = (r: RotinaDoDia, minimo = 20) => janelasLivres(r, minimo).reduce((a, j) => a + j.minutos, 0);
 
 /* rotina pronta para quem não quer montar do zero: dia útil e fim de semana (a pessoa muda depois) */

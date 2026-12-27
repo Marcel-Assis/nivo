@@ -5,6 +5,7 @@ import { Link, useLocalSearchParams } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 import { BLOCOS, blocosDa } from '../../blocos/registro';
 import { useLoja03 } from '../../blocos/tarefas/loja03';
+import { useLoja04 } from '../../blocos/dinheiro/loja04';
 import { Acao, BlocoCab, CampoIA, Cartao, LinhaBloco, Tela, Titulo } from '../../components/ui';
 import { useLoja } from '../../dados/loja';
 
@@ -12,6 +13,7 @@ export default function AreaPorDentro() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { areas, planos, pronto } = useLoja();
   const f03 = useLoja03(); // frente 03: tarefas, listas e anotações
+  const f04 = useLoja04(); // frente 04: dinheiro
   const area = areas.find(a => a.id === id);
   if (!area)
     return (
@@ -36,9 +38,9 @@ export default function AreaPorDentro() {
       <Titulo sobre="Área" ponto={area.cor}>
         {area.nome}
       </Titulo>
-      {blocosDa({ area, planos, f03 }).map(({ bloco, linhas }) => (
+      {blocosDa({ area, planos, f03, f04 }).map(({ bloco, linhas }) => (
         <Cartao key={bloco.id} cor={area.cor} className="mt-5">
-          <BlocoCab titulo={bloco.nome} novo={bloco.novo?.({ area, planos, f03 })} />
+          <BlocoCab titulo={bloco.nome} novo={bloco.novo?.({ area, planos, f03, f04 })} />
           {linhas.length ? (
             linhas.map(l => <LinhaBloco key={l.id} nome={l.nome} estado={l.estado} href={l.href} destaque={l.destaque} />)
           ) : (
@@ -48,8 +50,8 @@ export default function AreaPorDentro() {
       ))}
       {/* os blocos que ainda não têm nada nesta área: "+ Nova tarefa", "+ Nova lista"… para começar */}
       <View className="mt-6">
-        {BLOCOS.filter(b => b.criar && b.novo && !blocosDa({ area, planos, f03 }).some(x => x.bloco.id === b.id)).map(b => (
-          <Acao key={b.id} mais href={b.novo!({ area, planos, f03 })}>
+        {BLOCOS.filter(b => b.criar && b.novo && !blocosDa({ area, planos, f03, f04 }).some(x => x.bloco.id === b.id)).map(b => (
+          <Acao key={b.id} mais href={b.novo!({ area, planos, f03, f04 })}>
             {b.criar!}
           </Acao>
         ))}

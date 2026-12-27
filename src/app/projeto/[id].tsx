@@ -117,7 +117,7 @@ function ProjetoTela({ id, area }: { id: string; area: string | null }) {
         {it.salvo ? (
           <>
             <Acao onPress={() => router.push({ pathname: '/conversa', params: { sugestao: `Me ajude a dividir o projeto "${p.nome}" em etapas pequenas`, ...(p.area ? { area: p.area } : null) } })}>
-              Dividir em etapas com o Ivo
+              Dividir em etapas com o Nivo
             </Acao>
             <Acao onPress={() => (it.mudar({ ...p, arquivado: !p.arquivado }), router.back())}>{p.arquivado ? 'Tirar do arquivo' : 'Arquivar'}</Acao>
             <Acao onPress={() => setApagado(it.apagar() ?? null)}>Apagar</Acao>
