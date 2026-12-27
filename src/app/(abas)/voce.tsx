@@ -13,6 +13,7 @@ import { configurado } from '../../dados/supabase';
 import { useHomya } from '../../hojeJunto/HojeJunto';
 import { abrirHomya } from '../../importar/entrar';
 import { COR } from '../../tema/cores';
+import { usePlano } from '../../plus/plano';
 import { resumo, useAparencia } from '../../tema/aparencia';
 
 export default function Voce() {
@@ -25,6 +26,7 @@ export default function Voce() {
   const total = grade.flat().filter(d => comFeito.has(d)).length;
   const ativos = planos.filter(p => p.status === 'ativo' && visivel(p));
   const memoria = useMemoria();
+  const plus = usePlano();
   const aparencia = useAparencia(); // frente 06
   const homya = useHomya();
 
@@ -90,6 +92,13 @@ export default function Voce() {
       </Cartao>
 
       <Cartao>
+      {/* frente 08: o Plus numa linha (grátis ou até quando) e, para quem é admin, o painel */}
+      <Linha
+        texto="Nivo Plus"
+        valor={plus.plus ? (plus.ate ? `até ${new Date(plus.ate).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' })}` : 'ativo') : 'grátis'}
+        onPress={() => router.push('/plus')}
+      />
+      {plus.admin ? <Linha texto="Painel do admin" onPress={() => router.push('/plus/admin')} /> : null}
       <Secao>Conta e mais</Secao>
       {!email && configurado ? <Linha texto="Entrar ou criar conta" onPress={() => router.push('/entrar')} /> : null}
       <Linha texto="Aparência" valor={resumo(aparencia.escolha)} onPress={() => router.push('/aparencia')} />

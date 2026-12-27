@@ -18,8 +18,9 @@ import { useVoz } from '../assistente/voz';
 import { useConta } from '../dados/conta';
 import { novoId } from '../dados/datas';
 import { desfazerLembrou } from '../assistente/memoria';
-import { type Acesso, type Fase, type Lembrou, PARADO, PLUS, lerAcesso, perguntar } from '../dados/ia';
+import { type Acesso, type Fase, type Lembrou, LIMITE_MES, PARADO, PLUS, lerAcesso, perguntar } from '../dados/ia';
 import { quandoCurto, tipoCurto, usePorFrase } from '../assistente/porFrase';
+import { anotarConversas, restam, usePlano } from '../plus/plano';
 import { useLoja } from '../dados/loja';
 import { COR } from '../tema/cores';
 
@@ -53,6 +54,9 @@ export default function Conversa() {
   /* a montagem ao vivo do plano (com conta): cada busca e cada grupo que o Nivo começa */
   const [fases, setFases] = useState<Fase[]>([]);
   const [erro, setErro] = useState<string | null>(null);
+  const [semConversas, setSemConversas] = useState(false); // frente 08: acabaram as conversas do mês
+  const plano = usePlano();
+  const faltam = usuario ? restam(plano.conversas) : null;
   const [guardou, setGuardou] = useState<Lembrou[]>([]);
   const { aceito, aceitar: concordar } = useAceite();
   /* o pedido em andamento, para o botão Parar */
@@ -88,6 +92,8 @@ export default function Conversa() {
     const r = await perguntar([...conversa, minha], !!usuario, planos, areas, area, porFrase.paraOIvo, ctl.signal, usuario ? f => setFases(a => [...a, f]) : undefined);
     pedido.current = null;
     setPensando(false);
+    setSemConversas(r.tipoErro === LIMITE_MES);
+    if (r.conversas) anotarConversas(r.conversas);
     if (r.acesso) setAcesso(r.acesso);
     if (r.erro === PARADO) return;
     if (r.erro) return setErro(r.erro);
@@ -270,7 +276,8 @@ export default function Conversa() {
           })}
           {pensando && fases.length ? <Montagem fases={fases} /> : pensando ? <Text className="mb-4 text-[17px] text-apagado">Pensando…</Text> : null}
           {erro ? <Aviso>{erro}</Aviso> : null}
-          {erro === PLUS && acesso?.nivel !== 'fechado' ? <Acao href={{ pathname: '/plano/editar', params: area ? { area } : {} }}>Montar o plano eu mesmo</Acao> : null}
+          {(erro === PLUS && acesso?.nivel !== 'fechado') || semConversas ? <Acao href={{ pathname: '/plano/editar', params: area ? { area } : {} }}>Montar o plano eu mesmo</Acao> : null}
+          {(erro === PLUS || semConversas) && acesso?.nivel !== 'fechado' && !plano.plus ? <Acao href="/plus">Conhecer o Plus</Acao> : null}
         </ScrollView>
 
         {usuario && acesso?.nivel === 'fechado' ? (
@@ -278,6 +285,7 @@ export default function Conversa() {
             <Text className="text-[17px] font-semibold text-texto">A sua amostra do Nivo acabou</Text>
             <Text className="mt-1 text-[15px] leading-[22px] text-apagado">Com o Nivo Plus, você conversa e ajusta os planos sem limite. No grátis, você monta os seus planos à mão.</Text>
             <Acao href={{ pathname: '/plano/editar', params: area ? { area } : {} }}>Montar o plano eu mesmo</Acao>
+            {!plano.plus ? <Acao href="/plus">Conhecer o Plus</Acao> : null}
           </View>
         ) : (
         <View className={`w-full max-w-2xl self-center pb-3 ${largo ? 'px-12 pb-8' : 'px-[26px]'}`}>
@@ -323,6 +331,13 @@ export default function Conversa() {
           {voz.erro ? <Text className="mt-2 text-center text-sm text-apagado">{voz.erro}</Text> : null}
           {!usuario ? <Text className="mt-2 text-center text-sm text-apagado">Sem conta, o Nivo responde com planos de exemplo.</Text> : null}
           {usuario && acesso?.nivel === 'amostra' ? <Text className="mt-2 text-center text-sm text-apagado">{textoAmostra(acesso.restam ?? 0)}</Text> : null}
+          {/* frente 08: quando faltam poucas conversas no mês, avisa antes, com o número real e sem bronca */}
+          {faltam !== null && faltam > 0 && faltam <= 3 ? (
+            <Text className="mt-2 text-center text-sm text-apagado">
+              {faltam === 1 ? 'Falta 1 conversa' : `Faltam ${faltam} conversas`} este mês.{' '}
+              {plano.plus ? 'No dia 1º libera de novo.' : `No Plus são ${plano.noPlus.conversasMes}.`}
+            </Text>
+          ) : null}
         </View>
         )}
       </KeyboardAvoidingView>

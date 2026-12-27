@@ -16,7 +16,7 @@ Divisão aprovada pelo Gus em 26/12/2026 21:22Z. Situação: `livre` · `fazendo
 | 05 O Nivo e a memória | conta N | na main | `claude/project-thread-xc3k3i` | #9, #17, #21 | Memória, conversa por área, área sugerida, 3 caminhos para voltar, trava do Plus ligada. |
 | 06 Temas (Seda, Aparência, contraste) | conta H | na main | `claude/project-thread-q072jk` | #31 | Seda claro/escuro nas 4 cores, fundo Vidro, Hanken, peças com variante de vidro (`Cartao`, linha com faixa e check à direita, menu de vidro), Você › Aparência, teste de contraste. |
 | 07 Trazer do Homya, Abrir o Homya, Hoje junto | conta H | na main | `claude/project-thread-0dfcnj` | #28 | Funções `homya-levar` e `homya-hoje`, telas `/homya`, `/homya/volta` e `/homya/juntar`, bloco "Da casa" no Hoje. Grava nas áreas, nos planos (hábitos), nos `itens` da 03 e numa tabela própria (`do_homya`) o que ainda não tem casa no Nivo (dinheiro, para a 04). |
-| 08 Plus, limites, compras, painel | conta H | livre | | | Contadores no servidor podem começar antes da 01. |
+| 08 Plus, limites, compras, painel | conta H | na main | `claude/project-thread-086fjj` | #33 | Contadores do mês no servidor (`usar_ia_mes`, `meu_plano`), `acesso_ia()` olha o Plus, custo da IA por chamada, trava de 2 áreas, tela do Plus com RevenueCat, painel do admin (`/plus/admin`). Mexe em linhas da `nivo-ia` (05), de `areas.tsx`/`area/nova.tsx` (01), `conversa.tsx` e `ia.ts` (05) e `voce.tsx`: só linhas novas. Prints aprovados (Gus, 26/12); `nivo-ia` v7 e `nivo-plus` publicadas. Lojas e RevenueCat esperam o Gus. |
 | 09 Conta, privacidade, builds e lojas | conta H | fazendo | `claude/project-thread-rjjy0v` | #27 | Lote 1: login sempre ligado (sem esperar domínio) e volta do e-mail no app (`nivo://voce`). Depois: Google e Apple, Excluir conta, Baixar o que é meu, aceite de saúde, links em Você › Conta, Sentry, workflow das lojas. Build de teste das lojas por último. |
 | Combinado `docs/integracao-homya.md` | conta H | v9 na branch do PR deste guia | | | A conta N responde embaixo das perguntas e sobe a versão. |
 
@@ -25,6 +25,7 @@ Divisão aprovada pelo Gus em 26/12/2026 21:22Z. Situação: `livre` · `fazendo
 |---|---|---|---|
 | 26/12/2026 | conta N | `expo-splash-screen` (abertura do app) | 01 |
 | 26/12/2026 | conta N | `expo-notifications` (avisos no horário: hábitos, e o serviço `src/blocos/avisos/` que as outras frentes usam) | 02 |
+| 26/12/2026 | conta H | `react-native-purchases` (compras do Plus pelo RevenueCat) | 08 |
 
 ## Migrações (nome `AAAAMMDDHHMMSS_fNN_nome.sql`, com a versão que o banco registrou; aplicada direto pelo Claude)
 | Arquivo | Frente | Quem | No banco? |
@@ -39,6 +40,7 @@ Divisão aprovada pelo Gus em 26/12/2026 21:22Z. Situação: `livre` · `fazendo
 | `20261226231333_f07_homya.sql` | 07 | conta H | sim |
 | `20261226231527_f04_dinheiro.sql` | 04 | conta H | sim |
 | `20261227060502_f05_avisos_ia.sql` | 05 | conta N | sim |
+| `20261226235128_f08_plus.sql` | 08 | conta H | sim |
 
 ## Recados
 - 26/12/2026 21:40 · conta H: escrevi o guia `docs/dois-claudes.md`, este quadro, as referências de desenho em `docs/referencias/` e troquei o combinado pela v9. A divisão de frentes é proposta até o Gus dar o ok.
@@ -55,3 +57,4 @@ Divisão aprovada pelo Gus em 26/12/2026 21:22Z. Situação: `livre` · `fazendo
 - 27/12/2026 13:30 · conta N: **para a frente 08 (PR 33):** as publicações da nivo-ia a partir da main (v9 a v11, PRs 34 a 38) tinham tirado do ar os contadores do mês (`usar_ia_mes`, `anotar_custo_ia`, o campo `refazer` do `montar_plano`), porque o PR 33 ainda não estava na main. O PR desta hora traz essas linhas, iguais às do PR 33, para a main, e a nivo-ia v12 volta a contar. Ao atualizar o PR 33 com a main, fique com a versão da main da `supabase/functions/nivo-ia/` (a função agora monta o plano ao vivo e com busca na web; os contadores estão nela). Frente 05: compromissos com data no plano (o dia da prova, criados na agenda da 03 com aviso na véspera) e a página do plano com Etapas, Compromissos, De fora e De você.
 - 26/12/2026 23:25 · conta H: frente 06 em PR. Para as outras frentes (a 04 principalmente): **agrupe as linhas num `Cartao`** de `ui.tsx` (no Caderno é só um grupo sem caixa; no Seda vira o cartão de vidro; `cor={area.cor}` dá a faixa das linhas) e use as peças de sempre (`Item`, `LinhaBloco`, `Secao`, `Frase` com `barra`, `Marcar`): elas já trocam sozinhas no Seda (`useSeda()`). Cores só pelos nomes; nomes novos: `vidro`, `vidro-borda`, `vidro-topo`, `menu`, `superficie`, `marca`, `simbolo`, `sobre-simbolo`. `npm test` roda o contraste AA de todos os temas. Sem migração (a escolha vai em `user_metadata.aparencia`) e sem biblioteca nova.
 - 27/12/2026 15:10 · conta N: a pedido do Marcel (14:37Z), esta conta atualizou com a main e juntou, um por vez, os PRs 31, 33 e 30 da conta H, no lugar do Gus. No 31, as telas novas da main (Dinheiro, Homya) ficam sem `Cartao` (no Caderno não muda nada; no Seda ficam sem o cartão de vidro até alguém agrupar). Onde o 31 dizia "Ivo" na tela, agora diz "Nivo".
+- 26/12/2026 23:30 · conta H: comecei a frente 08. O `montar_plano` da `nivo-ia` ganhou o campo `refazer` (o Ivo diz se é plano novo ou mudança) e a função conta as conversas, os planos e os refeitos do mês por `usar_ia_mes()`; o `usar_ia` do dia fica só como guarda contra abuso. A resposta da `nivo-ia` leva `uso.conversas` e o 429 do mês vem com `erro: 'limite do mês'`. Peço à 05 que, ao mexer na `nivo-ia`, mantenha essas linhas. A trava de áreas no servidor começa desligada (`privado.plus_limites.areas_gratis` null) e liga com as telas.
