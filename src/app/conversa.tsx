@@ -2,6 +2,8 @@
    com ideias prontas em linhas de texto. As falas da pessoa ficam em negrito, à direita; as do Nivo, em texto corrido, com o símbolo.
    O Nivo tira dúvidas e propõe um plano; "Começar este plano" cria tudo de uma vez, na área escolhida (o Hoje passa a mostrar).
    ?texto= já deixa a frase no campo; ?sugestao= é a dica da linha de onde veio; ?area= é a área de onde a pessoa veio.
+   ?enviar=1 manda o texto sozinho (depois do aceite); ?comeco=1 é o passo do plano no começo (onboarding): ao começar, o Hoje
+   abre com o primeiro passo.
    Cada área tem a sua conversa, como uma thread (Marcel, 26/12/2026): vinda de uma área, a conversa é só dela; das outras telas,
    é a conversa geral, onde um objetivo novo vira uma área. O que o Nivo sabe de você vale para todas. */
 import { router, useLocalSearchParams } from 'expo-router';
@@ -23,6 +25,8 @@ import { quandoCurto, tipoCurto, usePorFrase } from '../assistente/porFrase';
 import { anotarConversas, anotarGratis, restam, usePlano } from '../plus/plano';
 import { useLoja } from '../dados/loja';
 import { COR } from '../tema/cores';
+import { comecouPlano } from '../lib/comeco';
+import { evento } from '../lib/funil';
 
 const IDEIAS: { texto: string; frase: string }[] = [
   { texto: 'Estudar para uma prova', frase: 'Preciso estudar para uma prova' },
@@ -41,7 +45,9 @@ export default function Conversa() {
   const [naoCriou, setNaoCriou] = useState<Record<string, string>>({});
   /* substitui: o plano que a versão mais leve troca ("Você ficou N dias fora"): ao começar a nova, o antigo fica pausado */
   /* etapaDe e etapa: a conversa monta a próxima etapa de um plano que já existe; o "sim" põe o que veio nela (não cria outro plano) */
-  const { texto: inicial, sugestao, area, substitui, etapaDe, etapa } = useLocalSearchParams<{
+  const { texto: inicial, sugestao, area, substitui, etapaDe, etapa, enviar: enviarJa, comeco } = useLocalSearchParams<{
+    enviar?: string;
+    comeco?: string;
     texto?: string;
     sugestao?: string;
     area?: string;
@@ -105,6 +111,7 @@ export default function Conversa() {
     /* a área de onde a pessoa veio vale primeiro; senão a que o Nivo sugeriu (a nova só é criada ao começar o plano) */
     const sug = r.area;
     const p = r.plano ? proposta(r.plano, area ?? (sug && !sug.nova ? (sug.id ?? undefined) : undefined), sug?.nova ? sug.nome : undefined) : null;
+    if (p && comeco) evento('onboarding_plano');
     falar({ id: novoId(), quem: 'ia', texto: r.texto, plano: p?.id, ...(r.criar?.length ? { criar: r.criar } : {}), ...(r.opcoes?.length ? { opcoes: r.opcoes } : {}), ...naArea });
     if (r.lembrou?.length) setGuardou(r.lembrou);
     const volta = r.marcou?.length ? porFrase.aplicar(r.marcou) : null;
@@ -115,6 +122,15 @@ export default function Conversa() {
   };
 
   const parar = () => pedido.current?.abort();
+
+  /* ?enviar=1 (o começo): manda a frase uma vez, assim que dá (com conta, depois do aceite) */
+  const jaEnviou = useRef(false);
+  useEffect(() => {
+    if (!enviarJa || jaEnviou.current || !inicial) return;
+    if (usuario && aceito !== true) return;
+    jaEnviou.current = true;
+    enviar(inicial);
+  }, [enviarJa, usuario, aceito]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* com conta, a mensagem vai para a IA da Anthropic: antes da primeira, a pessoa lê e concorda (sem conta, a resposta é do exemplo) */
   if (usuario && aceito === false) return <AntesDeComecar onConcordar={concordar} />;
@@ -270,6 +286,7 @@ export default function Conversa() {
                       aceitar(p.id, a);
                       porFrase.criarDoPlano(p, a);
                       if (substitui && substitui !== p.id) mudarStatus(substitui, 'pausado');
+                      if (comeco && comecouPlano()) return router.replace({ pathname: '/', params: { primeiro: '1' } });
                       router.replace('/');
                     }}
                     onMudar={() => {

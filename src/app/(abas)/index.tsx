@@ -2,9 +2,9 @@
    o dia, agrupado por área (o nome da área em cinza com o ponto da cor dela, depois as linhas). No alto, a linha do Nivo; a frase
    grande responde "quanto falta?" no lugar do cartão. O feito fica riscado no lugar. O que ficou para trás não amontoa no dia:
    fica recolhido, com "Hoje" em cada linha e "Reorganizar com o Nivo". Depois, a rotina do dia. */
-import { router } from 'expo-router';
+import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { ChevronDown, ChevronRight, Plus } from 'lucide-react-native';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { Acao, Cartao, CampoIA, Frase, Item, Marca, Pequena, Secao, Tela, Titulo } from '../../components/ui';
 import { curto, hoje } from '../../dados/datas';
@@ -19,6 +19,7 @@ import { abrirConta, ehConta, hojeDa04, marcarConta } from '../../blocos/dinheir
 import { DINHEIRO_COMPLETO } from '../../blocos/dinheiro/ligado';
 import { adiar, ficouParaTras } from '../../blocos/tarefas/regras';
 import { DaCasa, useFaltaDaCasa } from '../../hojeJunto/DaCasa';
+import { marcouPrimeiro, mudarComeco, useComeco } from '../../lib/comeco';
 
 const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -44,7 +45,19 @@ export function porArea(itens: ItemDoDia[], areas: Area[], itens03: ItemHoje[] =
 }
 
 export default function Hoje() {
-  const { doDia, atrasadas, alternar, marcar, somar, paraODia, avulsa, planos, areas } = useLoja();
+  const { doDia, atrasadas, alternar, marcar: marcarNaLoja, somar, paraODia, avulsa, planos, areas, pronto } = useLoja();
+  /* o começo (onboarding): na primeira vez, sem nenhum plano nem área, abre /comecar; logo depois de começar o plano, a dica
+     do primeiro passo fica no alto até a pessoa marcar um */
+  const comeco = useComeco();
+  const { primeiro } = useLocalSearchParams<{ primeiro?: string }>();
+  /* quem já usava o Nivo antes do começo existir não vê o começo */
+  useEffect(() => {
+    if (pronto && comeco.pronto && comeco.estado === 'novo' && (planos.length || areas.length)) mudarComeco({ estado: 'feito' });
+  }, [pronto, comeco.pronto, comeco.estado, planos.length, areas.length]);
+  const marcar = (i: ItemDoDia) => {
+    marcouPrimeiro();
+    marcarNaLoja(i);
+  };
   const dia = hoje();
   const itens = doDia(dia);
   const atras = atrasadas(dia);
@@ -74,6 +87,9 @@ export default function Hoje() {
   const total = itens.length + marc03.length;
   const feitosTodos = feitos + marc03.filter(i => i.feito).length;
   const falta = total - feitosTodos;
+
+  if (pronto && comeco.pronto && (comeco.estado === 'novo' || comeco.estado === 'respondendo') && !planos.length && !areas.length) return <Redirect href="/comecar" />;
+  const dicaPrimeiro = (comeco.estado === 'comecou' || primeiro === '1') && comeco.estado !== 'feito' && pendentes.length > 0;
 
   return (
     <Tela estreito>
@@ -116,6 +132,7 @@ export default function Hoje() {
               </>
             )}
           </Frase>
+          {dicaPrimeiro ? <Text className="-mt-3 mb-5 text-[17px] leading-6 text-apagado">Seu plano começou. Quando fizer o primeiro passo, toque no círculo dele.</Text> : null}
           </Cartao>
 
           {porArea(itens, areas, [...itens03, ...itens04]).map(g => (
