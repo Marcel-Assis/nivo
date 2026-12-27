@@ -179,6 +179,7 @@ export const SEM_BLOCO: Record<string, string> = {
   do_homya: 'o que vem do Homya para o Hoje junto (frente 07): o app mostra e marca, o Nivo não mexe',
   homya_trazido: 'registro do que já foi trazido do Homya (frente 07), só para não trazer duas vezes',
   areas: 'as áreas vão no contexto de cada conversa; a área de um plano novo o Nivo propõe na prévia (area), e o app cria quando a pessoa começa o plano',
+  avisos_ia: 'o "Avisar sobre esta resposta" da pessoa: o app grava, o time lê; o Nivo não mexe',
   dados02: 'rotina, escala e o jeito de cada hábito (frente 02): o Nivo recebe o dia já montado pelo app, sem ler a tabela',
 };
 
