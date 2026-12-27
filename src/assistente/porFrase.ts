@@ -12,6 +12,7 @@ import * as N from '../blocos/notas/regras';
 import * as T from '../blocos/tarefas/regras';
 import * as A from '../blocos/agenda/regras';
 import * as P from '../blocos/projetos/regras';
+import * as R from '../blocos/remedios/regras';
 import { repetirValido } from '../blocos/tarefas/repetir';
 import { CORES_AREA } from '../tema/useCores';
 import { limpar } from '../dados/medidas';
@@ -43,7 +44,7 @@ export function quandoCurto(c: Criar, dia = hoje()) {
 }
 const TIPO_CURTO: Record<Criar['tipo'], string> = {
   tarefa: 'Tarefa', anotacao: 'Anotação', compra: 'Compra', compromisso: 'Compromisso', lista: 'Lista', projeto: 'Projeto', habito: 'Hábito', area: 'Área nova',
-  escala: 'Escala de trabalho', rotina: 'Rotina', comida: 'Dieta', meta_calorias: 'Dieta',
+  escala: 'Escala de trabalho', rotina: 'Rotina', comida: 'Dieta', meta_calorias: 'Dieta', remedio: 'Remédio', ciclo: 'Ciclo',
 };
 const DIA_ROTINA = { trabalho: 'util', folga: 'folga', descanso: 'descanso' } as const;
 const NOME_DIA = { trabalho: 'dia de trabalho', folga: 'folga', descanso: 'saindo do plantão' } as const;
@@ -66,6 +67,13 @@ export function tipoCurto(c: Criar) {
   }
   if (c.comida) partes.push(`${c.comida.gramas} g`, REFEICOES.find(r => r.id === c.comida!.refeicao)?.nome ?? 'Extras');
   if (c.kcal) partes.push(`meta de ${c.kcal} kcal`);
+  if (c.remedio) {
+    if (c.remedio.dose) partes.push(c.remedio.dose);
+    partes.push(c.remedio.horarios.join(', '));
+    if (c.dias && c.dias.length < 7) partes.push(c.dias.map(d => DIAS_CURTO[d]).join(', '));
+    partes.push(c.remedio.ate ? `até ${Number(c.remedio.ate.slice(8))}/${Number(c.remedio.ate.slice(5, 7))}` : 'uso contínuo');
+  }
+  if (c.ciclo) partes.push(c.ciclo === 'comecou' ? 'começou' : 'terminou');
   if (c.repete) partes.push('repete');
   if (c.lugar) partes.push(c.lugar);
   if (c.areaNova && c.tipo !== 'area') partes.push(`na área nova ${c.areaNova}`);
@@ -158,6 +166,27 @@ export function usePorFrase() {
         : tipo.blocos;
       rotina.mudarTipo({ ...tipo, acordar: r.acordar ?? tipo.acordar, dormir: r.dormir ?? tipo.dormir, blocos });
       return () => rotina.voltar(antes);
+    }
+    if (c.tipo === 'remedio' && c.remedio) {
+      if (!aceiteSaude) return 'Remédio é dado de saúde: aceite os dados de saúde em Você › Conta antes.';
+      const re = R.novo(c.nome, c.remedio.horarios, dia, { dose: c.remedio.dose, ate: c.remedio.ate, dias: c.dias?.length && c.dias.length < 7 ? c.dias : null });
+      if (!re.horarios.length) return 'Faltaram os horários do remédio.';
+      f03.gravar('remedios', re);
+      return () => f03.apagar('remedios', re.id);
+    }
+    if (c.tipo === 'ciclo' && c.ciclo) {
+      if (!aceiteSaude) return 'O ciclo é dado de saúde: aceite em Você › Ciclo antes.';
+      const d = c.dia ?? dia;
+      const antes = String(extras.de('ciclo').dados ?? '');
+      const ci = lerJson<{ inicios: string[]; fins: Record<string, string> }>(antes, { inicios: [], fins: {} });
+      if (c.ciclo === 'comecou') ci.inicios = [...ci.inicios.filter(i => i !== d), d];
+      else {
+        const ultimo = [...ci.inicios].filter(i => i <= d).sort().pop();
+        if (!ultimo) return 'Ainda não há um começo anotado. Diga quando começou.';
+        ci.fins = { ...ci.fins, [ultimo]: d };
+      }
+      extras.gravar('ciclo', { dados: JSON.stringify(ci) });
+      return () => extras.gravar('ciclo', { dados: antes || JSON.stringify({ inicios: [], fins: {} }) });
     }
     if (c.tipo === 'comida' || c.tipo === 'meta_calorias') {
       if (!aceiteSaude) return 'A dieta é dado de saúde: aceite em Você › Dieta antes.';

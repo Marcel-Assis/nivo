@@ -2,7 +2,7 @@
 // O Nivo não grava direto nessas tabelas: devolve a ação e o app aplica pela loja dele (a fila, o Desfazer, o aparelho sem internet).
 // Marcar ("bebi 500 ml", "fiz a corrida") o app aplica na hora, com Desfazer. Criar ("dentista quinta 14h") vira uma prévia com
 // "Criar": nada é criado sem o sim da pessoa. Datas no código: o Nivo diz "daqui a N dias" ou o dia da semana, nunca a data.
-// Remédios ficam de fora: dado de saúde não vai para o Nivo (frente 03; aceite da frente 09).
+// Remédios e ciclo (Marcel, 27/12/2026): o Nivo prepara, e o app só cria com o aceite de saúde (frente 09). O que já existe deles não vem para o Nivo.
 import type { Bloco, Contexto } from './blocos.ts';
 import { somarDias } from './datas.ts';
 
@@ -22,7 +22,7 @@ export type Marcou = { chave: string; tipo: DoDia['tipo']; titulo: string; somar
 export type Repete = { tipo: 'dias' | 'depois'; cada: number } | { tipo: 'semana'; dias: number[]; cada: number } | { tipo: 'mes'; dia: number } | { tipo: 'ano' };
 export type MedidaCriar = { unidade: string; alvo: number; passo: number };
 export type Criar = {
-  tipo: 'tarefa' | 'anotacao' | 'compra' | 'compromisso' | 'lista' | 'projeto' | 'habito' | 'area' | 'escala' | 'rotina' | 'comida' | 'meta_calorias';
+  tipo: 'tarefa' | 'anotacao' | 'compra' | 'compromisso' | 'lista' | 'projeto' | 'habito' | 'area' | 'escala' | 'rotina' | 'comida' | 'meta_calorias' | 'remedio' | 'ciclo';
   nome: string;
   dia: string | null;
   hora: string | null;
@@ -39,6 +39,8 @@ export type Criar = {
   rotina?: RotinaCriar; // um tipo de dia da rotina (acordar, dormir, blocos)
   comida?: { gramas: number; refeicao: Refeicao }; // dieta: o que comeu (nome = o alimento; o app acha na TACO)
   kcal?: number; // dieta: meta de calorias do dia
+  remedio?: { dose: string | null; horarios: string[]; ate: string | null }; // remédio que a pessoa disse que toma (dias = dias da semana)
+  ciclo?: 'comecou' | 'terminou'; // ciclo menstrual: no dia de "dia"
 };
 export const PRONTAS_ESCALA = ['5x2', '12x36', '24x48', '6x1', '5x1', '4x4'] as const;
 export type EscalaCriar = { pronta: (typeof PRONTAS_ESCALA)[number]; primeiro: string; entrada: string; saida: string };
@@ -122,7 +124,7 @@ export const marcar: Bloco = {
   },
 };
 
-const TIPOS_CRIAR = ['tarefa', 'anotacao', 'compra', 'compromisso', 'lista', 'projeto', 'habito', 'area', 'escala', 'rotina', 'comida', 'meta_calorias'] as const;
+const TIPOS_CRIAR = ['tarefa', 'anotacao', 'compra', 'compromisso', 'lista', 'projeto', 'habito', 'area', 'escala', 'rotina', 'comida', 'meta_calorias', 'remedio', 'ciclo'] as const;
 const AVISOS = [0, 15, 30, 60, 120, 1440];
 const inteiro = (v: unknown, min: number, max: number) => Number.isInteger(v) && (v as number) >= min && (v as number) <= max;
 /* o mesmo que o app aceita (src/blocos/tarefas/repetir.ts, repetirValido) */
@@ -150,7 +152,7 @@ export function medidaOk(m: unknown): MedidaCriar | null {
 export const criar: Bloco = {
   nome: 'criar',
   resumo:
-    'crio por frase o que o app guarda: tarefa (com dia, hora e repetição), hábito solto (de qualquer medida, "Parar de…" ou peso), compromisso na agenda (com aviso), lista com itens, projeto com etapas, anotação, item de compras área nova, escala de trabalho, horários da rotina e, na dieta, o que comeu e a meta de calorias; você vê e toca em Criar',
+    'crio por frase o que o app guarda: tarefa (com dia, hora e repetição), hábito solto (de qualquer medida, "Parar de…" ou peso), compromisso na agenda (com aviso), lista com itens, projeto com etapas, anotação, item de compras área nova, escala de trabalho, horários da rotina e, na dieta, o que comeu e a meta de calorias, remédio com horários e o começo ou o fim da menstruação; você vê e toca em Criar',
   descricao:
     'Prepara para criar o que a pessoa pediu, fora de um plano. Não cria sozinho: o app mostra cada coisa e a pessoa toca em Criar. Tipos: ' +
     'tarefa (algo a fazer; dia, hora e repete se ela disse); anotacao (algo para lembrar; itens viram linhas); compra (item da lista de compras); ' +
@@ -160,9 +162,11 @@ export const criar: Bloco = {
     'area (uma área nova da vida, só o nome); escala (a escala de trabalho: uma das prontas, o primeiro dia de trabalho e o horário; nome = a escala, ex. "12x36"); ' +
     'rotina (os horários de um tipo de dia: trabalho, folga ou descanso depois do plantão; acordar, dormir e blocos com hora, ex. academia 18:00–19:00; nome = o tipo de dia); ' +
     'comida (dieta: o que a pessoa comeu; nome = o alimento simples, ex. "arroz", "banana", com gramas e refeição; dado de saúde: o app só cria com o aceite de saúde); ' +
-    'meta_calorias (dieta: a meta de kcal do dia em kcal; nome "Meta de calorias"). Datas: em_dias (0 = hoje, 1 = amanhã) ou dia_da_semana (0 = domingo … 6 = sábado), nunca a data. ' +
+    'meta_calorias (dieta: a meta de kcal do dia em kcal; nome "Meta de calorias"); ' +
+    'remedio (um remédio que a pessoa disse que toma, com os horários, a dose e por quantos dias; nunca sugira remédio nem dose: só anote o que ela disse); ' +
+    'ciclo (menstruação: começou ou terminou, no dia em em_dias, 0 = hoje, -1 = ontem; nome "Menstruação"). Remédio e ciclo são dado de saúde: o app só cria com o aceite de saúde. Datas: em_dias (0 = hoje, 1 = amanhã) ou dia_da_semana (0 = domingo … 6 = sábado), nunca a data. ' +
     'Área: o apelido de uma que já existe (a1, a2…) ou area_nova com o nome curto de uma nova; as coisas do mesmo pedido podem ir juntas para a mesma área nova. ' +
-    'Tarefa e hábito com hora e compromisso com aviso viram lembrete no celular, quando a pessoa ligou os avisos. Plano com etapas e prazo é montar_plano, não aqui. Remédio não: diga que se põe pelo + do app. Campos que não valem para o tipo vão null. Depois, diga numa frase curta o que preparou.',
+    'Tarefa e hábito com hora e compromisso com aviso viram lembrete no celular, quando a pessoa ligou os avisos. Plano com etapas e prazo é montar_plano, não aqui. Campos que não valem para o tipo vão null. Depois, diga numa frase curta o que preparou.',
   tipo: 'gravar',
   tabelas: ['itens', 'planos', 'areas'],
   esquema: {
@@ -176,7 +180,7 @@ export const criar: Bloco = {
         items: {
           type: 'object',
           additionalProperties: false,
-          required: ['tipo', 'nome', 'em_dias', 'dia_da_semana', 'hora', 'area', 'area_nova', 'itens', 'repete', 'dias', 'medida', 'jeito', 'lugar', 'aviso', 'escala', 'rotina', 'comida', 'kcal'],
+          required: ['tipo', 'nome', 'em_dias', 'dia_da_semana', 'hora', 'area', 'area_nova', 'itens', 'repete', 'dias', 'medida', 'jeito', 'lugar', 'aviso', 'escala', 'rotina', 'comida', 'kcal', 'remedio', 'ciclo'],
           properties: {
             tipo: { type: 'string', enum: [...TIPOS_CRIAR] },
             nome: { type: 'string', description: 'Curto, até 80 caracteres, nas palavras da pessoa' },
@@ -249,6 +253,14 @@ export const criar: Bloco = {
               properties: { gramas: { type: 'number' }, refeicao: { type: 'string', enum: [...REFEICOES] } },
             },
             kcal: { type: ['integer', 'null'], description: 'Meta de calorias: kcal por dia (1000 a 5000)' },
+            remedio: {
+              type: ['object', 'null'],
+              description: 'Remédio: dose como a pessoa disse ("1 comprimido"), horários HH:MM e por quantos dias (null = uso contínuo); dias da semana vão em dias',
+              additionalProperties: false,
+              required: ['dose', 'horarios', 'por_dias'],
+              properties: { dose: { type: ['string', 'null'] }, horarios: { type: 'array', items: { type: 'string' } }, por_dias: { type: ['integer', 'null'] } },
+            },
+            ciclo: { type: ['string', 'null'], enum: ['comecou', 'terminou', null], description: 'Ciclo: comecou ou terminou (o dia vai em em_dias)' },
           },
         },
       },
@@ -263,12 +275,14 @@ export const criar: Bloco = {
       const tipo = (TIPOS_CRIAR as readonly string[]).includes(c.tipo as string) ? (c.tipo as Criar['tipo']) : 'tarefa';
       if (!nome) continue;
       const comData = tipo === 'tarefa' || tipo === 'anotacao' || tipo === 'compromisso';
-      const dia = comData ? diaDe(ctx.hoje, c.em_dias, c.dia_da_semana) : null;
+      const dia = tipo === 'ciclo'
+        ? (inteiro(c.em_dias, -30, 0) ? somarDias(ctx.hoje, c.em_dias as number) : ctx.hoje)
+        : comData ? diaDe(ctx.hoje, c.em_dias, c.dia_da_semana) : null;
       if (tipo === 'compromisso' && !dia) {
         faltou.push(`${nome}: compromisso precisa do dia; pergunte qual`);
         continue;
       }
-      const semArea = tipo === 'escala' || tipo === 'rotina' || tipo === 'comida' || tipo === 'meta_calorias';
+      const semArea = tipo === 'escala' || tipo === 'rotina' || tipo === 'comida' || tipo === 'meta_calorias' || tipo === 'ciclo';
       if (semArea) {
         c.area = null;
         c.area_nova = null;
@@ -338,6 +352,28 @@ export const criar: Bloco = {
           continue;
         }
         x.kcal = c.kcal as number;
+      }
+      if (tipo === 'remedio') {
+        const re = (c.remedio ?? {}) as Record<string, unknown>;
+        const horarios = [...new Set((Array.isArray(re.horarios) ? re.horarios : []).map(horaOk).filter(Boolean) as string[])].sort().slice(0, 8);
+        if (!horarios.length) {
+          faltou.push(`${nome}: remédio precisa dos horários; pergunte`);
+          continue;
+        }
+        const dias = (Array.isArray(c.dias) ? c.dias : []).filter(d => inteiro(d, 0, 6)) as number[];
+        if (dias.length && dias.length < 7) x.dias = [...new Set(dias)].sort();
+        x.remedio = {
+          dose: curto(re.dose, 40) || null,
+          horarios,
+          ate: inteiro(re.por_dias, 1, 365) ? somarDias(ctx.hoje, (re.por_dias as number) - 1) : null,
+        };
+      }
+      if (tipo === 'ciclo') {
+        if (c.ciclo !== 'comecou' && c.ciclo !== 'terminou') {
+          faltou.push(`${nome}: diga se começou ou terminou`);
+          continue;
+        }
+        x.ciclo = c.ciclo;
       }
       if (tipo === 'compromisso') {
         const lugar = curto(c.lugar, 80);
