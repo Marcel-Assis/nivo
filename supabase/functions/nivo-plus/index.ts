@@ -73,9 +73,15 @@ Deno.serve(async req => {
       if (e.type === 'CANCELLATION' || e.type === 'BILLING_ISSUE') continue;
       const agora = new Date().toISOString();
       if (perderam.has(id) || e.type === 'EXPIRATION') estado = { ate: agora, produto: '' };
-      /* sem a data no aviso (a transferência não traz), não grava: null seria Plus sem fim */
-      else if (!e.expiration_at_ms) continue;
-      else estado = { ate: new Date(e.expiration_at_ms).toISOString(), produto: e.new_product_id ?? e.product_id ?? '' };
+      else {
+        const produto = e.new_product_id ?? e.product_id ?? '';
+        /* a compra do vitalício vem sem validade de propósito: aí null (sem fim) é o certo */
+        const vitalicio = /vitalicio/i.test(produto) && (e.type === 'INITIAL_PURCHASE' || e.type === 'NON_RENEWING_PURCHASE');
+        if (e.expiration_at_ms) estado = { ate: new Date(e.expiration_at_ms).toISOString(), produto };
+        else if (vitalicio) estado = { ate: null, produto };
+        /* sem a data no aviso (a transferência não traz), não grava: null seria Plus sem fim */
+        else continue;
+      }
     }
     if (!estado) continue;
     const fundador = /fundador/i.test(estado.produto);
