@@ -39,8 +39,11 @@ aoTrocarConta(() => {
   lido = false;
   avisar();
 });
-/* sobe e desce pelo banco (frente 02, tabela dados02) */
-registrarFonte('rotina', { pronta: ler, ler: () => estado, aplicar: v => gravar({ ...ROTINA_VAZIA, ...(v as ConfigRotina) }, false) });
+/* sobe e desce pelo banco (frente 02, tabela dados02); o Sincronizar02 chama (ver registrarHabitos02 em habitos/guardar.ts) */
+export function registrarRotina02() {
+  registrarFonte('rotina', { pronta: ler, ler: () => estado, aplicar: v => gravar({ ...ROTINA_VAZIA, ...(v as ConfigRotina) }, false) });
+}
+registrarRotina02();
 
 export function useRotina() {
   useEffect(() => { ler(); }, []);

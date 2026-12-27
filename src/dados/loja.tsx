@@ -169,10 +169,14 @@ export function LojaProvider({ children }: { children: ReactNode }) {
       if (!vivo) return;
       subir.current = fila;
       if (t) {
-        const lido = comAreas({ ...VAZIO, ...JSON.parse(t) });
-        /* quem tinha planos antes das áreas: a área nova e os planos que entraram nela sobem */
-        lido.areas.forEach(a => fila.areas.add(a.id));
-        lido.planos.forEach(p => p.area && fila.planos.add(p.id));
+        const bruto: Dados = { ...VAZIO, ...JSON.parse(t) };
+        const lido = comAreas(bruto);
+        /* quem tinha planos antes das áreas: a área nova e os planos que entraram nela sobem. Só quando a área acabou de ser criada:
+           antes, toda abertura do app subia de novo todas as áreas e todos os planos (um pedido por linha, teste de 27/12/2026) */
+        if (lido !== bruto) {
+          lido.areas.forEach(a => fila.areas.add(a.id));
+          lido.planos.forEach(p => p.area && fila.planos.add(p.id));
+        }
         setD(lido);
       }
       setPronto(true);

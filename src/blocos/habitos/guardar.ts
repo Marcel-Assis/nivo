@@ -36,13 +36,18 @@ function trocar(novo: Extras) {
   ouvintes.forEach(f => f());
   AsyncStorage.setItem(CHAVE, JSON.stringify(estado)).catch(() => {});
 }
-/* sobe e desce pelo banco em dois documentos: a dieta (que cresce) e o resto dos hábitos */
-registrarFonte('habitos', {
-  pronta: ler,
-  ler: () => Object.fromEntries(Object.entries(estado).filter(([k]) => k !== 'dieta')),
-  aplicar: v => trocar({ ...(v as Extras), ...(estado.dieta ? { dieta: estado.dieta } : {}) }),
-});
-registrarFonte('dieta', { pronta: ler, ler: () => estado.dieta ?? {}, aplicar: v => trocar({ ...estado, dieta: v as Extras[string] }) });
+/* sobe e desce pelo banco em dois documentos: a dieta (que cresce) e o resto dos hábitos.
+   Registrar é uma função chamada pelo Sincronizar02: um import só pelo efeito some no build da web (tree shaking), e aí a fonte
+   não existia até a pessoa abrir uma tela de hábitos (o que vinha do banco não entrava e o Sair avisava de mudança sem subir). */
+export function registrarHabitos02() {
+  registrarFonte('habitos', {
+    pronta: ler,
+    ler: () => Object.fromEntries(Object.entries(estado).filter(([k]) => k !== 'dieta')),
+    aplicar: v => trocar({ ...(v as Extras), ...(estado.dieta ? { dieta: estado.dieta } : {}) }),
+  });
+  registrarFonte('dieta', { pronta: ler, ler: () => estado.dieta ?? {}, aplicar: v => trocar({ ...estado, dieta: v as Extras[string] }) });
+}
+registrarHabitos02();
 
 export function useExtras() {
   useEffect(() => { ler(); }, []);

@@ -7,8 +7,12 @@ import { useConta } from '../../dados/conta';
 import { espera, naoRepete } from '../../dados/fila';
 import { configurado, supabase } from '../../dados/supabase';
 import { aoMudar, DOCS02, fonte, lerMeta, marcarSujo, metaAtual, subiu, veio, type Doc02 } from './fonte02';
-import './guardar';
-import '../rotina/guardar';
+import { registrarHabitos02 } from './guardar';
+import { registrarRotina02 } from '../rotina/guardar';
+
+/* as fontes precisam existir antes da primeira leitura: chamadas aqui, e não por um import só pelo efeito (que o build da web tira) */
+registrarHabitos02();
+registrarRotina02();
 
 export function Sincronizar02() {
   const { usuario } = useConta();
