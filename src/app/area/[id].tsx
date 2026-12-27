@@ -6,7 +6,7 @@ import { Pressable, Text, View } from 'react-native';
 import { BLOCOS, blocosDa } from '../../blocos/registro';
 import { useLoja03 } from '../../blocos/tarefas/loja03';
 import { useLoja04 } from '../../blocos/dinheiro/loja04';
-import { Acao, BlocoCab, CampoIA, LinhaBloco, Tela, Titulo } from '../../components/ui';
+import { Acao, BlocoCab, CampoIA, Cartao, LinhaBloco, Tela, Titulo } from '../../components/ui';
 import { useLoja } from '../../dados/loja';
 
 export default function AreaPorDentro() {
@@ -39,14 +39,14 @@ export default function AreaPorDentro() {
         {area.nome}
       </Titulo>
       {blocosDa({ area, planos, f03, f04 }).map(({ bloco, linhas }) => (
-        <View key={bloco.id} className="mt-5">
+        <Cartao key={bloco.id} cor={area.cor} className="mt-5">
           <BlocoCab titulo={bloco.nome} novo={bloco.novo?.({ area, planos, f03, f04 })} />
           {linhas.length ? (
             linhas.map(l => <LinhaBloco key={l.id} nome={l.nome} estado={l.estado} href={l.href} destaque={l.destaque} />)
           ) : (
             <Text className="py-1.5 text-[17px] text-apagado">Nenhum ainda. Toque no + para montar o seu.</Text>
           )}
-        </View>
+        </Cartao>
       ))}
       {/* os blocos que ainda não têm nada nesta área: "+ Nova tarefa", "+ Nova lista"… para começar */}
       <View className="mt-6">

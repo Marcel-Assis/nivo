@@ -3,7 +3,7 @@
 import { router } from 'expo-router';
 import { ChevronRight } from 'lucide-react-native';
 import { Pressable, Text, View } from 'react-native';
-import { Acao, CampoIA, Frase, Marca, Ponto, Secao, Tela, Titulo } from '../../components/ui';
+import { Acao, Cartao, CampoIA, Frase, Marca, Ponto, Secao, Tela, Titulo } from '../../components/ui';
 import { diasComFeito, placar, semanas } from '../../dados/constancia';
 import { hoje, SEMANA_CURTA, somarDias } from '../../dados/datas';
 import { useMemoria } from '../../assistente/memoria';
@@ -13,6 +13,7 @@ import { configurado } from '../../dados/supabase';
 import { useHomya } from '../../hojeJunto/HojeJunto';
 import { abrirHomya } from '../../importar/entrar';
 import { COR } from '../../tema/cores';
+import { resumo, useAparencia } from '../../tema/aparencia';
 
 export default function Voce() {
   const { email, sair } = useConta();
@@ -24,6 +25,7 @@ export default function Voce() {
   const total = grade.flat().filter(d => comFeito.has(d)).length;
   const ativos = planos.filter(p => p.status === 'ativo' && visivel(p));
   const memoria = useMemoria();
+  const aparencia = useAparencia(); // frente 06
   const homya = useHomya();
 
   return (
@@ -31,6 +33,7 @@ export default function Voce() {
       <CampoIA texto="Como foi meu mês?" />
       <Titulo sobre={email ?? undefined}>Você</Titulo>
 
+      <Cartao>
       <Frase>
         <Marca>{total} {total === 1 ? 'dia' : 'dias'}</Marca> com algum passo nas últimas 5 semanas.
       </Frase>
@@ -56,9 +59,10 @@ export default function Voce() {
         </View>
       ))}
       <Text className="mt-4 text-[15px] text-apagado">Um dia sem nada não zera nada. O que conta é voltar.</Text>
+      </Cartao>
 
       {ativos.length ? (
-        <>
+        <Cartao>
           <Secao>Planos nos últimos 7 dias</Secao>
           {ativos.map(p => {
             const { previstos, feitos: f } = placar(p, somarDias(dia, -6), dia, feitos);
@@ -72,9 +76,10 @@ export default function Voce() {
               </View>
             );
           })}
-        </>
+        </Cartao>
       ) : null}
 
+      <Cartao>
       <Secao>IA do Nivo</Secao>
       <Linha
         texto="O que o Nivo sabe de você"
@@ -82,9 +87,12 @@ export default function Voce() {
         onPress={() => router.push('/memoria')}
       />
       {conversa.length ? <Linha texto="Começar as conversas do zero" onPress={() => limparConversa()} /> : null}
+      </Cartao>
 
+      <Cartao>
       <Secao>Conta e mais</Secao>
       {!email && configurado ? <Linha texto="Entrar ou criar conta" onPress={() => router.push('/entrar')} /> : null}
+      <Linha texto="Aparência" valor={resumo(aparencia.escolha)} onPress={() => router.push('/aparencia')} />
       <Linha texto="Rotina e escala" onPress={() => router.push('/rotina')} />
       <Linha texto="Dieta" onPress={() => router.push('/habito/dieta')} />
       <Linha texto="Dinheiro" onPress={() => router.push('/dinheiro')} />
@@ -93,6 +101,7 @@ export default function Voce() {
       <Linha texto="Homya" valor={homya.ligado ? 'Hoje junto' : homya.trazidoEm ? 'trazido' : undefined} onPress={() => router.push('/homya')} />
       {homya.trazidoEm || homya.ligado ? <Linha texto="Abrir o Homya" onPress={abrirHomya} /> : null}
       {email ? <Linha texto="Sair deste aparelho" onPress={sair} /> : null}
+      </Cartao>
       {!email ? (
         <Text className="mb-4 mt-2 text-[15px] text-apagado">
           {configurado ? 'Com a conta, seus planos ficam em qualquer aparelho e o Nivo responde de verdade.' : 'Por enquanto tudo fica neste aparelho.'}
