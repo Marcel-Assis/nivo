@@ -77,7 +77,7 @@ const proporPlano: Anthropic.Tool = {
   input_schema: {
     type: 'object',
     additionalProperties: false,
-    required: ['area', 'nome', 'objetivo', 'semanas', 'fontes', 'usou', 'etapas', 'compromissos', 'habitos', 'tarefas', 'rotina', 'listas', 'anotacoes', 'dicas'],
+    required: ['area', 'nome', 'objetivo', 'semanas', 'juntar', 'fontes', 'usou', 'etapas', 'compromissos', 'habitos', 'tarefas', 'rotina', 'listas', 'anotacoes', 'dicas'],
     properties: {
       area: {
         type: 'object',
@@ -92,6 +92,13 @@ const proporPlano: Anthropic.Tool = {
       nome: { type: 'string', description: 'Nome curto do plano, até 60 caracteres' },
       objetivo: { type: 'string', description: 'Aonde a pessoa quer chegar, em uma frase' },
       semanas: { type: 'integer', description: 'Duração total, de 1 a 104 (a soma das etapas)' },
+      juntar: {
+        type: ['object', 'null'],
+        description: 'Só quando o objetivo é juntar um valor ("Juntar R$ 5 mil até junho", reserva, viagem): quanto, em reais, e até que mês. null para os outros planos.',
+        additionalProperties: false,
+        required: ['alvo_reais', 'ate'],
+        properties: { alvo_reais: { type: 'number' }, ate: { type: ['string', 'null'], description: 'AAAA-MM, o mês que a pessoa disse; null sem prazo' } },
+      },
       fontes: {
         type: 'array',
         description: 'O que você achou na busca e usou no plano (de 0 a 4): o fato em uma frase curta, o nome da fonte e o endereço. Vazio se não buscou.',
@@ -109,9 +116,10 @@ const proporPlano: Anthropic.Tool = {
         items: {
           type: 'object',
           additionalProperties: false,
-          required: ['nome', 'cheguei', 'semanas'],
+          required: ['nome', 'cheguei', 'semanas', 'juntado_reais'],
           properties: {
             nome: { type: 'string', description: 'Nome curto da etapa' },
+            juntado_reais: { type: ['number', 'null'], description: 'Num plano de juntar: quanto ter guardado (acumulado, em reais) ao fim desta etapa; null nos outros planos' },
             cheguei: { type: 'string', description: 'O que conta como "cheguei", algo que a pessoa confere sozinha' },
             semanas: { type: 'integer', description: 'Quantas semanas a etapa leva' },
           },

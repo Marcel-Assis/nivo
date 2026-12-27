@@ -26,7 +26,8 @@
   Ícones do Lucide. Toque com pelo menos 44 px. Campo com letra de 17 px. Apagar tem Desfazer (`Desfazer`), não pergunta "tem certeza?".
 - Dados: `src/dados/loja.tsx` guarda no aparelho e, com login, sobe para o banco (`areas`, `planos`, `feitos`, `registros`); a área de um plano fica no documento dele (`Plano.area`). Toda gravação passa pela fila (`src/dados/fila.ts`: guardada no aparelho, tenta de novo sozinha) e a leitura pede só o que mudou. Hábito que se mede: `medida` (`src/dados/medidas.ts`); o que vem do Pessoal do Homya entra por lotes. A proposta da IA e a conversa ficam só no aparelho.
   Tarefas, anotações e listas (frente 03) ficam em `src/blocos/tarefas/loja03.tsx` e sobem para a tabela `itens` (uma linha por item, documento inteiro).
-  O dinheiro (frente 04: contas, gastos, renda, dívidas, objetivos e o plano 50/30/20) fica em `src/blocos/dinheiro/` (regras puras e testadas em `regras.ts`, valores em centavos) e sobe para a tabela `dinheiro`, do mesmo jeito.
+  Do dinheiro, o Nivo fica **só com o objetivo de juntar, como plano** (Marcel, 27/12/2026: "Juntar R$ 5 mil até junho" é um objetivo como passar num concurso; o Nivo não vira app de finanças e as contas da casa ficam no Homya): `Plano.juntar` em `src/dados/juntar.ts`.
+  O Dinheiro completo da frente 04 (contas, gastos, renda, dívidas, 50/30/20, em `src/blocos/dinheiro/`, tabela `dinheiro`) está fora das telas e da IA por `DINHEIRO_COMPLETO` (`src/blocos/dinheiro/ligado.ts`), sem apagar código nem dados.
 - Versão em `public/versao.json` (`versao`, `minima`): publicar sobe a `versao`; a `minima` só quando o app velho não pode mais ser usado (abre "Atualize o Nivo").
 - IA: só pela função `supabase/functions/nivo-ia` (Haiku conversa, Sonnet monta o plano; chave só lá, limite por dia em `usar_ia`). Sem login, `src/dados/exemplo.ts` responde.
 - O repositório é público: nada de segredo nem dado pessoal. Só a chave pública do Supabase, e só no `.env`.

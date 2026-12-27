@@ -3,7 +3,7 @@
     "name": "Nivo",
     "slug": "nivo",
     "scheme": "nivo",
-    "version": "0.3.0",
+    "version": "0.5.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,

@@ -15,6 +15,7 @@ import { abrirHomya } from '../../importar/entrar';
 import { COR } from '../../tema/cores';
 import { usePlano } from '../../plus/plano';
 import { resumo, useAparencia } from '../../tema/aparencia';
+import { DINHEIRO_COMPLETO } from '../../blocos/dinheiro/ligado';
 
 export default function Voce() {
   const { email, sair } = useConta();
@@ -105,7 +106,7 @@ export default function Voce() {
       <Linha texto="Rotina e escala" onPress={() => router.push('/rotina')} />
       <Linha texto="Dieta" onPress={() => router.push('/habito/dieta')} />
       <Linha texto="Ciclo" onPress={() => router.push('/habito/ciclo')} />
-      <Linha texto="Dinheiro" onPress={() => router.push('/dinheiro')} />
+      {DINHEIRO_COMPLETO ? <Linha texto="Dinheiro" onPress={() => router.push('/dinheiro')} /> : null}
       <Linha texto="Avisos" onPress={() => router.push('/habito/avisos')} />
       {/* frente 07: Você › Homya (Trazer e Hoje junto); "Abrir o Homya" só para quem trouxe ou juntou (P8 do combinado) */}
       <Linha texto="Homya" valor={homya.ligado ? 'Hoje junto' : homya.trazidoEm ? 'trazido' : undefined} onPress={() => router.push('/homya')} />

@@ -16,6 +16,7 @@ import type { ItemHoje } from '../../blocos/tarefas/comum';
 import { hojeDa03, useLoja03 } from '../../blocos/tarefas/loja03';
 import { useLoja04 } from '../../blocos/dinheiro/loja04';
 import { abrirConta, ehConta, hojeDa04, marcarConta } from '../../blocos/dinheiro/blocos04';
+import { DINHEIRO_COMPLETO } from '../../blocos/dinheiro/ligado';
 import { adiar, ficouParaTras } from '../../blocos/tarefas/regras';
 import { DaCasa, useFaltaDaCasa } from '../../hojeJunto/DaCasa';
 
@@ -54,7 +55,7 @@ export default function Hoje() {
   const atras03 = ficouParaTras(f03.tarefas, dia);
   /* frente 04: as contas que vencem hoje e uma linha só para as atrasadas */
   const f04 = useLoja04();
-  const itens04 = hojeDa04(f04, dia);
+  const itens04 = DINHEIRO_COMPLETO ? hojeDa04(f04, dia) : []; // as contas do dia saíram com o Dinheiro (dinheiro/ligado.ts)
   marc03.push(...itens04.filter(i => i.marcavel));
   const feitos = itens.filter(i => i.feito).length;
   const ativos = planos.filter(p => p.status === 'ativo' && visivel(p));

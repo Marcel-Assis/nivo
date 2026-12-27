@@ -13,12 +13,13 @@ const pacote = {
       { id: U(3), title: 'Meditar', kind: 'habit', target: 3, period: 'week', status: 'active', created_at: '2026-12-10T10:00:00Z' },
       { id: U(4), title: 'Antigo', kind: 'habit', target: 1, period: 'day', status: 'done' },
     ],
-    guardar: [{ id: U(9), title: 'Viagem', target: 3000 }],
+    guardar: [{ id: U(9), title: 'Viagem', target: 3000, due: '2027-06-30', created_at: '2026-11-01T10:00:00Z' }],
     registros: [
       { id: U(20), goal_id: U(1), on_day: '2026-12-20', amount: 1500 },
       { id: U(21), goal_id: U(1), on_day: '2026-12-20', amount: 500 },
       { id: U(22), goal_id: U(3), on_day: '2026-12-21', amount: 1 },
       { id: U(23), goal_id: U(99), on_day: '2026-12-21', amount: 1 },
+      { id: U(24), goal_id: U(9), on_day: '2026-12-05', amount: 250.5 },
     ],
     tarefas: [
       { id: U(30), title: 'Dentista', due_date: '2026-12-28', due_time: '14:30:00', status: 'open', subtasks: [{ t: 'ligar', d: true }, 'levar exame'] },
@@ -42,7 +43,7 @@ test('limpar: só as partes e os campos da seção 4, sem household_id', () => {
   assert.ok(!('household_id' in l.itens.habitos[0]) && !('created_by' in l.itens.habitos[0]));
   assert.ok(!('household_id' in l.itens.contas[0]));
   assert.ok(!('lista_de_compras_da_casa' in l.itens));
-  assert.equal(l.itens.registros.length, 3); // o registro de meta que não veio sai
+  assert.equal(l.itens.registros.length, 4); // o registro de meta que não veio sai
   assert.throws(() => limparPacote({ formato: 'outro', versao: 1, itens: {} }));
   const linhas = linhasDoHomya(l, 'eu', 'agora');
   assert.ok(linhas.every(x => x.owner_id === 'eu' && x.id_origem));
@@ -52,7 +53,7 @@ test('mapear: hábitos em áreas, registros, itens da 03', () => {
   const { itens } = limparPacote(pacote);
   const estudo = { id: 'minha', nome: 'estudo', cor: 'a2', criada: 1, atualizado: 1 };
   const t = mapear(itens, [estudo], '2026-12-26', 1000);
-  assert.deepEqual(t.areas.map(a => a.nome), ['Saúde', 'Hábitos']); // Estudo já existia
+  assert.deepEqual(t.areas.map(a => a.nome), ['Saúde', 'Hábitos', 'Dinheiro']); // Estudo já existia
   const ler = t.planos.find(p => p.area === 'minha');
   assert.equal(ler.habitos[0].nome, 'Ler');
   assert.deepEqual(ler.habitos[0].dias, [1, 3, 5]);
@@ -76,8 +77,13 @@ test('mapear: hábitos em áreas, registros, itens da 03', () => {
   assert.equal(t.compromissos[0].todoAno, true);
   assert.equal(t.compromissos[0].aviso, 60);
   const r = resumo(t, { contas: 1, guardar: 1 });
-  assert.deepEqual(r.veio, ['3 hábitos', '2 tarefas', '1 anotação', '1 lista', '1 compromisso']);
-  assert.equal(r.dinheiro, 2);
+  assert.deepEqual(r.veio, ['3 hábitos', '2 tarefas', '1 anotação', '1 lista', '1 compromisso', '1 objetivo de juntar dinheiro']);
+  assert.equal(r.dinheiro, 1);
+  /* o objetivo de juntar vira plano na área Dinheiro, com o que foi guardado em centavos */
+  const v = t.planos.find(p => p.juntar);
+  assert.deepEqual(v.juntar, { alvo: 300000, ate: '2027-06', lancamentos: [{ dia: '2026-12-05', valor: 25050 }] });
+  assert.equal(v.area, 'homya-dinheiro');
+  assert.ok(t.areas.some(a => a.id === 'homya-dinheiro' && a.nome === 'Dinheiro'));
 });
 
 test('mapear de novo dá os mesmos ids (não duplica)', () => {

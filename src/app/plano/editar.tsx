@@ -13,6 +13,7 @@ import { useLoja } from '../../dados/loja';
 import { etapasDe, type EtapaComDatas } from '../../dados/etapas';
 import type { Habito, Tarefa } from '../../dados/tipos';
 import { COR } from '../../tema/cores';
+import { CampoValor } from '../../blocos/dinheiro/pecas';
 
 const TODOS = [0, 1, 2, 3, 4, 5, 6];
 
@@ -38,6 +39,8 @@ function MontarPlano() {
   const [novaTarefa, setNovaTarefa] = useState('');
   const [etapas, setEtapas] = useState<EtapaComDatas[]>(() => (atual ? etapasDe(atual) : []));
   const [novaEtapa, setNovaEtapa] = useState('');
+  /* objetivo de dinheiro (se for): quanto juntar; o mês é o do fim do plano */
+  const [alvo, setAlvo] = useState<number | null>(atual?.juntar?.alvo ?? null);
   const [erro, setErro] = useState<{ campo: 'nome' | 'itens' | 'area'; texto: string } | null>(null);
   const inicio = atual?.inicio ?? hoje();
   const chega = etapas.length ? etapas[etapas.length - 1].fim : somarDias(inicio, semanas * 7 - 1);
@@ -76,12 +79,14 @@ function MontarPlano() {
     if (!nome.trim()) return setErro({ campo: 'nome', texto: 'Dê um nome ao plano, como "Voltar a correr".' });
     const hs = novoHabito.trim() ? [...habitos, { id: '', nome: novoHabito.trim(), alvo: null, dias: TODOS, hora: null }] : habitos;
     const ts = novaTarefa.trim() ? [...tarefas, { id: '', nome: novaTarefa.trim(), dia: 0 }] : tarefas;
-    if (!hs.length && !ts.length) return setErro({ campo: 'itens', texto: 'Ponha pelo menos um hábito ou uma tarefa, como "Correr 20 min".' });
+    if (!hs.length && !ts.length && !alvo) return setErro({ campo: 'itens', texto: 'Ponha pelo menos um hábito ou uma tarefa, como "Correr 20 min".' });
     if (hs.some(h => !h.dias.length)) return setErro({ campo: 'itens', texto: 'Cada hábito precisa de pelo menos um dia da semana.' });
     if (!area) return setErro({ campo: 'area', texto: 'Escolha a área do plano, ou crie uma.' });
     if (etapas.some(e => e.fim < e.inicio)) return setErro({ campo: 'itens', texto: 'Cada etapa precisa terminar depois de começar.' });
     const es = novaEtapa.trim() ? [...etapas, { id: novoId(), nome: novaEtapa.trim(), cheguei: '', semanas: 1, inicio: etapas.length ? somarDias(etapas[etapas.length - 1].fim, 1) : inicio, fim: somarDias(etapas.length ? somarDias(etapas[etapas.length - 1].fim, 1) : inicio, 6), chegou: null }] : etapas;
-    const m = { nome, objetivo, semanas, habitos: hs, tarefas: ts, area, ...(es.length || atual?.etapas?.length ? { etapas: es } : {}) };
+    const fimDoPlano = es.length ? es[es.length - 1].fim : somarDias(inicio, semanas * 7 - 1);
+    const juntar = alvo ? { alvo, ate: fimDoPlano.slice(0, 7) } : atual?.juntar ? null : undefined;
+    const m = { nome, objetivo, semanas, habitos: hs, tarefas: ts, area, juntar, ...(es.length || atual?.etapas?.length ? { etapas: es } : {}) };
     if (atual) {
       editarPlano(atual.id, m);
       router.back();
@@ -104,6 +109,7 @@ function MontarPlano() {
         erro={erro?.campo === 'nome' ? erro.texto : undefined}
       />
       <Campo rotulo="Aonde quer chegar (se quiser)" value={objetivo} onChangeText={setObjetivo} placeholder="Correr 5 km sem parar" maxLength={200} />
+      <CampoValor rotulo="Se for juntar dinheiro, quanto" valor={alvo} onValor={v => (setAlvo(v), setErro(null))} placeholder="5.000" />
 
       <EscolherArea valor={area} onEscolher={a => (setArea(a), setErro(null))} />
       {erro?.campo === 'area' ? <Text className="mt-1 text-[15px] text-perigo">{erro.texto}</Text> : null}

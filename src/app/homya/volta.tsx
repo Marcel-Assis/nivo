@@ -93,8 +93,8 @@ export default function Volta() {
       <Titulo>Homya</Titulo>
       <Frase>{fim.veio?.length ? <>Trouxemos <Marca>{fim.veio.join(', ')}</Marca>.</> : 'Não havia nada só seu no Homya.'}</Frase>
       <Text className="-mt-3 mb-5 text-[17px] leading-6 text-apagado">
-        {fim.veio?.length ? 'Os hábitos ficaram nas áreas Saúde, Estudo ou Hábitos; tarefas, anotações e listas, nos lugares delas. ' : ''}
-        {fim.dinheiro ? 'Suas contas e gastos ficaram guardados e aparecem quando o Dinheiro chegar ao Nivo. ' : ''}
+        {fim.veio?.length ? 'Os hábitos ficaram nas áreas Saúde, Estudo ou Hábitos; os objetivos de juntar, na área Dinheiro, como planos; tarefas, anotações e listas, nos lugares delas. ' : ''}
+        {fim.dinheiro ? 'Suas contas e gastos ficaram guardados aqui, sem aparecer: as contas continuam no Homya. ' : ''}
         Nada foi apagado do Homya. Trazer de novo não repete nada.
       </Text>
       <Acao href="/">Ver o Hoje</Acao>

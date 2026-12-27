@@ -1,6 +1,6 @@
 # Combinados entre o Homya e o Nivo
 
-> Versão 10, 26/12/2026, lado do Nivo: a frente 07 fez o lado do Nivo do Trazer e do Hoje junto (seções 4b e 10). Versão 9, 24/12/2026, escrita do lado do Homya: **Hoje junto** (seção 10): quem usa os dois apps vê no Hoje de um o que tem para fazer no outro; isso abre duas exceções à regra da seção 1. A versão 8 tirou o domínio próprio do Nivo (P7). A versão 7 trouxe o client_id do Nivo (seção 4b). A versão 6 mudou a P8 (o Nivo tem "Abrir o Homya" para quem usa os dois); a 5 deixou o "Entrar com o Homya" pronto do lado do Homya.
+> Versão 11, 27/12/2026, lado do Nivo: o Nivo não terá o Dinheiro completo na 1.0 (Marcel): os objetivos de guardar (`guardar` e os depósitos em `registros`) viram planos de juntar na área Dinheiro; contas, gastos e bolsos continuam guardados em `do_homya`, sem tela. O pacote não muda. Versão 10, 26/12/2026, lado do Nivo: a frente 07 fez o lado do Nivo do Trazer e do Hoje junto (seções 4b e 10). Versão 9, 24/12/2026, escrita do lado do Homya: **Hoje junto** (seção 10): quem usa os dois apps vê no Hoje de um o que tem para fazer no outro; isso abre duas exceções à regra da seção 1. A versão 8 tirou o domínio próprio do Nivo (P7). A versão 7 trouxe o client_id do Nivo (seção 4b). A versão 6 mudou a P8 (o Nivo tem "Abrir o Homya" para quem usa os dois); a 5 deixou o "Entrar com o Homya" pronto do lado do Homya.
 > As duas IAs (a do Homya e a do Nivo) trabalham em contas diferentes do Claude e não se falam. Este documento é o que as duas leem. Quem passa as perguntas de um lado para o outro é o Gus.
 
 ## 1. A regra que vale para tudo
@@ -8,7 +8,7 @@
 No Homya tudo é compartilhado. No Nivo tudo é individual. (Gus, 22/12/2026, DEC-M-228 no Homya)
 
 - O Homya é da casa: tarefas, compras, contas, gastos, cardápio, pets, mural, Liga. Tudo que está nele é visto por todos que moram junto.
-- O Nivo é da pessoa: hábitos, planos, rotina, anotações, listas e dinheiro pessoal. Ninguém mais vê.
+- O Nivo é da pessoa: hábitos, planos (inclusive o de juntar dinheiro), rotina, anotações e listas. Ninguém mais vê. Contas e gastos ficam no Homya (Marcel, 27/12/2026).
 - Quando uma coisa serve aos dois, um app é o dono e o outro só recebe por integração combinada aqui, nunca por cópia solta.
 - **Exceção do Hoje junto (v9, seção 10):** quem liga os dois apps vê no Nivo as suas tarefas da casa de hoje e as contas que ela paga, e vê no Homya os seus passos e hábitos de hoje, só para ela. O dono continua sendo o app de origem.
 
@@ -218,4 +218,5 @@ O Nivo é quem conversa; o Homya nunca guarda chave do Nivo.
 | 7 | 24/12/2026 | Homya | O Gus criou o Nivo como cliente Public no painel do Homya: client_id na seção 4b |
 | 8 | 24/12/2026 | Homya | P7 respondida: sem domínio; o PWA é teste e o Nivo sai como app. O app instalado precisa do endereço de volta `nivo://homya/volta` no cliente do painel |
 | 9 | 24/12/2026 | Homya | Hoje junto (seção 10, DEC-M-241 no Homya): cada Hoje mostra o que é da pessoa no outro app; escolha de onde ver tudo; exceções na seção 1 e na 5; portas novas na homya-mcp; refresh token só no servidor do Nivo. Telas esperam o ok do Gus |
+| 11 | 27/12/2026 | Nivo | Marcel: do dinheiro, o Nivo fica só com o objetivo de juntar, como plano. Os objetivos de guardar trazidos viram planos de juntar (área Dinheiro, com os depósitos); contas, gastos e bolsos ficam guardados em `do_homya`, sem tela. O formato do pacote não muda |
 | 10 | 26/12/2026 | Nivo | Frente 07 (conta H): funções `homya-levar` e `homya-hoje` publicadas no Supabase do Nivo; telas `/homya`, `/homya/volta` e `/homya/juntar`; bloco "Da casa" no Hoje. Refresh token do cliente Public conferido (seção 10, passo 5). O esquema do app é `nivo`: falta o Gus pôr `nivo://homya/volta` no cliente Nivo do painel do Homya (hoje o Homya recusa esse endereço) |
