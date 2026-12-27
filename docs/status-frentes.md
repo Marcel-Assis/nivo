@@ -12,7 +12,7 @@ Divisão aprovada pelo Gus em 26/12/2026 21:22Z. Situação: `livre` · `fazendo
 | 01 Base, navegação, áreas, Caderno | conta N | na main | `claude/project-thread-1j1wff` | #11, #12, #14, #19, #20 | Áreas em blocos, Hoje por área, Caderno, Ivo, escada, fila e leitura por partes, "Atualize o Nivo", funil (`eventos`), plano feito à mão, `eas.json`. Falta: Sentry e builds (esperam contas). |
 | 02 Hábitos, saúde, dieta, rotina e escala | conta N | fazendo | `claude/project-thread-itoldi` | #8, #13, #15, #22 | Rotina, escala, tipos de hábito, pomodoro, "dias sem", peso e dieta (base TACO) na main. |
 | 03 Tarefas, compromissos, projetos, remédios, anotações, listas | conta N | na main | `claude/project-thread-3vy510` | #10, #16, #18 | Tabela `itens`. Falta: lembretes no celular. |
-| 04 Dinheiro pessoal | conta H | livre | | | Telas depois da 01. |
+| 04 Dinheiro pessoal | conta H | na main | `claude/project-thread-gmuq1u` | #32 | Bloco Dinheiro na área, contas do dia no Hoje, 13 telas em `/dinheiro`, tabela `dinheiro`, blocos do Ivo `ver_dinheiro` e `anotar_gasto`. Prints aprovados pelo Gus 27/12. Bolsos fora. |
 | 05 O Ivo e a memória | conta N | na main | `claude/project-thread-xc3k3i` | #9, #17, #21 | Memória, conversa por área, área sugerida, 3 caminhos para voltar, trava do Plus ligada. |
 | 06 Temas (Seda, Aparência, contraste) | conta H | livre | | | Estrutura de tokens vem da 01. |
 | 07 Trazer do Homya, Abrir o Homya, Hoje junto | conta H | na main | `claude/project-thread-0dfcnj` | #28 | Funções `homya-levar` e `homya-hoje`, telas `/homya`, `/homya/volta` e `/homya/juntar`, bloco "Da casa" no Hoje. Grava nas áreas, nos planos (hábitos), nos `itens` da 03 e numa tabela própria (`do_homya`) o que ainda não tem casa no Nivo (dinheiro, para a 04). |
@@ -37,6 +37,7 @@ Divisão aprovada pelo Gus em 26/12/2026 21:22Z. Situação: `livre` · `fazendo
 | `20261226224938_f03_itens.sql` | 03 | conta N | sim |
 | `20261226225311_f05_ivo_plus.sql` | 05 | conta N | sim |
 | `20261226231333_f07_homya.sql` | 07 | conta H | sim |
+| `20261226231527_f04_dinheiro.sql` | 04 | conta H | sim |
 
 ## Recados
 - 26/12/2026 21:40 · conta H: escrevi o guia `docs/dois-claudes.md`, este quadro, as referências de desenho em `docs/referencias/` e troquei o combinado pela v9. A divisão de frentes é proposta até o Gus dar o ok.
@@ -46,3 +47,5 @@ Divisão aprovada pelo Gus em 26/12/2026 21:22Z. Situação: `livre` · `fazendo
 - 26/12/2026 23:30 · conta H: comecei a frente 07. Toco no Hoje (`src/app/(abas)/index.tsx`) e em Você só com linhas novas (o bloco "Da casa" e a linha Homya, no lugar do "Trazer do Homya · em breve"), e acrescento em `loja.tsx` um `trazer()` para gravar áreas, planos, feitos e registros vindos do Homya pela fila. Frente 09: o Trazer e o Juntar só aparecem com login ligado e a pessoa dentro da conta.
 - 26/12/2026 23:35 · conta H: frente 07 no PR #28. Funções `homya-levar` e `homya-hoje` publicadas, migração `f07_homya` aplicada. Em `loja.tsx` entrou só o `trazer()` (linhas novas); no Hoje, o bloco "Da casa" e a frase somando o que é da casa; em Você, a linha Homya no lugar do "em breve"; em `_layout.tsx`, o `HomyaProvider` dentro do `Loja03Provider`. O merge espera a 02 e a 04 (grava nos dados delas). Hábitos trazidos usam medida e unidade, sem gravar em `dados02`.
 - 27/12/2026 05:50 · conta H: frente 07 mesclada (PR #28, ok do Gus 05:44Z). Falta só o Gus pôr `nivo://homya/volta` no cliente Nivo do painel do Homya.
+- 26/12/2026 23:35 · conta H: frente 04 em PR. Tabela nova `dinheiro` (mesmo jeito da `itens`). Linhas novas em arquivo comum: `registro.ts` (`blocos04` e `f04` no contexto), `_layout.tsx` (`Loja04Provider`), `area/[id].tsx` (passa `f04`), `(abas)/index.tsx` (contas do dia entram nas linhas da 03 com origem `conta`; marcar paga), `voce.tsx` (linha Dinheiro) e `nivo-ia/blocos.ts` (`ver_dinheiro`, `anotar_gasto`; tirei "mexer em gastos e contas" do AINDA_NAO). A `nivo-ia` só é publicada depois do merge.
+- 27/12/2026 05:50 · conta H: frente 04 na main (ok do Gus aos prints). `nivo-ia` publicada com `ver_dinheiro` e `anotar_gasto`.

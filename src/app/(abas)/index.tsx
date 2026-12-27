@@ -14,6 +14,8 @@ import type { Area } from '../../dados/tipos';
 import { COR } from '../../tema/cores';
 import type { ItemHoje } from '../../blocos/tarefas/comum';
 import { hojeDa03, useLoja03 } from '../../blocos/tarefas/loja03';
+import { useLoja04 } from '../../blocos/dinheiro/loja04';
+import { abrirConta, ehConta, hojeDa04, marcarConta } from '../../blocos/dinheiro/blocos04';
 import { adiar, ficouParaTras } from '../../blocos/tarefas/regras';
 import { DaCasa, useFaltaDaCasa } from '../../hojeJunto/DaCasa';
 
@@ -50,6 +52,10 @@ export default function Hoje() {
   const itens03 = hojeDa03(f03, dia);
   const marc03 = itens03.filter(i => i.marcavel);
   const atras03 = ficouParaTras(f03.tarefas, dia);
+  /* frente 04: as contas que vencem hoje e uma linha só para as atrasadas */
+  const f04 = useLoja04();
+  const itens04 = hojeDa04(f04, dia);
+  marc03.push(...itens04.filter(i => i.marcavel));
   const feitos = itens.filter(i => i.feito).length;
   const ativos = planos.filter(p => p.status === 'ativo' && visivel(p));
   const rotina = ativos.flatMap(p => p.rotina.map(b => ({ ...b, plano: p.nome }))).sort((a, b) => a.hora.localeCompare(b.hora));
@@ -57,7 +63,7 @@ export default function Hoje() {
   const [nova, setNova] = useState('');
   /* frente 07: o que é seu da casa hoje, vindo do Homya (Hoje junto); entra na frase do alto */
   const casa = useFaltaDaCasa();
-  const vazio = casa === 0 && ativos.length === 0 && itens.length === 0 && atras.length === 0 && itens03.length === 0 && atras03.length === 0;
+  const vazio = casa === 0 && ativos.length === 0 && itens.length === 0 && atras.length === 0 && itens03.length === 0 && atras03.length === 0 && itens04.length === 0;
   const d = new Date();
   const data = `${DIAS[d.getDay()]}, ${d.getDate()} de ${MESES[d.getMonth()]}`;
   const faltaMin = itens.reduce((s, i) => s + minutosDe(i), 0);
@@ -105,7 +111,7 @@ export default function Hoje() {
             )}
           </Frase>
 
-          {porArea(itens, areas, itens03).map(g => (
+          {porArea(itens, areas, [...itens03, ...itens04]).map(g => (
             <View key={g.area?.id ?? 'soltos'}>
               <Secao ponto={g.area?.cor}>{g.area?.nome ?? 'Passos soltos'}</Secao>
               {g.itens.map(i => {
@@ -134,8 +140,8 @@ export default function Hoje() {
                   titulo={i.titulo}
                   detalhe={i.detalhe ?? undefined}
                   feito={i.feito}
-                  onMarcar={i.marcavel ? () => f03.marcarHoje(i, dia) : undefined}
-                  onAbrir={() => router.push(abrir03(i))}
+                  onMarcar={i.marcavel ? () => (ehConta(i) ? marcarConta(f04, c => f04.gravar('contas', c), i, dia) : f03.marcarHoje(i, dia)) : undefined}
+                  onAbrir={() => router.push(ehConta(i) ? abrirConta(i) : abrir03(i))}
                 />
               ))}
             </View>

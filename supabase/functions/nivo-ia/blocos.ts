@@ -7,6 +7,7 @@ import type Anthropic from 'npm:@anthropic-ai/sdk';
 import type { SupabaseClient } from 'npm:@supabase/supabase-js@2';
 import type { Area } from './areas.ts';
 import { type Criar, type DoDia, type Marcou, criar, marcar } from './acoes.ts';
+import { anotarGasto, verDinheiro } from './dinheiro.ts'; // frente 04
 
 export type Assunto = 'rotina' | 'preferencia' | 'nao_funcionou' | 'cuidado' | 'outro';
 export const ASSUNTOS: Assunto[] = ['rotina', 'preferencia', 'nao_funcionou', 'cuidado', 'outro'];
@@ -159,12 +160,14 @@ const verCapacidades: Bloco = {
   },
 };
 
-export const BLOCOS: Bloco[] = [verCapacidades, montarPlano, lembrar, esquecer, marcar, criar];
+export const BLOCOS: Bloco[] = [verCapacidades, montarPlano, lembrar, esquecer, marcar, criar,
+  verDinheiro, anotarGasto, // frente 04: dinheiro
+];
 
 /* o que o Ivo ainda não faz: ele diz que ainda não faz, sem inventar (cada frente tira daqui o que passa a ter bloco) */
 export const AINDA_NAO = [
   'criar hábito solto (hábito novo entra num plano) ou remédio (pelo + do app)',
-  'mexer em gastos e contas',
+  'pagar contas, mexer em dívidas e no plano do mês (por enquanto, no Dinheiro do app)',
   'pôr lembretes no celular',
 ];
 
