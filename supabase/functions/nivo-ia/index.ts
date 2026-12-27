@@ -13,7 +13,7 @@ import { SISTEMA_PLANO, contextoDaPessoa, sistemaConversa } from './instrucoes.t
 
 const CONVERSA = 'claude-haiku-5-5';
 const PLANOS = 'claude-sonnet-5-6';
-const LIMITE_DIA = 30; // mensagens por pessoa por dia (o contador por mês do Plus é da frente 08)
+const LIMITE_DIA = 30; // mensagens por pessoa por dia: só uma guarda contra abuso; o que vale para a pessoa é o contador do mês (frente 08)
 const LIMITE_AMOSTRA = 10;
 
 type Acesso = { nivel: 'livre' | 'amostra' | 'fechado'; restam: number | null };
@@ -23,6 +23,30 @@ async function lerAcesso(db: SupabaseClient): Promise<Acesso> {
   const a = data as Partial<Acesso> | null;
   if (error || !a || !['livre', 'amostra', 'fechado'].includes(a.nivel as string)) return { nivel: 'livre', restam: null };
   return { nivel: a.nivel as Acesso['nivel'], restam: typeof a.restam === 'number' ? a.restam : null };
+}
+/* frente 08: contadores do mês no banco (usar_ia_mes). gastar = false só confere; true conta. Sem a função, segue livre. */
+type Uso = { cabe: boolean; usadas: number; limite: number | null };
+async function usarMes(db: SupabaseClient, tipo: 'conversa' | 'plano' | 'refazer', gastar: boolean): Promise<Uso> {
+  const { data, error } = await db.rpc('usar_ia_mes', { p_tipo: tipo, p_gastar: gastar });
+  const u = data as Partial<Uso> | null;
+  if (error || !u || typeof u.cabe !== 'boolean') return { cabe: true, usadas: 0, limite: null };
+  return { cabe: u.cabe, usadas: Number(u.usadas) || 0, limite: typeof u.limite === 'number' ? u.limite : null };
+}
+/* frente 08: tokens de cada chamada (só números) para o painel ver o custo; falhar aqui não atrapalha a resposta */
+async function anotarCusto(db: SupabaseClient, modelo: string, u: Partial<Anthropic.Usage> | undefined) {
+  if (!u) return;
+  await db
+    .rpc('anotar_custo_ia', {
+      p_modelo: modelo,
+      p_entrada: u.input_tokens ?? 0,
+      p_saida: u.output_tokens ?? 0,
+      p_cache_lido: u.cache_read_input_tokens ?? 0,
+      p_cache_escrito: u.cache_creation_input_tokens ?? 0,
+    })
+    .then(
+      () => {},
+      () => {},
+    );
 }
 const VOLTAS = 4; // quantas vezes o Haiku pode usar blocos numa mensagem
 /* busca na web ao montar o plano (Marcel, 27/12/2026: juntar o de fora com o de dentro): até 3 buscas por plano,
@@ -53,7 +77,7 @@ const proporPlano: Anthropic.Tool = {
   input_schema: {
     type: 'object',
     additionalProperties: false,
-    required: ['area', 'nome', 'objetivo', 'semanas', 'fontes', 'usou', 'etapas', 'habitos', 'tarefas', 'rotina', 'listas', 'anotacoes', 'dicas'],
+    required: ['area', 'nome', 'objetivo', 'semanas', 'fontes', 'usou', 'etapas', 'compromissos', 'habitos', 'tarefas', 'rotina', 'listas', 'anotacoes', 'dicas'],
     properties: {
       area: {
         type: 'object',
@@ -90,6 +114,21 @@ const proporPlano: Anthropic.Tool = {
             nome: { type: 'string', description: 'Nome curto da etapa' },
             cheguei: { type: 'string', description: 'O que conta como "cheguei", algo que a pessoa confere sozinha' },
             semanas: { type: 'integer', description: 'Quantas semanas a etapa leva' },
+          },
+        },
+      },
+      compromissos: {
+        type: 'array',
+        description:
+          'De 0 a 3 compromissos com data certa que importam para o plano (o dia da prova, o fim da inscrição, uma consulta marcada). A data só vale se veio de uma fonte que você achou ou da pessoa; nunca calcule nem invente. Vazio se não há data certa.',
+        items: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['nome', 'dia', 'hora'],
+          properties: {
+            nome: { type: 'string', description: 'Curto, ex.: "Prova do TJ"' },
+            dia: { type: 'string', description: 'AAAA-MM-DD, como está na fonte' },
+            hora: { type: ['string', 'null'], description: 'HH:MM se a fonte diz, senão null' },
           },
         },
       },
@@ -194,6 +233,9 @@ Deno.serve(async req => {
   const { data: cabe, error: e } = await db.rpc('usar_ia', { p_limite: acesso.nivel === 'amostra' ? LIMITE_AMOSTRA : LIMITE_DIA });
   if (e) return json({ erro: 'limite' }, 500);
   if (!cabe) return json({ erro: 'limite do dia' }, 429);
+  /* conversas do mês (frente 08): confere antes; conta só quando a resposta sai (pedido parado ou com erro não conta) */
+  const conversa0 = await usarMes(db, 'conversa', false);
+  if (!conversa0.cabe) return json({ erro: 'limite do mês', tipo: 'conversa', usadas: conversa0.usadas, limite: conversa0.limite, acesso }, 429);
 
   /* ao vivo (o app pede): a resposta vem em partes (text/event-stream), uma linha "data:" por fase e a última com { fim }.
      Sem ele, um JSON só, como antes (o app antigo continua funcionando). */
@@ -243,10 +285,25 @@ async function trabalhar(
     daConversa,
     hoje: hoje.dia,
   };
-  const resposta = (texto: string, plano: unknown = null, extra: Record<string, unknown> = {}) => ({
-    corpo: { texto, plano, lembrou: ctx.saida.lembrou, esqueceu: ctx.saida.esqueceu, marcou: ctx.saida.marcou, criar: ctx.saida.criar, opcoes: plano ? [] : ctx.saida.opcoes, acesso, ...extra },
-    status: 200,
-  });
+  /* toda resposta que sai conta uma conversa do mês e leva o uso, para o app mostrar quantas faltam (frente 08) */
+  const resposta = async (texto: string, plano: unknown = null, extra: Record<string, unknown> = {}) => {
+    const uso = await usarMes(db, 'conversa', true);
+    return {
+      corpo: {
+        texto,
+        plano,
+        lembrou: ctx.saida.lembrou,
+        esqueceu: ctx.saida.esqueceu,
+        marcou: ctx.saida.marcou,
+        criar: ctx.saida.criar,
+        opcoes: plano ? [] : ctx.saida.opcoes,
+        acesso,
+        uso: { conversas: { usadas: uso.usadas, limite: uso.limite } },
+        ...extra,
+      },
+      status: 200,
+    };
+  };
   const erro = (erro: string, status: number) => ({ corpo: { erro }, status });
 
   const claude = new Anthropic({ apiKey: Deno.env.get('ANTHROPIC_API_KEY') });
@@ -277,6 +334,7 @@ async function trabalhar(
         },
         op,
       );
+      await anotarCusto(db, CONVERSA, c.usage);
       if (c.stop_reason === 'refusal') return resposta(recusa);
       /* saída fora do formato: descarta (nenhum bloco roda) e pede de novo uma vez */
       if (c.stop_reason === 'schema_enforcement_failed') {
@@ -303,11 +361,22 @@ async function trabalhar(
     }
     if (!ctx.saida.pedidoPlano) return resposta(textoConversa || 'Pode me contar um pouco mais?');
 
+    /* frente 08: no Plus, 3 planos novos e 10 refeitos por mês; confere antes de gastar o Sonnet, conta quando o plano sai */
+    const tipoPlano = ctx.saida.refazer ? 'refazer' : 'plano';
+    const plano0 = await usarMes(db, tipoPlano, false);
+    if (!plano0.cabe) {
+      const t =
+        tipoPlano === 'plano'
+          ? `Este mês você já começou ${plano0.limite} planos novos. No dia 1º libera de novo. Enquanto isso, posso ajustar um plano que você já tem.`
+          : `Este mês você já refez planos ${plano0.limite} vezes. No dia 1º libera de novo. Você pode mudar o plano à mão em Editar.`;
+      return resposta(textoConversa ? `${textoConversa}\n\n${t}` : t, null, { limite: { tipo: tipoPlano, usadas: plano0.usadas, limite: plano0.limite } });
+    }
+
     // 2) o plano, no Sonnet, com a busca na web; a saída fora do formato (schema_enforcement_failed) é descartada e pedida uma vez de novo
     fase({ fase: 'montando' });
     const pessoa = contextoDaPessoa(memoria && ctx.memoria, hoje.dia, hoje.semana, ctx.saida.pedidoPlano, areas, daConversa);
     for (let tentativa = 0; tentativa < 2; tentativa++) {
-      const r = await montar(claude, sistema(SISTEMA_PLANO, pessoa), mensagens, op, fase);
+      const r = await montar(claude, sistema(SISTEMA_PLANO, pessoa), mensagens, op, fase, (m, u) => anotarCusto(db, m, u));
       if (r.stop_reason === 'refusal') return resposta(recusa);
       if (r.stop_reason === 'schema_enforcement_failed') continue;
       let texto = '';
@@ -318,6 +387,7 @@ async function trabalhar(
       }
       if (!plano) return resposta(texto.trim() || textoConversa);
       /* datas no código: as semanas do plano são a soma das etapas, e a chegada conta a partir de hoje */
+      await usarMes(db, tipoPlano, true);
       if (acesso.nivel === 'amostra') {
         await db.rpc('gastar_amostra_ia');
         acesso.restam = Math.max(0, (acesso.restam ?? 1) - 1);
@@ -347,6 +417,7 @@ async function montar(
   mensagens: Anthropic.MessageParam[],
   op: { signal: AbortSignal },
   fase: (f: Fase) => void,
+  custo: (modelo: string, u: Partial<Anthropic.Usage> | undefined) => Promise<void>,
 ) {
   const msgs = [...mensagens];
   for (let i = 0; ; i++) {
@@ -392,6 +463,7 @@ async function montar(
       }
     });
     const r = await s.finalMessage();
+    await custo(String(r.model || PLANOS), r.usage as Partial<Anthropic.Usage>);
     if (r.stop_reason !== 'pause_turn' || i >= 2) return r;
     msgs.push({ role: 'assistant', content: r.content as never });
   }

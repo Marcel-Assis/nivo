@@ -27,7 +27,7 @@ export function CartaoPlano({ plano, area, onAceitar, onMudar }: { plano: Plano;
   };
   const dias = [...new Set(plano.habitos.flatMap(h => h.dias))];
   const ate = curtoDia(somarDias(plano.inicio, plano.semanas * 7 - 1));
-  const grupos = !!(plano.fontes?.length || plano.etapas?.length || plano.listas?.length);
+  const grupos = !!(plano.fontes?.length || plano.etapas?.length || plano.listas?.length || plano.compromissos?.length);
   return (
     <View>
       <Text className="text-[15px] text-apagado">{proposta ? `Plano proposto · ${plano.semanas} semanas · até ${ate}` : `${plano.semanas} semanas`}</Text>
@@ -86,6 +86,14 @@ export function CartaoPlano({ plano, area, onAceitar, onMudar }: { plano: Plano;
       ) : plano.tarefas.length ? (
         <LinhaBloco nome={plano.tarefas.length === 1 ? '1 tarefa com data' : `${plano.tarefas.length} tarefas com data`} />
       ) : null}
+      {plano.compromissos?.length ? (
+        <>
+          <Secao>{plano.compromissos.length === 1 ? 'Compromisso' : 'Compromissos'}</Secao>
+          {plano.compromissos.map(c => (
+            <LinhaBloco key={c.dia + c.nome} nome={c.nome} estado={diaEHora(c.dia, c.hora)} />
+          ))}
+        </>
+      ) : null}
       {plano.listas?.map(l => (
         <View key={l.nome}>
           <Secao>Lista: {l.nome}</Secao>
@@ -137,7 +145,9 @@ function quando(dia: string, inicio: string) {
   if (n < 7) return SEMANA[new Date(`${dia}T12:00:00`).getDay()];
   return curtoDia(dia);
 }
-const dominio = (url: string) => {
+/* "15/mar · 14h" (o dia da prova, a inscrição) */
+export const diaEHora = (dia: string, hora: string | null) => (hora ? `${curtoDia(dia)} · ${Number(hora.slice(0, 2))}h${hora.endsWith(':00') ? '' : hora.slice(3)}` : curtoDia(dia));
+export const dominio = (url: string) => {
   const m = /^https:\/\/(?:www\.)?([^/]+)/.exec(url);
   return m ? m[1] : '';
 };

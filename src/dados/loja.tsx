@@ -525,11 +525,18 @@ function extrasDoPlano(ia: PropostaIA): Partial<Plano> {
     .filter(l => l.nome && l.itens.length)
     .slice(0, 2);
   const anotacoes = (ia.anotacoes ?? []).map(a => txt(a, 200)).filter(Boolean).slice(0, 2);
+  /* compromissos: só data de verdade, de amanhã até 2 anos (data passada não vira compromisso) */
+  const ate = somarDias(hoje(), 730);
+  const compromissos = (ia.compromissos ?? [])
+    .map(c => ({ nome: txt(c?.nome, 80), dia: String(c?.dia ?? ''), hora: /^([01]\d|2[0-3]):[0-5]\d$/.test(String(c?.hora)) ? String(c.hora) : null }))
+    .filter(c => c.nome && /^\d{4}-\d{2}-\d{2}$/.test(c.dia) && !Number.isNaN(Date.parse(`${c.dia}T12:00:00Z`)) && c.dia > hoje() && c.dia <= ate)
+    .slice(0, 3);
   return {
     ...(etapas.length ? { etapas } : {}),
     ...(fontes.length ? { fontes } : {}),
     ...(usou.length ? { usou } : {}),
     ...(listas.length ? { listas } : {}),
     ...(anotacoes.length ? { anotacoes } : {}),
+    ...(compromissos.length ? { compromissos } : {}),
   };
 }
