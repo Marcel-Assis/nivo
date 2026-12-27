@@ -12,7 +12,7 @@ import { useConta } from '../../dados/conta';
 import { configurado } from '../../dados/supabase';
 import { COR } from '../../tema/cores';
 
-const dataCurta = (iso: string) => new Date(iso).toLocaleDateString('pt-BR', { day: 'numeric', month: 'short' });
+const dataCurta = (iso: string) => new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
 
 export default function Conta() {
   const { email, usuario, sair } = useConta();
@@ -84,7 +84,7 @@ function Linha({
 }) {
   const corpo = (
     <>
-      <Text className={`grow shrink-0 basis-auto max-w-[70%] text-[17px] ${perigo ? 'text-perigo' : 'text-texto'}`}>{texto}</Text>
+      <Text className={`grow shrink-0 basis-auto text-[17px] ${perigo ? 'text-perigo' : 'text-texto'}`}>{texto}</Text>
       {valor ? (
         <Text className="shrink text-right text-[17px] text-apagado" numberOfLines={1}>
           {valor}

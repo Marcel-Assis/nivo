@@ -468,7 +468,7 @@ export function LinhaBloco({ nome, estado, href, destaque }: { nome: string; est
     );
   const corpo = (
     <View className="min-h-toque flex-row items-center justify-between gap-3 py-1.5">
-      <Text className="grow shrink-0 basis-auto max-w-[70%] text-[17px] text-texto" numberOfLines={1}>
+      <Text className="grow shrink-0 basis-auto text-[17px] text-texto" numberOfLines={1}>
         {nome}
       </Text>
       {estado ? <Text className="shrink text-right text-[17px] text-apagado" numberOfLines={1}>{destaque ? <Marca>{estado}</Marca> : estado}</Text> : null}

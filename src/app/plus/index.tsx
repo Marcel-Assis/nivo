@@ -206,7 +206,7 @@ function Rodape({ onRestaurar, ocupado }: { onRestaurar: () => void; ocupado: bo
 function Linha({ texto, valor }: { texto: string; valor: string }) {
   return (
     <View className="min-h-[48px] flex-row items-center gap-3 py-1.5">
-      <Text className="grow shrink-0 basis-auto max-w-[70%] text-[17px] text-texto">{texto}</Text>
+      <Text className="grow shrink-0 basis-auto text-[17px] text-texto">{texto}</Text>
       <Text className="shrink text-right text-[17px] text-apagado" numberOfLines={1}>{valor}</Text>
     </View>
   );
