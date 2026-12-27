@@ -63,12 +63,18 @@ export function contextoDaPessoa(
   areas: Area[] = [],
   daConversa: Area | null = null,
   doDia: DoDia[] = [],
+  doPlano: string | null = null,
 ) {
   const linhas = [`Hoje é ${diaDaSemana}, ${hoje}.`];
   linhas.push(
     areas.length ? `Áreas da vida da pessoa (apelido: nome):\n${areas.map(a => `${a.ref}: ${a.nome}`).join('\n')}` : 'Áreas da vida da pessoa: nenhuma ainda.',
   );
   if (daConversa) linhas.push(`Esta conversa é da área ${daConversa.ref} (${daConversa.nome}).`);
+  /* a conversa de um plano que já existe: o que a pessoa pedir de mudança é para ele, e o plano novo sai como a versão nova dele */
+  if (doPlano)
+    linhas.push(
+      `Esta conversa cuida de um plano que a pessoa já tem (como está hoje): ${doPlano}\nQuando ela pedir para mudar algo, chame montar_plano com refazer true e monte a versão nova inteira desse plano, mantendo o nome dos hábitos e das tarefas que continuam iguais.`,
+    );
   if (memoria) {
     linhas.push(
       memoria.length

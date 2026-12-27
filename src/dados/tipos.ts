@@ -71,7 +71,12 @@ export type PropostaIA = {
   juntar?: { alvo_reais: number; ate: string | null } | null;
 };
 
-export type Mensagem = { id: string; quem: 'eu' | 'ia'; texto: string; plano?: string; area?: string; criar?: CriarPorFrase[]; opcoes?: string[] };
+export type Mensagem = { id: string; quem: 'eu' | 'ia'; texto: string; plano?: string; area?: string; conversa?: string; criar?: CriarPorFrase[]; opcoes?: string[] };
+/* uma conversa com o Nivo, como uma thread (Marcel, 27/12/2026): a pessoa começa quantas quiser e volta a qualquer uma.
+   area = a área de onde começou (o plano novo nasce nela); plano = o plano que esta conversa cuida (começado nela, ou aberto
+   pelo "Mudar com o Nivo"): o que sai dela muda esse plano no lugar. nome = o começo da primeira frase. As mensagens ficam
+   em Mensagem.conversa; tudo só no aparelho. */
+export type Conversa = { id: string; nome: string; area?: string; plano?: string; criada: number; atualizada: number };
 /* tudo o que o Nivo cria por frase: a mesma lista de TIPOS_CRIAR da função nivo-ia (acoes.ts). O app só mostra a prévia dos tipos
    daqui, então um tipo novo no servidor entra aqui também (src/dados/criarTipos.test.mjs confere que as duas listas são iguais) */
 export const TIPOS_CRIAR = ['tarefa', 'anotacao', 'compra', 'compromisso', 'lista', 'projeto', 'habito', 'area', 'escala', 'rotina', 'comida', 'meta_calorias', 'remedio', 'ciclo'] as const;

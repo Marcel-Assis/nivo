@@ -1,7 +1,8 @@
 /* A página de um plano (Caderno): "● Área" em cinza, o nome grande, o ritmo e o caminho: as etapas com as datas, a de agora marcada,
    com os hábitos e as tarefas dela e o "Cheguei nesta etapa" (Marcel, 27/12/2026: plano em etapas completo); depois os compromissos,
    os hábitos e as tarefas do plano todo, rotina, dicas e, no fim, de onde veio (De fora, com a fonte, e De você), tudo em texto. Na proposta, "Em qual área?" e o botão cheio "Começar este plano" no fim. Pausar, retomar, terminar, mudar de área
-   e apagar ficam no fim, em texto; apagar tem Desfazer em vez de pedir confirmação. */
+   e apagar ficam no fim, em texto. Editar (no alto) muda à mão; "Mudar com o Nivo" abre a conversa do plano, e a versão nova
+   entra no lugar dele. Apagar pergunta antes, dizendo o que some e o que fica (Marcel, 27/12/2026), e ainda tem Desfazer. */
 import { Link, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Linking, Pressable, Text, View } from 'react-native';
@@ -10,9 +11,10 @@ import { pedidoRevisao, semanaDo, temRevisao } from '../../assistente/revisao';
 import { diaEHora, dominio } from '../../components/CartaoPlano';
 import { EscolherArea } from '../../components/EscolherArea';
 import { etapaAtual, etapasDe, fimDoPlano, pedidoProximaEtapa, type EtapaComDatas } from '../../dados/etapas';
-import { Acao, BlocoCab, Botao, Desfazer, Frase, Item, LinhaBloco, Marca, Secao, Tela, Titulo } from '../../components/ui';
+import { Acao, BlocoCab, Botao, Confirmar, Desfazer, Frase, Item, LinhaBloco, Marca, Secao, Tela, Titulo } from '../../components/ui';
+import { textoApagarPlano } from '../../dados/planos';
 import { curto, diasPorExtenso, entre, hoje, somarDias } from '../../dados/datas';
-import { chaveTarefa, useLoja } from '../../dados/loja';
+import { chaveTarefa, doPlano, type PlanoApagado, useLoja } from '../../dados/loja';
 import { medidaDe, valor } from '../../dados/medidas';
 import type { Habito, Juntar, Plano, Tarefa } from '../../dados/tipos';
 import { etapaJuntada, juntado, reais, ritmo } from '../../dados/juntar';
@@ -21,10 +23,11 @@ import { Barra, CampoValor, Nota } from '../../blocos/dinheiro/pecas';
 
 export default function PaginaPlano() {
   const { id, area: areaParam } = useLocalSearchParams<{ id: string; area?: string }>();
-  const { planos, feitos, registros, areas, aceitar, mudarStatus, apagar, restaurar, alternar, moverPlano, refazer, chegarEtapa, juntarNoPlano } = useLoja();
+  const { planos, feitos, registros, areas, aceitar, mudarStatus, apagarPlano, restaurarPlano, restaurar, alternar, moverPlano, refazer, chegarEtapa, juntarNoPlano } = useLoja();
   const [chegou, setChegou] = useState<{ antes: Plano; nome: string } | null>(null);
   const [guardou, setGuardou] = useState<{ antes: Plano; texto: string } | null>(null);
-  const [apagado, setApagado] = useState<Plano | null>(null);
+  const [apagado, setApagado] = useState<PlanoApagado | null>(null);
+  const [perguntando, setPerguntando] = useState(false);
   const [mudando, setMudando] = useState(false);
   const p = planos.find(x => x.id === id);
   const [escolhida, setEscolhida] = useState<string | undefined>(p?.area ?? areaParam ?? (areas.length === 1 ? areas[0].id : undefined));
@@ -33,7 +36,7 @@ export default function PaginaPlano() {
     return (
       <Tela voltar="/areas" estreito>
         {apagado ? (
-          <Desfazer texto="Plano apagado" onDesfazer={() => (restaurar(apagado), setApagado(null))} onFim={() => router.replace('/areas')} />
+          <Desfazer texto="Plano apagado" onDesfazer={() => (restaurarPlano(apagado), setApagado(null))} onFim={() => router.replace('/planos')} />
         ) : (
           <Text className="text-[17px] text-apagado">Este plano não existe mais.</Text>
         )}
@@ -199,6 +202,7 @@ export default function PaginaPlano() {
       ) : null}
 
       <View className="mt-8 gap-1">
+        {!proposta ? <Acao href={{ pathname: '/conversa', params: { plano: p.id } }}>Mudar com o Nivo</Acao> : null}
         {p.status === 'ativo' ? (
           <>
             <Acao onPress={() => mudarStatus(p.id, 'pausado')}>Pausar</Acao>
@@ -209,7 +213,19 @@ export default function PaginaPlano() {
           <Acao onPress={() => mudarStatus(p.id, 'ativo')}>{p.status === 'pausado' ? 'Retomar' : 'Reabrir'}</Acao>
         ) : null}
         {!proposta && !mudando ? <Acao onPress={() => setMudando(true)}>{area ? 'Mudar de área' : 'Escolher a área'}</Acao> : null}
-        <Acao perigo onPress={() => setApagado(apagar(p.id) ?? null)}>Apagar</Acao>
+        {perguntando ? (
+          <Confirmar
+            titulo={`Apagar “${p.nome}”?`}
+            texto={textoApagarPlano(p, Object.keys(feitos).filter(doPlano(p.id)).length + Object.keys(registros).filter(k => doPlano(p.id)(k) && !(k in feitos)).length)}
+            sim="Apagar o plano"
+            onSim={() => setApagado(apagarPlano(p.id) ?? null)}
+            onNao={() => setPerguntando(false)}
+          />
+        ) : (
+          <Acao perigo onPress={() => setPerguntando(true)}>
+            Apagar
+          </Acao>
+        )}
       </View>
       {guardou ? <Desfazer texto={guardou.texto} onDesfazer={() => (restaurar(guardou.antes), setGuardou(null))} onFim={() => setGuardou(null)} /> : null}
       {chegou ? <Desfazer texto={`Chegou: ${chegou.nome}`} onDesfazer={() => (restaurar(chegou.antes), setChegou(null))} onFim={() => setChegou(null)} /> : null}
@@ -228,7 +244,7 @@ function Fora({ plano: p, dias, refazer }: { plano: Plano; dias: number; refazer
       <Acao
         onPress={() => {
           refazer(p.id, 0);
-          router.push({ pathname: '/conversa', params: { texto: pedidoMaisLeve(p, dias), substitui: p.id, ...(p.area ? { area: p.area } : null) } });
+          router.push({ pathname: '/conversa', params: { texto: pedidoMaisLeve(p, dias), plano: p.id } });
         }}
       >
         Uma versão mais leve, com o Nivo
@@ -248,7 +264,7 @@ function Revisao({ plano: p, feitos, registros }: { plano: Plano; feitos: Record
       <Text className="mb-1 text-[17px] leading-6 text-texto">
         Nos últimos 7 dias, você fez {s.feitos} de {s.previstos} passos.
       </Text>
-      <Acao href={{ pathname: '/conversa', params: { texto: pedidoRevisao(p, s), ...(p.area ? { area: p.area } : null) } }}>Revisar a semana com o Nivo</Acao>
+      <Acao href={{ pathname: '/conversa', params: { texto: pedidoRevisao(p, s), plano: p.id } }}>Revisar a semana com o Nivo</Acao>
     </View>
   );
 }
@@ -306,7 +322,7 @@ function Etapas(o: {
                 {!o.proposta && !hs.length && !ts.length ? (
                   <>
                     <Text className="py-1 text-[17px] leading-6 text-texto">Esta etapa ainda não tem hábitos nem tarefas.</Text>
-                    <Acao href={{ pathname: '/conversa', params: { texto: pedidoProximaEtapa(p, e, i + 1), etapaDe: p.id, etapa: e.id, ...(p.area ? { area: p.area } : null) } }}>
+                    <Acao href={{ pathname: '/conversa', params: { texto: pedidoProximaEtapa(p, e, i + 1), etapaDe: p.id, etapa: e.id, plano: p.id } }}>
                       Montar esta etapa com o Nivo
                     </Acao>
                     <Acao href={{ pathname: '/plano/editar', params: { id: p.id, passo: 'habitos' } }}>Montar eu mesmo</Acao>

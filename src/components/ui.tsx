@@ -289,6 +289,24 @@ export function Aviso({ children, tipo = 'erro' }: { children: ReactNode; tipo?:
   return <Text className={`mb-4 text-base ${tipo === 'erro' ? 'text-perigo' : 'text-texto'}`}>{children}</Text>;
 }
 
+/* Confirmar antes de apagar o que leva muita coisa junto (uma conversa, um plano; Marcel, 27/12/2026): no lugar, sem janela,
+   a pergunta, o que some e o que fica, "Apagar…" em vermelho e "Cancelar". Depois de apagar, ainda vem o Desfazer.
+   No Seda, fica no mesmo cartão da linha. */
+export function Confirmar({ titulo, texto, sim, onSim, onNao }: { titulo: string; texto: string; sim: string; onSim: () => void; onNao: () => void }) {
+  return (
+    <View className="mb-2 mt-1" accessibilityLiveRegion="polite">
+      <Text className="text-[17px] font-semibold text-texto">{titulo}</Text>
+      <Text className="mt-1 text-[15px] leading-[22px] text-apagado">{texto}</Text>
+      <View className="mt-1 flex-row flex-wrap gap-x-6">
+        <Acao perigo onPress={onSim}>
+          {sim}
+        </Acao>
+        <Acao onPress={onNao}>Cancelar</Acao>
+      </View>
+    </View>
+  );
+}
+
 /* Aviso de baixo com Desfazer (no lugar de perguntar "tem certeza?"). Some sozinho em 5 s. */
 export function Desfazer({ texto, onDesfazer, onFim }: { texto: string; onDesfazer: () => void; onFim: () => void }) {
   useEffect(() => {
@@ -454,25 +472,27 @@ export function BlocoCab({ titulo, novo }: { titulo: string; novo?: Href }) {
 }
 
 /* Linha de bloco: o nome à esquerda e o estado em cinza à direita (17 px). destaque = estado com o marca-texto ("em dia").
-   onPress: abre algo na mesma tela (uma tela dos passos do plano), com o mesmo › do href. */
-export function LinhaBloco({ nome, estado, href, destaque, onPress }: { nome: string; estado?: string; href?: Href; destaque?: boolean; onPress?: () => void }) {
+   onPress: abre algo na mesma tela (uma tela dos passos do plano), com o mesmo › do href. ponto: a cor da área antes do nome
+   (a lista de todos os planos, a de conversas); no Seda, vira a faixa. */
+export function LinhaBloco({ nome, estado, href, destaque, onPress, ponto }: { nome: string; estado?: string; href?: Href; destaque?: boolean; onPress?: () => void; ponto?: CorArea }) {
   const seda = useSeda();
   const cor = useContext(CorDoCartao);
   if (seda)
     return (
       <LinhaSeda
         titulo={nome}
-        cor={cor}
+        cor={ponto ?? cor}
         onAbrir={onPress ?? (href ? () => router.push(href) : undefined)}
         direita={estado ? <Text className="ml-2 text-[14px] text-apagado">{destaque ? <Marca>{estado}</Marca> : estado}</Text> : null}
       />
     );
   const corpo = (
     <View className="min-h-toque flex-row items-center justify-between gap-3 py-1.5">
-      <Text className="grow shrink-0 basis-auto text-[17px] text-texto" numberOfLines={1}>
+      {ponto ? <Ponto cor={ponto} /> : null}
+      <Text className={`text-[17px] text-texto ${ponto ? 'shrink grow' : 'grow shrink-0 basis-auto'}`} numberOfLines={1}>
         {nome}
       </Text>
-      {estado ? <Text className="shrink text-right text-[17px] text-apagado" numberOfLines={1}>{destaque ? <Marca>{estado}</Marca> : estado}</Text> : null}
+      {estado ? <Text className={`text-right text-[17px] text-apagado ${ponto ? 'shrink-0' : 'shrink'}`} numberOfLines={1}>{destaque ? <Marca>{estado}</Marca> : estado}</Text> : null}
       {href || onPress ? <ChevronRight size={18} color={COR.apagado} strokeWidth={2} /> : null}
     </View>
   );

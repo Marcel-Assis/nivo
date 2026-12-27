@@ -4,22 +4,25 @@
    ?texto= já deixa a frase no campo; ?sugestao= é a dica da linha de onde veio; ?area= é a área de onde a pessoa veio.
    ?enviar=1 manda o texto sozinho (depois do aceite); ?comeco=1 é o passo do plano no começo (onboarding): ao começar, o Hoje
    abre com o primeiro passo.
-   Cada área tem a sua conversa, como uma thread (Marcel, 26/12/2026): vinda de uma área, a conversa é só dela; das outras telas,
-   é a conversa geral, onde um objetivo novo vira uma área. O que o Nivo sabe de você vale para todas. */
+   Conversas separadas, como threads (Marcel, 27/12/2026; src/assistente/conversas.ts): a linha do Nivo abre uma conversa nova
+   (vinda de uma área, o plano novo nasce nela); ?c= volta a uma da lista (/conversas); ?plano= abre a conversa daquele plano
+   ("Mudar com o Nivo"), e a versão nova entra no lugar dele. Para a IA vai só a conversa aberta. O que o Nivo sabe de você vale
+   para todas. */
 import { router, useLocalSearchParams } from 'expo-router';
-import { ArrowRight, ArrowUp, ChevronLeft, Mic, Square } from 'lucide-react-native';
+import { ArrowRight, ArrowUp, ChevronLeft, MessagesSquare, Mic, Square } from 'lucide-react-native';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CartaoPlano } from '../components/CartaoPlano';
 import { Montagem } from '../components/Montagem';
-import { Acao, Aviso, Botao, Desfazer, Ponto, Simbolo, useLargo } from '../components/ui';
+import { Acao, Aviso, Botao, Desfazer, LinhaBloco, Ponto, Simbolo, useLargo } from '../components/ui';
+import { conversaDe, conversaDoPlano, lista, nomeDa, quando, resumoDoPlano } from '../assistente/conversas';
 import { useAceite } from '../assistente/aceite';
 import { useEscrita } from '../assistente/escrita';
 import { MOTIVOS, avisar } from '../assistente/avisar';
 import { useVoz } from '../assistente/voz';
 import { useConta } from '../dados/conta';
-import { novoId } from '../dados/datas';
+import { hoje, novoId } from '../dados/datas';
 import { desfazerLembrou } from '../assistente/memoria';
 import { type Acesso, type Fase, type Lembrou, LIMITE_MES, PARADO, PLUS, lerAcesso, perguntar, textoGratis } from '../dados/ia';
 import { quandoCurto, tipoCurto, usePorFrase } from '../assistente/porFrase';
@@ -28,6 +31,13 @@ import { useLoja } from '../dados/loja';
 import { COR } from '../tema/cores';
 import { comecouPlano } from '../lib/comeco';
 import { evento } from '../lib/funil';
+
+/* na conversa de um plano: os pedidos de mudança mais comuns */
+const MUDAR: { texto: string; frase: string }[] = [
+  { texto: 'Deixar mais leve', frase: 'Está pesado. Deixe o plano mais leve, com passos menores.' },
+  { texto: 'Mudar os dias', frase: 'Quero mudar os dias da semana do plano.' },
+  { texto: 'Trocar um hábito', frase: 'Quero trocar um dos hábitos do plano.' },
+];
 
 const IDEIAS: { texto: string; frase: string }[] = [
   { texto: 'Estudar para uma prova', frase: 'Preciso estudar para uma prova' },
@@ -39,14 +49,16 @@ const IDEIAS: { texto: string; frase: string }[] = [
 export default function Conversa() {
   const largo = useLargo();
   const { usuario, carregando } = useConta();
-  const { conversa: todas, planos, areas, falar, proposta, aceitar, mudarStatus, marcarCriado, juntarNaEtapa } = useLoja();
+  const { conversa: todas, conversas, planos, areas, falar, ligarPlano, proposta, aceitar, mudarStatus, marcarCriado, juntarNaEtapa, trocarPlano, restaurar } = useLoja();
   /* criar e marcar por frase: o dia vai para o Nivo, e o que ele devolve o app aplica (marcar na hora, criar com o toque em Criar) */
   const porFrase = usePorFrase();
   const [aviso, setAviso] = useState<{ texto: string; desfazer: () => void } | null>(null);
   const [naoCriou, setNaoCriou] = useState<Record<string, string>>({});
   /* substitui: o plano que a versão mais leve troca ("Você ficou N dias fora"): ao começar a nova, o antigo fica pausado */
   /* etapaDe e etapa: a conversa monta a próxima etapa de um plano que já existe; o "sim" põe o que veio nela (não cria outro plano) */
-  const { texto: inicial, sugestao, area, substitui, etapaDe, etapa, enviar: enviarJa, comeco } = useLocalSearchParams<{
+  const { texto: inicial, sugestao, area: areaParam, substitui, etapaDe, etapa, enviar: enviarJa, comeco, c: cParam, plano: planoParam } = useLocalSearchParams<{
+    c?: string;
+    plano?: string;
     enviar?: string;
     comeco?: string;
     texto?: string;
@@ -82,10 +94,20 @@ export default function Conversa() {
   }, [usuario]);
   /* falar em vez de escrever: a fala vira texto no campo, e a pessoa confere antes de enviar */
   const voz = useVoz(setTexto);
+  /* qual conversa: a da lista (?c=), a do plano (?plano=) ou uma nova (só entra na lista com a primeira mensagem) */
+  const [nova] = useState(() => novoId());
+  const doPlanoParam = planoParam ? planos.find(x => x.id === planoParam && x.status !== 'proposta') : undefined;
+  const atual = cParam ?? (doPlanoParam ? conversaDoPlano(conversas, doPlanoParam.id)?.id : undefined) ?? nova;
+  const meta = conversas.find(x => x.id === atual);
+  /* o plano que esta conversa cuida (começado nela, ou o do "Mudar com o Nivo"): a versão nova entra no lugar dele */
+  const dela = planos.find(x => x.id === (meta?.plano ?? doPlanoParam?.id) && x.status !== 'proposta');
+  const area = meta?.area ?? areaParam ?? dela?.area;
   const daArea = areas.find(a => a.id === area);
-  /* só as mensagens desta conversa: as da área de onde a pessoa veio, ou as gerais */
-  const conversa = todas.filter(m => (m.area ?? '') === (daArea?.id ?? ''));
-  const naArea = daArea ? { area: daArea.id } : {};
+  /* só as mensagens desta conversa */
+  const conversa = todas.filter(m => conversaDe(m) === atual);
+  const naArea = { conversa: atual, ...(daArea ? { area: daArea.id } : {}) };
+  const aoCriar = { ...(daArea ? { area: daArea.id } : {}), ...(dela ? { plano: dela.id } : {}) };
+  const outras = lista(conversas, todas).filter(x => x.id !== atual);
   const rolagem = useRef<ComponentRef<typeof ScrollView>>(null);
   const campo = useRef<ComponentRef<typeof TextInput>>(null);
 
@@ -95,7 +117,7 @@ export default function Conversa() {
     setTexto('');
     setErro(null);
     const minha = { id: novoId(), quem: 'eu' as const, texto: msg, ...naArea };
-    falar(minha);
+    falar(minha, aoCriar);
     setPensando(true);
     setFases([]);
     escrita.limpar();
@@ -107,7 +129,7 @@ export default function Conversa() {
       if (f.fase === 'montando') escrita.limpar();
       setFases(a => [...a, f]);
     };
-    const r = await perguntar([...conversa, minha], !!usuario, planos, areas, area, porFrase.paraOIvo, ctl.signal, usuario ? aoVivo : undefined);
+    const r = await perguntar([...conversa, minha], !!usuario, planos, areas, area, porFrase.paraOIvo, ctl.signal, usuario ? aoVivo : undefined, dela ? resumoDoPlano(dela, hoje()) : undefined);
     pedido.current = null;
     /* parou no meio: fica o que a pessoa já leu */
     const lido = r.erro === PARADO ? escrita.atual() : '';
@@ -125,7 +147,7 @@ export default function Conversa() {
     if (r.erro) return setErro(r.erro);
     /* a área de onde a pessoa veio vale primeiro; senão a que o Nivo sugeriu (a nova só é criada ao começar o plano) */
     const sug = r.area;
-    const p = r.plano ? proposta(r.plano, area ?? (sug && !sug.nova ? (sug.id ?? undefined) : undefined), sug?.nova ? sug.nome : undefined) : null;
+    const p = r.plano ? proposta(r.plano, area ?? (sug && !sug.nova ? (sug.id ?? undefined) : undefined), dela || !sug?.nova ? undefined : sug.nome) : null;
     if (p && comeco) evento('onboarding_plano');
     falar({ id: novoId(), quem: 'ia', texto: r.texto, plano: p?.id, ...(r.criar?.length ? { criar: r.criar } : {}), ...(r.opcoes?.length ? { opcoes: r.opcoes } : {}), ...naArea });
     if (r.lembrou?.length) setGuardou(r.lembrou);
@@ -175,19 +197,39 @@ export default function Conversa() {
             <View className="flex-row items-center gap-2">
               <Simbolo />
               <Text className="text-[17px] font-semibold text-texto">Nivo</Text>
-              {daArea ? (
+              {dela || daArea ? (
                 <>
                   <Text className="text-[17px] text-apagado">·</Text>
-                  <Ponto cor={daArea.cor} />
-                  <Text className="text-[17px] text-apagado" numberOfLines={1}>
-                    {daArea.nome}
+                  {daArea ? <Ponto cor={daArea.cor} /> : null}
+                  <Text className="max-w-[140px] text-[17px] text-apagado" numberOfLines={1}>
+                    {dela?.nome ?? daArea?.nome}
                   </Text>
                 </>
               ) : null}
             </View>
-            <View className="w-11" />
+            <Pressable
+              onPress={() => router.push('/conversas')}
+              accessibilityRole="link"
+              accessibilityLabel="Suas conversas"
+              className="-mr-2.5 min-h-toque min-w-toque items-center justify-center active:opacity-70"
+            >
+              <MessagesSquare size={22} color={COR.texto} strokeWidth={2} />
+            </Pressable>
           </View>
-          {vazia && daArea ? (
+          {vazia && dela ? (
+            <View className="mb-6 mt-2">
+              <Text className="font-titulo text-[40px] font-bold leading-[42px] tracking-tighter text-texto">O que mudar no plano?</Text>
+              <Text className="mt-3 text-[17px] leading-6 text-apagado">
+                Esta conversa é de {dela.nome}. Conte o que está difícil ou o que mudou: o Nivo monta a versão nova e você decide se usa.
+              </Text>
+              <Text className="mb-1 mt-8 text-sm text-apagado">Ou comece por uma destas</Text>
+              {MUDAR.map(({ texto: t, frase }) => (
+                <Acao key={t} onPress={() => enviar(frase)}>
+                  {t}
+                </Acao>
+              ))}
+            </View>
+          ) : vazia && daArea ? (
             <View className="mb-6 mt-2">
               <Text className="font-titulo text-[40px] font-bold leading-[42px] tracking-tighter text-texto">O que falta em {daArea.nome.toLowerCase()}?</Text>
               <Text className="mt-3 text-[17px] leading-6 text-apagado">
@@ -206,6 +248,16 @@ export default function Conversa() {
               ))}
               <Text className="mb-1 mt-6 text-sm text-apagado">Prefere fazer do seu jeito?</Text>
               <Acao href={{ pathname: '/plano/editar', params: area ? { area } : {} }}>Montar o plano eu mesmo</Acao>
+            </View>
+          ) : null}
+          {/* conversa nova: as últimas para voltar num toque (a lista toda fica no ícone do alto) */}
+          {vazia && !dela && outras.length ? (
+            <View className="mb-6">
+              <Text className="mb-1 text-sm text-apagado">Continuar uma conversa</Text>
+              {outras.slice(0, 3).map(x => (
+                <LinhaBloco key={x.id} nome={nomeDa(x, planos)} estado={quando(x.atualizada)} ponto={areas.find(y => y.id === x.area)?.cor} onPress={() => router.replace({ pathname: '/conversa', params: { c: x.id } })} />
+              ))}
+              {outras.length > 3 ? <Acao href="/conversas">Ver todas</Acao> : null}
             </View>
           ) : null}
 
@@ -290,17 +342,37 @@ export default function Conversa() {
                     </View>
                   ),
                 )}
+                {/* a versão que já entrou no plano: a prévia saiu, fica o caminho até ele */}
+                {m.plano && !p && dela ? <Acao href={`/plano/${dela.id}`}>Ver o plano</Acao> : null}
                 {p ? (
                   <CartaoPlano
                     plano={p}
                     area={area}
-                    textoAceitar={naEtapa ? 'Pôr nesta etapa' : undefined}
+                    textoAceitar={naEtapa ? 'Pôr nesta etapa' : dela ? 'Usar esta versão no plano' : undefined}
                     onAceitar={a => {
                       if (naEtapa) {
                         juntarNaEtapa(etapaDe!, etapa!, p.id);
                         return router.replace(`/plano/${etapaDe}`);
                       }
+                      if (dela) {
+                        /* a versão nova no lugar do plano; listas, anotações e compromissos só os que ainda não existiam */
+                        const antes = trocarPlano(dela.id, p.id);
+                        if (!antes) return;
+                        const nome = (x: string) => x.trim().toLowerCase();
+                        porFrase.criarDoPlano(
+                          {
+                            ...p,
+                            listas: p.listas?.filter(l => !antes.listas?.some(v => nome(v.nome) === nome(l.nome))),
+                            anotacoes: p.anotacoes?.filter(t => !antes.anotacoes?.some(v => nome(v) === nome(t))),
+                            compromissos: p.compromissos?.filter(c => !antes.compromissos?.some(v => nome(v.nome) === nome(c.nome) && v.dia === c.dia)),
+                          },
+                          antes.area ?? a,
+                        );
+                        setAviso({ texto: `Mudei o plano “${antes.nome}”`, desfazer: () => restaurar(antes) });
+                        return;
+                      }
                       aceitar(p.id, a);
+                      ligarPlano(atual, p.id);
                       porFrase.criarDoPlano(p, a);
                       if (substitui && substitui !== p.id) mudarStatus(substitui, 'pausado');
                       if (comeco && comecouPlano()) return router.replace({ pathname: '/', params: { primeiro: '1' } });

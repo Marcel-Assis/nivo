@@ -8,6 +8,7 @@ import { Acao, Cartao, CampoIA, Frase, Marca, Ponto, Secao, Tela, Titulo } from 
 import { diasComFeito, placar, semanas } from '../../dados/constancia';
 import { hoje, SEMANA_CURTA, somarDias } from '../../dados/datas';
 import { useMemoria } from '../../assistente/memoria';
+import { lista } from '../../assistente/conversas';
 import { useConta } from '../../dados/conta';
 import { useLoja, visivel } from '../../dados/loja';
 import { configurado } from '../../dados/supabase';
@@ -21,7 +22,8 @@ import { DINHEIRO_COMPLETO } from '../../blocos/dinheiro/ligado';
 export default function Voce() {
   const { email } = useConta();
   const saida = useSair();
-  const { limparConversa, conversa, planos, feitos, areas } = useLoja();
+  const { conversa, conversas, planos, feitos, areas } = useLoja();
+  const nConversas = lista(conversas, conversa).length;
   const dia = hoje();
   const grade = semanas(dia, 5);
   const comFeito = diasComFeito(feitos);
@@ -81,6 +83,7 @@ export default function Voce() {
               </View>
             );
           })}
+          <Acao href="/planos">Ver todos os planos</Acao>
         </Cartao>
       ) : null}
 
@@ -91,7 +94,7 @@ export default function Voce() {
         valor={memoria.pronto ? (memoria.itens.length ? String(memoria.itens.length) : 'nada ainda') : undefined}
         onPress={() => router.push('/memoria')}
       />
-      {conversa.length ? <Linha texto="Apagar as conversas" onPress={() => limparConversa()} /> : null}
+      <Linha texto="Conversas" valor={nConversas ? String(nConversas) : 'nenhuma ainda'} onPress={() => router.push('/conversas')} />
       </Cartao>
 
       <Cartao>

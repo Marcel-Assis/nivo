@@ -134,6 +134,8 @@ export async function perguntar(
   doDia: ParaOIvo[] = [],
   sinal?: AbortSignal,
   onFase?: (f: Fase) => void,
+  /* a conversa de um plano: o plano como está (resumoDoPlano), para o Nivo ajustar o que existe; conta como ajuste */
+  doPlano?: string,
 ): Promise<Resposta> {
   const ultima = historico.at(-1)?.texto ?? '';
   if (!configurado || !logado) {
@@ -143,7 +145,7 @@ export async function perguntar(
     return { ...r, area: igual ? { id: igual.id, nome: igual.nome, nova: false } : (r.area ?? null) };
   }
   const mensagens = historico.slice(-20).map(m => ({ role: m.quem === 'eu' ? 'user' : 'assistant', content: m.quem === 'ia' ? comPlano(m, planos) : m.texto }));
-  const body = { mensagens, area, areas: areas.map(a => ({ id: a.id, nome: a.nome })), doDia };
+  const body = { mensagens, area, areas: areas.map(a => ({ id: a.id, nome: a.nome })), doDia, ...(doPlano ? { plano: doPlano } : null) };
   let data: Record<string, unknown> | null = null;
   let st = 200;
   try {
