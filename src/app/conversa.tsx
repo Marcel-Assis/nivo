@@ -1,9 +1,9 @@
-/* Conversa com o Ivo (Caderno: sem balões): abre pela linha do Ivo no alto das telas. Vazia, é o Começar: "Aonde você quer chegar?"
-   com ideias prontas em linhas de texto. As falas da pessoa ficam em negrito, à direita; as do Ivo, em texto corrido, com o símbolo.
-   O Ivo tira dúvidas e propõe um plano; "Começar este plano" cria tudo de uma vez, na área escolhida (o Hoje passa a mostrar).
+/* Conversa com o Nivo (Caderno: sem balões): abre pela linha do Nivo no alto das telas. Vazia, é o Começar: "Aonde você quer chegar?"
+   com ideias prontas em linhas de texto. As falas da pessoa ficam em negrito, à direita; as do Nivo, em texto corrido, com o símbolo.
+   O Nivo tira dúvidas e propõe um plano; "Começar este plano" cria tudo de uma vez, na área escolhida (o Hoje passa a mostrar).
    ?texto= já deixa a frase no campo; ?sugestao= é a dica da linha de onde veio; ?area= é a área de onde a pessoa veio.
    Cada área tem a sua conversa, como uma thread (Marcel, 26/12/2026): vinda de uma área, a conversa é só dela; das outras telas,
-   é a conversa geral, onde um objetivo novo vira uma área. O que o Ivo sabe de você vale para todas. */
+   é a conversa geral, onde um objetivo novo vira uma área. O que o Nivo sabe de você vale para todas. */
 import { router, useLocalSearchParams } from 'expo-router';
 import { ArrowUp, ChevronLeft } from 'lucide-react-native';
 import { useRef, useState, type ComponentRef } from 'react';
@@ -30,7 +30,7 @@ export default function Conversa() {
   const largo = useLargo();
   const { usuario } = useConta();
   const { conversa: todas, planos, areas, falar, proposta, aceitar, mudarStatus, marcarCriado } = useLoja();
-  /* criar e marcar por frase: o dia vai para o Ivo, e o que ele devolve o app aplica (marcar na hora, criar com o toque em Criar) */
+  /* criar e marcar por frase: o dia vai para o Nivo, e o que ele devolve o app aplica (marcar na hora, criar com o toque em Criar) */
   const porFrase = usePorFrase();
   const [aviso, setAviso] = useState<{ texto: string; desfazer: () => void } | null>(null);
   /* substitui: o plano que a versão mais leve troca ("Você ficou N dias fora"): ao começar a nova, o antigo fica pausado */
@@ -57,7 +57,7 @@ export default function Conversa() {
     const r = await perguntar([...conversa, minha], !!usuario, planos, areas, area, porFrase.paraOIvo);
     setPensando(false);
     if (r.erro) return setErro(r.erro);
-    /* a área de onde a pessoa veio vale primeiro; senão a que o Ivo sugeriu (a nova só é criada ao começar o plano) */
+    /* a área de onde a pessoa veio vale primeiro; senão a que o Nivo sugeriu (a nova só é criada ao começar o plano) */
     const sug = r.area;
     const p = r.plano ? proposta(r.plano, area ?? (sug && !sug.nova ? (sug.id ?? undefined) : undefined), sug?.nova ? sug.nome : undefined) : null;
     falar({ id: novoId(), quem: 'ia', texto: r.texto, plano: p?.id, ...(r.criar?.length ? { criar: r.criar } : {}), ...naArea });
@@ -91,7 +91,7 @@ export default function Conversa() {
             </Pressable>
             <View className="flex-row items-center gap-2">
               <Simbolo />
-              <Text className="text-[17px] font-semibold text-texto">Ivo</Text>
+              <Text className="text-[17px] font-semibold text-texto">Nivo</Text>
               {daArea ? (
                 <>
                   <Text className="text-[17px] text-apagado">·</Text>
@@ -197,9 +197,9 @@ export default function Conversa() {
               autoFocus
               value={texto}
               onChangeText={setTexto}
-              placeholder={sugestao ? `${sugestao}…` : 'Escreva para o Ivo'}
+              placeholder={sugestao ? `${sugestao}…` : 'Escreva para o Nivo'}
               placeholderTextColor={COR.apagado}
-              accessibilityLabel="Mensagem para o Ivo"
+              accessibilityLabel="Mensagem para o Nivo"
               multiline
               onSubmitEditing={() => enviar()}
               blurOnSubmit
@@ -216,7 +216,7 @@ export default function Conversa() {
               <ArrowUp size={20} color={pode ? COR['sobre-acao'] : COR.apagado} strokeWidth={2.2} />
             </Pressable>
           </View>
-          {!usuario ? <Text className="mt-2 text-center text-sm text-apagado">Sem conta, o Ivo responde com planos de exemplo.</Text> : null}
+          {!usuario ? <Text className="mt-2 text-center text-sm text-apagado">Sem conta, o Nivo responde com planos de exemplo.</Text> : null}
         </View>
       </KeyboardAvoidingView>
       {aviso ? (

@@ -1,5 +1,5 @@
 /* Remédio (frente 03): nome e dose → horários → dias → até quando. No Hoje, uma linha por dose, na hora dela.
-   Parar o tratamento tira do Hoje sem apagar o que já foi tomado. É dado de saúde: fica só com a pessoa (não vai para o Ivo). */
+   Parar o tratamento tira do Hoje sem apagar o que já foi tomado. É dado de saúde: fica só com a pessoa (não vai para o Nivo). */
 import { router } from 'expo-router';
 import { Plus } from 'lucide-react-native';
 import { useState } from 'react';
@@ -119,7 +119,7 @@ function RemedioTela({ id, area }: { id: string; area: string | null }) {
         </View>
       ) : null}
       {erro ? <Text className="mt-2 text-[15px] text-perigo">{erro}</Text> : null}
-      <Text className="mt-4 text-[15px] text-apagado">Remédio é dado de saúde: fica só com você e não vai para o Ivo.</Text>
+      <Text className="mt-4 text-[15px] text-apagado">Remédio é dado de saúde: fica só com você e não vai para a IA do Nivo.</Text>
 
       <View className="mt-6 gap-2">
         {it.salvo ? (

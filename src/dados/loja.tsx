@@ -49,7 +49,7 @@ type Api = Dados & {
   aceitar: (id: string, area?: string) => void;
   moverPlano: (id: string, area: string) => void;
   mudarStatus: (id: string, s: Status) => void;
-  /* o plano montado à mão (o grátis, sem o Ivo; Marcel 26/12/2026): nasce já valendo, na área escolhida */
+  /* o plano montado à mão (o grátis, sem o Nivo; Marcel 26/12/2026): nasce já valendo, na área escolhida */
   criarPlano: (p: PlanoManual) => Plano;
   /* muda o que a pessoa editou num plano que já existe (nome, objetivo, área, semanas, hábitos, tarefas) */
   editarPlano: (id: string, p: PlanoManual) => void;
@@ -65,7 +65,7 @@ type Api = Dados & {
   falar: (m: Mensagem) => void;
   /* sem área, limpa todas as conversas; com área, só a daquela área */
   limparConversa: (area?: string) => void;
-  /* marca na mensagem do Ivo que a coisa da prévia já foi criada (ou não, no Desfazer) */
+  /* marca na mensagem do Nivo que a coisa da prévia já foi criada (ou não, no Desfazer) */
   marcarCriado: (mensagem: string, i: number, criado: boolean) => void;
   doDia: (dia?: string) => ItemDoDia[];
   /* o que ficou para trás: não entra sozinho no dia seguinte (não amontoa); a pessoa traz para hoje ou pede para reorganizar */

@@ -5,7 +5,7 @@ import type { PropostaIA } from './tipos';
 const TODO_DIA = [0, 1, 2, 3, 4, 5, 6];
 const UTEIS = [1, 2, 3, 4, 5];
 
-/* area: a área que o Ivo de demonstração sugere (como a função nivo-ia faz) */
+/* area: a área que o Nivo de demonstração sugere (como a função nivo-ia faz) */
 const MODELOS: { chaves: string[]; area: string; texto: string; plano: PropostaIA }[] = [
   {
     chaves: ['corr', 'caminh', '5 km', '5km'], area: 'Saúde',

@@ -6,7 +6,7 @@ Diga aonde quer chegar. O Nivo monta o caminho e refaz quando a vida aperta.
 ## O que é
 O Nivo organiza a sua vida por **áreas** (Estudo, Saúde, Leitura, Dinheiro… você cria as suas). Cada área tem Planos, Hábitos, Listas e Anotações. O **Hoje** junta tudo o que é do dia, agrupado por área.
 
-O **Ivo** é o coach do app: monta e ajusta planos, conversa por texto ou voz e lembra das suas preferências em "O que o Ivo sabe de você", que fica sempre à vista e editável.
+O **Nivo** é o coach do app: monta e ajusta planos, conversa por texto ou voz e lembra das suas preferências em "O que o Nivo sabe de você", que fica sempre à vista e editável.
 
 ## Para quem
 - Quem estuda (concurso, idioma)
@@ -21,7 +21,7 @@ O **Ivo** é o coach do app: monta e ajusta planos, conversa por texto ou voz e 
 - **Seda** (extra): cartões de vidro, igual ao Homya, em 4 cores.
 
 ## Planos
-- **Grátis:** 2 áreas, 1 plano, 10 conversas com o Ivo por mês.
+- **Grátis:** 2 áreas, 1 plano, 10 conversas com o Nivo por mês.
 - **Plus:** R$ 19,90/mês ou R$ 159,90/ano.
 
 ## Homya

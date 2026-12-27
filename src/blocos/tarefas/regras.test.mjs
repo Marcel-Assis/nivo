@@ -95,7 +95,7 @@ test('Amanhã depois das 20h e quando', () => {
   assert.equal(T.quando(T.nova('x', { dia: '2027-03-12' }), '2026-12-26'), '12 mar');
 });
 
-test('de fora (Ivo ou Homya): confere os campos', () => {
+test('de fora (Nivo ou Homya): confere os campos', () => {
   assert.equal(T.deFora({ nome: '  ' }, null), null);
   const t = T.deFora({ nome: 'Estudar', dia: '2026-12-28', hora: '25:00', repetir: { tipo: 'semana', dias: [1] }, passos: ['a', 3, ''] }, 'area1', { plano: 'p1', etapa: 'e1' });
   assert.equal(t.hora, null);

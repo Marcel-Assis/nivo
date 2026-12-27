@@ -3,7 +3,7 @@
 **Rumo escolhido pelo Gus (24/12/2026 23:12Z): o Seda fica IGUAL AO HOMYA**, com as telas e funções do Nivo. Valem os prints `v2/` (v2-1-telas, v2-2-claro-aparencia; fonte `fonte/seda2.css` e `fonte/gerar2.py`), APROVADOS pelo Gus em 24/12/2026 23:19Z (referência final):
 cartões de vidro (`#1414149E` + desfoque 22, borda `#FFFFFF14`, raio 19; claro `#FFFFFFB3`), campo do assistente em pílula de vidro com o símbolo do Nivo, cartão principal com frase e barra, listas com faixa de 3 px na cor da área à esquerda e check de 24 px (toque de 44) à direita, menu de vidro flutuante com ícones (Áreas, Hoje no meio em círculo, Você), Aparência em cartões com a chave Escuro | Claro | Celular. Cores, fundo Vidro, Hanken e destaque abaixo continuam valendo.
 
-**O assistente do Nivo se chama Ivo** (Gus, 24/12/2026 23:14Z): o campo diz "Pergunte ao Ivo" e a memória vira "O que o Ivo sabe de você". O app continua Nivo (Nivo Plus, Nivo claro/escuro).
+**O assistente do Nivo se chama Nivo** (Gus, 24/12/2026 23:14Z): o campo diz "Pergunte ao Nivo" e a memória vira "O que o Nivo sabe de você". O app continua Nivo (Nivo Plus, Nivo claro/escuro).
 
 ## Versão minimalista (v1, NÃO escolhida, só histórico)
 

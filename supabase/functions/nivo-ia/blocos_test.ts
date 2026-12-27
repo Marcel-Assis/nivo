@@ -1,4 +1,4 @@
-// Testes do Ivo sem rede nem banco: deno test -A --node-modules-dir=none supabase/functions/nivo-ia
+// Testes do Nivo sem rede nem banco: deno test -A --node-modules-dir=none supabase/functions/nivo-ia
 import { diaDe, limparDoDia } from './acoes.ts';
 import { assert, assertEquals, assertStringIncludes } from 'jsr:@std/assert@1';
 import { BLOCOS, type Contexto, SEM_BLOCO, blocosAtivos, capacidades, ferramentas, rodar } from './blocos.ts';
@@ -8,7 +8,7 @@ import { contextoDaPessoa, sistemaConversa } from './instrucoes.ts';
 
 const MIGRACOES = new URL('../../migrations/', import.meta.url);
 
-Deno.test('cobertura: toda tabela do Nivo tem um bloco do Ivo ou um motivo escrito', async () => {
+Deno.test('cobertura: toda tabela do Nivo tem um bloco da IA ou um motivo escrito', async () => {
   const tabelas = new Set<string>();
   for await (const f of Deno.readDir(MIGRACOES)) {
     const sql = await Deno.readTextFile(new URL(f.name, MIGRACOES));
@@ -26,10 +26,10 @@ Deno.test('as instruções saem dos blocos: bloco novo entra sozinho', () => {
   assertStringIncludes(capacidades(BLOCOS), 'Isso fica no Homya');
 });
 
-Deno.test('sem a tabela da memória, o Ivo não oferece lembrar nem esquecer', () => {
+Deno.test('sem a tabela da memória, o Nivo não oferece lembrar nem esquecer', () => {
   const nomes = blocosAtivos(false).map(b => b.nome);
   assert(!nomes.includes('lembrar') && !nomes.includes('esquecer'));
-  assert(!sistemaConversa(blocosAtivos(false)).includes('O que o Ivo sabe de você (a memória'));
+  assert(!sistemaConversa(blocosAtivos(false)).includes('O que o Nivo sabe de você (a memória'));
 });
 
 Deno.test('ferramentas: esquema estrito, nomes únicos e ordem fixa (o cache depende dela)', () => {
@@ -117,7 +117,7 @@ Deno.test('marcar por frase: só linhas do dia, soma no que se mede e devolve pa
     { chave: 't:1', tipo: 'tarefa', titulo: 'Ligar para o banco', feito: false, medida: null },
     { chave: 'r:1', tipo: 'remedio', titulo: 'Remédio', feito: false, medida: null },
   ]);
-  assertEquals(ctx.doDia.length, 2, 'remédio não vai para o Ivo');
+  assertEquals(ctx.doDia.length, 2, 'remédio não vai para o Nivo');
   const bs = blocosAtivos(true);
   await rodar(bs, 'marcar', { itens: [{ ref: 'd1', somar: 500, desfazer: false }, { ref: 'd2', somar: null, desfazer: false }, { ref: 'd9', somar: null, desfazer: false }], confirmado: true }, ctx);
   assertEquals(ctx.saida.marcou.map(m => [m.chave, m.somar]), [['h:agua', 500], ['t:1', null]]);

@@ -13,7 +13,7 @@ import { Acao, Botao, LinhaBloco } from './ui';
 export function CartaoPlano({ plano, area, onAceitar, onMudar }: { plano: Plano; area?: string; onAceitar?: (area: string) => void; onMudar?: () => void }) {
   const { areas, criarArea } = useLoja();
   const proposta = plano.status === 'proposta';
-  /* a área nova que o Ivo sugeriu entra marcada; só vira área de verdade no "Começar este plano" */
+  /* a área nova que o Nivo sugeriu entra marcada; só vira área de verdade no "Começar este plano" */
   const sugerida = plano.areaSugerida && !areas.some(a => a.nome.toLowerCase() === plano.areaSugerida!.toLowerCase()) ? plano.areaSugerida : undefined;
   const [escolhida, setEscolhida] = useState<string | undefined>(
     plano.area ?? area ?? (sugerida ? NOVA : areas.find(a => a.nome.toLowerCase() === plano.areaSugerida?.toLowerCase())?.id ?? (areas.length === 1 ? areas[0].id : undefined)),

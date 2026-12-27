@@ -168,7 +168,7 @@ export default function MontarPlano() {
       </View>
       {!atual ? (
         <View className="mt-2 items-center">
-          <Acao href={{ pathname: '/conversa', params: area ? { area } : {} }}>Ou peça ao Ivo para montar</Acao>
+          <Acao href={{ pathname: '/conversa', params: area ? { area } : {} }}>Ou peça ao Nivo para montar</Acao>
         </View>
       ) : null}
     </Tela>

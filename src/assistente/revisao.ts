@@ -1,5 +1,5 @@
-/* Revisão da semana com o Ivo (frente 05): os números saem daqui, no código (a IA nunca conta). Olha os últimos 7 dias até ontem:
-   quantos passos o plano pedia e quantos a pessoa fez, por hábito. A conversa da área recebe a frase pronta, e o Ivo diz o que foi bem,
+/* Revisão da semana com o Nivo (frente 05): os números saem daqui, no código (a IA nunca conta). Olha os últimos 7 dias até ontem:
+   quantos passos o plano pedia e quantos a pessoa fez, por hábito. A conversa da área recebe a frase pronta, e o Nivo diz o que foi bem,
    pergunta se o "cheguei" da etapa aconteceu e oferece ajustar. Aparece na página do plano depois da primeira semana. */
 import { diaDaSemana, entre, hoje, somarDias } from '../dados/datas';
 import { chaveHabito, chaveTarefa } from '../dados/loja';

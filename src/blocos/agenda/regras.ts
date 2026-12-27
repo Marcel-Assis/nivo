@@ -86,7 +86,7 @@ export function anos(c: Compromisso, dia: string) {
   return dia.slice(5) < c.dia.slice(5) && !ocorreEm(c, dia) ? n - 1 : n;
 }
 
-/* compromisso de fora (Ivo ou pacote do Homya) */
+/* compromisso de fora (Nivo ou pacote do Homya) */
 export function deFora(x: Record<string, unknown>, area: string | null): Compromisso | null {
   const nome = typeof x.nome === 'string' ? x.nome.trim().slice(0, 200) : '';
   if (!nome || !diaValido(x.dia)) return null;

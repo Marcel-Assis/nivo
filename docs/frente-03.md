@@ -9,7 +9,7 @@ Tudo em `src/blocos/`, só funções puras (recebem o item e devolvem o item nov
 | Pasta | O que tem |
 |---|---|
 | `tarefas/repetir.ts` | repetir: a cada N dias, N dias depois de feita, dias da semana a cada N semanas, dia do mês (-1 = último), todo ano; os textos ("Seg, qua e sex", "Dias úteis", "Todo dia 5") |
-| `tarefas/regras.ts` | tarefa com data, hora, repetir, até quando, passos e tempo (cronômetro e "Quanto tempo levou"); concluir, pular, adiar, sem data; sem bronca: a que repete e passou vai para a próxima vez, a avulsa fica em "Ficou para trás" numa linha só e dá para espalhar pelos próximos dias; "Amanhã" depois das 20h; `deFora` para o que vem do Ivo (com `plano` e `etapa`) ou do Homya |
+| `tarefas/regras.ts` | tarefa com data, hora, repetir, até quando, passos e tempo (cronômetro e "Quanto tempo levou"); concluir, pular, adiar, sem data; sem bronca: a que repete e passou vai para a próxima vez, a avulsa fica em "Ficou para trás" numa linha só e dá para espalhar pelos próximos dias; "Amanhã" depois das 20h; `deFora` para o que vem do Nivo (com `plano` e `etapa`) ou do Homya |
 | `tarefas/comum.ts` | `ItemHoje`, a linha que cada bloco entrega ao Hoje (adapta ao registro de blocos da 01 quando ele existir); horas e ordem do Hoje |
 | `tarefas/lembretes.ts` | os avisos do dia (tarefa com hora, compromisso com aviso, dose de remédio, lembrete de anotação), em ordem, com limite diário; o remédio sempre avisa |
 | `agenda/regras.ts` | compromisso: dia, hora, fim (o plantão que termina no dia seguinte), lugar, aviso, todo ano (29/02 cai em 28/02); não se marca |
@@ -33,12 +33,12 @@ No tema Caderno, dentro de uma área, cada coisa é um bloco com o seu + (Tarefa
 Telas: `src/app/tarefa/[id]`, `src/app/nota/[id]` (abre na leitura, Editar no alto), `src/app/lista/[id]`, e as janelas de compromisso, projeto e remédio. Prints antes, só do pedaço que muda.
 
 ## Lote 4: compromissos, projetos e remédios
-- Telas `src/app/compromisso/[id].tsx`, `projeto/[id].tsx`, `remedio/[id].tsx` (o comum em `src/blocos/tarefas/telaItem.tsx`), blocos Compromissos, Projetos e Remédios na área e as linhas no Hoje (a dose do remédio e a etapa do projeto se marcam ali). Remédio não vai para o Ivo.
+- Telas `src/app/compromisso/[id].tsx`, `projeto/[id].tsx`, `remedio/[id].tsx` (o comum em `src/blocos/tarefas/telaItem.tsx`), blocos Compromissos, Projetos e Remédios na área e as linhas no Hoje (a dose do remédio e a etapa do projeto se marcam ali). Remédio não vai para o Nivo.
 
-## Lote 3: o banco e o Ivo
+## Lote 3: o banco e o Nivo
 - Feito (26/12/2026, ok do Marcel): a tabela `itens` (migração `f03_itens`), uma só para as seis coisas, com o item inteiro em `documento` e `apagado` para o outro aparelho saber. `loja03.tsx` sobe pela fila e lê por partes, como a loja da 01.
 - Uma tabela por coisa (`tarefas`, `compromissos`, `projetos`, `remedios`, `notas`, `listas`), RLS por `owner_id`, no mesmo formato de sincronia que a 01 escolher (fila e leitura por partes). SQL pronto para colar (`AAAAMMDDHHMMSS_f03_*.sql`), só com o ok do Marcel ou do Gus.
-- Os blocos do Ivo para ver, criar e mudar cada coisa (no formato da 05). Remédio é dado de saúde: só vai para o Ivo com o aceite (frente 09).
+- Os blocos do Nivo para ver, criar e mudar cada coisa (no formato da 05). Remédio é dado de saúde: só vai para o Nivo com o aceite (frente 09).
 
 ## Decidido
 - "Para assistir" (filmes e séries) fica fora da 1.0 (Marcel, 26/12/2026).

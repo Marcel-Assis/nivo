@@ -4,4 +4,4 @@ Itens: seção 2 › Hábitos e Rotina e escala; constância.
 - Rotina, tipos de dia, escala 12x36/6x1/turnos, mudar um dia.
 - Widget de hábitos/Hoje e lembretes de hábito.
 Dona de: módulos de hábito, rotina, widget. Entra no Hoje só pelo registro de blocos.
-- Hábito pode nascer de um plano do Ivo (campo do plano e da etapa); o bloco aceita esses campos.
+- Hábito pode nascer de um plano do Nivo (campo do plano e da etapa); o bloco aceita esses campos.

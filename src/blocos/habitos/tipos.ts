@@ -7,7 +7,7 @@ import type { Medida } from '../../dados/tipos';
 
 export type TipoHabito = 'water' | 'sleep' | 'read' | 'gym' | 'run' | 'study' | 'steps' | 'quit' | 'cycle' | 'numero' | 'fast' | 'breathe' | 'habit' | 'rotina';
 
-/* de onde o hábito nasceu: um plano do Ivo e, dentro dele, a etapa (o hábito continua da pessoa se o plano acabar) */
+/* de onde o hábito nasceu: um plano do Nivo e, dentro dele, a etapa (o hábito continua da pessoa se o plano acabar) */
 export type Origem = { plano: string; etapa?: string };
 
 export type Catalogo = { tipo: TipoHabito; nome: string; medida: Medida | null; saude?: true; sobre: string };

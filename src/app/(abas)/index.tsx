@@ -1,7 +1,7 @@
 /* Hoje: a tela inicial e a do meio (Caderno, Gus 24/12/2026). As áreas organizam, o Hoje executa: junta o que cada área manda para
-   o dia, agrupado por área (o nome da área em cinza com o ponto da cor dela, depois as linhas). No alto, a linha do Ivo; a frase
+   o dia, agrupado por área (o nome da área em cinza com o ponto da cor dela, depois as linhas). No alto, a linha do Nivo; a frase
    grande responde "quanto falta?" no lugar do cartão. O feito fica riscado no lugar. O que ficou para trás não amontoa no dia:
-   fica recolhido, com "Hoje" em cada linha e "Reorganizar com o Ivo". Depois, a rotina do dia. */
+   fica recolhido, com "Hoje" em cada linha e "Reorganizar com o Nivo". Depois, a rotina do dia. */
 import { router } from 'expo-router';
 import { ChevronDown, ChevronRight, Plus } from 'lucide-react-native';
 import { useState } from 'react';
@@ -85,7 +85,7 @@ export default function Hoje() {
           <Acao href="/plano/editar" destaque>
             Montar um plano
           </Acao>
-          <Acao href="/conversa">Ou peça ao Ivo para montar</Acao>
+          <Acao href="/conversa">Ou peça ao Nivo para montar</Acao>
         </>
       ) : (
         <>
@@ -207,9 +207,9 @@ export default function Hoje() {
                       }
                     />
                   ))}
-                  <Text className="mb-2 mt-1 text-[15px] text-apagado">Nada disso entra sozinho no seu dia. Traga o que couber, ou peça ao Ivo para redistribuir.</Text>
+                  <Text className="mb-2 mt-1 text-[15px] text-apagado">Nada disso entra sozinho no seu dia. Traga o que couber, ou peça ao Nivo para redistribuir.</Text>
                   <Acao onPress={() => router.push({ pathname: '/conversa', params: { texto: `Ficaram ${atras.length + atras03.length} passos para trás. Reorganize sem me sobrecarregar.` } })}>
-                    Reorganizar com o Ivo
+                    Reorganizar com o Nivo
                   </Acao>
                 </>
               ) : null}

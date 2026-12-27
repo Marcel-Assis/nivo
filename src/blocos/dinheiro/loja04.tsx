@@ -32,7 +32,7 @@ type Api04 = Dados04 & {
   apagarVarios: <K extends Lista>(tipo: K, ids: string[]) => ItemDe<K>[];
   /* muda o plano e devolve o de antes */
   mudarPlano: (f: (p: PlanoDinheiro) => PlanoDinheiro) => PlanoDinheiro;
-  /* relê o que mudou no banco (o que o Ivo anotou), no máximo a cada 20 s: o Dinheiro chama ao abrir */
+  /* relê o que mudou no banco (o que o Nivo anotou), no máximo a cada 20 s: o Dinheiro chama ao abrir */
   reler: () => void;
 };
 

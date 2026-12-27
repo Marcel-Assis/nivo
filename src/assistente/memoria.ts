@@ -1,5 +1,5 @@
-/* "O que o Ivo sabe de você" (frente 05): fatos curtos que a pessoa contou dela (rotina, horário em que rende, gostos, o que já não
-   funcionou, cuidados). Com conta, moram na tabela memoria (RLS: só a pessoa), que o Ivo lê e onde guarda pela função nivo-ia.
+/* "O que o Nivo sabe de você" (frente 05): fatos curtos que a pessoa contou dela (rotina, horário em que rende, gostos, o que já não
+   funcionou, cuidados). Com conta, moram na tabela memoria (RLS: só a pessoa), que o Nivo lê e onde guarda pela função nivo-ia.
    Sem conta, ficam neste aparelho e sobem quando a pessoa entra. Sempre à vista, editável e apagável (com Desfazer). */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useCallback, useEffect, useState } from 'react';
@@ -108,7 +108,7 @@ export function useMemoria() {
   };
 }
 
-/* o Desfazer do "Guardei: …" na conversa: apaga o que o Ivo acabou de guardar, ou volta o texto de antes se ele trocou */
+/* o Desfazer do "Guardei: …" na conversa: apaga o que o Nivo acabou de guardar, ou volta o texto de antes se ele trocou */
 export async function desfazerLembrou(l: { id: string; trocou: string | null }) {
   if (l.trocou) return supabase.from('memoria').update({ texto: l.trocou, atualizado_em: new Date().toISOString() }).eq('id', l.id);
   return supabase.from('memoria').delete().eq('id', l.id);

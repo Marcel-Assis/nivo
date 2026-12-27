@@ -1,4 +1,4 @@
-/* O funil (frente 01): quantas pessoas abrem o Nivo, criam uma área, começam um plano, marcam um passo e conversam com o Ivo.
+/* O funil (frente 01): quantas pessoas abrem o Nivo, criam uma área, começam um plano, marcam um passo e conversam com o Nivo.
    Só o tipo da ação e o dia, nunca o conteúdo (tabela eventos, migração 20261226224738_f01_funil.sql). Cada tipo conta uma vez por
    dia por pessoa: o app guarda os pendentes no aparelho e manda de uma vez, junto com a fila de gravações, só com login. */
 import AsyncStorage from '@react-native-async-storage/async-storage';

@@ -49,7 +49,7 @@ export const BLOCOS: Bloco[] = [
         estado: ESTADO[p.status] ?? `semana ${semanaDoPlano(p, hoje())} de ${p.semanas}`,
         href: `/plano/${p.id}`,
       })),
-    /* o + monta o plano à mão (o grátis); o Ivo fica na linha do alto da área e no fim da tela de montar */
+    /* o + monta o plano à mão (o grátis); o Nivo fica na linha do alto da área e no fim da tela de montar */
     novo: c => ({ pathname: '/plano/editar', params: { area: c.area.id } }),
   },
   {

@@ -177,14 +177,14 @@ function Fora({ plano: p, dias, refazer }: { plano: Plano; dias: number; refazer
           router.push({ pathname: '/conversa', params: { texto: pedidoMaisLeve(p, dias), substitui: p.id, ...(p.area ? { area: p.area } : null) } });
         }}
       >
-        Uma versão mais leve, com o Ivo
+        Uma versão mais leve, com o Nivo
       </Acao>
       <Acao onPress={() => refazer(p.id, 0)}>{`Seguir como está, chegando em ${curto(chegadaDe(p))}`}</Acao>
     </View>
   );
 }
 
-/* "Sua semana": a conta dos últimos 7 dias (no código) e a revisão com o Ivo, na conversa da área */
+/* "Sua semana": a conta dos últimos 7 dias (no código) e a revisão com o Nivo, na conversa da área */
 function Revisao({ plano: p, feitos, registros }: { plano: Plano; feitos: Record<string, number>; registros: Record<string, number> }) {
   const s = semanaDo(p, feitos, registros);
   if (!s.previstos) return null;
@@ -194,7 +194,7 @@ function Revisao({ plano: p, feitos, registros }: { plano: Plano; feitos: Record
       <Text className="mb-1 text-[17px] leading-6 text-texto">
         Nos últimos 7 dias, você fez {s.feitos} de {s.previstos} passos.
       </Text>
-      <Acao href={{ pathname: '/conversa', params: { texto: pedidoRevisao(p, s), ...(p.area ? { area: p.area } : null) } }}>Revisar a semana com o Ivo</Acao>
+      <Acao href={{ pathname: '/conversa', params: { texto: pedidoRevisao(p, s), ...(p.area ? { area: p.area } : null) } }}>Revisar a semana com o Nivo</Acao>
     </View>
   );
 }

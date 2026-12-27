@@ -1,6 +1,6 @@
 /* Dívidas (frente 04): quanto falta, em que ordem pagar e a data de ficar livre. Mês a mês cada dívida cresce pelos juros; pagam-se
    as mínimas de todas e o resto do valor por mês vai para a primeira da ordem; quando uma acaba, o dela passa para a próxima.
-   O valor por mês e a ordem ficam no plano da pessoa e são os mesmos em toda tela. Sem o Ivo: tudo por regra. */
+   O valor por mês e a ordem ficam no plano da pessoa e são os mesmos em toda tela. Sem o Nivo: tudo por regra. */
 import { useEffect } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Minus, Plus } from 'lucide-react-native';
