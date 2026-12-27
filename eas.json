@@ -2,8 +2,13 @@
   "cli": { "version": ">= 16.0.0", "appVersionSource": "remote" },
   "build": {
     "desenvolvimento": { "developmentClient": true, "distribution": "internal" },
-    "teste": { "distribution": "internal", "channel": "teste", "env": { "EXPO_PUBLIC_LOGIN": "sim" } },
-    "loja": { "autoIncrement": true, "channel": "loja", "env": { "EXPO_PUBLIC_LOGIN": "sim" } }
+    "teste": { "distribution": "internal", "channel": "teste", "environment": "preview", "android": { "buildType": "apk" } },
+    "loja": { "autoIncrement": true, "channel": "loja", "environment": "production", "android": { "buildType": "app-bundle" } }
   },
-  "submit": { "loja": {} }
+  "submit": {
+    "loja": {
+      "android": { "track": "internal", "releaseStatus": "completed" },
+      "ios": {}
+    }
+  }
 }

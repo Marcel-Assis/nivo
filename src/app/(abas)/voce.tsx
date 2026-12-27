@@ -109,6 +109,7 @@ export default function Voce() {
       {/* frente 07: Você › Homya (Trazer e Hoje junto); "Abrir o Homya" só para quem trouxe ou juntou (P8 do combinado) */}
       <Linha texto="Homya" valor={homya.ligado ? 'Hoje junto' : homya.trazidoEm ? 'trazido' : undefined} onPress={() => router.push('/homya')} />
       {homya.trazidoEm || homya.ligado ? <Linha texto="Abrir o Homya" onPress={abrirHomya} /> : null}
+      <Linha texto="Conta" onPress={() => router.push('/conta' as never)} />
       {email ? <Linha texto="Sair deste aparelho" onPress={sair} /> : null}
       </Cartao>
       {!email ? (

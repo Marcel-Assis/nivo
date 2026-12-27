@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Aviso, Botao, Campo, Tela, Titulo } from '../components/ui';
+import { BotoesProvedor } from '../conta/BotoesProvedor';
 import { useConta } from '../dados/conta';
 import { configurado } from '../dados/supabase';
 
@@ -48,6 +49,7 @@ export default function Entrar() {
       <Text className="-mt-1 mb-5 text-[17px] leading-6 text-apagado">Com a conta, seus planos e o que você já fez ficam guardados em qualquer aparelho, e o Nivo responde de verdade.</Text>
 
       <View className="max-w-md">
+        {modo !== 'esqueci' ? <BotoesProvedor /> : null}
         {erro ? <Aviso>{erro}</Aviso> : null}
         {ok ? <Aviso tipo="ok">{ok}</Aviso> : null}
         <Campo rotulo="E-mail" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" inputMode="email" placeholder="voce@email.com" />

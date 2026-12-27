@@ -9,6 +9,7 @@ import { FONTE_TACO, TACO } from '../../blocos/habitos/taco';
 import { lerNumero } from '../../blocos/habitos/tipos';
 import { Acao, CampoIA, Campo, Desfazer, Escolha, Frase, Marca, Secao, Tela, Titulo } from '../../components/ui';
 import { hoje, somarDias } from '../../dados/datas';
+import { usePortaoSaude } from '../../conta/aceiteSaude';
 
 const lerJson = <T,>(v: unknown, padrao: T): T => { try { return v ? (JSON.parse(String(v)) as T) : padrao; } catch { return padrao; } };
 const refeicaoAgora = () => { const h = new Date().getHours(); return h < 10 ? 'cafe' : h < 15 ? 'almoco' : h < 18 ? 'lanche' : 'jantar'; };
@@ -27,6 +28,8 @@ export default function Dieta() {
   const [metaTexto, setMetaTexto] = useState<string>();
   const [erro, setErro] = useState<string>();
   const [antes, setAntes] = useState<Comido[]>();
+  const portao = usePortaoSaude('a dieta'); // aceite de dados de saúde (frente 09)
+  if (portao) return portao;
   if (!pronto) return <Tela voltar="/voce" estreito>{null}</Tela>;
 
   const deHoje = comidos.filter(c => c.dia === dia);
