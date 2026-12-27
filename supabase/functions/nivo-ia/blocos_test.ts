@@ -208,3 +208,13 @@ Deno.test('criar por frase: remédio e ciclo', async () => {
   ]);
   assert(r.texto.includes('Sem hora'));
 });
+
+Deno.test('lembrar: sem o aceite de saúde, não guarda o que é de saúde', async () => {
+  const { ctx, linhas } = ctxFalso();
+  ctx.saude = false;
+  const r = await rodar(blocosAtivos(true), 'lembrar', { texto: 'Tem asma', assunto: 'cuidado', troca: null }, ctx);
+  assertEquals(linhas.length, 0);
+  assert(r.texto.includes('aceite'));
+  await rodar(blocosAtivos(true), 'lembrar', { texto: 'Rende de manhã', assunto: 'preferencia', troca: null }, ctx);
+  assertEquals(linhas.length, 1);
+});

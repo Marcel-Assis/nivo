@@ -302,7 +302,10 @@ async function trabalhar(
   sinal: AbortSignal,
   fase: (f: Fase) => void,
 ): Promise<{ corpo: Record<string, unknown>; status: number }> {
-  const memoria = await lerMemoria(db);
+  /* aceite de dados de saúde (frente 09): sem ele, a memória de saúde (assunto cuidado) não vai para a IA nem é guardada */
+  const { data: aceite } = await db.from('aceites').select('saude_em').maybeSingle();
+  const saude = !!(aceite as { saude_em?: string | null } | null)?.saude_em;
+  const memoria = (await lerMemoria(db))?.filter(m => saude || m.assunto !== 'cuidado').map((m, i) => ({ ...m, ref: `m${i + 1}` })) ?? null;
   const areas = await lerAreas(db, corpo.areas);
   const daConversa = areas.find(a => a.id === corpo.area) ?? null;
   const bs = blocosAtivos(memoria !== null);
@@ -317,6 +320,7 @@ async function trabalhar(
     areas,
     daConversa,
     hoje: hoje.dia,
+    saude,
   };
   /* toda resposta que sai conta uma conversa do mês e leva o uso, para o app mostrar quantas faltam (frente 08) */
   const resposta = async (texto: string, plano: unknown = null, extra: Record<string, unknown> = {}) => {
