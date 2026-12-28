@@ -6,7 +6,8 @@ import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { ChevronDown, ChevronRight, Plus } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
-import { Acao, Cartao, CampoIA, Frase, Item, Marca, Pequena, Secao, Tela, Titulo } from '../../components/ui';
+import { Acao, Cartao, CampoIA, Frase, Item, LinhaBloco, Marca, Pequena, Secao, Tela, Titulo } from '../../components/ui';
+import { useChegadas, useMarcosDeHoje, useRecapNoHoje } from '../../compartilhar/usar';
 import { curto, hoje } from '../../dados/datas';
 import { useLoja, visivel, type ItemDoDia } from '../../dados/loja';
 import { maisPasso, progresso } from '../../dados/medidas';
@@ -80,6 +81,10 @@ export default function Hoje() {
   const [nova, setNova] = useState('');
   /* frente 07: o que é seu da casa hoje, vindo do Homya (Hoje junto); entra na frase do alto */
   const casa = useFaltaDaCasa();
+  /* compartilhar (28/12/2026): o recap da semana (domingo à noite e segunda), o marco de um hábito e a etapa a que a pessoa chegou */
+  const recap = useRecapNoHoje(dia);
+  const marcos = useMarcosDeHoje(dia);
+  const chegadas = useChegadas(dia);
   const vazio = casa === 0 && ativos.length === 0 && itens.length === 0 && atras.length === 0 && itens03.length === 0 && atras03.length === 0 && itens04.length === 0;
   const d = new Date();
   const data = `${DIAS[d.getDay()]}, ${d.getDate()} de ${MESES[d.getMonth()]}`;
@@ -139,6 +144,21 @@ export default function Hoje() {
           {dicaPrimeiro ? <Text className="-mt-3 mb-5 text-[17px] leading-6 text-apagado">Seu plano começou. Quando fizer o primeiro passo, toque no círculo dele.</Text> : null}
           </Cartao>
 
+          {recap || chegadas.length ? (
+            <Cartao>
+              {recap ? (
+                <LinhaBloco nome="Sua semana está pronta" estado={`${recap.feitos} ${recap.feitos === 1 ? 'passo' : 'passos'}`} href="/semana" />
+              ) : null}
+              {chegadas.map(c => (
+                <LinhaBloco
+                  key={c.plano}
+                  nome={c.n === c.total ? 'Compartilhar a chegada' : `Compartilhar a etapa ${c.n} de ${c.total}`}
+                  href={{ pathname: '/compartilhar', params: { tipo: 'etapa', plano: c.plano } }}
+                />
+              ))}
+            </Cartao>
+          ) : null}
+
           {porArea(itens, areas, [...itens03, ...itens04]).map(g => (
             <Cartao key={g.area?.id ?? 'soltos'} cor={g.area?.cor}>
               <Secao ponto={g.area?.cor}>{g.area?.nome ?? 'Passos soltos'}</Secao>
@@ -148,12 +168,19 @@ export default function Hoje() {
                   <Item
                     key={i.chave}
                     titulo={nomeDe(i)}
-                    detalhe={detalheDe(i, extras.de, hoje())}
+                    detalhe={marcos[i.chave] ? `${marcos[i.chave].n}ª vez` : detalheDe(i, extras.de, hoje())}
                     feito={i.feito}
                     onMarcar={() => marcar(i)}
                     onAbrir={i.tipo === 'habito' ? () => router.push({ pathname: '/habito/[plano]/[id]', params: { plano: i.plano.id, id: i.habito.id } }) : () => router.push({ pathname: '/plano/[id]', params: { id: i.plano.id } })}
                     direita={
-                      medida && !i.feito ? (
+                      marcos[i.chave] && i.tipo === 'habito' ? (
+                        <Pequena
+                          onPress={() => router.push({ pathname: '/compartilhar', params: { tipo: 'marco', plano: i.plano.id, habito: i.habito.id } })}
+                          rotulo={`Compartilhar a ${marcos[i.chave].n}ª vez de ${nomeDe(i)}`}
+                        >
+                          Compartilhar
+                        </Pequena>
+                      ) : medida && !i.feito ? (
                         <Pequena onPress={() => somar(i.chave, medida.passo, medida)} rotulo={`Somar ${maisPasso(medida)} em ${nomeDe(i)}`}>
                           {maisPasso(medida)}
                         </Pequena>

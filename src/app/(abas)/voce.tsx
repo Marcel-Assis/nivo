@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { ChevronRight } from 'lucide-react-native';
 import { Pressable, Text, View } from 'react-native';
 import { AvisoSair, useSair } from '../../conta/Sair';
-import { Acao, Cartao, CampoIA, Frase, Marca, Ponto, Secao, Tela, Titulo } from '../../components/ui';
+import { Acao, Cartao, CampoIA, Frase, LinhaBloco, Marca, Ponto, Secao, Tela, Titulo } from '../../components/ui';
 import { diasComFeito, placar, semanas } from '../../dados/constancia';
 import { hoje, SEMANA_CURTA, somarDias } from '../../dados/datas';
 import { useMemoria } from '../../assistente/memoria';
@@ -66,6 +66,10 @@ export default function Voce() {
         </View>
       ))}
       <Text className="mt-4 text-[15px] text-apagado">Um dia sem nada não zera nada. O que conta é voltar.</Text>
+      {/* compartilhar (28/12/2026): o recap da última semana, de segunda a domingo */}
+      <View className="mt-2">
+        <LinhaBloco nome="Sua semana" estado="Ver e compartilhar" href="/semana" />
+      </View>
       </Cartao>
 
       {ativos.length ? (
