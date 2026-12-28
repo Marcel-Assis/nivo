@@ -52,7 +52,7 @@ o botão do Google aparece sozinho assim que ele estiver ligado, mesmo sem a App
    - Página inicial: `https://nivo.marcel-hrzn.workers.dev`
    - Política de privacidade: `https://homya.app/nivo/privacidade`
    - Termos de serviço: `https://homya.app/nivo/termos`
-   - Domínios autorizados: **Adicionar domínio** › `homya.app`, de novo › `marcel-hrzn.workers.dev`, de novo › `supabase.co`. **Salvar**.
+   - Domínios autorizados: **Adicionar domínio** › `homya.app`, de novo › `marcel-hrzn.workers.dev`, de novo › `nlmmfactdktyawjhvlqg.supabase.co` (o `supabase.co` sozinho o Google recusa, porque é domínio de muita gente). **Salvar**.
 6. Menu da esquerda: **Público** (Audience) › **Publicar app** › **Confirmar**. Sem isso, só as contas de teste conseguem entrar.
    Os escopos que o Nivo pede (nome e e-mail) não precisam de verificação do Google.
 
