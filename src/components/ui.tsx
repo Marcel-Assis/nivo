@@ -185,12 +185,17 @@ export function Secao({ children, ponto }: { children: ReactNode; ponto?: CorAre
 }
 
 /* Ação: texto em negrito com seta ("Usar a versão curta →") ou com + ("+ Nova área"), 18 px. destaque = com o marca-texto. */
-/* A seta só no que leva a outra tela (href, ou ir quando o onPress navega); o que faz algo ali mesmo (Pausar) fica sem seta. perigo = apagar, em vermelho. */
+/* A seta só no que leva a outra tela (href, ou ir quando o onPress navega); o que faz algo ali mesmo (Pausar) fica sem seta e sublinhado,
+   para não se confundir com um título (Marcel, 28/12/2026: "Aconteceu hoje" parecia título). perigo = apagar, em vermelho. */
 export function Acao({ children, onPress, href, mais, destaque, perigo, ir }: { children: string; onPress?: () => void; href?: Href; mais?: boolean; destaque?: boolean; perigo?: boolean; ir?: boolean }) {
+  const aqui = !mais && !(href || ir);
+  const sublinhado = aqui
+    ? ({ textDecorationLine: 'underline', textDecorationColor: perigo ? COR.perigo : COR.texto, ...(Platform.OS === 'web' ? { textUnderlineOffset: 5, textDecorationThickness: 2 } : null) } as object)
+    : undefined;
   const corpo = (
     <Pressable onPress={onPress} accessibilityRole={href ? 'link' : 'button'} className="min-h-toque flex-row items-center gap-2 self-start active:opacity-70">
       {mais ? <Plus size={20} color={COR.texto} strokeWidth={2} /> : null}
-      <Text className={`text-lg font-bold ${perigo ? 'text-perigo' : 'text-texto'}`}>{destaque ? <Marca>{children}</Marca> : children}</Text>
+      <Text className={`text-lg font-bold ${perigo ? 'text-perigo' : 'text-texto'}`} style={sublinhado}>{destaque ? <Marca>{children}</Marca> : children}</Text>
       {mais || !(href || ir) ? null : <ArrowRight size={20} color={COR.texto} strokeWidth={2} />}
     </Pressable>
   );
