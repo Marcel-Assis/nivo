@@ -1,0 +1,33 @@
+# Testes do Nivo em cada PR e em cada merge na main: os testes de regra (`npm test`, que acha todos os *.test.mjs sozinho),
+# a checagem de tipos (`npm run tipos`) e a montagem nativa (`expo prebuild`), que pega antes da Expo um plugin quebrado no app.json
+# (o build das lojas leva uns 20 minutos e gasta crédito; aqui o erro aparece em 2).
+name: Testes
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: testes-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      EXPO_NO_TELEMETRY: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Testes de regra
+        run: npm test
+      - name: Tipos
+        run: npm run tipos
+      - name: Montagem nativa (iPhone e Android, sem instalar nada)
+        run: npx expo prebuild --no-install --clean

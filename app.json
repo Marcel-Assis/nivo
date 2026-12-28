@@ -3,7 +3,7 @@
     "name": "Nivo",
     "slug": "nivo",
     "scheme": "nivo",
-    "version": "0.6.7",
+    "version": "0.6.8",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
@@ -11,7 +11,8 @@
       "bundleIdentifier": "app.nivo",
       "supportsTablet": true,
       "icon": "./assets/icone.png",
-      "usesAppleSignIn": true
+      "usesAppleSignIn": true,
+      "config": { "usesNonExemptEncryption": false }
     },
     "android": {
       "package": "app.nivo",

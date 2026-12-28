@@ -1,11 +1,20 @@
-# Build das lojas do Nivo pelo GitHub (frente 09; igual ao do Homya: o Gus usa um Mac antigo, sem eas-cli nem Xcode).
-# Actions › Build das lojas › Run workflow. O build roda nos servidores da Expo com as credenciais guardadas lá.
-# Precisa, em Settings › Secrets and variables › Actions:
-#   - segredo EXPO_TOKEN (expo.dev › Account settings › Access tokens, da conta que vai ser dona do app);
-#   - variáveis SUPABASE_URL e SUPABASE_KEY (o endereço e a chave PÚBLICA do Supabase "nivo"; nada de service_role).
-# O workflow cria o projeto "nivo" no expo.dev se ainda não existir e copia as duas variáveis para o ambiente "production" de lá
-# (o .env não sobe para a Expo). Com "enviar", o arquivo vai ao TestFlight interno e ao teste fechado da Play (eas.json › submit.loja).
-# O envio do Android usa a chave da conta de serviço do Google guardada no expo.dev (Credentials › Android › app.nivo).
+# Build das lojas do Nivo pelo GitHub, sem Mac (frente 09; igual ao do Homya): Actions › Build das lojas › Run workflow.
+# O build roda nos servidores da Expo; com "enviar", vai sozinho ao TestFlight e à trilha escolhida do Google Play.
+# Passo a passo de tudo o que precisa ser criado antes (uma vez só): lojas/build-e-envio.md.
+#
+# Em Settings › Secrets and variables › Actions:
+#   Segredos (Secrets):
+#     EXPO_TOKEN          expo.dev › Account settings › Access tokens (da conta que vai ser dona do app).
+#     ASC_API_KEY_P8      o conteúdo do arquivo AuthKey_XXXX.p8 da chave de equipe do App Store Connect (Users and Access › Integrations).
+#                         Com ela a Expo cria sozinha o certificado e os perfis do iPhone (app e widget) sem ninguém rodar nada num Mac.
+#   Variáveis (Variables):
+#     SUPABASE_URL, SUPABASE_KEY   o endereço e a chave PÚBLICA do Supabase "nivo" (nada de service_role).
+#     ASC_KEY_ID, ASC_ISSUER_ID    os dois códigos da mesma chave do App Store Connect.
+#     APPLE_TEAM_ID                o Team ID da conta Apple (developer.apple.com › Membership).
+#     APPLE_TEAM_TYPE              INDIVIDUAL ou COMPANY_OR_ORGANIZATION (o tipo da conta Apple).
+#     ASC_APP_ID                   o "Apple ID" do Nivo no App Store Connect (App Information), número de 10 dígitos; só para enviar ao TestFlight.
+# O envio do Android usa a chave da conta de serviço do Google guardada no expo.dev (Credentials › Android › app.nivo › Service credentials).
+# A versão que a loja mostra sai de public/versao.json (a mesma do "Atualize o Nivo"); o número do build a Expo sobe sozinha.
 name: Build das lojas
 on:
   workflow_dispatch:
@@ -15,10 +24,24 @@ on:
         type: choice
         options: [all, ios, android]
         default: all
+      perfil:
+        description: "loja = arquivo das lojas; teste = APK do Android para instalar direto pelo link (sem Play)"
+        type: choice
+        options: [loja, teste]
+        default: loja
       enviar:
-        description: Enviar ao TestFlight e ao teste fechado da Play quando terminar
+        description: Enviar ao TestFlight e ao Google Play quando terminar (só no perfil loja)
         type: boolean
         default: true
+      trilha:
+        description: "Trilha do Google Play: internal = teste interno (rápido, sem revisão); alpha = teste fechado (os 12 testadores por 14 dias)"
+        type: choice
+        options: [internal, alpha]
+        default: internal
+      play_rascunho:
+        description: "Mandar ao Play como rascunho (só na primeira vez, enquanto o app nunca foi lançado em trilha nenhuma; depois, desligado)"
+        type: boolean
+        default: false
       so_enviar:
         description: Só enviar o último build pronto (sem fazer outro), por exemplo quando o envio falhou
         type: boolean
@@ -31,9 +54,11 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     env:
       EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+      EXPO_NO_TELEMETRY: 1
+      PLATAFORMA: ${{ inputs.perfil == 'teste' && 'android' || inputs.plataforma }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -44,14 +69,35 @@ jobs:
         env:
           URL: ${{ vars.SUPABASE_URL }}
           CHAVE: ${{ vars.SUPABASE_KEY }}
+          P8: ${{ secrets.ASC_API_KEY_P8 }}
+          KEY_ID: ${{ vars.ASC_KEY_ID }}
+          ISSUER: ${{ vars.ASC_ISSUER_ID }}
+          TEAM: ${{ vars.APPLE_TEAM_ID }}
+          TEAM_TYPE: ${{ vars.APPLE_TEAM_TYPE }}
+          ASC_APP_ID: ${{ vars.ASC_APP_ID }}
+          PERFIL: ${{ inputs.perfil }}
+          ENVIAR: ${{ inputs.enviar || inputs.so_enviar }}
         run: |
           falta=""
           [ -z "$EXPO_TOKEN" ] && falta="$falta segredo EXPO_TOKEN;"
           [ -z "$URL" ] && falta="$falta variável SUPABASE_URL;"
           [ -z "$CHAVE" ] && falta="$falta variável SUPABASE_KEY;"
           case "$CHAVE" in *service_role*|sb_secret_*) echo "::error::SUPABASE_KEY tem de ser a chave pública."; exit 1;; esac
+          if [ "$PLATAFORMA" != "android" ]; then
+            if [ -z "$P8" ] || [ -z "$KEY_ID" ] || [ -z "$ISSUER" ] || [ -z "$TEAM" ] || [ -z "$TEAM_TYPE" ]; then
+              echo "::warning::Sem a chave do App Store Connect completa (ASC_API_KEY_P8, ASC_KEY_ID, ASC_ISSUER_ID, APPLE_TEAM_ID, APPLE_TEAM_TYPE), o build do iPhone só passa se a Expo já tiver o certificado e os perfis do app e do widget."
+            fi
+            if [ "$ENVIAR" = "true" ] && [ "$PERFIL" = "loja" ] && [ -z "$ASC_APP_ID" ]; then
+              falta="$falta variável ASC_APP_ID (o Apple ID do Nivo no App Store Connect; sem ela o envio ao TestFlight falha);"
+            fi
+          fi
           if [ -n "$falta" ]; then echo "::error::Falta em Settings › Secrets and variables › Actions:$falta"; exit 1; fi
       - run: npm ci --no-audit --no-fund
+      - name: Testes antes de gastar um build
+        if: ${{ !inputs.so_enviar }}
+        run: |
+          npm test
+          npm run tipos
       - name: Liga o projeto no expo.dev (cria na primeira vez)
         run: |
           if ! grep -q '"projectId"' app.json; then
@@ -59,28 +105,72 @@ jobs:
             id=$(node -e "console.log(require('./app.json').expo.extra?.eas?.projectId ?? '')")
             echo "### Projeto do expo.dev: \`$id\`. Ponha em app.json › expo.extra.eas.projectId num PR para fixar." >> "$GITHUB_STEP_SUMMARY"
           fi
-      - name: Copia o Supabase para o ambiente production da Expo
+      - name: Versão da loja igual à do app (public/versao.json) e envio configurado
+        env:
+          ASC_APP_ID: ${{ vars.ASC_APP_ID }}
+          TEAM: ${{ vars.APPLE_TEAM_ID }}
+          TRILHA: ${{ inputs.trilha }}
+          RASCUNHO: ${{ inputs.play_rascunho }}
+        run: |
+          node -e '
+            const fs = require("fs");
+            const versao = require("./public/versao.json").versao;
+            const app = JSON.parse(fs.readFileSync("app.json", "utf8"));
+            app.expo.version = versao;
+            fs.writeFileSync("app.json", JSON.stringify(app, null, 2) + "\n");
+            const eas = JSON.parse(fs.readFileSync("eas.json", "utf8"));
+            eas.submit.loja.android.track = process.env.TRILHA;
+            eas.submit.loja.android.releaseStatus = process.env.RASCUNHO === "true" ? "draft" : "completed";
+            if (process.env.ASC_APP_ID) eas.submit.loja.ios.ascAppId = process.env.ASC_APP_ID;
+            if (process.env.TEAM) eas.submit.loja.ios.appleTeamId = process.env.TEAM;
+            fs.writeFileSync("eas.json", JSON.stringify(eas, null, 2) + "\n");
+            console.log("versão", versao, "· trilha", process.env.TRILHA);
+          '
+      - name: Chave do App Store Connect para a Expo cuidar das credenciais do iPhone
+        if: ${{ env.PLATAFORMA != 'android' }}
+        env:
+          P8: ${{ secrets.ASC_API_KEY_P8 }}
+          KEY_ID: ${{ vars.ASC_KEY_ID }}
+          ISSUER: ${{ vars.ASC_ISSUER_ID }}
+          TEAM: ${{ vars.APPLE_TEAM_ID }}
+          TEAM_TYPE: ${{ vars.APPLE_TEAM_TYPE }}
+        run: |
+          if [ -n "$P8" ] && [ -n "$KEY_ID" ] && [ -n "$ISSUER" ] && [ -n "$TEAM" ] && [ -n "$TEAM_TYPE" ]; then
+            printf '%s\n' "$P8" > "$RUNNER_TEMP/asc.p8"
+            {
+              echo "EXPO_ASC_API_KEY_PATH=$RUNNER_TEMP/asc.p8"
+              echo "EXPO_ASC_KEY_ID=$KEY_ID"
+              echo "EXPO_ASC_ISSUER_ID=$ISSUER"
+              echo "EXPO_APPLE_TEAM_ID=$TEAM"
+              echo "EXPO_APPLE_TEAM_TYPE=$TEAM_TYPE"
+            } >> "$GITHUB_ENV"
+          fi
+      - name: Copia o Supabase para os ambientes da Expo (production e preview)
         if: ${{ !inputs.so_enviar }}
         env:
           URL: ${{ vars.SUPABASE_URL }}
           CHAVE: ${{ vars.SUPABASE_KEY }}
         run: |
-          npx --yes eas-cli@latest env:create --name EXPO_PUBLIC_SUPABASE_URL --value "$URL" --environment production --visibility plaintext --force --non-interactive
-          npx --yes eas-cli@latest env:create --name EXPO_PUBLIC_SUPABASE_KEY --value "$CHAVE" --environment production --visibility plaintext --force --non-interactive
+          for amb in production preview; do
+            npx --yes eas-cli@latest env:create --name EXPO_PUBLIC_SUPABASE_URL --value "$URL" --environment $amb --visibility plaintext --force --non-interactive
+            npx --yes eas-cli@latest env:create --name EXPO_PUBLIC_SUPABASE_KEY --value "$CHAVE" --environment $amb --visibility plaintext --force --non-interactive
+          done
       - name: Envia o último build pronto
         if: ${{ inputs.so_enviar }}
-        env:
-          PLATAFORMA: ${{ inputs.plataforma }}
         run: |
           npx --yes eas-cli@latest submit --platform "$PLATAFORMA" --profile loja --latest --non-interactive --no-wait
           echo "### Envio pedido. Acompanhe em https://expo.dev (Nivo › Submissions)." >> "$GITHUB_STEP_SUMMARY"
       - name: Pede o build à Expo
         if: ${{ !inputs.so_enviar }}
         env:
-          PLATAFORMA: ${{ inputs.plataforma }}
+          PERFIL: ${{ inputs.perfil }}
           ENVIAR: ${{ inputs.enviar }}
         run: |
           extra=""
-          if [ "$ENVIAR" = "true" ]; then extra="--auto-submit"; fi
-          npx --yes eas-cli@latest build --platform "$PLATAFORMA" --profile loja --non-interactive --no-wait $extra
-          echo "### Build pedido. Acompanhe em https://expo.dev (Nivo › Builds)." >> "$GITHUB_STEP_SUMMARY"
+          if [ "$ENVIAR" = "true" ] && [ "$PERFIL" = "loja" ]; then extra="--auto-submit"; fi
+          npx --yes eas-cli@latest build --platform "$PLATAFORMA" --profile "$PERFIL" --non-interactive --no-wait $extra
+          if [ "$PERFIL" = "teste" ]; then
+            echo "### APK de teste pedido. Quando terminar, o link para instalar fica em https://expo.dev (Nivo › Builds)." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "### Build pedido. Acompanhe em https://expo.dev (Nivo › Builds e Submissions)." >> "$GITHUB_STEP_SUMMARY"
+          fi
