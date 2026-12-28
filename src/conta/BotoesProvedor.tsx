@@ -1,4 +1,4 @@
-/* "Continuar com a Apple" e "Continuar com o Google" (frente 09), no alto de Entrar. Caderno: a mesma pílula suave do campo de texto
+/* "Continuar com a Apple" e "Continuar com o Google" (frente 09), o jeito de entrar e de criar a conta (28/12/2026). Caderno: a mesma pílula suave do campo de texto
    (sem contorno), com a marca de cada empresa; a Apple vem primeiro e do mesmo tamanho (regra 4.8 e guia da Apple).
    As marcas são as únicas cores fora dos tokens: o G do Google tem as cores dele (guia da marca); a maçã segue a cor do texto. */
 import { useState } from 'react';
@@ -6,7 +6,7 @@ import { Platform, Pressable, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { Aviso } from '../components/ui';
 import { COR } from '../tema/cores';
-import { entrarCom, useProvedores, type Provedor } from './provedores';
+import { entrarCom, type Provedor } from './provedores';
 
 function Maca() {
   return (
@@ -31,8 +31,7 @@ function G() {
 
 const NOME: Record<Provedor, string> = { apple: 'Continuar com a Apple', google: 'Continuar com o Google' };
 
-export function BotoesProvedor() {
-  const lista = useProvedores();
+export function BotoesProvedor({ lista }: { lista: Provedor[] }) {
   const [indo, setIndo] = useState<Provedor | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   /* no Android a Apple só pelo navegador: funciona, mas fica depois do Google */
@@ -44,11 +43,11 @@ export function BotoesProvedor() {
     setIndo(p);
     const r = await entrarCom(p);
     setIndo(null);
-    if (r && r !== 'cancelou') setErro('Não deu para entrar agora. Tente de novo ou use o e-mail.');
+    if (r && r !== 'cancelou') setErro('Não deu para entrar agora. Confira a internet e tente de novo.');
   };
 
   return (
-    <View className="mb-2">
+    <View>
       {erro ? <Aviso>{erro}</Aviso> : null}
       <View className="gap-3">
         {ordem.map(p => (
@@ -63,7 +62,6 @@ export function BotoesProvedor() {
           </Pressable>
         ))}
       </View>
-      <Text className="mb-1 mt-5 text-sm text-apagado">ou com e-mail</Text>
     </View>
   );
 }
