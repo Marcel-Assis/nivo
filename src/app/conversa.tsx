@@ -15,7 +15,7 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput,
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CartaoPlano } from '../components/CartaoPlano';
 import { Montagem } from '../components/Montagem';
-import { Abrir, Acao, Aviso, Botao, Desfazer, LinhaBloco, Ponto, Simbolo, useLargo } from '../components/ui';
+import { Abrir, Acao, CONTORNO, Aviso, Botao, Desfazer, LinhaBloco, Ponto, Simbolo, useLargo } from '../components/ui';
 import { conversaDe, conversaDoPlano, lista, nomeDa, quando, resumoDoPlano } from '../assistente/conversas';
 import { useAceite } from '../assistente/aceite';
 import { useEscrita } from '../assistente/escrita';
@@ -585,7 +585,7 @@ function ParaCriar({
           onPress={() => criarUm(c, i)}
           accessibilityRole="button"
           accessibilityLabel={`Criar ${c.nome}`}
-          className="-mr-2 min-h-toque flex-row items-center gap-1 px-2 active:opacity-70"
+          className={`min-h-toque flex-row items-center gap-1 active:opacity-70 ${CONTORNO}`}
         >
           <Plus size={20} color={COR.texto} strokeWidth={2} />
           <Text className="text-lg font-bold text-texto">Criar</Text>

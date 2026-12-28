@@ -116,9 +116,11 @@ export default function Homya() {
       {erro ? <Aviso>{erro}</Aviso> : null}
 
       {h.ligado ? (
-        <Pressable onPress={() => h.desligar()} accessibilityRole="button" className="mt-6 min-h-toque justify-center self-start active:opacity-70">
-          <Text className="text-lg font-bold text-perigo">Desligar</Text>
-        </Pressable>
+        <View className="mt-6">
+          <Acao perigo onPress={() => h.desligar()}>
+            Desligar
+          </Acao>
+        </View>
       ) : null}
     </Tela>
   );

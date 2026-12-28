@@ -152,9 +152,9 @@ export default function Semana() {
         <View className="h-24 flex-row items-center justify-between px-7">
           {ultima ? (
             <>
-              <Pressable onPress={() => ir(0)} accessibilityRole="button" className="min-h-toque justify-center active:opacity-70">
-                <Text className="text-[17px] font-bold text-texto">Ver de novo</Text>
-              </Pressable>
+              <Botao tipo="secundario" onPress={() => ir(0)}>
+                Ver de novo
+              </Botao>
               {r.feitos ? <Botao href={{ pathname: '/compartilhar', params: { tipo: 'semana' } }}>Compartilhar</Botao> : null}
             </>
           ) : (

@@ -184,18 +184,21 @@ export function Secao({ children, ponto }: { children: ReactNode; ponto?: CorAre
   );
 }
 
-/* Ação: texto em negrito com seta ("Usar a versão curta →") ou com + ("+ Nova área"), 18 px. destaque = com o marca-texto. */
-/* A seta só no que leva a outra tela (href, ou ir quando o onPress navega); o que faz algo ali mesmo (Pausar) fica sem seta e sublinhado,
-   para não se confundir com um título (Marcel, 28/12/2026: "Aconteceu hoje" parecia título). perigo = apagar, em vermelho. */
+/* Ação: texto em negrito numa pílula de contorno fino (1,5 px de tinta, sem fundo), 44 px: com seta ("Mudar com o Nivo →") quando leva a
+   outra tela (href, ou ir quando o onPress navega), com + quando cria, só o texto quando faz algo ali mesmo (Pausar).
+   O contorno é o sinal de botão (Marcel, 28/12/2026: o texto em negrito, e depois sublinhado, ainda parecia título).
+   destaque = com o marca-texto; perigo = apagar, com o texto e o contorno em vermelho. */
+export const CONTORNO = 'rounded-full border-[1.5px] border-texto px-4';
 export function Acao({ children, onPress, href, mais, destaque, perigo, ir }: { children: string; onPress?: () => void; href?: Href; mais?: boolean; destaque?: boolean; perigo?: boolean; ir?: boolean }) {
-  const aqui = !mais && !(href || ir);
-  const sublinhado = aqui
-    ? ({ textDecorationLine: 'underline', textDecorationColor: perigo ? COR.perigo : COR.texto, ...(Platform.OS === 'web' ? { textUnderlineOffset: 5, textDecorationThickness: 2 } : null) } as object)
-    : undefined;
   const corpo = (
-    <Pressable onPress={onPress} accessibilityRole={href ? 'link' : 'button'} className="min-h-toque flex-row items-center gap-2 self-start active:opacity-70">
+    <Pressable
+      onPress={onPress}
+      accessibilityRole={href ? 'link' : 'button'}
+      style={perigo ? { borderColor: COR.perigo } : undefined}
+      className={`my-1 min-h-toque flex-row items-center gap-2 self-start active:opacity-70 ${CONTORNO}`}
+    >
       {mais ? <Plus size={20} color={COR.texto} strokeWidth={2} /> : null}
-      <Text className={`text-lg font-bold ${perigo ? 'text-perigo' : 'text-texto'}`} style={sublinhado}>{destaque ? <Marca>{children}</Marca> : children}</Text>
+      <Text className={`text-lg font-bold ${perigo ? 'text-perigo' : 'text-texto'}`}>{destaque ? <Marca>{children}</Marca> : children}</Text>
       {mais || !(href || ir) ? null : <ArrowRight size={20} color={COR.texto} strokeWidth={2} />}
     </Pressable>
   );
@@ -209,7 +212,7 @@ export function Acao({ children, onPress, href, mais, destaque, perigo, ir }: { 
 }
 
 /* Botão cheio: só no passo final de um fluxo (Continuar, Começar este plano). Pílula de 54 px de tinta.
-   tipo secundario = a outra saída, em texto cinza ("Mudar algo"). */
+   tipo secundario = a outra saída, com o contorno fino ("Mudar algo"). */
 export function Botao({
   children,
   onPress,
@@ -226,7 +229,7 @@ export function Botao({
   const principal = tipo === 'principal';
   const corpo = (
     <Pressable
-      className={`min-h-[54px] items-center justify-center rounded-full px-7 py-3 ${principal ? (desligado ? 'bg-fraco' : 'bg-acao active:opacity-80') : 'active:opacity-70'}`}
+      className={`min-h-[54px] items-center justify-center rounded-full px-7 py-3 ${principal ? (desligado ? 'bg-fraco' : 'bg-acao active:opacity-80') : `active:opacity-70 ${CONTORNO}`}`}
       onPress={desligado ? undefined : onPress}
       disabled={desligado}
       accessibilityRole="button"
