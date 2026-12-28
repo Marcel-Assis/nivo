@@ -20,6 +20,8 @@ import { DINHEIRO_COMPLETO } from '../../blocos/dinheiro/ligado';
 import { adiar, ficouParaTras } from '../../blocos/tarefas/regras';
 import { DaCasa, useFaltaDaCasa } from '../../hojeJunto/DaCasa';
 import { marcouPrimeiro, mudarComeco, useComeco } from '../../lib/comeco';
+import { useExtras } from '../../blocos/habitos/guardar';
+import { estadoSemMedida } from '../../blocos/habitos/agora';
 
 const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -46,6 +48,7 @@ export function porArea(itens: ItemDoDia[], areas: Area[], itens03: ItemHoje[] =
 
 export default function Hoje() {
   const { doDia, atrasadas, alternar, marcar: marcarNaLoja, somar, paraODia, avulsa, planos, areas, pronto, lida } = useLoja();
+  const extras = useExtras();
   /* o começo (onboarding): na primeira vez, sem nenhum plano nem área, abre /comecar; logo depois de começar o plano, a dica
      do primeiro passo fica no alto até a pessoa marcar um */
   const comeco = useComeco();
@@ -145,7 +148,7 @@ export default function Hoje() {
                   <Item
                     key={i.chave}
                     titulo={nomeDe(i)}
-                    detalhe={detalheDe(i)}
+                    detalhe={detalheDe(i, extras.de, hoje())}
                     feito={i.feito}
                     onMarcar={() => marcar(i)}
                     onAbrir={i.tipo === 'habito' ? () => router.push({ pathname: '/habito/[plano]/[id]', params: { plano: i.plano.id, id: i.habito.id } }) : () => router.push({ pathname: '/plano/[id]', params: { id: i.plano.id } })}
@@ -259,9 +262,9 @@ export default function Hoje() {
 }
 
 /* "Plano · quanto": de qual plano vem e quanto leva (ou quanto já foi, no hábito que se mede). A área já está no rótulo do grupo. */
-function detalheDe(i: ItemDoDia) {
-  /* o que importa hoje (20 questões, 0 ml de 2 L) vem primeiro; o nome do plano só quando não há outra coisa a dizer */
-  const quanto = i.tipo === 'habito' ? (i.medida ? progresso(i.valor, i.medida) : i.habito.alvo) : null;
+function detalheDe(i: ItemDoDia, extras: (k: string) => Record<string, string | number>, dia: string) {
+  /* o que importa hoje (20 questões, 0 ml de 2 L, 12 dias sem) vem primeiro; o nome do plano só quando não há outra coisa a dizer */
+  const quanto = i.tipo === 'habito' ? (i.medida ? progresso(i.valor, i.medida) : estadoSemMedida(i.habito, extras(`${i.plano.id}:${i.habito.id}`), dia)) : null;
   if (quanto) return quanto;
   return visivel(i.plano) ? i.plano.nome : i.tipo === 'habito' ? 'Hábito' : 'Passo solto';
 }

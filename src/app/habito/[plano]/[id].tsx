@@ -13,6 +13,7 @@ import { COR } from '../../../tema/cores';
 import { PorTipo, SemMedida, type TipoSemMedida } from '../../../blocos/habitos/PorTipo';
 import { useExtras } from '../../../blocos/habitos/guardar';
 import { FichasEditar, TreinoHoje } from '../../../blocos/habitos/Treino';
+import { textoDoAlvo } from '../../../blocos/habitos/agora';
 
 const SEMANAS = 4;
 
@@ -139,7 +140,7 @@ export default function PaginaHabito() {
       <Titulo sobre={p.nome} ponto={areas.find(a => a.id === p.area)?.cor}>
         {h.nome}
       </Titulo>
-      <Text className="-mt-1 mb-8 text-[17px] text-apagado">{[m ? `${fmt(m.alvo, m.unidade)} por dia` : h.alvo, diasPorExtenso(h.dias), h.hora].filter(Boolean).join(' · ')}</Text>
+      <Text className="-mt-1 mb-8 text-[17px] text-apagado">{[m ? `${fmt(m.alvo, m.unidade)} por dia` : textoDoAlvo(h, extras.de(`${p.id}:${h.id}`)), diasPorExtenso(h.dias), h.hora].filter(Boolean).join(' · ')}</Text>
 
       <Text className="text-sm font-semibold text-texto">{hojeVale ? 'Hoje' : 'Hoje é folga deste hábito. Se fizer, anote assim mesmo.'}</Text>
       {m ? (
