@@ -107,6 +107,13 @@ export function diasSem(p: Parar, hoje: string) {
   const agora = Math.max(0, diasEntre(ultimo, hoje));
   return { agora, melhor: Math.max(melhor, agora), total: Math.max(0, diasEntre(p.desde, hoje)) - (marcos.length - 1) };
 }
+/* o "Parar de…" de um hábito: as vezes guardadas e o começo. O começo é o dia que a pessoa escolheu (o desde do hábito, ao criar
+   ou depois), senão o que ficou guardado (o Trazer do Homya), senão o começo do plano. As vezes de antes do começo não contam (ficam guardadas). */
+export function pararDo(v: unknown, desde: string | undefined, inicio: string): Parar {
+  let p: Partial<Parar> | null = null;
+  try { p = v ? (JSON.parse(String(v)) as Parar) : null; } catch {}
+  return { desde: desde ?? p?.desde ?? inicio, vezes: Array.isArray(p?.vezes) ? p.vezes : [] };
+}
 export const registrarVez = (p: Parar, dia: string): Parar => (p.vezes.includes(dia) ? p : { ...p, vezes: [...p.vezes, dia].sort() });
 
 /* ---------- peso e medidas: a média de 7 dias tira o sobe e desce do dia a dia ---------- */

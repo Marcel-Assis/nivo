@@ -664,7 +664,15 @@ function EditarHabito({ h, etapas, mudar, tirar, medidas }: { h: Habito; etapas:
           </Pressable>
         ) : null}
       </View>
-      {h.tipo === 'quit' ? <Text className="mt-1 text-[15px] text-apagado">Conta os dias sem fazer. Se escorregar, recomeça sem zerar o que já foi.</Text> : null}
+      {h.tipo === 'quit' ? (
+        <>
+          <Text className="mt-1 text-[15px] text-apagado">Conta os dias sem fazer. Se escorregar, recomeça sem zerar o que já foi.</Text>
+          {/* o começo pode ser um dia que já passou ("parei em 10 de março"); sem dia, conta do começo do plano */}
+          <View className="mt-2">
+            <CampoDia rotulo="Contando desde" dia={h.desde ?? null} maximo={hoje()} semDia="Do começo do plano" onDia={d => mudar({ desde: d ?? undefined })} />
+          </View>
+        </>
+      ) : null}
       {outra && m ? (
         <View className="mt-3">
           <Campo rotulo="Unidade" value={m.unidade} onChangeText={t => mudar({ medida: { ...m, unidade: t.slice(0, 16) } })} placeholder="Ex.: flexões, copos, questões" maxLength={16} autoFocus={!m.unidade} />

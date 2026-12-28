@@ -6,7 +6,7 @@ import { hoje } from '../dados/datas';
 import type { CriarPorFrase, Plano } from '../dados/tipos';
 import { useLoja, type ItemDoDia } from '../dados/loja';
 import { hojeDa03, useLoja03 } from '../blocos/tarefas/loja03';
-import type { ItemHoje } from '../blocos/tarefas/comum';
+import { diaValido, type ItemHoje } from '../blocos/tarefas/comum';
 import * as L from '../blocos/listas/regras';
 import * as N from '../blocos/notas/regras';
 import * as T from '../blocos/tarefas/regras';
@@ -242,7 +242,7 @@ export function usePorFrase() {
         objetivo: '',
         semanas: 52,
         area: area ?? undefined,
-        habitos: [{ id: '', nome: c.nome, alvo: null, dias: c.dias?.length ? c.dias : [0, 1, 2, 3, 4, 5, 6], hora: c.hora, medida: tipo ? null : limpar(c.medida), ...(tipo ? { tipo } : {}) }],
+        habitos: [{ id: '', nome: c.nome, alvo: null, dias: c.dias?.length ? c.dias : [0, 1, 2, 3, 4, 5, 6], hora: c.hora, medida: tipo ? null : limpar(c.medida), ...(tipo ? { tipo } : {}), ...(tipo === 'quit' && diaValido(c.desde) && c.desde <= hoje() ? { desde: c.desde } : {}) }],
         tarefas: [],
       });
       return junto(() => apagar(p.id));

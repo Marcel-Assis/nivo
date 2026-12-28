@@ -66,6 +66,7 @@ Marcel: o apagar não fica escondido no Editar do plano. A página do hábito (`
 a tarefa de plano ganhou página (`/passo/[plano]/[id]`: marcar e "Apagar esta tarefa"), aberta pelo Hoje e pela lista do plano. Os dois
 com Desfazer (`tirarDoPlano` e `devolverAoPlano` na loja: o feito e o registro voltam juntos). A tarefa solta (frente 03) já tinha.
 No Hoje, "Parar de…" e Peso não têm círculo nem entram na conta do dia; o sono se anota na página (sem círculo nem "+0,5 h") e conta
+O "Parar de…" (também o contador de dias desde uma data) conta a partir de `Habito.desde` (qualquer dia até hoje: no plano à mão, no Editar da página do hábito ou pela IA, que manda o dia e o mês ou os dias atrás e o código faz a data, `desdeQuando` na `nivo-ia`); sem ele, o que o Trazer do Homya guardou em `extras.parar.desde`, senão o começo do plano. Leia sempre por `pararDo()` (`src/blocos/habitos/tipos.ts`).
 quando a noite foi anotada (`jeitoNoHoje` em `src/blocos/habitos/agora.ts`).
 Trazer do Homya de novo não traz de volta o que a pessoa apagou: os ids que vieram do Homya e saíram (área, plano, hábito, tarefa, item
 da 03) ficam em `homya-tirados`, junto com os hábitos (`src/importar/tirados.ts`, testes em `tirados.test.mjs`). A cópia é de mão única:
@@ -144,6 +145,18 @@ abaixo da `minima` (quando o banco mudou e o app velho não funciona mais), a te
 
 `eas.json` (perfis `desenvolvimento`, `teste` e `loja`), ícones e abertura em `assets/` (gerados por `python3 tools/icones.py`), `app.json` com
 `app.nivo` e o tema que segue o aparelho. Falta a conta: ver o PR da frente 01 (Expo, Apple e Google).
+
+## Widgets dentro do Hoje (28/12/2026)
+Números que a pessoa escolhe e ficam logo abaixo da frase do Hoje, em duas colunas, sem caixa (no Seda, num cartão de vidro). Até 6.
+Não confundir com o widget da tela do celular (seção seguinte).
+- Tipos (`src/blocos/widgets/regras.ts`): **contador** (nome e data: conta os dias desde uma data passada ou os que faltam até uma futura),
+  **hábito** (o número de hoje do que se mede, os dias sem do "Parar de…", o último peso, ou os dias feitos nos últimos 7), **sua semana**
+  (passos feitos nos últimos 7 dias contra os 7 de antes) e **dinheiro guardado** (o objetivo de juntar).
+- Pôr, mudar a ordem e tirar (com Desfazer) em `/widgets` (`src/app/widgets.tsx`), pelo "Editar os widgets" (ou "Pôr um widget no Hoje") no fim do Hoje.
+  Tocar num widget abre o hábito ou o plano; o contador e a semana abrem a página dele.
+- A lista fica nos extras dos hábitos (`habitos/guardar.ts`, chave `widgets-hoje`), que já sobem para a conta (documento `habitos` da `dados02`): sem migração.
+  `porWidget()` em `widgets/guardar.ts` é a porta para a IA pôr um widget (falta o tipo no `TIPOS_CRIAR` da `nivo-ia`).
+- Testes: `node --import ./testes/frente-02/ts.mjs --test src/blocos/widgets/regras.test.mjs`.
 
 ## Widget do Hoje (frente 02, E2)
 

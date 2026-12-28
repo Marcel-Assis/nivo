@@ -278,7 +278,7 @@ function LinhaHabito({ plano: p, h, proposta }: { plano: Plano; h: Habito; propo
   return (
     <LinhaBloco
       nome={h.nome}
-      estado={m ? `${valor(m.alvo, m.unidade)} por dia` : (estadoSemMedida(h, extras.de(`${p.id}:${h.id}`), hoje()) ?? diasPorExtenso(h.dias))}
+      estado={m ? `${valor(m.alvo, m.unidade)} por dia` : (estadoSemMedida(h, extras.de(`${p.id}:${h.id}`), hoje(), p.inicio) ?? diasPorExtenso(h.dias))}
       href={proposta ? undefined : { pathname: '/habito/[plano]/[id]', params: { plano: p.id, id: h.id } }}
     />
   );
