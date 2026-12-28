@@ -49,11 +49,16 @@ o botão do Google aparece sozinho assim que ele estiver ligado, mesmo sem a App
 3. **Público** (Audience): **Externo**. **Próxima**.
 4. **Dados de contato:** o seu e-mail. **Próxima**, marque que concorda com a política e **Criar**.
 5. Menu da esquerda: **Branding** (Marca). Envie o logo (`logo-google-120.png`, anexado na conversa; é o `assets/icone.png` em 120×120) e preencha:
-   - Página inicial: `https://nivo.marcel-hrzn.workers.dev`
+   - Página inicial: `https://homya.app/nivo` (a página do Nivo no site do Homya, homya-app PR 549)
    - Política de privacidade: `https://homya.app/nivo/privacidade`
    - Termos de serviço: `https://homya.app/nivo/termos`
    - Domínios autorizados: **Adicionar domínio** › `homya.app`, de novo › `marcel-hrzn.workers.dev`, de novo › `nlmmfactdktyawjhvlqg.supabase.co` (o `supabase.co` sozinho o Google recusa, porque é domínio de muita gente). **Salvar**.
-6. Menu da esquerda: **Público** (Audience) › **Publicar app** › **Confirmar**. Sem isso, só as contas de teste conseguem entrar.
+6. **Provar que o homya.app é seu** (o Google só mostra o nome e o logo com o domínio verificado): abra https://search.google.com/search-console
+   com a mesma conta. Se o `homya.app` já aparece na lista, pule. Se não: **Adicionar propriedade** › **Domínio** › `homya.app` › **Continuar**;
+   o Google mostra um registro TXT (começa com `google-site-verification=`). Copie e mande para o Claude, que põe no DNS do homya.app pelo Cloudflare
+   (ou ponha você: Cloudflare › homya.app › DNS › Add record › Type TXT, Name `@`, Content = o texto). Volte e toque em **Verificar**.
+   Depois, em Branding, **Ver problemas** › **Corrigi os problemas** › **Continuar**. A análise leva até 24 h; o login já funciona antes disso.
+7. Menu da esquerda: **Público** (Audience) › **Publicar app** › **Confirmar**. Sem isso, só as contas de teste conseguem entrar.
    Os escopos que o Nivo pede (nome e e-mail) não precisam de verificação do Google.
 
 **B3. Cliente OAuth.**
@@ -117,7 +122,7 @@ Tudo em https://developer.apple.com/account com a conta de desenvolvedor do Homy
 ### Se algo der errado
 - **"redirect_uri_mismatch" (Google):** o endereço de B3.4 não está igual ao callback. Copie de novo da tabela, sem barra no fim.
 - **"invalid_client" (Apple):** o Services ID, o domínio ou a Return URL de C3 não batem, ou a chave de C5 foi gerada com o Services ID errado.
-- **"Acesso bloqueado: o app não foi verificado" ou só contas de teste entram:** falta **Publicar app** (B2.6).
+- **"Acesso bloqueado: o app não foi verificado" ou só contas de teste entram:** falta **Publicar app** (B2.7).
 - **O botão não aparece:** o provedor não foi salvo ligado no Supabase, ou a página foi aberta antes; recarregue.
 
 Depois disso, a linha de e-mail e senha só serve para a conta de teste das lojas. Não desligar o provedor de e-mail no Supabase:
