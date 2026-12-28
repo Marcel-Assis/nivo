@@ -3,7 +3,7 @@
     "name": "Nivo",
     "slug": "nivo",
     "scheme": "nivo",
-    "version": "0.6.7",
+    "version": "0.6.9",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
@@ -11,7 +11,12 @@
       "bundleIdentifier": "app.nivo",
       "supportsTablet": true,
       "icon": "./assets/icone.png",
-      "usesAppleSignIn": true
+      "usesAppleSignIn": true,
+      "infoPlist": {
+        "NSPhotoLibraryUsageDescription": "O Nivo usa as suas fotos só quando você escolhe salvar ou compartilhar um cartão de conquista.",
+        "NSPhotoLibraryAddUsageDescription": "O Nivo salva nas suas fotos o cartão de conquista que você escolheu guardar.",
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "app.nivo",
@@ -32,7 +37,9 @@
         {
           "microphonePermission": "O Nivo usa o microfone para você falar em vez de escrever.",
           "speechRecognitionPermission": "O Nivo transforma a sua fala em texto, no próprio celular, para você conversar com ele.",
-          "androidSpeechServicePackages": ["com.google.android.googlequicksearchbox"]
+          "androidSpeechServicePackages": [
+            "com.google.android.googlequicksearchbox"
+          ]
         }
       ],
       [
