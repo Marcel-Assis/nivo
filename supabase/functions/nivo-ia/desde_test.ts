@@ -1,5 +1,5 @@
 import { assertEquals } from 'jsr:@std/assert@1';
-import { desdeQuando } from './datas.ts';
+import { desdeDoTexto, desdeQuando } from './datas.ts';
 
 Deno.test('desde quando: o começo de um contador no código, sempre até hoje', () => {
   const h = '2026-12-28';
@@ -11,4 +11,13 @@ Deno.test('desde quando: o começo de um contador no código, sempre até hoje',
   assertEquals(desdeQuando(h, { dia: 31, mes: 4, ano: null, dias_atras: null }), null);
   assertEquals(desdeQuando(h, { dia: 10, mes: 3, ano: 2027, dias_atras: null }), null); // depois de hoje
   assertEquals(desdeQuando(h, null), null);
+});
+
+Deno.test('desde no plano: em texto, para caber no limite da ferramenta strict', () => {
+  const h = '2026-12-28';
+  assertEquals(desdeDoTexto(h, '10/03'), '2026-03-10');
+  assertEquals(desdeDoTexto(h, '10/03/2025'), '2025-03-10');
+  assertEquals(desdeDoTexto(h, '20d'), '2026-12-08');
+  assertEquals(desdeDoTexto(h, ''), null);
+  assertEquals(desdeDoTexto(h, '30/12/2027'), null);
 });
