@@ -9,6 +9,7 @@ import { useLargo } from '../components/ui';
 import { ContaProvider, useConta } from '../dados/conta';
 import { configurado } from '../dados/supabase';
 import { Portao } from '../conta/Portao';
+import { VoltarATrazer } from '../importar/querTrazer';
 import { LojaProvider } from '../dados/loja';
 import { Loja03Provider } from '../blocos/tarefas/loja03';
 import { Loja04Provider } from '../blocos/dinheiro/loja04';
@@ -72,6 +73,7 @@ function Corpo({ largo }: { largo: boolean }) {
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: 'var(--cor-fundo)' } }} />
       </View>
       <Portao />
+      <VoltarATrazer />
     </View>
   );
 }
