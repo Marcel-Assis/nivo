@@ -8,7 +8,7 @@ import { type SupabaseClient, createClient } from 'npm:@supabase/supabase-js@2';
 import { type Assunto, type Contexto, type ItemMemoria, ASSUNTOS, MEMORIA_MAX, blocosAtivos, ferramentas, rodar } from './blocos.ts';
 import { type Area, areaDoPlano } from './areas.ts';
 import { limparDoDia } from './acoes.ts';
-import { chegada, desdeQuando, ESQUEMA_DESDE, hojeSP, semanasDoPlano } from './datas.ts';
+import { chegada, desdeDoTexto, hojeSP, semanasDoPlano } from './datas.ts';
 import { SISTEMA_PLANO, contextoDaPessoa, sistemaConversa } from './instrucoes.ts';
 
 const CONVERSA = 'claude-haiku-5-5';
@@ -175,7 +175,11 @@ const proporPlano: Anthropic.Tool = {
               properties: { unidade: { type: 'string' }, alvo: { type: 'number' }, passo: { type: 'number' } },
             },
             jeito: { anyOf: [{ type: 'string', enum: ['parar', 'peso'] }, { type: 'null' }], description: 'parar = parar de algo (fumar, beber), contando os dias sem; peso = anotar o peso de vez em quando; null nos outros' },
-            desde: ESQUEMA_DESDE,
+            desde: {
+              type: 'string',
+              description:
+                'Só no jeito parar (contador de dias): desde quando conta, se a pessoa disse. "10/03" (dia e mês), "10/03/2025" (com o ano, só se ela disse) ou "20d" (faz 20 dias). Nunca calcule a data. Vazio = a partir do começo do plano.',
+            },
             dias: { type: 'array', items: { type: 'integer' } },
             hora: { type: ['string', 'null'] },
           },
@@ -451,7 +455,7 @@ async function trabalhar(
       /* o começo do contador (parar de…): a data sai no código, até hoje; sem data, o app conta do dia em que o plano começar */
       const habitos = Array.isArray(plano.habitos)
         ? (plano.habitos as Record<string, unknown>[]).map(({ desde, ...h }) => {
-            const d = h.jeito === 'parar' ? desdeQuando(hoje.dia, desde) : null;
+            const d = h.jeito === 'parar' ? desdeDoTexto(hoje.dia, desde) : null;
             return d ? { ...h, desde: d } : h;
           })
         : plano.habitos;

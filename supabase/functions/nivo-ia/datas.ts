@@ -50,7 +50,17 @@ export function desdeQuando(hoje: string, v: unknown): string | null {
   return fmt(a);
 }
 
-/* o esquema do começo, igual na montagem do plano e no criar por frase */
+/* na montagem do plano (ferramenta strict, que aceita no máximo 16 campos com união) o começo vem em texto: "" = do começo do plano,
+   "10/03", "10/03/2025" ou "20d" (20 dias atrás) */
+export function desdeDoTexto(hoje: string, v: unknown): string | null {
+  const s = typeof v === 'string' ? v.trim() : '';
+  const atras = s.match(/^(\d{1,5})\s*d$/i);
+  if (atras) return desdeQuando(hoje, { dias_atras: Number(atras[1]) });
+  const m = s.match(/^(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?$/);
+  return m ? desdeQuando(hoje, { dia: Number(m[1]), mes: Number(m[2]), ano: m[3] ? Number(m[3]) : null }) : null;
+}
+
+/* o esquema do começo no criar por frase (sem strict) */
 export const ESQUEMA_DESDE = {
   type: ['object', 'null'],
   description:
