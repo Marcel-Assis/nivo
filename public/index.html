@@ -30,10 +30,20 @@
       html.tema-seda #root .font-titulo, html.tema-seda #root .font-titulo * { font-family: 'Hanken Grotesk', system-ui, sans-serif; letter-spacing: -0.035em; }
           /* o campo já fica dentro de uma pílula: sem o contorno azul do navegador; o foco do teclado segue no anel da pílula */
       #root input:focus, #root textarea:focus { outline: none; }
+      /* a abertura da web, enquanto o app baixa: o mesmo símbolo da Abertura (src/components/Abertura.tsx), que a tira ao desenhar */
+      #abertura { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: #F4F2EC; z-index: 10; }
+      #abertura svg { width: 120px; height: 120px; }
+      @media (prefers-color-scheme: dark) { #abertura { background: #100F0C; } #abertura rect.q { stroke: rgba(255,255,255,.08); } }
     </style>
   </head>
   <body>
     <noscript>O Nivo precisa de JavaScript ligado.</noscript>
     <div id="root"></div>
+    <div id="abertura" role="progressbar" aria-label="Abrindo o Nivo">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <rect class="q" x="0.5" y="0.5" width="119" height="119" rx="28.8" fill="#15140F" stroke="none" />
+        <g transform="translate(15.6 15.6) scale(0.888)"><path d="M14 86V66h22V48h22V36h28v50z M64 12h16v16H64z" fill="#D7FF3C" /></g>
+      </svg>
+    </div>
   </body>
 </html>
