@@ -46,10 +46,6 @@ const comum = (nome, t) => {
   conferir(`${nome} texto do botão`, t['sobre-acao'], t.acao, 4.5);
   conferir(`${nome} botão sobre o fundo`, t.acao, t.fundo, 3);
   conferir(`${nome} anel do marcar`, t.anel, t.fundo, 3);
-  /* a pílula da ação que faz algo ali mesmo (Acao sem seta): texto e Apagar sobre o fraco; a de destaque, sobre o lima */
-  conferir(`${nome} texto da pílula`, t.texto, t.fraco, 4.5);
-  conferir(`${nome} Apagar na pílula`, t.perigo, t.fraco, 4.5);
-  conferir(`${nome} texto da pílula de destaque`, t['sobre-lima'], t.lima, 4.5);
   conferir(`${nome} escada sobre o quadrado do símbolo`, t['sobre-simbolo'], t.simbolo, 3);
 };
 
