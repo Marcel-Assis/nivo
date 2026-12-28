@@ -31,11 +31,15 @@
   Tarefas, anotações e listas (frente 03) ficam em `src/blocos/tarefas/loja03.tsx` e sobem para a tabela `itens` (uma linha por item, documento inteiro).
   Do dinheiro, o Nivo fica **só com o objetivo de juntar, como plano** (Marcel, 27/12/2026: "Juntar R$ 5 mil até junho" é um objetivo como passar num concurso; o Nivo não vira app de finanças e as contas da casa ficam no Homya): `Plano.juntar` em `src/dados/juntar.ts`.
   O Dinheiro completo da frente 04 (contas, gastos, renda, dívidas, 50/30/20, em `src/blocos/dinheiro/`, tabela `dinheiro`) está fora das telas e da IA por `DINHEIRO_COMPLETO` (`src/blocos/dinheiro/ligado.ts`), sem apagar código nem dados.
-- **Login obrigatório** (Marcel, 27/12/2026): sem conta, só `/entrar` abre (entrar, criar conta, esqueci a senha, senha nova), nem por link direto (`src/conta/Portao.tsx`, `PUBLICAS`).
+- **Login obrigatório** (Marcel, 27/12/2026): sem conta, só `/entrar` abre, nem por link direto (`src/conta/Portao.tsx`, `PUBLICAS`).
+  **Entrar só com o Google e a Apple** (Marcel, 28/12/2026: "vamos deixar somente o SSO"): sem criar conta nem esqueci a senha por e-mail (o e-mail do Supabase manda só cerca de 2 por hora; nada de SMTP próprio por agora).
+  O "Entrar com e-mail" fica só para contas que já existem, como a conta de teste da revisão das lojas.
   Ordem: conta → Hoje → começo (`/comecar`). Quem já entrou continua dentro sem internet (sessão guardada). Os dados do aparelho são de uma conta (`src/conta/dono.ts`):
   a mesma conta sobe o que estava nele; outra conta entrando limpa o aparelho antes (loja nova com estado fora do React: `aoTrocarConta`; provider: `geracao` de `useConta`).
   Prints e testes sem conta: build com `EXPO_PUBLIC_LOGIN=nao` (o endereço publicado é feito com o login ligado).
-- Versão em `public/versao.json` (`versao`, `minima`): publicar sobe a `versao`; a `minima` só quando o app velho não pode mais ser usado (abre "Atualize o Nivo").
+- Testes: `npm test` roda todos (`tools/testes.mjs` acha os `*.test.mjs` de `testes/` e `src/` sozinho); o CI **Testes** roda eles, os tipos e o `expo prebuild` em cada PR.
+  Build e envio às lojas: Actions › **Build das lojas** (TestFlight e Google Play pela Expo, sem Mac), passo a passo em [lojas/build-e-envio.md](lojas/build-e-envio.md).
+- Versão em `public/versao.json` (`versao`, `minima`; é também a versão que as lojas mostram: o build copia para o `app.json`): publicar sobe a `versao`; a `minima` só quando o app velho não pode mais ser usado (abre "Atualize o Nivo").
 - IA: só pela função `supabase/functions/nivo-ia` (Haiku conversa, Sonnet monta o plano; chave só lá, limite por dia em `usar_ia`). Sem login, `src/dados/exemplo.ts` responde.
 - O repositório é público: nada de segredo nem dado pessoal. Só a chave pública do Supabase, e só no `.env`.
 - Banco (Supabase `nivo`) e publicação: **o Claude aplica e publica sem perguntar** e avisa depois (Marcel, 26/12/2026, 19:48). Pergunta antes só o que **apaga dados**
