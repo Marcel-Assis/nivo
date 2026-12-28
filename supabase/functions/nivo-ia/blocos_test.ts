@@ -209,6 +209,28 @@ Deno.test('criar por frase: remédio e ciclo', async () => {
   assert(r.texto.includes('Sem hora'));
 });
 
+Deno.test('criar por frase: widget no Hoje (contador desde e até uma data, hábito, semana)', async () => {
+  const { ctx } = ctxFalso();
+  const vazio = { em_dias: null, dia_da_semana: null, hora: null, area: null, area_nova: null, itens: null, repete: null, dias: null, medida: null, jeito: null, desde: null, lugar: null, aviso: null, escala: null, rotina: null, comida: null, kcal: null, remedio: null, ciclo: null, widget: null };
+  const r = await rodar(blocosAtivos(true), 'criar', {
+    coisas: [
+      { ...vazio, tipo: 'widget', nome: 'Juntos', desde: { dia: 10, mes: 3, ano: 2023, dias_atras: null }, widget: { tipo: 'contador', de: null }, area: 'a1' },
+      { ...vazio, tipo: 'widget', nome: 'Até a viagem', em_dias: 30, widget: { tipo: 'contador', de: null } },
+      { ...vazio, tipo: 'widget', nome: 'Água', widget: { tipo: 'habito', de: 'Beber água' } },
+      { ...vazio, tipo: 'widget', nome: 'Sua semana', widget: { tipo: 'semana', de: null } },
+      { ...vazio, tipo: 'widget', nome: 'Sem data', widget: { tipo: 'contador', de: null } },
+      { ...vazio, tipo: 'widget', nome: 'Sem hábito', widget: { tipo: 'habito', de: null } },
+    ],
+  }, ctx);
+  assertEquals(ctx.saida.criar, [
+    { tipo: 'widget', nome: 'Juntos', dia: '2023-03-10', hora: null, area: null, widget: { tipo: 'contador', de: null } },
+    { tipo: 'widget', nome: 'Até a viagem', dia: '2027-01-25', hora: null, area: null, widget: { tipo: 'contador', de: null } },
+    { tipo: 'widget', nome: 'Água', dia: null, hora: null, area: null, widget: { tipo: 'habito', de: 'Beber água' } },
+    { tipo: 'widget', nome: 'Sua semana', dia: null, hora: null, area: null, widget: { tipo: 'semana', de: null } },
+  ]);
+  assert(r.texto.includes('Sem data') && r.texto.includes('Sem hábito'));
+});
+
 Deno.test('lembrar: sem o aceite de saúde, não guarda o que é de saúde', async () => {
   const { ctx, linhas } = ctxFalso();
   ctx.saude = false;

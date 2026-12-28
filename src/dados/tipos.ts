@@ -79,7 +79,7 @@ export type Mensagem = { id: string; quem: 'eu' | 'ia'; texto: string; plano?: s
 export type Conversa = { id: string; nome: string; area?: string; plano?: string; criada: number; atualizada: number };
 /* tudo o que o Nivo cria por frase: a mesma lista de TIPOS_CRIAR da função nivo-ia (acoes.ts). O app só mostra a prévia dos tipos
    daqui, então um tipo novo no servidor entra aqui também (src/dados/criarTipos.test.mjs confere que as duas listas são iguais) */
-export const TIPOS_CRIAR = ['tarefa', 'anotacao', 'compra', 'compromisso', 'lista', 'projeto', 'habito', 'area', 'escala', 'rotina', 'comida', 'meta_calorias', 'remedio', 'ciclo'] as const;
+export const TIPOS_CRIAR = ['tarefa', 'anotacao', 'compra', 'compromisso', 'lista', 'projeto', 'habito', 'area', 'escala', 'rotina', 'comida', 'meta_calorias', 'remedio', 'ciclo', 'widget'] as const;
 /* o que o Nivo preparou para criar por frase (prévia com Criar); criado = a pessoa já tocou em Criar */
 export type CriarPorFrase = {
   tipo: (typeof TIPOS_CRIAR)[number];
@@ -102,5 +102,6 @@ export type CriarPorFrase = {
   kcal?: number; // dieta: meta de calorias
   remedio?: { dose: string | null; horarios: string[]; ate: string | null }; // dado de saúde: precisa do aceite
   ciclo?: 'comecou' | 'terminou'; // ciclo menstrual, no dia de "dia"; dado de saúde
+  widget?: { tipo: 'contador' | 'habito' | 'semana' | 'juntar'; de: string | null }; // um número no alto do Hoje (src/blocos/widgets): contador com a data em "dia"; de = o nome do hábito ou do plano
   criado?: boolean;
 }; // plano = id da proposta mostrada no cartão; area = a conversa daquela área (sem area = a conversa geral)

@@ -43,14 +43,17 @@ export function useWidgets() {
   };
 }
 
-/* fora de tela (a IA, ao criar por frase): põe um widget no fim, se couber; devolve false quando já há seis ou ele já existe */
+/* fora de tela (a IA, ao criar por frase): põe um widget no fim, se couber; devolve o id, ou null quando já há seis ou ele já existe */
 export async function porWidget(w: SemId) {
-  let coube = false;
+  let id: string | null = null;
   await gravarExtra(CHAVE_WIDGETS, antes => {
     const lista = ler(antes.lista);
-    const nova = limparWidgets([...lista, { ...w, id: novoId() }], hoje());
-    coube = nova.length > lista.length;
+    const novo = { ...w, id: novoId() } as Widget;
+    const nova = limparWidgets([...lista, novo], hoje());
+    if (nova.length > lista.length) id = novo.id;
     return { lista: JSON.stringify(nova) };
   });
-  return coube;
+  return id;
 }
+/* o Desfazer do que a IA pôs */
+export const tirarWidget = (id: string) => gravarExtra(CHAVE_WIDGETS, antes => ({ lista: JSON.stringify(ler(antes.lista).filter(v => v.id !== id)) }));
