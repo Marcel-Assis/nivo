@@ -1,11 +1,12 @@
 /* A página de um hábito, trazida do Pessoal do Homya (a janela do hábito, Constância e Desempenho), no tema Caderno:
    o dia de hoje com o "+" e o "−" (hábito que se mede) ou o marcar; as últimas 4 semanas em bolinhas, sem sequência que zera;
    dias no alvo, média e melhor dia; e, em Editar (no alto), "Como medir", para trocar a unidade e o alvo. Tudo com o que a pessoa anotou, nada inventado. */
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Minus, Plus } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Botao, Campo, Ficha, Marcar, Secao, Tela, Titulo } from '../../../components/ui';
+import { Acao, Botao, Campo, Ficha, Marcar, Secao, Tela, Titulo } from '../../../components/ui';
+import { medidaDoMes } from '../../../compartilhar/contas';
 import { curto, diaDaSemana, diasPorExtenso, entre, hoje, SEMANA_CURTA, somarDias } from '../../../dados/datas';
 import { chaveHabito, useLoja } from '../../../dados/loja';
 import { maisPasso, medidaDe, PRONTAS, progresso, valor as fmt } from '../../../dados/medidas';
@@ -239,6 +240,14 @@ export default function PaginaHabito() {
         {m && comValor.length ? <Numero rotulo="Média" valor={fmt(Math.round(media * 10) / 10, m.unidade)} /> : null}
         {m && melhor ? <Numero rotulo={`Melhor, ${curto(melhor.d)}`} valor={fmt(melhor.v, m.unidade)} /> : null}
       </View>
+      {/* compartilhar (28/12/2026): o que se mede no mês vira um cartão para os stories (peso e quilos ficam de fora) */}
+      {medidaDoMes(p, h, registros, dia) ? (
+        <View className="mt-6">
+          <Acao ir onPress={() => router.push({ pathname: '/compartilhar', params: { tipo: 'medida', plano: p.id, habito: h.id } })}>
+            Compartilhar o mês
+          </Acao>
+        </View>
+      ) : null}
 
         </>
       ) : null}

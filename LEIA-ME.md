@@ -47,6 +47,19 @@ Símbolo: a escada de 3 degraus com o quadradinho no alto, lima sobre tinta; no 
 - **Você**: a constância ("21 dias com algum passo" e os pontos das últimas 5 semanas, sem sequência que zera; `src/dados/constancia.ts`), cada plano nos últimos 7 dias,
   a conta, "Trazer do Homya" (em breve) e começar uma conversa nova.
 
+## Compartilhar nos stories (28/12/2026)
+
+O Nivo fica "social" só pela imagem que a pessoa manda para fora (Marcel): sem perfil, seguidores nem feed. `src/compartilhar/`:
+`contas.ts` (sem tela, testes em `contas.test.mjs`: o recap da semana de segunda a domingo, o marco pelo total de vezes, nunca sequência,
+a etapa a que a pessoa chegou e a medida do mês), `Cartao.tsx` (o cartão 9:16 em Papel, Tinta ou Lima, desenhado em 360 × 640 e salvo em
+1080 × 1920; fixo, não segue o tema) e `enviar.ts` (react-native-view-shot e o compartilhar do sistema; na web, html2canvas-pro e o
+compartilhar do navegador ou baixar). Telas: `/semana` (o recap em 4 telas que se tocam) e `/compartilhar?tipo=semana|marco|etapa|medida`.
+Entradas: no Hoje, "Sua semana está pronta" (domingo das 18h ao fim da segunda), "Compartilhar" na linha do hábito que bateu um marco e
+"Compartilhar a etapa N de M" por 2 dias depois do "Cheguei"; em Você, "Sua semana"; na página do hábito que se mede, "Compartilhar o mês".
+Peso (`tipo: 'numero'`), kg, kcal e o objetivo de dinheiro nunca entram; ciclo e remédios não moram nos planos.
+Abrir direto no story do Instagram e do Facebook pede um App ID da Meta; no Snapchat, o client ID do Creative Kit. Até lá, todos os botões
+abrem o compartilhar do sistema (`DESTINOS` em `enviar.ts`).
+
 ## Dados
 
 - `src/dados/tipos.ts`: a Área (nome e cor) e o Plano (`area`, `habitos` com dias da semana, hora e `medida` opcional, `tarefas` com o dia depois do início, `rotina`, `dicas`).
