@@ -1,7 +1,8 @@
-/* O plano proposto, na conversa (Caderno: sem cartão): o nome em Bricolage, o ritmo em cinza e o plano em grupos, na ordem em que
-   foi montado (Marcel, 27/12/2026): De fora (o que o Nivo achou na web, com a fonte), De você (onde usou o que sabe da pessoa),
-   Etapas (com o "cheguei" da primeira), Hábitos, Tarefas (com o dia), Rotina, Listas e Anotações. Grupo sem nada não aparece.
-   Depois "Em qual área?" (já marcada quando a pessoa veio de uma área) e o botão cheio "Começar este plano". */
+/* O plano proposto, na conversa (Caderno: sem cartão), enxuto (Marcel, 28/12/2026: "o mais minimalista possível, com agrupamentos
+   que se expandem"): o ritmo em cinza, o nome em Bricolage e duas linhas recolhidas. "O que tem" mostra o resumo ("3 hábitos · 4 tarefas")
+   e abre os grupos, na ordem em que o plano foi montado: De fora (com a fonte), De você, Etapas (com o "cheguei" da primeira), Hábitos,
+   Tarefas (com o dia), Compromissos, Listas e Anotações; grupo sem nada não aparece. "Área" mostra a escolhida e abre a escolha
+   (já aberta quando falta escolher). Depois o botão cheio "Começar este plano". */
 import { useState } from 'react';
 import { Linking, Pressable, Text, View } from 'react-native';
 import { diasPorExtenso, somarDias } from '../dados/datas';
@@ -10,7 +11,7 @@ import { medidaDe, valor } from '../dados/medidas';
 import type { Plano } from '../dados/tipos';
 import { CORES_AREA } from '../tema/useCores';
 import { EscolherArea, NOVA } from './EscolherArea';
-import { Acao, Botao, LinhaBloco, Secao } from './ui';
+import { Abrir, Acao, Botao, LinhaBloco, Secao } from './ui';
 
 /* textoAceitar: a prévia da próxima etapa de um plano que já existe ("Pôr nesta etapa"): sem escolher área */
 export function CartaoPlano(o: { plano: Plano; area?: string; onAceitar?: (area: string) => void; onMudar?: () => void; textoAceitar?: string }) {
@@ -27,100 +28,115 @@ export function CartaoPlano(o: { plano: Plano; area?: string; onAceitar?: (area:
     if (escolhida === NOVA && sugerida) return onAceitar(criarArea(sugerida, CORES_AREA[areas.length % 4].k).id);
     onAceitar(escolhida);
   };
-  const dias = [...new Set(plano.habitos.flatMap(h => h.dias))];
   const ate = curtoDia(somarDias(plano.inicio, plano.semanas * 7 - 1));
   const grupos = !!(plano.fontes?.length || plano.etapas?.length || plano.listas?.length || plano.compromissos?.length);
+  const conta = (n: number | undefined, um: string, varios: string) => (n ? `${n} ${n === 1 ? um : varios}` : '');
+  const resumo = [
+    conta(plano.etapas?.length, 'etapa', 'etapas'),
+    conta(plano.habitos.length, 'hábito', 'hábitos'),
+    conta(plano.tarefas.length, 'tarefa', 'tarefas'),
+    conta(plano.compromissos?.length, 'compromisso', 'compromissos'),
+    conta(plano.listas?.length, 'lista', 'listas'),
+  ]
+    .filter(Boolean)
+    .slice(0, 3)
+    .join(' · ');
+  const nomeArea = escolhida === NOVA ? sugerida : areas.find(a => a.id === escolhida)?.nome;
   return (
     <View>
-      <Text className="text-[15px] text-apagado">{proposta ? `Plano proposto · ${plano.semanas} semanas · até ${ate}` : `${plano.semanas} semanas`}</Text>
-      <Text className="mt-0.5 font-titulo text-[26px] font-bold leading-[30px] tracking-tight text-texto">{plano.nome}</Text>
-      {!grupos && dias.length ? <Text className="mb-2 mt-0.5 text-[15px] text-apagado">{diasPorExtenso(dias)}</Text> : null}
-
-      {plano.fontes?.length ? (
-        <>
-          <Secao>De fora</Secao>
-          {plano.fontes.map(f => (
-            <Pressable key={f.url + f.texto} accessibilityRole="link" accessibilityHint="Abre a fonte" onPress={() => Linking.openURL(f.url)} className="min-h-toque justify-center py-1 active:opacity-70">
-              <Text className="text-[17px] leading-6 text-texto">{f.texto}</Text>
-              <Text className="text-[15px] text-apagado">{[f.fonte, dominio(f.url)].filter(Boolean).join(' · ')}</Text>
-            </Pressable>
-          ))}
-        </>
-      ) : null}
-      {plano.usou?.length ? (
-        <>
-          <Secao>De você</Secao>
-          {plano.usou.map(u => (
-            <Text key={u} className="py-2 text-[17px] leading-6 text-texto">
-              {u}
-            </Text>
-          ))}
-        </>
-      ) : null}
-      {plano.etapas?.length ? (
-        <>
-          <Secao>Etapas</Secao>
-          {plano.etapas.map((e, i) => (
-            <View key={`${i}-${e.nome}`}>
-              <LinhaBloco nome={`${i + 1}. ${e.nome}`} estado={`${e.semanas} sem`} destaque={i === 0} />
-              {i === 0 && e.cheguei ? <Text className="-mt-1 pb-1 text-[15px] text-apagado">Cheguei: {e.cheguei}</Text> : null}
-            </View>
-          ))}
-        </>
-      ) : null}
-
-      {grupos && plano.habitos.length ? <Secao>Hábitos</Secao> : null}
-      {plano.habitos.map(h => {
-        const m = medidaDe(h);
-        return <LinhaBloco key={h.id} nome={h.nome} estado={m ? valor(m.alvo, m.unidade) : diasPorExtenso(h.dias)} />;
-      })}
-      {grupos && plano.tarefas.length ? (
-        <>
-          <Secao>Tarefas</Secao>
-          {[...plano.tarefas]
-            .sort((x, y) => x.dia - y.dia)
-            .slice(0, 5)
-            .map(t => (
-              <LinhaBloco key={t.id} nome={t.nome} estado={quando(somarDias(plano.inicio, t.dia), plano.inicio)} />
+      <Text className="text-[15px] text-apagado">{proposta ? `Plano · ${plano.semanas} semanas · até ${ate}` : `${plano.semanas} semanas`}</Text>
+      <Text className="mb-2 mt-0.5 font-titulo text-[22px] font-bold leading-[27px] tracking-tight text-texto">{plano.nome}</Text>
+      <Abrir nome="O que tem" resumo={resumo}>
+        {plano.fontes?.length ? (
+          <>
+            <Secao>De fora</Secao>
+            {plano.fontes.map(f => (
+              <Pressable key={f.url + f.texto} accessibilityRole="link" accessibilityHint="Abre a fonte" onPress={() => Linking.openURL(f.url)} className="min-h-toque justify-center py-1 active:opacity-70">
+                <Text className="text-[17px] leading-6 text-texto">{f.texto}</Text>
+                <Text className="text-[15px] text-apagado">{[f.fonte, dominio(f.url)].filter(Boolean).join(' · ')}</Text>
+              </Pressable>
             ))}
-          {plano.tarefas.length > 5 ? <Text className="pb-1 text-[15px] text-apagado">e mais {plano.tarefas.length - 5} no plano inteiro</Text> : null}
-        </>
-      ) : plano.tarefas.length ? (
-        <LinhaBloco nome={plano.tarefas.length === 1 ? '1 tarefa com data' : `${plano.tarefas.length} tarefas com data`} />
-      ) : null}
-      {plano.compromissos?.length ? (
-        <>
-          <Secao>{plano.compromissos.length === 1 ? 'Compromisso' : 'Compromissos'}</Secao>
-          {plano.compromissos.map(c => (
-            <LinhaBloco key={c.dia + c.nome} nome={c.nome} estado={diaEHora(c.dia, c.hora)} />
-          ))}
-        </>
-      ) : null}
-      {plano.listas?.map(l => (
-        <View key={l.nome}>
-          <Secao>Lista: {l.nome}</Secao>
-          {l.itens.map(i => (
-            <LinhaBloco key={i} nome={i} />
-          ))}
+          </>
+        ) : null}
+        {plano.usou?.length ? (
+          <>
+            <Secao>De você</Secao>
+            {plano.usou.map(u => (
+              <Text key={u} className="py-2 text-[17px] leading-6 text-texto">
+                {u}
+              </Text>
+            ))}
+          </>
+        ) : null}
+        {plano.etapas?.length ? (
+          <>
+            <Secao>Etapas</Secao>
+            {plano.etapas.map((e, i) => (
+              <View key={`${i}-${e.nome}`}>
+                <LinhaBloco nome={`${i + 1}. ${e.nome}`} estado={`${e.semanas} sem`} destaque={i === 0} />
+                {i === 0 && e.cheguei ? <Text className="-mt-1 pb-1 text-[15px] text-apagado">Cheguei: {e.cheguei}</Text> : null}
+              </View>
+            ))}
+          </>
+        ) : null}
+
+        {grupos && plano.habitos.length ? <Secao>Hábitos</Secao> : null}
+        {plano.habitos.map(h => {
+          const m = medidaDe(h);
+          return <LinhaBloco key={h.id} nome={h.nome} estado={m ? valor(m.alvo, m.unidade) : diasPorExtenso(h.dias)} />;
+        })}
+        {grupos && plano.tarefas.length ? (
+          <>
+            <Secao>Tarefas</Secao>
+            {[...plano.tarefas]
+              .sort((x, y) => x.dia - y.dia)
+              .slice(0, 5)
+              .map(t => (
+                <LinhaBloco key={t.id} nome={t.nome} estado={quando(somarDias(plano.inicio, t.dia), plano.inicio)} />
+              ))}
+            {plano.tarefas.length > 5 ? <Text className="pb-1 text-[15px] text-apagado">e mais {plano.tarefas.length - 5} no plano inteiro</Text> : null}
+          </>
+        ) : plano.tarefas.length ? (
+          <LinhaBloco nome={plano.tarefas.length === 1 ? '1 tarefa com data' : `${plano.tarefas.length} tarefas com data`} />
+        ) : null}
+        {plano.compromissos?.length ? (
+          <>
+            <Secao>{plano.compromissos.length === 1 ? 'Compromisso' : 'Compromissos'}</Secao>
+            {plano.compromissos.map(c => (
+              <LinhaBloco key={c.dia + c.nome} nome={c.nome} estado={diaEHora(c.dia, c.hora)} />
+            ))}
+          </>
+        ) : null}
+        {plano.listas?.map(l => (
+          <View key={l.nome}>
+            <Secao>Lista: {l.nome}</Secao>
+            {l.itens.map(i => (
+              <LinhaBloco key={i} nome={i} />
+            ))}
+          </View>
+        ))}
+        {plano.anotacoes?.length ? (
+          <>
+            <Secao>{plano.anotacoes.length === 1 ? 'Anotação' : 'Anotações'}</Secao>
+            {plano.anotacoes.map(a => (
+              <Text key={a} className="py-1 text-[17px] leading-6 text-texto">
+                {a}
+              </Text>
+            ))}
+          </>
+        ) : null}
+        <View className="mt-1">
+          <Acao href={`/plano/${plano.id}`}>Ver o plano inteiro</Acao>
         </View>
-      ))}
-      {plano.anotacoes?.length ? (
-        <>
-          <Secao>{plano.anotacoes.length === 1 ? 'Anotação' : 'Anotações'}</Secao>
-          {plano.anotacoes.map(a => (
-            <Text key={a} className="py-1 text-[17px] leading-6 text-texto">
-              {a}
-            </Text>
-          ))}
-        </>
-      ) : null}
-      <View className="mt-1">
-        <Acao href={`/plano/${plano.id}`}>Ver o plano inteiro</Acao>
-      </View>
+      </Abrir>
       {proposta && onAceitar ? (
         <>
-          {textoAceitar ? null : <EscolherArea valor={escolhida} onEscolher={setEscolhida} sugerida={sugerida} />}
-          <View className="mt-5 gap-1">
+          {textoAceitar ? null : (
+            <Abrir nome="Área" resumo={nomeArea ? (escolhida === NOVA ? `${nomeArea} (nova)` : nomeArea) : 'escolher'} aberto={!escolhida}>
+              <EscolherArea valor={escolhida} onEscolher={setEscolhida} sugerida={sugerida} titulo={null} />
+            </Abrir>
+          )}
+          <View className="mt-4 gap-1">
             <Botao desligado={!textoAceitar && !escolhida} onPress={textoAceitar ? () => onAceitar(area ?? '') : comecar}>
               {textoAceitar ?? 'Começar este plano'}
             </Botao>

@@ -10,7 +10,7 @@ const UTEIS = [1, 2, 3, 4, 5];
 const MODELOS: { chaves: string[]; area: string; texto: string; plano: PropostaIA }[] = [
   {
     chaves: ['corr', 'caminh', '5 km', '5km'], area: 'Saúde',
-    texto: 'Boa! Para voltar a correr sem se machucar, o melhor é alternar corrida e caminhada e subir aos poucos. Montei 8 semanas até os 5 km:',
+    texto: 'Alternando corrida e caminhada, você chega aos 5 km em 8 semanas sem se machucar:',
     plano: {
       nome: 'Voltar a correr: 5 km em 8 semanas',
       objetivo: 'Correr 5 km sem parar',
@@ -36,7 +36,7 @@ const MODELOS: { chaves: string[]; area: string; texto: string; plano: PropostaI
   },
   {
     chaves: ['estud', 'prova', 'concurso', 'vestibular', 'enem'], area: 'Estudo',
-    texto: 'Dá para chegar bem preparado com blocos curtos todo dia e revisão no fim de semana. Montei um plano de 6 semanas:',
+    texto: 'Blocos curtos todo dia e revisão no fim de semana, por 6 semanas:',
     plano: {
       nome: 'Estudar para a prova',
       objetivo: 'Cobrir todo o conteúdo e revisar duas vezes',
@@ -69,7 +69,7 @@ const MODELOS: { chaves: string[]; area: string; texto: string; plano: PropostaI
   },
   {
     chaves: ['dorm', 'sono', 'insônia', 'cansad'], area: 'Saúde',
-    texto: 'Sono melhora com horário fixo e menos tela à noite. Montei 4 semanas para ajustar a rotina:',
+    texto: 'Horário fixo e menos tela à noite, em 4 semanas:',
     plano: {
       nome: 'Dormir melhor',
       objetivo: 'Dormir 7 h ou mais na maioria das noites',
