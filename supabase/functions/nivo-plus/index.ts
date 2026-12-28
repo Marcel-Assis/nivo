@@ -16,6 +16,7 @@ type Evento = {
   original_app_user_id?: string;
   aliases?: string[];
   transferred_to?: string[];
+  transferred_from?: string[];
   product_id?: string;
   new_product_id?: string;
   expiration_at_ms?: number | null;
@@ -57,7 +58,11 @@ Deno.serve(async req => {
   if (e.type === 'TEST') return json({ ok: true });
 
   /* a pessoa (ou as pessoas, numa transferência): só ids de conta do Nivo, nunca o id anônimo do RevenueCat */
-  const ids = new Set([e.app_user_id, e.original_app_user_id, ...(e.aliases ?? []), ...(e.transferred_to ?? [])].filter((x): x is string => !!x && UUID.test(x)));
+  const conta = (x: unknown): x is string => typeof x === 'string' && UUID.test(x);
+  const ids = new Set([e.app_user_id, e.original_app_user_id, ...(e.aliases ?? []), ...(e.transferred_to ?? [])].filter(conta));
+  /* numa transferência, quem perdeu a assinatura também é conferido (o aviso só vai para o destino) */
+  const perderam = new Set((e.transferred_from ?? []).filter(conta));
+  for (const id of perderam) ids.add(id);
   if (!ids.size) return json({ ok: true, ignorado: 'sem conta' });
 
   const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
@@ -66,8 +71,17 @@ Deno.serve(async req => {
     if (estado === undefined) {
       /* sem a chave da API: a data do aviso. Cancelar não tira o Plus (vale até o fim do período); expirar tira. */
       if (e.type === 'CANCELLATION' || e.type === 'BILLING_ISSUE') continue;
-      const ate = e.type === 'EXPIRATION' ? new Date().toISOString() : e.expiration_at_ms ? new Date(e.expiration_at_ms).toISOString() : null;
-      estado = { ate, produto: e.new_product_id ?? e.product_id ?? '' };
+      const agora = new Date().toISOString();
+      if (perderam.has(id) || e.type === 'EXPIRATION') estado = { ate: agora, produto: '' };
+      else {
+        const produto = e.new_product_id ?? e.product_id ?? '';
+        /* a compra do vitalício vem sem validade de propósito: aí null (sem fim) é o certo */
+        const vitalicio = /vitalicio/i.test(produto) && (e.type === 'INITIAL_PURCHASE' || e.type === 'NON_RENEWING_PURCHASE');
+        if (e.expiration_at_ms) estado = { ate: new Date(e.expiration_at_ms).toISOString(), produto };
+        else if (vitalicio) estado = { ate: null, produto };
+        /* sem a data no aviso (a transferência não traz), não grava: null seria Plus sem fim */
+        else continue;
+      }
     }
     if (!estado) continue;
     const fundador = /fundador/i.test(estado.produto);
