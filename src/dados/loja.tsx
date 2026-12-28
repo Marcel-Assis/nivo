@@ -15,6 +15,7 @@ import { chegar, datasNoComeco, empurrarEtapas, etapasDe, fimDoPlano, semanasDe,
 import type { CorArea } from '../tema/useCores';
 import type { Area, Conversa, Etapa, Habito, Juntar, Medida, Mensagem, Plano, PropostaIA, Status, Tarefa } from './tipos';
 import { aoApagar, comConversas, conversaDe, nomeCurto, versaoNova } from '../assistente/conversas';
+import { marcarTirados } from '../importar/guardarTirados';
 
 const CHAVE = 'nivo-dados-v1';
 /* conversa = todas as mensagens com o Nivo, em ordem; conversas = a lista das conversas (threads), cada mensagem diz a sua */
@@ -29,6 +30,8 @@ export const doPlano = (id: string) => (k: string) => {
 /* o que o Desfazer precisa para trazer de volta um plano apagado, com o que foi marcado nele */
 export type PlanoApagado = { plano: Plano; feitos: Record<string, number>; registros: Record<string, number> };
 /* e uma conversa apagada, com os planos propostos nela */
+/* um hábito ou uma tarefa tirada do plano pela página dela, com o lugar na lista e o que foi marcado, para o Desfazer */
+export type ItemTirado = { plano: string; habito?: Habito; tarefa?: Tarefa; pos: number; feitos: Record<string, number>; registros: Record<string, number> };
 export type ConversaApagada = { conversa: Conversa | undefined; mensagens: Mensagem[]; propostas: Plano[] };
 
 /* Quem já usava antes das áreas (até 26/12/2026): os planos guardados vão para uma área "Meus planos", para nada sumir. */
@@ -86,6 +89,9 @@ type Api = Dados & {
   mudarHabito: (planoId: string, habitoId: string, patch: Partial<Habito>) => void;
   /* tira hábitos de um plano junto com os feitos e os registros deles (desligar os dados de saúde, frente 09) */
   tirarHabitos: (planoId: string, ids: string[]) => void;
+  /* apagar pela página do hábito ou da tarefa (Marcel, 28/12/2026: direto no item, não só no Editar do plano) */
+  tirarDoPlano: (planoId: string, o: { habito?: string; tarefa?: string }) => ItemTirado | undefined;
+  devolverAoPlano: (x: ItemTirado) => void;
   /* põe a mensagem na conversa dela (m.conversa); a primeira mensagem cria a conversa na lista, com o nome do começo da frase */
   falar: (m: Mensagem & { conversa: string }, nova?: Pick<Conversa, 'area' | 'plano'>) => void;
   /* a conversa passa a cuidar deste plano (o plano começou nela); a que já cuida de um fica com ele */
@@ -370,8 +376,16 @@ export function LojaProvider({ children }: { children: ReactNode }) {
   }, [d, usuario, pronto, cutucar]);
 
   const api = useMemo<Api>(() => {
+    /* o hábito e a tarefa que saem do plano (por qualquer caminho) ficam lembrados, para um Trazer do Homya não trazer de volta */
     const mudarPlano = (id: string, f: (p: Plano) => Plano) => {
       subir.current.planos.add(id);
+      const antes = d.planos.find(p => p.id === id);
+      if (antes) {
+        const depois = f(antes);
+        const ids = (p: Plano) => [...p.habitos.map(h => h.id), ...p.tarefas.map(t => t.id)];
+        const novo = ids(depois), velho = ids(antes);
+        marcarTirados(velho.filter(x => !novo.includes(x)), novo.filter(x => !velho.includes(x)));
+      }
       setD(a => ({ ...a, planos: a.planos.map(p => (p.id === id ? { ...f(p), atualizado: Date.now() } : p)) }));
     };
     /* grava o valor do dia e acerta o feito: chegou no alvo, o dia conta como feito (Evolução e o Hoje leem os feitos) */
@@ -409,6 +423,7 @@ export function LojaProvider({ children }: { children: ReactNode }) {
         const area = d.areas.find(x => x.id === id);
         if (!area) return undefined;
         const planos = d.planos.filter(p => p.area === id).map(p => p.id);
+        marcarTirados([id]);
         subir.current.areas.add(id);
         planos.forEach(p => subir.current.planos.add(p));
         setD(a => ({
@@ -419,6 +434,7 @@ export function LojaProvider({ children }: { children: ReactNode }) {
         return { area, planos };
       },
       restaurarArea: ({ area, planos }) => {
+        marcarTirados([], [area.id]);
         subir.current.areas.add(area.id);
         planos.forEach(p => subir.current.planos.add(p));
         setD(a => ({
@@ -512,11 +528,13 @@ export function LojaProvider({ children }: { children: ReactNode }) {
       },
       apagar: id => {
         const p = d.planos.find(x => x.id === id);
+        marcarTirados([id]);
         subir.current.planos.add(id);
         setD(a => ({ ...a, planos: a.planos.filter(x => x.id !== id) }));
         return p;
       },
       restaurar: p => {
+        marcarTirados([], [p.id]);
         subir.current.planos.add(p.id);
         setD(a => ({ ...a, planos: [...a.planos.filter(x => x.id !== p.id), { ...p, atualizado: Date.now() }] }));
       },
@@ -526,6 +544,7 @@ export function LojaProvider({ children }: { children: ReactNode }) {
         const daqui = doPlano(id);
         const feitos = Object.fromEntries(Object.entries(d.feitos).filter(([k]) => daqui(k)));
         const registros = Object.fromEntries(Object.entries(d.registros).filter(([k]) => daqui(k)));
+        marcarTirados([id]);
         subir.current.planos.add(id);
         Object.keys(feitos).forEach(k => subir.current.feitos.add(k));
         Object.keys(registros).forEach(k => subir.current.registros.add(k));
@@ -539,6 +558,7 @@ export function LojaProvider({ children }: { children: ReactNode }) {
         return { plano, feitos, registros };
       },
       restaurarPlano: ({ plano, feitos, registros }) => {
+        marcarTirados([], [plano.id]);
         subir.current.planos.add(plano.id);
         Object.keys(feitos).forEach(k => subir.current.feitos.add(k));
         Object.keys(registros).forEach(k => subir.current.registros.add(k));
@@ -598,6 +618,34 @@ export function LojaProvider({ children }: { children: ReactNode }) {
           for (const k of Object.keys(registros)) if (daqui(k)) { delete registros[k]; subir.current.registros.add(k); }
           return { ...a, feitos, registros };
         });
+      },
+      tirarDoPlano: (planoId, o) => {
+        const p = d.planos.find(x => x.id === planoId);
+        const pos = !p ? -1 : o.habito ? p.habitos.findIndex(h => h.id === o.habito) : p.tarefas.findIndex(t => t.id === o.tarefa);
+        if (!p || pos < 0) return undefined;
+        const alvo = (o.habito ?? o.tarefa)!;
+        /* hábito: h:dia:plano:hábito (um por dia); tarefa: t:plano:tarefa */
+        const daqui = (k: string) => (o.habito ? k.startsWith('h:') && k.endsWith(`:${planoId}:${alvo}`) : k === chaveTarefa(planoId, alvo));
+        const feitos = Object.fromEntries(Object.entries(d.feitos).filter(([k]) => daqui(k)));
+        const registros = Object.fromEntries(Object.entries(d.registros).filter(([k]) => daqui(k)));
+        mudarPlano(planoId, x => (o.habito ? { ...x, habitos: x.habitos.filter(h => h.id !== alvo) } : { ...x, tarefas: x.tarefas.filter(t => t.id !== alvo) }));
+        Object.keys(feitos).forEach(k => subir.current.feitos.add(k));
+        Object.keys(registros).forEach(k => subir.current.registros.add(k));
+        setD(a => {
+          const f = { ...a.feitos };
+          const r = { ...a.registros };
+          for (const k of Object.keys(feitos)) delete f[k];
+          for (const k of Object.keys(registros)) delete r[k];
+          return { ...a, feitos: f, registros: r };
+        });
+        return { plano: planoId, ...(o.habito ? { habito: p.habitos[pos] } : { tarefa: p.tarefas[pos] }), pos, feitos, registros };
+      },
+      devolverAoPlano: x => {
+        const por = <T,>(l: T[], item: T | undefined) => (item ? [...l.slice(0, x.pos), item, ...l.slice(x.pos)] : l);
+        mudarPlano(x.plano, p => ({ ...p, habitos: por(p.habitos, x.habito), tarefas: por(p.tarefas, x.tarefa) }));
+        Object.keys(x.feitos).forEach(k => subir.current.feitos.add(k));
+        Object.keys(x.registros).forEach(k => subir.current.registros.add(k));
+        setD(a => ({ ...a, feitos: { ...a.feitos, ...x.feitos }, registros: { ...a.registros, ...x.registros } }));
       },
       falar: (m, nova) => {
         if (m.quem === 'eu') evento('conversou');

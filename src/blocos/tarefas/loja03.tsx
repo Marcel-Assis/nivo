@@ -20,6 +20,7 @@ import * as R from '../remedios/regras';
 import type { Remedio } from '../remedios/regras';
 import type { ItemHoje } from './comum';
 import * as T from './regras';
+import { marcarTirados } from '../../importar/guardarTirados';
 
 const CHAVE = 'nivo-f03-v1';
 export type Dados03 = {
@@ -201,10 +202,12 @@ export function Loja03Provider({ children }: { children: ReactNode }) {
       gravar: (tipo, item) => {
         fila.current.add(chave(tipo, item.id));
         const antes = (d[tipo] as ItemDe<typeof tipo>[]).find(x => x.id === item.id);
+        if (!antes) marcarTirados([], [item.id]); // voltou pelo Desfazer
         trocar(tipo, l => (l.some(x => x.id === item.id) ? l.map(x => (x.id === item.id ? item : x)) : [...l, item]));
         return antes;
       },
       apagar: (tipo, id) => {
+        marcarTirados([id]); // o que veio do Homya não volta num Trazer de novo
         fila.current.add(chave(tipo, id));
         const antes = (d[tipo] as ItemDe<typeof tipo>[]).find(x => x.id === id);
         trocar(tipo, l => l.filter(x => x.id !== id));

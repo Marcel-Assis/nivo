@@ -60,6 +60,17 @@ Peso (`tipo: 'numero'`), kg, kcal e o objetivo de dinheiro nunca entram; ciclo e
 Abrir direto no story do Instagram e do Facebook pede um App ID da Meta; no Snapchat, o client ID do Creative Kit. Até lá, todos os botões
 abrem o compartilhar do sistema (`DESTINOS` em `enviar.ts`).
 
+## Apagar o hábito e a tarefa no próprio item (28/12/2026, versão 0.6.8)
+
+Marcel: o apagar não fica escondido no Editar do plano. A página do hábito (`/habito/[plano]/[id]`) tem "Apagar este hábito" no fim;
+a tarefa de plano ganhou página (`/passo/[plano]/[id]`: marcar e "Apagar esta tarefa"), aberta pelo Hoje e pela lista do plano. Os dois
+com Desfazer (`tirarDoPlano` e `devolverAoPlano` na loja: o feito e o registro voltam juntos). A tarefa solta (frente 03) já tinha.
+No Hoje, "Parar de…" e Peso não têm círculo nem entram na conta do dia; o sono se anota na página (sem círculo nem "+0,5 h") e conta
+quando a noite foi anotada (`jeitoNoHoje` em `src/blocos/habitos/agora.ts`).
+Trazer do Homya de novo não traz de volta o que a pessoa apagou: os ids que vieram do Homya e saíram (área, plano, hábito, tarefa, item
+da 03) ficam em `homya-tirados`, junto com os hábitos (`src/importar/tirados.ts`, testes em `tirados.test.mjs`). A cópia é de mão única:
+apagar no Nivo não muda o Homya.
+
 ## Dados
 
 - `src/dados/tipos.ts`: a Área (nome e cor) e o Plano (`area`, `habitos` com dias da semana, hora e `medida` opcional, `tarefas` com o dia depois do início, `rotina`, `dicas`).

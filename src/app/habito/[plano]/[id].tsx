@@ -1,14 +1,15 @@
 /* A página de um hábito, trazida do Pessoal do Homya (a janela do hábito, Constância e Desempenho), no tema Caderno:
    o dia de hoje com o "+" e o "−" (hábito que se mede) ou o marcar; as últimas 4 semanas em bolinhas, sem sequência que zera;
-   dias no alvo, média e melhor dia; e, em Editar (no alto), "Como medir", para trocar a unidade e o alvo. Tudo com o que a pessoa anotou, nada inventado. */
+   dias no alvo, média e melhor dia; e, em Editar (no alto), "Como medir", para trocar a unidade e o alvo. Tudo com o que a pessoa anotou, nada inventado.
+   No fim, "Apagar este hábito", com Desfazer (Marcel, 28/12/2026: direto no hábito, não escondido no Editar do plano). */
 import { router, useLocalSearchParams } from 'expo-router';
 import { Minus, Plus } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
-import { Acao, Botao, Campo, Ficha, Marcar, Secao, Tela, Titulo } from '../../../components/ui';
+import { Acao, Botao, Campo, Desfazer, Ficha, Marcar, Secao, Tela, Titulo } from '../../../components/ui';
 import { medidaDoMes } from '../../../compartilhar/contas';
 import { curto, diaDaSemana, diasPorExtenso, entre, hoje, SEMANA_CURTA, somarDias } from '../../../dados/datas';
-import { chaveHabito, useLoja } from '../../../dados/loja';
+import { chaveHabito, useLoja, type ItemTirado } from '../../../dados/loja';
 import { maisPasso, medidaDe, PRONTAS, progresso, valor as fmt } from '../../../dados/medidas';
 import { COR } from '../../../tema/cores';
 import { PorTipo, SemMedida, type TipoSemMedida } from '../../../blocos/habitos/PorTipo';
@@ -20,7 +21,8 @@ const SEMANAS = 4;
 
 export default function PaginaHabito() {
   const { plano: planoId, id } = useLocalSearchParams<{ plano: string; id: string }>();
-  const { planos, feitos, registros, areas, somar, definirValor, marcar, mudarHabito } = useLoja();
+  const { planos, feitos, registros, areas, somar, definirValor, marcar, mudarHabito, tirarDoPlano, devolverAoPlano } = useLoja();
+  const [apagado, setApagado] = useState<ItemTirado | null>(null);
   const p = planos.find(x => x.id === planoId);
   const h = p?.habitos.find(x => x.id === id);
   const [alvoTexto, setAlvoTexto] = useState<string | null>(null);
@@ -28,6 +30,13 @@ export default function PaginaHabito() {
   const [editando, setEditando] = useState(false);
   const extras = useExtras();
 
+  if (apagado)
+    return (
+      <Tela voltar={p ? `/plano/${p.id}` : '/'} estreito>
+        <Titulo>Hábito apagado</Titulo>
+        <Desfazer texto={`"${apagado.habito?.nome}" apagado`} onDesfazer={() => (devolverAoPlano(apagado), setApagado(null))} onFim={() => (router.canGoBack() ? router.back() : router.replace('/'))} />
+      </Tela>
+    );
   if (!p || !h)
     return (
       <Tela voltar="/" estreito>
@@ -252,6 +261,11 @@ export default function PaginaHabito() {
         </>
       ) : null}
 
+      <View className="mt-8">
+        <Acao perigo onPress={() => setApagado(tirarDoPlano(p.id, { habito: h.id }) ?? null)}>
+          Apagar este hábito
+        </Acao>
+      </View>
     </Tela>
   );
 }

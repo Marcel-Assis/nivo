@@ -22,7 +22,7 @@ import { adiar, ficouParaTras } from '../../blocos/tarefas/regras';
 import { DaCasa, useFaltaDaCasa } from '../../hojeJunto/DaCasa';
 import { marcouPrimeiro, mudarComeco, useComeco } from '../../lib/comeco';
 import { useExtras } from '../../blocos/habitos/guardar';
-import { estadoSemMedida } from '../../blocos/habitos/agora';
+import { estadoSemMedida, jeitoNoHoje, type JeitoNoHoje } from '../../blocos/habitos/agora';
 
 const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -63,7 +63,10 @@ export default function Hoje() {
     marcarNaLoja(i);
   };
   const dia = hoje();
-  const itens = doDia(dia);
+  /* Parar de… e Peso não têm círculo nem entram na conta; o sono se anota na página e conta quando a noite foi anotada (agora.ts) */
+  const jeito = (i: ItemDoDia): JeitoNoHoje => (i.tipo === 'habito' ? jeitoNoHoje(i.habito, extras.de(`${i.plano.id}:${i.habito.id}`)) : 'marcar');
+  const doHoje = doDia(dia).map(i => (i.tipo === 'habito' && jeito(i) === 'sono' ? { ...i, feito: i.feito || i.valor > 0 } : i));
+  const itens = doHoje.filter(i => jeito(i) !== 'sem');
   const atras = atrasadas(dia);
   /* frente 03: tarefas, anotações e listas do dia (as que se marcam entram na conta da frase) */
   const f03 = useLoja03();
@@ -85,7 +88,7 @@ export default function Hoje() {
   const recap = useRecapNoHoje(dia);
   const marcos = useMarcosDeHoje(dia);
   const chegadas = useChegadas(dia);
-  const vazio = casa === 0 && ativos.length === 0 && itens.length === 0 && atras.length === 0 && itens03.length === 0 && atras03.length === 0 && itens04.length === 0;
+  const vazio = casa === 0 && ativos.length === 0 && doHoje.length === 0 && atras.length === 0 && itens03.length === 0 && atras03.length === 0 && itens04.length === 0;
   const d = new Date();
   const data = `${DIAS[d.getDay()]}, ${d.getDate()} de ${MESES[d.getMonth()]}`;
   /* o tempo só quando todo passo que falta tem tempo: com uma parte só, "Faltam 10 min" enganava (curadoria, 27/12/2026) */
@@ -159,19 +162,20 @@ export default function Hoje() {
             </Cartao>
           ) : null}
 
-          {porArea(itens, areas, [...itens03, ...itens04]).map(g => (
+          {porArea(doHoje, areas, [...itens03, ...itens04]).map(g => (
             <Cartao key={g.area?.id ?? 'soltos'} cor={g.area?.cor}>
               <Secao ponto={g.area?.cor}>{g.area?.nome ?? 'Passos soltos'}</Secao>
               {g.itens.map(i => {
-                const medida = i.tipo === 'habito' ? i.medida : null;
+                const j = jeito(i);
+                const medida = i.tipo === 'habito' && j === 'marcar' ? i.medida : null;
                 return (
                   <Item
                     key={i.chave}
                     titulo={nomeDe(i)}
-                    detalhe={marcos[i.chave] ? `${marcos[i.chave].n}ª vez` : detalheDe(i, extras.de, hoje())}
+                    detalhe={marcos[i.chave] ? `${marcos[i.chave].n}ª vez` : j === 'sono' && i.tipo === 'habito' && !i.valor ? 'Anotar a noite' : detalheDe(i, extras.de, hoje())}
                     feito={i.feito}
-                    onMarcar={() => marcar(i)}
-                    onAbrir={i.tipo === 'habito' ? () => router.push({ pathname: '/habito/[plano]/[id]', params: { plano: i.plano.id, id: i.habito.id } }) : () => router.push({ pathname: '/plano/[id]', params: { id: i.plano.id } })}
+                    onMarcar={j === 'marcar' ? () => marcar(i) : undefined}
+                    onAbrir={i.tipo === 'habito' ? () => router.push({ pathname: '/habito/[plano]/[id]', params: { plano: i.plano.id, id: i.habito.id } }) : () => router.push({ pathname: '/passo/[plano]/[id]', params: { plano: i.plano.id, id: i.tarefa.id } })}
                     direita={
                       marcos[i.chave] && i.tipo === 'habito' ? (
                         <Pequena

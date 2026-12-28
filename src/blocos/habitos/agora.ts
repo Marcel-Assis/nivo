@@ -33,3 +33,14 @@ export function estadoSemMedida(h: Habito, x: Extras, dia: string): string | nul
   }
   return textoDoAlvo(h, x);
 }
+
+/* como o hábito entra no Hoje (Marcel, 28/12/2026: "o parar de fumar com checkbox, pra que?"):
+   - 'sem': Parar de… e Peso não se marcam (os dias sem contam sozinhos; o peso se anota na página). Sem círculo e fora da conta do dia;
+   - 'sono': a noite se anota na página (dormiu e acordou), não com o círculo nem com "+0,5 h". Conta como feito quando a noite foi anotada;
+   - 'marcar': o resto, com o círculo (e o "+" quando se mede). */
+export type JeitoNoHoje = 'marcar' | 'sono' | 'sem';
+export function jeitoNoHoje(h: Habito, x: Extras = {}): JeitoNoHoje {
+  if (!h.medida) return ['quit', 'numero'].includes(tipoSemMedida(h, x)) ? 'sem' : 'marcar';
+  if (h.medida.unidade === 'h' && (/\b(sono|dormir)\b/i.test(h.nome) || 'dormiu' in x)) return 'sono';
+  return 'marcar';
+}

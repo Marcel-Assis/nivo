@@ -62,6 +62,17 @@ export function useExtras() {
   };
 }
 
+/* fora de tela (a loja e o Trazer do Homya): lê e grava uma chave depois de ler o aparelho, para não gravar por cima do que ainda não leu */
+export async function lerExtra(k: string) {
+  await ler();
+  return estado[k] ?? {};
+}
+export async function gravarExtra(k: string, campos: (antes: Record<string, string | number>) => Record<string, string | number>) {
+  await ler();
+  trocar({ ...estado, [k]: { ...estado[k], ...campos(estado[k] ?? {}) } });
+  mudou('habitos');
+}
+
 /* ---------- desligar os dados de saúde (frente 09) ---------- */
 /* o que é de saúde aqui: a dieta inteira, o ciclo e, em cada hábito, os pesos anotados e o peso dado para o alvo da água */
 const CAMPOS_SAUDE = ['pesos', 'kg'];
