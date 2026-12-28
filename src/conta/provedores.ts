@@ -3,7 +3,9 @@
    - Web: o Supabase leva ao Google/Apple e volta para a mesma página (detectSessionInUrl).
    - Android, e o Google no iPhone: abre a página de login numa janela do sistema (expo-web-browser) e volta por nivo://entrar.
    - Apple no iPhone: o pedido nativo (expo-apple-authentication) e signInWithIdToken (a regra 4.8 da Apple pede este jeito).
-   Precisam estar nas Redirect URLs do Supabase: o endereço de teste e nivo://**. */
+   Precisam estar nas Redirect URLs do Supabase: o endereço de teste e nivo://**.
+   Desde 28/12/2026 (Marcel: "vamos deixar somente o SSO") são o jeito de entrar e de criar a conta: o e-mail do Supabase manda
+   cerca de 2 e-mails por hora. Com o mesmo e-mail confirmado, o Supabase junta o Google e a Apple à conta de e-mail que já existe. */
 import * as AppleAuthentication from 'expo-apple-authentication';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
@@ -14,7 +16,7 @@ import { supabase } from '../dados/supabase';
 export type Provedor = 'google' | 'apple';
 
 let cache: Provedor[] | null = null;
-/* quais provedores estão ligados (sem internet ou com erro: nenhum, e fica o e-mail) */
+/* quais provedores estão ligados (sem internet ou com erro: nenhum, e a tela de entrar volta ao e-mail e senha) */
 export async function provedoresLigados(): Promise<Provedor[]> {
   if (cache) return cache;
   const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
@@ -30,8 +32,9 @@ export async function provedoresLigados(): Promise<Provedor[]> {
   }
 }
 
+/* null enquanto pergunta ao Supabase (a tela de entrar espera, para não piscar o e-mail) */
 export function useProvedores() {
-  const [lista, setLista] = useState<Provedor[]>(cache ?? []);
+  const [lista, setLista] = useState<Provedor[] | null>(cache);
   useEffect(() => {
     let vivo = true;
     provedoresLigados().then(l => vivo && setLista(l));

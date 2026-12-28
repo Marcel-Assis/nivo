@@ -1,11 +1,15 @@
-/* Entrar, criar conta, recuperar a senha e criar a senha nova (pelo link do e-mail). Com o login obrigatório (27/12/2026), é a
-   primeira tela de quem ainda não entrou: diz em uma frase o que o Nivo faz. Ao entrar, o que estava no aparelho sobe para a conta
+/* Entrar. Com o login obrigatório (27/12/2026), é a primeira tela de quem ainda não entrou: diz em uma frase o que o Nivo faz.
+   Só o Google e a Apple (Marcel, 28/12/2026: "vamos deixar somente o SSO"): entram e criam a conta, sem e-mail do Supabase.
+   "Entrar com e-mail e senha" fica escondido numa linha, para as contas que já existem (a de teste da revisão das lojas);
+   criar conta e esqueci a senha por e-mail saíram da tela. Se nenhum provedor está ligado no Supabase (ou sem internet ao abrir),
+   volta o formulário antigo inteiro, para ninguém ficar sem entrar. A senha nova (link de um "esqueci" antigo) continua. Ao entrar, o que estava no aparelho sobe para a conta
    e a pessoa vai para onde queria (o link que abriu) ou para o Hoje, que abre o começo quando ela ainda não tem planos. */
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Linking, Pressable, Text, View } from 'react-native';
 import { Aviso, Botao, Campo, Logo, Marca, Tela, Titulo } from '../components/ui';
 import { BotoesProvedor } from '../conta/BotoesProvedor';
+import { useProvedores } from '../conta/provedores';
 import { LINKS } from '../conta/links';
 import { destinoSeguro } from '../conta/Portao';
 import { useConta } from '../dados/conta';
@@ -23,6 +27,10 @@ export default function Entrar() {
   const [erro, setErro] = useState<string | null>(null);
   const [ok, setOk] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
+  /* com o Google ou a Apple ligados, o e-mail e a senha só abrem pela linha "Entrar com e-mail e senha" */
+  const provedores = useProvedores();
+  const sso = !!provedores?.length;
+  const [comEmail, setComEmail] = useState(false);
 
   useEffect(() => {
     if ((usuario && !recuperando) || !configurado) router.replace(destinoSeguro(depois) as never);
@@ -33,6 +41,7 @@ export default function Entrar() {
   useEffect(() => {
     if (!veioDoLink) return;
     setModo('entrar');
+    setComEmail(true);
     setErro(null);
     setOk('Seu e-mail está confirmado. Agora entre com o e-mail e a senha que você criou.');
   }, [veioDoLink]);
@@ -85,21 +94,80 @@ export default function Entrar() {
       </Tela>
     );
 
-  return (
-    <Tela estreito>
+  const abertura = (
+    <>
       <View className="mb-8 mt-2">
         <Logo />
       </View>
       <Text className="mb-8 font-titulo text-[26px] font-semibold leading-[31px] tracking-tight text-texto">
         Conte o que você quer mudar. O Nivo monta o plano com você e mostra o que <Marca>fazer hoje</Marca>.
       </Text>
+    </>
+  );
+
+  /* ainda perguntando ao Supabase quais provedores estão ligados: só a abertura, sem piscar o e-mail */
+  if (configurado && provedores === null)
+    return (
+      <Tela estreito>
+        {abertura}
+      </Tela>
+    );
+
+  if (sso)
+    return (
+      <Tela estreito>
+        {abertura}
+        <Titulo>Entrar</Titulo>
+        <Text className="-mt-1 mb-5 text-[17px] leading-6 text-apagado">
+          Use a sua conta da Apple ou do Google. Na primeira vez, ela cria a sua conta do Nivo, com seus planos em qualquer aparelho.
+        </Text>
+        <View className="max-w-md">
+          <BotoesProvedor lista={provedores ?? []} />
+          <Text className="mt-5 text-[15px] leading-[22px] text-apagado">
+            Ao continuar, você concorda com os{' '}
+            <Text className="text-texto underline" accessibilityRole="link" onPress={() => void Linking.openURL(LINKS.termos)}>
+              Termos de uso
+            </Text>{' '}
+            e a{' '}
+            <Text className="text-texto underline" accessibilityRole="link" onPress={() => void Linking.openURL(LINKS.privacidade)}>
+              Política de privacidade
+            </Text>
+            .
+          </Text>
+
+          {comEmail ? (
+            <View className="mt-10">
+              <Text className="mb-3 text-[17px] font-semibold text-texto">Entrar com e-mail e senha</Text>
+              {erro ? <Aviso>{erro}</Aviso> : null}
+              {ok ? <Aviso tipo="ok">{ok}</Aviso> : null}
+              <Campo rotulo="E-mail" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" inputMode="email" placeholder="Ex.: voce@email.com" />
+              <Campo rotulo="Senha" value={senha} onChangeText={setSenha} secureTextEntry autoComplete="current-password" placeholder="A senha da sua conta" onSubmitEditing={enviar} />
+              <Botao onPress={enviar} desligado={enviando}>
+                {enviando ? 'Entrando…' : 'Entrar'}
+              </Botao>
+              <Text className="mt-4 text-[15px] leading-[22px] text-apagado">
+                Esqueceu a senha? Entre pela Apple ou pelo Google com o mesmo e-mail: é a mesma conta.
+              </Text>
+            </View>
+          ) : (
+            <View className="mt-8">
+              <Link onPress={() => (setComEmail(true), trocar('entrar'))}>Entrar com e-mail e senha</Link>
+            </View>
+          )}
+        </View>
+      </Tela>
+    );
+
+  /* sem o Google e a Apple ligados: o formulário de antes, com criar conta e esqueci a senha */
+  return (
+    <Tela estreito>
+      {abertura}
       <Titulo>{modo === 'entrar' ? 'Entrar' : modo === 'criar' ? 'Criar conta' : 'Esqueci a senha'}</Titulo>
       <Text className="-mt-1 mb-5 text-[17px] leading-6 text-apagado">
         {modo === 'esqueci' ? 'Enviamos um link para você criar uma senha nova.' : 'Seus planos e o que você já fez ficam guardados na sua conta, em qualquer aparelho.'}
       </Text>
 
       <View className="max-w-md">
-        {modo !== 'esqueci' ? <BotoesProvedor /> : null}
         {erro ? <Aviso>{erro}</Aviso> : null}
         {ok ? <Aviso tipo="ok">{ok}</Aviso> : null}
         <Campo rotulo="E-mail" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" autoComplete="email" inputMode="email" placeholder="Ex.: voce@email.com" />

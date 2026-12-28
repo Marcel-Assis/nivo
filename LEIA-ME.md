@@ -74,6 +74,7 @@ apagar no Nivo não muda o Homya.
 ## Dados
 
 - `src/dados/tipos.ts`: a Área (nome e cor) e o Plano (`area`, `habitos` com dias da semana, hora e `medida` opcional, `tarefas` com o dia depois do início, `rotina`, `dicas`).
+- **Entrar** (`src/app/entrar.tsx`): só com o Google e a Apple (28/12/2026), que entram e criam a conta; "Entrar com e-mail e senha" fica numa linha para as contas que já existem. Sem nenhum dos dois ligado no Supabase, volta o formulário de e-mail. Passos para ligar: [docs/entrar-sso.md](docs/entrar-sso.md).
 - `src/dados/loja.tsx`: tudo fica no aparelho (AsyncStorage, funciona sem internet e sem conta). Com login, as áreas, os planos aceitos, os feitos e os registros
   (quanto foi anotado no dia de um hábito que se mede) sobem para o banco e, ao entrar em outro aparelho, o mais recente ganha. A conversa e as propostas não aceitas ficam só no aparelho.
 - `src/dados/fila.ts`: a **fila de gravações**. O que muda entra na fila (tabela + id), que fica guardada no aparelho e sobe um envio por vez;

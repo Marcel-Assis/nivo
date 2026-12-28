@@ -84,7 +84,7 @@ export async function chamar(funcao: 'homya-levar' | 'homya-hoje', corpo: unknow
 
 /* o que a pessoa lê para cada erro: o que houve e o que fazer */
 export const ERROS: Record<string, string> = {
-  outro_email: 'A sua conta do Homya tem outro e-mail. Entre no Homya com o mesmo e-mail desta conta do Nivo.',
+  outro_email: 'A sua conta do Homya tem outro e-mail. Entre no Homya com o mesmo e-mail desta conta do Nivo. Entrou no Nivo pela Apple escondendo o e-mail? Saia e entre pelo Google com o e-mail do Homya.',
   confirmar_email: 'Falta confirmar o e-mail da sua conta do Nivo. Abra o link que enviamos e tente de novo.',
   sem_conta: 'Entre na sua conta do Nivo antes.',
   nao_permitiu: 'Você não tocou em Permitir no Homya. Nada foi trazido.',
