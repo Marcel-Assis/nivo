@@ -312,7 +312,7 @@ export const criar: Bloco = {
         const jeito = c.jeito === 'parar' || c.jeito === 'peso' ? c.jeito : null;
         if (jeito) x.jeito = jeito;
         x.medida = jeito ? null : medidaOk(c.medida);
-        if (jeito === 'parar' && c.desde) {
+        if (jeito === 'parar' && c.desde && typeof c.desde === 'object' && Object.values(c.desde).some(v => v !== null)) { // tudo null = a partir de hoje
           const desde = desdeQuando(ctx.hoje, c.desde);
           if (!desde) {
             faltou.push(`${nome}: a data de começo precisa ser hoje ou antes; confira o dia`);
