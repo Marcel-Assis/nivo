@@ -14,6 +14,8 @@ import { etapaAtual, etapasDe, fimDoPlano, pedidoProximaEtapa, type EtapaComData
 import { Acao, BlocoCab, Botao, Confirmar, Desfazer, Frase, Item, LinhaBloco, Marca, Secao, Tela, Titulo } from '../../components/ui';
 import { textoApagarPlano } from '../../dados/planos';
 import { curto, diasPorExtenso, entre, hoje, somarDias } from '../../dados/datas';
+import { useExtras } from '../../blocos/habitos/guardar';
+import { estadoSemMedida } from '../../blocos/habitos/agora';
 import { chaveTarefa, doPlano, type PlanoApagado, useLoja } from '../../dados/loja';
 import { medidaDe, valor } from '../../dados/medidas';
 import type { Habito, Juntar, Plano, Tarefa } from '../../dados/tipos';
@@ -272,10 +274,11 @@ function Revisao({ plano: p, feitos, registros }: { plano: Plano; feitos: Record
 /* um hábito do plano (abre a página dele) */
 function LinhaHabito({ plano: p, h, proposta }: { plano: Plano; h: Habito; proposta: boolean }) {
   const m = medidaDe(h);
+  const extras = useExtras();
   return (
     <LinhaBloco
       nome={h.nome}
-      estado={m ? `${valor(m.alvo, m.unidade)} por dia` : (h.alvo ?? diasPorExtenso(h.dias))}
+      estado={m ? `${valor(m.alvo, m.unidade)} por dia` : (estadoSemMedida(h, extras.de(`${p.id}:${h.id}`), hoje()) ?? diasPorExtenso(h.dias))}
       href={proposta ? undefined : { pathname: '/habito/[plano]/[id]', params: { plano: p.id, id: h.id } }}
     />
   );
