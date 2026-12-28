@@ -9,7 +9,7 @@
   a hierarquia vem do tamanho, do peso e do espaço; o secundário em cinza. O único destaque é o **marca-texto lima** (`Marca`: faixa lima atrás da palavra no claro,
   a palavra em lima no escuro), só no que avança ou foi escolhido. Claro é o padrão (papel `#F4F2EC`, tinta `#15140F`) e o escuro segue o aparelho.
   As áreas têm uma de 4 cores (Céu, Pêssego, Menta, Lilás), que aparece só como um ponto de 8 px. Títulos em Bricolage Grotesque, texto em Instrument Sans.
-  O botão cheio (pílula de tinta de 54 px) só no passo final de um fluxo; as outras ações são texto em negrito com seta ou com +.
+  O botão cheio (pílula de tinta de 54 px) só no passo final de um fluxo; as outras ações são texto em negrito com seta (leva a outra tela) ou com + (cria); a que faz algo ali mesmo (Pausar, Aconteceu hoje) é uma pílula clara (`fraco`, 44 px; destaque em lima), para não parecer título (Marcel, 28/12/2026; `Acao` em `ui.tsx`).
 - **Tema Seda** (frente 06; Gus 24/12/2026, igual ao Homya Seda): escolha em Você › Aparência (`src/app/aparencia.tsx`: Caderno claro, Caderno escuro, Seguir o celular, Seda com Cor e Fundo),
   guardada no aparelho e na conta (`user_metadata.aparencia`), em `src/tema/aparencia.tsx`. Cores do Seda em `TEMAS`/`seda()` de `src/tema/cores.js` (mesmos nomes; o destaque entra no lugar do lima);
   as peças de `ui.tsx` leem `useSeda()` e trocam para o vidro sem mudar o layout: agrupe linhas num `Cartao` (no Caderno não tem caixa; `cor` dá a faixa da área), menu de vidro em `MenuVidro`.
