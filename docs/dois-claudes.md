@@ -273,6 +273,9 @@ Estes arquivos recebem **só linhas acrescentadas**, nunca reescrita, de qualque
 ## 5c. Decisões de 27/12/2026
 As decisões do dia (IA chamada Nivo, sem hábito pré-programado novo, dinheiro só como plano de juntar, limites do grátis, Plus vitalício, login obrigatório) estão no alto de [status-frentes.md](status-frentes.md), em "Decisões". Onde a seção 5b disser outra coisa (a amostra do grátis), vale o quadro.
 
+## 5d. Decisões de 28/12/2026 e as que estavam só nas conversas
+Estão no alto de [status-frentes.md](status-frentes.md): "Onde estamos agora" (o que entrou em 27 e 28/12, o que falta para a 1.0 e o que só o Marcel ou o Gus fazem) e as duas seções de "Decisões". É por lá que a outra conta continua.
+
 ## 6. Onde está cada material
 O que a conta N precisa ler **já está neste repositório**, em [referencias/](referencias/): `caderno/`, `seda/`, `hoje-junto/`, `lista-100/` (lista e frentes) e `planos-e-limites.md`; o combinado v9 está em [integracao-homya.md](integracao-homya.md).
 
