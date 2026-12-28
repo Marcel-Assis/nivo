@@ -170,7 +170,7 @@ test('cada tipo do Homya: treino, estudo, sono, parar de, peso, leitura, ciclo e
   assert.deepEqual(t.extras[`${hs.Dormir.plano}:${hs.Dormir.id}`], { dormiu: '23:00', acordou: '07:00' });
   /* parar de: a recaída não é dia feito; os dias sem contam desde o dia em que parou */
   assert.equal(hs['Parar de fumar'].tipo, 'quit');
-  assert.equal(hs['Parar de fumar'].alvo, '30 dias sem');
+  assert.equal(hs['Parar de fumar'].alvo, 'meta de 30 dias');
   assert.ok(!(k('Parar de fumar', '2026-11-13') in t.feitos));
   const pq = t.extras[`${hs['Parar de fumar'].plano}:${hs['Parar de fumar'].id}`];
   assert.deepEqual(JSON.parse(pq.parar), { desde: '2026-11-01', vezes: ['2026-11-13'] });

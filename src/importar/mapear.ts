@@ -133,7 +133,7 @@ export function habitoDe(g: Linha): Habito {
     alvoTexto = `${vir(alvo)} km por semana`;
   } else if (kind === 'quit') {
     tipo = 'quit';
-    if (alvo && alvo > 0) alvoTexto = `${vir(alvo)} dias sem`;
+    if (alvo && alvo > 0) alvoTexto = `meta de ${vir(alvo)} ${alvo === 1 ? 'dia' : 'dias'}`;
   } else if (kind === 'gym') {
     tipo = 'gym';
     if (alvo && alvo > 0) alvoTexto = `${vir(alvo)} ${alvo === 1 ? 'treino' : 'treinos'} por semana`;
