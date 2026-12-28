@@ -53,7 +53,7 @@ export function TreinoHoje({ habito, dia, aoAnotar, editar }: { habito: string; 
           ))}
         </View>
       ) : null}
-      {ficha && ficha.id !== 'todos' && ficha.dias.length ? <Nota>{`${ficha.nome} · ${diasPorExtenso(ficha.dias)}`}</Nota> : null}
+      {ficha && ficha.id !== 'todos' && ficha.dias.length ? <Nota>{`Ficha de ${diasPorExtenso(ficha.dias)}`}</Nota> : null}
       {!ids.length ? <Text className="mt-2 text-[17px] text-texto">Hoje não tem ficha. Escolha uma acima se for treinar.</Text> : null}
       <View className="mt-2">
         {ids.map(id => (
@@ -134,11 +134,12 @@ function Series({ inicio, anotarSeries }: { inicio: Serie[]; anotarSeries: (s: S
       {linhas.map((x, i) => (
         <View key={i} className="flex-row items-end gap-3">
           <Text className="mb-7 w-16 text-[15px] text-apagado">{`Série ${i + 1}`}</Text>
+          {/* os nomes dos campos só na primeira série (as outras têm o nome para o leitor de tela) */}
           <View className="flex-1">
-            <Campo rotulo="Peso (kg)" inputMode="decimal" value={x.kg} onChangeText={v => mudar(i, 'kg', v)} placeholder="0" />
+            <Campo rotulo={i ? '' : 'Peso (kg)'} accessibilityLabel={`Peso da série ${i + 1}, em kg`} inputMode="decimal" value={x.kg} onChangeText={v => mudar(i, 'kg', v)} placeholder="0" />
           </View>
           <View className="flex-1">
-            <Campo rotulo="Repetições" inputMode="numeric" value={x.r} onChangeText={v => mudar(i, 'r', v)} placeholder="10" />
+            <Campo rotulo={i ? '' : 'Repetições'} accessibilityLabel={`Repetições da série ${i + 1}`} inputMode="numeric" value={x.r} onChangeText={v => mudar(i, 'r', v)} placeholder="10" />
           </View>
         </View>
       ))}
