@@ -12,7 +12,9 @@
       "supportsTablet": true,
       "icon": "./assets/icone.png",
       "usesAppleSignIn": true,
-      "config": { "usesNonExemptEncryption": false }
+      "config": {
+        "usesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "app.nivo",
@@ -33,7 +35,9 @@
         {
           "microphonePermission": "O Nivo usa o microfone para você falar em vez de escrever.",
           "speechRecognitionPermission": "O Nivo transforma a sua fala em texto, no próprio celular, para você conversar com ele.",
-          "androidSpeechServicePackages": ["com.google.android.googlequicksearchbox"]
+          "androidSpeechServicePackages": [
+            "com.google.android.googlequicksearchbox"
+          ]
         }
       ],
       [
@@ -101,6 +105,12 @@
     "experiments": {
       "typedRoutes": false
     },
-    "icon": "./assets/icone.png"
+    "icon": "./assets/icone.png",
+    "owner": "coemarcel",
+    "extra": {
+      "eas": {
+        "projectId": "62a0a6ad-75f2-4243-b221-c87e1d9277d9"
+      }
+    }
   }
 }

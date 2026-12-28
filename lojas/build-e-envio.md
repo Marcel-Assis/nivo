@@ -19,7 +19,7 @@
 2. Account settings › **Access tokens** › Create token (nome: `github-nivo`). Copiar.
 3. No GitHub do Nivo: Settings › Secrets and variables › Actions › **New repository secret**: `EXPO_TOKEN` = o token.
 4. Na aba **Variables** do mesmo lugar: `SUPABASE_URL` e `SUPABASE_KEY` (o endereço e a chave **pública** do Supabase `nivo`, os mesmos do `.env`).
-5. No primeiro build o workflow cria o projeto "nivo" no expo.dev e escreve o `projectId` no resumo da execução: mande esse número numa mensagem para o Claude fixar no `app.json`.
+5. O projeto "nivo" já existe no expo.dev (conta coemarcel, criado no primeiro build de 28/12) e o `projectId` está no `app.json`.
 
 ### 2. Android primeiro, sem loja: APK de teste
 Com os passos 1.1 a 1.4 já dá: Run workflow com **perfil = teste**. Sai um APK com link para instalar direto no Android (expo.dev › Nivo › Builds).
