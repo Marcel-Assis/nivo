@@ -8,7 +8,7 @@ import { type SupabaseClient, createClient } from 'npm:@supabase/supabase-js@2';
 import { type Assunto, type Contexto, type ItemMemoria, ASSUNTOS, MEMORIA_MAX, blocosAtivos, ferramentas, rodar } from './blocos.ts';
 import { type Area, areaDoPlano } from './areas.ts';
 import { limparDoDia } from './acoes.ts';
-import { chegada, hojeSP, semanasDoPlano } from './datas.ts';
+import { chegada, desdeQuando, ESQUEMA_DESDE, hojeSP, semanasDoPlano } from './datas.ts';
 import { SISTEMA_PLANO, contextoDaPessoa, sistemaConversa } from './instrucoes.ts';
 
 const CONVERSA = 'claude-haiku-5-5';
@@ -161,7 +161,7 @@ const proporPlano: Anthropic.Tool = {
         items: {
           type: 'object',
           additionalProperties: false,
-          required: ['nome', 'alvo', 'dias', 'hora', 'medida', 'jeito', 'etapa'],
+          required: ['nome', 'alvo', 'dias', 'hora', 'medida', 'jeito', 'desde', 'etapa'],
           properties: {
             nome: { type: 'string' },
             etapa: { type: ['integer', 'null'], description: 'Número da etapa do hábito (1 = a primeira); null se vale o plano todo' },
@@ -175,6 +175,7 @@ const proporPlano: Anthropic.Tool = {
               properties: { unidade: { type: 'string' }, alvo: { type: 'number' }, passo: { type: 'number' } },
             },
             jeito: { anyOf: [{ type: 'string', enum: ['parar', 'peso'] }, { type: 'null' }], description: 'parar = parar de algo (fumar, beber), contando os dias sem; peso = anotar o peso de vez em quando; null nos outros' },
+            desde: ESQUEMA_DESDE,
             dias: { type: 'array', items: { type: 'integer' } },
             hora: { type: ['string', 'null'] },
           },
@@ -447,7 +448,14 @@ async function trabalhar(
         if (gasto.de === 'onboarding') acesso.onboarding = false;
       }
       const semanas = semanasDoPlano(plano as { semanas?: unknown; etapas?: { semanas?: unknown }[] });
-      plano = { ...plano, semanas };
+      /* o começo do contador (parar de…): a data sai no código, até hoje; sem data, o app conta do dia em que o plano começar */
+      const habitos = Array.isArray(plano.habitos)
+        ? (plano.habitos as Record<string, unknown>[]).map(({ desde, ...h }) => {
+            const d = h.jeito === 'parar' ? desdeQuando(hoje.dia, desde) : null;
+            return d ? { ...h, desde: d } : h;
+          })
+        : plano.habitos;
+      plano = { ...plano, semanas, habitos };
       return resposta(texto.trim() || textoConversa, plano, {
         chegada: chegada(hoje.dia, semanas),
         usou: plano.usou ?? [],

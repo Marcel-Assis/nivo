@@ -2,13 +2,15 @@
 import { diaValido, horaValida } from './comum';
 
 /* "12/3" vira o próximo 12 de março (este ano, ou o que vem se já passou); "12/3/27" e "12/03/2027" com o ano */
-export function lerDia(s: string, hoje: string): string | null {
+/* sem o ano: o próximo dia com esse dia e mês; com passado, o último que já passou (o começo de um contador) */
+export function lerDia(s: string, hoje: string, passado = false): string | null {
   const m = s.trim().match(/^(\d{1,2})[/.-](\d{1,2})(?:[/.-](\d{2}|\d{4}))?$/);
   if (!m) return null;
   const d = Number(m[1]), mes = Number(m[2]);
   let a = m[3] ? Number(m[3].length === 2 ? '20' + m[3] : m[3]) : Number(hoje.slice(0, 4));
   const fmt = (ano: number) => `${ano}-${String(mes).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-  if (!m[3] && fmt(a) < hoje) a += 1;
+  if (!m[3] && !passado && fmt(a) < hoje) a += 1;
+  if (!m[3] && passado && fmt(a) > hoje) a -= 1;
   const x = fmt(a);
   if (!diaValido(x) || new Date(a, mes - 1, d).getDate() !== d) return null;
   return x;

@@ -41,7 +41,7 @@ export function CampoDia({
   const [mes, setMes] = useState(base.slice(0, 7)); // AAAA-MM
   const [texto, setTexto] = useState('');
   const fora = (d: string) => (!!minimo && d < minimo) || (!!maximo && d > maximo);
-  const lido = texto.trim() ? lerDia(texto, minimo && minimo > hoje() ? minimo : hoje()) : null;
+  const lido = texto.trim() ? (maximo && maximo <= hoje() ? lerDia(texto, maximo, true) : lerDia(texto, minimo && minimo > hoje() ? minimo : hoje())) : null;
   const erro = texto.trim() && !lido ? 'Escreva o dia e o mês, como 15/03.' : lido && fora(lido) ? (minimo && lido < minimo ? `Escolha a partir de ${curto(minimo)}.` : `Escolha até ${curto(maximo!)}.`) : '';
   const escolher = (d: string) => {
     if (fora(d)) return;

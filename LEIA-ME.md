@@ -66,6 +66,7 @@ Marcel: o apagar não fica escondido no Editar do plano. A página do hábito (`
 a tarefa de plano ganhou página (`/passo/[plano]/[id]`: marcar e "Apagar esta tarefa"), aberta pelo Hoje e pela lista do plano. Os dois
 com Desfazer (`tirarDoPlano` e `devolverAoPlano` na loja: o feito e o registro voltam juntos). A tarefa solta (frente 03) já tinha.
 No Hoje, "Parar de…" e Peso não têm círculo nem entram na conta do dia; o sono se anota na página (sem círculo nem "+0,5 h") e conta
+O "Parar de…" (também o contador de dias desde uma data) conta a partir de `Habito.desde` (qualquer dia até hoje: no plano à mão, no Editar da página do hábito ou pela IA, que manda o dia e o mês ou os dias atrás e o código faz a data, `desdeQuando` na `nivo-ia`); sem ele, o que o Trazer do Homya guardou em `extras.parar.desde`, senão o começo do plano. Leia sempre por `pararDo()` (`src/blocos/habitos/tipos.ts`).
 quando a noite foi anotada (`jeitoNoHoje` em `src/blocos/habitos/agora.ts`).
 Trazer do Homya de novo não traz de volta o que a pessoa apagou: os ids que vieram do Homya e saíram (área, plano, hábito, tarefa, item
 da 03) ficam em `homya-tirados`, junto com os hábitos (`src/importar/tirados.ts`, testes em `tirados.test.mjs`). A cópia é de mão única:

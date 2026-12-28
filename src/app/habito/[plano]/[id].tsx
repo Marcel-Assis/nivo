@@ -16,6 +16,8 @@ import { PorTipo, SemMedida, type TipoSemMedida } from '../../../blocos/habitos/
 import { useExtras } from '../../../blocos/habitos/guardar';
 import { FichasEditar, TreinoHoje } from '../../../blocos/habitos/Treino';
 import { textoDoAlvo } from '../../../blocos/habitos/agora';
+import { pararDo } from '../../../blocos/habitos/tipos';
+import { CampoDia } from '../../../components/CampoDia';
 
 const SEMANAS = 4;
 
@@ -142,6 +144,17 @@ export default function PaginaHabito() {
           </View>
         ) : null}
         {treino ? <FichasEditar habito={`${p.id}:${h.id}`} aoMudarDias={d => mudarHabito(p.id, h.id, { dias: d })} /> : null}
+        {/* o começo da contagem pode ser qualquer dia até hoje: "parei em 10 de março" (Marcel, 28/12/2026) */}
+        {semMedida === 'quit' ? (
+          <View className="mt-5">
+            <CampoDia
+              rotulo="Contando desde"
+              dia={pararDo(extras.de(`${p.id}:${h.id}`).parar, h.desde, p.inicio <= dia ? p.inicio : dia).desde}
+              maximo={dia}
+              onDia={d => d && mudarHabito(p.id, h.id, { desde: d })}
+            />
+          </View>
+        ) : null}
       </Tela>
     );
 
@@ -191,7 +204,7 @@ export default function PaginaHabito() {
         </>
       ) : semMedida ? (
         <View className="mt-2">
-          <SemMedida tipo={semMedida} habito={`${p.id}:${h.id}`} dia={dia} />
+          <SemMedida tipo={semMedida} habito={`${p.id}:${h.id}`} dia={dia} desde={h.desde} inicio={p.inicio} />
         </View>
       ) : (
         <View className="mt-3 flex-row items-center gap-2">

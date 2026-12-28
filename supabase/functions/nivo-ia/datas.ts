@@ -27,3 +27,40 @@ export function semanasDoPlano(p: { semanas?: unknown; etapas?: { semanas?: unkn
 
 /* a data de chegada se começar no dia dado (o app recalcula a partir do dia em que a pessoa aceitar) */
 export const chegada = (inicio: string, semanas: number) => somarDias(inicio, semanas * 7 - 1);
+
+/* o começo de um contador ("parei de fumar em 10 de março", "faz 20 dias"), no código: a IA diz o dia e o mês (e o ano, se a pessoa disse)
+   ou há quantos dias; sem o ano, vale o último que já passou. Devolve AAAA-MM-DD até hoje, ou null se não deu para ler ou é depois de hoje. */
+export function desdeQuando(hoje: string, v: unknown): string | null {
+  if (!v || typeof v !== 'object') return null;
+  const x = v as Record<string, unknown>;
+  const int = (n: unknown, min: number, max: number) => (Number.isInteger(n) && (n as number) >= min && (n as number) <= max ? (n as number) : null);
+  const atras = int(x.dias_atras, 0, 36500);
+  if (atras !== null) return somarDias(hoje, -atras);
+  const dia = int(x.dia, 1, 31), mes = int(x.mes, 1, 12);
+  if (dia === null || mes === null) return null;
+  if (x.ano !== null && x.ano !== undefined && int(x.ano, 1900, Number(hoje.slice(0, 4))) === null) return null; // ano depois de hoje ou que não dá para ler
+  const ano = int(x.ano, 1900, Number(hoje.slice(0, 4)));
+  const fmt = (a: number) => `${a}-${String(mes).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
+  const real = (a: number) => new Date(Date.UTC(a, mes - 1, dia)).getUTCDate() === dia;
+  if (!real(2024)) return null; // 31/04 não existe em ano nenhum
+  if (ano !== null) return real(ano) && fmt(ano) <= hoje ? fmt(ano) : null;
+  let a = Number(hoje.slice(0, 4));
+  if (fmt(a) > hoje) a -= 1;
+  while (!real(a)) a -= 1; // 29/02 sem ano: o último ano bissexto que passou
+  return fmt(a);
+}
+
+/* o esquema do começo, igual na montagem do plano e no criar por frase */
+export const ESQUEMA_DESDE = {
+  type: ['object', 'null'],
+  description:
+    'Só no hábito de jeito parar (contador de dias): desde quando conta, se a pessoa disse uma data ou há quanto tempo. Dia e mês (e o ano, só se ela disse), ou dias_atras ("faz 20 dias" = 20). Nunca calcule a data. null = a partir de hoje.',
+  additionalProperties: false,
+  required: ['dia', 'mes', 'ano', 'dias_atras'],
+  properties: {
+    dia: { type: ['integer', 'null'] },
+    mes: { type: ['integer', 'null'] },
+    ano: { type: ['integer', 'null'] },
+    dias_atras: { type: ['integer', 'null'] },
+  },
+} as const;
