@@ -14,6 +14,8 @@ import { useHomya } from '../../hojeJunto/HojeJunto';
 import { useExtras } from '../../blocos/habitos/guardar';
 import { terminarEntrada, textoDoErro, type Fluxo } from '../../importar/entrar';
 import { mapear, resumo, type Pacote } from '../../importar/mapear';
+import { semTirados } from '../../importar/tirados';
+import { lerTirados } from '../../importar/guardarTirados';
 import { COR } from '../../tema/cores';
 
 type Fim = { fluxo: Fluxo | null; erro?: string; veio?: string[]; dinheiro?: number; treino?: boolean };
@@ -39,7 +41,8 @@ export default function Volta() {
         homya.ligou(r.dados);
         return setFim({ fluxo: 'juntar' });
       }
-      const t = mapear((r.dados.itens ?? {}) as Pacote, loja.areas, hoje());
+      /* o que a pessoa apagou aqui depois de trazer não volta (src/importar/tirados.ts) */
+      const t = semTirados(mapear((r.dados.itens ?? {}) as Pacote, loja.areas, hoje()), await lerTirados(), loja.planos.map(p => p.id));
       loja.trazer(t);
       // itens da 03: o mais recente ganha (o que a pessoa mexeu aqui depois de trazer fica); listas juntam os itens novos
       for (const x of t.tarefas) { const a = f03.tarefas.find(y => y.id === x.id); if (!a || a.atualizado < x.atualizado) f03.gravar('tarefas', x); }

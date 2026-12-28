@@ -284,10 +284,18 @@ function LinhaHabito({ plano: p, h, proposta }: { plano: Plano; h: Habito; propo
   );
 }
 
-/* uma tarefa do plano, com o círculo de marcar */
+/* uma tarefa do plano, com o círculo de marcar; o nome abre a página dela (com o Apagar) */
 function LinhaTarefa(o: { plano: Plano; t: Tarefa; proposta: boolean; feitos: Record<string, number>; alternar: (k: string) => void }) {
   const k = chaveTarefa(o.plano.id, o.t.id);
-  return <Item titulo={o.t.nome} detalhe={curto(somarDias(o.plano.inicio, o.t.dia))} feito={k in o.feitos} onMarcar={o.proposta ? undefined : () => o.alternar(k)} />;
+  return (
+    <Item
+      titulo={o.t.nome}
+      detalhe={curto(somarDias(o.plano.inicio, o.t.dia))}
+      feito={k in o.feitos}
+      onMarcar={o.proposta ? undefined : () => o.alternar(k)}
+      onAbrir={o.proposta ? undefined : () => router.push({ pathname: '/passo/[plano]/[id]', params: { plano: o.plano.id, id: o.t.id } })}
+    />
+  );
 }
 
 const periodo = (e: EtapaComDatas) => `${curto(e.inicio)} a ${curto(e.fim)}`;
