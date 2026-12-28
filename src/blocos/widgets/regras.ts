@@ -8,7 +8,7 @@ import { entre, somarDias } from '../../dados/datas';
 import { valor as valorDa } from '../../dados/medidas';
 import { juntado, reais } from '../../dados/juntar';
 import type { Habito, Medida, Plano } from '../../dados/tipos';
-import { diasSem, variacao, type Anotacao, type Parar } from '../habitos/tipos';
+import { diasSem, pararDo, variacao, type Anotacao } from '../habitos/tipos';
 import { tipoSemMedida } from '../habitos/agora';
 
 export type Widget =
@@ -63,11 +63,8 @@ export function doHabito(p: Plano, h: Habito, d: Dados, hoje: string): Mostrar {
   const base = { rotulo: h.nome, plano: p.id, habito: h.id };
   const tipo = tipoSemMedida(h, x);
   if (!h.medida && tipo === 'quit') {
-    /* o começo: o desde do hábito, senão o que o Trazer do Homya gravou, senão o começo do plano (o mesmo de pararDo, da thread
-       do contador desde uma data passada; trocar por ele quando estiver na main) */
-    const gravado = lerJson<Partial<Parar> | null>(x.parar, null);
-    const desde = (h as Habito & { desde?: string }).desde ?? gravado?.desde ?? p.inicio;
-    const parar: Parar = { desde, vezes: Array.isArray(gravado?.vezes) ? gravado.vezes : [] };
+    const parar = pararDo(x.parar, h.desde, p.inicio);
+    const desde = parar.desde;
     const r = diasSem(parar, hoje);
     const ultima = [...parar.vezes.filter(v => v >= desde && v <= hoje)].sort().pop() ?? desde;
     return { ...base, numero: milhar(r.agora), unidade: `${dias(r.agora)} sem`, detalhe: r.melhor > r.agora ? `a melhor foi ${r.melhor}` : `desde ${diaCurto(ultima, hoje)}` };

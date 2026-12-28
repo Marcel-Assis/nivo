@@ -22,6 +22,8 @@ import { useExtras } from '../blocos/habitos/guardar';
 import { buscarAlimento, deTaco, REFEICOES, type Comido } from '../blocos/habitos/dieta';
 import { TACO } from '../blocos/habitos/taco';
 import { useAceiteSaude } from '../conta/aceiteSaude';
+import { porWidget, tirarWidget, useWidgets, type SemId } from '../blocos/widgets/guardar';
+import { MAX_WIDGETS, NOMES as NOMES_WIDGET } from '../blocos/widgets/regras';
 
 /* como o servidor devolve (supabase/functions/nivo-ia/acoes.ts) */
 export type Marcou = { chave: string; tipo: string; titulo: string; somar: number | null; desfazer: boolean };
@@ -44,7 +46,7 @@ export function quandoCurto(c: Criar, dia = hoje()) {
 }
 const TIPO_CURTO: Record<Criar['tipo'], string> = {
   tarefa: 'Tarefa', anotacao: 'Anotação', compra: 'Compra', compromisso: 'Compromisso', lista: 'Lista', projeto: 'Projeto', habito: 'Hábito', area: 'Área nova',
-  escala: 'Escala de trabalho', rotina: 'Rotina', comida: 'Dieta', meta_calorias: 'Dieta', remedio: 'Remédio', ciclo: 'Ciclo',
+  escala: 'Escala de trabalho', rotina: 'Rotina', comida: 'Dieta', meta_calorias: 'Dieta', remedio: 'Remédio', ciclo: 'Ciclo', widget: 'Widget no Hoje',
 };
 const DIA_ROTINA = { trabalho: 'util', folga: 'folga', descanso: 'descanso' } as const;
 const NOME_DIA = { trabalho: 'dia de trabalho', folga: 'folga', descanso: 'saindo do plantão' } as const;
@@ -74,6 +76,7 @@ export function tipoCurto(c: Criar) {
     partes.push(c.remedio.ate ? `até ${Number(c.remedio.ate.slice(8))}/${Number(c.remedio.ate.slice(5, 7))}` : 'uso contínuo');
   }
   if (c.ciclo) partes.push(c.ciclo === 'comecou' ? 'começou' : 'terminou');
+  if (c.widget) partes.push(c.widget.de && c.widget.tipo !== 'contador' ? `${NOMES_WIDGET[c.widget.tipo]}: ${c.widget.de}` : NOMES_WIDGET[c.widget.tipo]);
   if (c.repete) partes.push('repete');
   if (c.lugar) partes.push(c.lugar);
   if (c.areaNova && c.tipo !== 'area') partes.push(`na área nova ${c.areaNova}`);
@@ -81,7 +84,8 @@ export function tipoCurto(c: Criar) {
 }
 
 export function usePorFrase() {
-  const { doDia, marcar, somar, definirValor, areas, criarArea, apagarArea, criarPlano, apagar } = useLoja();
+  const { doDia, marcar, somar, definirValor, areas, criarArea, apagarArea, criarPlano, apagar, planos } = useLoja();
+  const widgets = useWidgets();
   const f03 = useLoja03();
   const rotina = useRotina();
   const extras = useExtras();
@@ -204,6 +208,36 @@ export function usePorFrase() {
       const refeicao = REFEICOES.some(r => r.id === c.comida!.refeicao) ? c.comida.refeicao : 'extra';
       extras.gravar('dieta', { comidos: JSON.stringify([...lista, { alimento: achado.id, gramas: c.comida.gramas, refeicao, dia }]) });
       return () => extras.gravar('dieta', { comidos: antes.comidos });
+    }
+    if (c.tipo === 'widget') {
+      /* um número no alto do Hoje (src/blocos/widgets): o hábito e o objetivo pelo nome, nos planos que estão valendo */
+      const w = c.widget;
+      if (!w) return 'Faltou dizer qual número mostrar.';
+      if (widgets.lista.length >= MAX_WIDGETS) return `O Hoje já tem ${MAX_WIDGETS} widgets. Tire um em Editar os widgets, no fim do Hoje.`;
+      const igual = (a: string, b: string) => a.toLocaleLowerCase('pt-BR').trim() === b.toLocaleLowerCase('pt-BR').trim();
+      const contem = (a: string, b: string) => a.toLocaleLowerCase('pt-BR').includes(b.toLocaleLowerCase('pt-BR').trim());
+      const ativos = planos.filter(p => p.status === 'ativo');
+      let novo: SemId | null = null;
+      if (w.tipo === 'contador') {
+        if (!c.dia || !diaValido(c.dia)) return 'Faltou a data do contador.';
+        novo = { tipo: 'contador', nome: c.nome.slice(0, 40), dia: c.dia };
+      } else if (w.tipo === 'semana') novo = { tipo: 'semana' };
+      else if (w.tipo === 'habito') {
+        const todos = ativos.flatMap(p => p.habitos.map(h => ({ p, h })));
+        const achou = todos.find(x => igual(x.h.nome, w.de ?? '')) ?? todos.find(x => contem(x.h.nome, w.de ?? ''));
+        if (!achou) return `Não achei o hábito “${w.de ?? ''}” nos seus planos.`;
+        novo = { tipo: 'habito', plano: achou.p.id, habito: achou.h.id };
+      } else {
+        const com = ativos.filter(p => p.juntar);
+        const achou = com.find(p => igual(p.nome, w.de ?? '')) ?? com.find(p => contem(p.nome, w.de ?? '')) ?? (com.length === 1 ? com[0] : undefined);
+        if (!achou) return 'Não achei esse objetivo de dinheiro nos seus planos.';
+        novo = { tipo: 'juntar', plano: achou.id };
+      }
+      const n = novo;
+      if (n.tipo !== 'contador' && widgets.lista.some(x => x.tipo === n.tipo && (!('plano' in x) || ('plano' in n && x.plano === n.plano)) && (x.tipo !== 'habito' || (n.tipo === 'habito' && x.habito === n.habito))))
+        return 'Esse widget já está no Hoje.';
+      const posto = porWidget(novo);
+      return () => void posto.then(id => (id ? tirarWidget(id) : undefined));
     }
     if (c.tipo === 'area') return areaDe({ ...c, areaNova: c.areaNova ?? c.nome }).desfazer;
     const { area, desfazer: semArea } = areaDe(c);

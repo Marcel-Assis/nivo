@@ -155,7 +155,8 @@ Não confundir com o widget da tela do celular (seção seguinte).
 - Pôr, mudar a ordem e tirar (com Desfazer) em `/widgets` (`src/app/widgets.tsx`), pelo "Editar os widgets" (ou "Pôr um widget no Hoje") no fim do Hoje.
   Tocar num widget abre o hábito ou o plano; o contador e a semana abrem a página dele.
 - A lista fica nos extras dos hábitos (`habitos/guardar.ts`, chave `widgets-hoje`), que já sobem para a conta (documento `habitos` da `dados02`): sem migração.
-  `porWidget()` em `widgets/guardar.ts` é a porta para a IA pôr um widget (falta o tipo no `TIPOS_CRIAR` da `nivo-ia`).
+  A IA também põe: tipo `widget` no criar por frase da `nivo-ia` (contador com `desde` para data passada ou `em_dias` para a que vem; hábito e
+  objetivo pelo nome em `widget.de`); o app acha pelo nome nos planos ativos e grava com `porWidget()` (`widgets/guardar.ts`), com Desfazer.
 - Testes: `node --import ./testes/frente-02/ts.mjs --test src/blocos/widgets/regras.test.mjs`.
 
 ## Widget do Hoje (frente 02, E2)

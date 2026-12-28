@@ -22,7 +22,7 @@ export type Marcou = { chave: string; tipo: DoDia['tipo']; titulo: string; somar
 export type Repete = { tipo: 'dias' | 'depois'; cada: number } | { tipo: 'semana'; dias: number[]; cada: number } | { tipo: 'mes'; dia: number } | { tipo: 'ano' };
 export type MedidaCriar = { unidade: string; alvo: number; passo: number };
 export type Criar = {
-  tipo: 'tarefa' | 'anotacao' | 'compra' | 'compromisso' | 'lista' | 'projeto' | 'habito' | 'area' | 'escala' | 'rotina' | 'comida' | 'meta_calorias' | 'remedio' | 'ciclo';
+  tipo: 'tarefa' | 'anotacao' | 'compra' | 'compromisso' | 'lista' | 'projeto' | 'habito' | 'area' | 'escala' | 'rotina' | 'comida' | 'meta_calorias' | 'remedio' | 'ciclo' | 'widget';
   nome: string;
   dia: string | null;
   hora: string | null;
@@ -42,7 +42,9 @@ export type Criar = {
   kcal?: number; // dieta: meta de calorias do dia
   remedio?: { dose: string | null; horarios: string[]; ate: string | null }; // remédio que a pessoa disse que toma (dias = dias da semana)
   ciclo?: 'comecou' | 'terminou'; // ciclo menstrual: no dia de "dia"
+  widget?: { tipo: (typeof TIPOS_WIDGET)[number]; de: string | null }; // um número no alto do Hoje (contador: a data vai em "dia"; hábito e juntar: de = o nome)
 };
+export const TIPOS_WIDGET = ['contador', 'habito', 'semana', 'juntar'] as const;
 export const PRONTAS_ESCALA = ['5x2', '12x36', '24x48', '6x1', '5x1', '4x4'] as const;
 export type EscalaCriar = { pronta: (typeof PRONTAS_ESCALA)[number]; primeiro: string; entrada: string; saida: string };
 export const DIAS_ROTINA = ['trabalho', 'folga', 'descanso'] as const;
@@ -125,7 +127,7 @@ export const marcar: Bloco = {
   },
 };
 
-const TIPOS_CRIAR = ['tarefa', 'anotacao', 'compra', 'compromisso', 'lista', 'projeto', 'habito', 'area', 'escala', 'rotina', 'comida', 'meta_calorias', 'remedio', 'ciclo'] as const;
+const TIPOS_CRIAR = ['tarefa', 'anotacao', 'compra', 'compromisso', 'lista', 'projeto', 'habito', 'area', 'escala', 'rotina', 'comida', 'meta_calorias', 'remedio', 'ciclo', 'widget'] as const;
 const AVISOS = [0, 15, 30, 60, 120, 1440];
 const inteiro = (v: unknown, min: number, max: number) => Number.isInteger(v) && (v as number) >= min && (v as number) <= max;
 /* o mesmo que o app aceita (src/blocos/tarefas/repetir.ts, repetirValido) */
@@ -165,7 +167,10 @@ export const criar: Bloco = {
     'comida (dieta: o que a pessoa comeu; nome = o alimento simples, ex. "arroz", "banana", com gramas e refeição; dado de saúde: o app só cria com o aceite de saúde); ' +
     'meta_calorias (dieta: a meta de kcal do dia em kcal; nome "Meta de calorias"); ' +
     'remedio (um remédio que a pessoa disse que toma, com os horários, a dose e por quantos dias; nunca sugira remédio nem dose: só anote o que ela disse); ' +
-    'ciclo (menstruação: começou ou terminou, no dia em em_dias, 0 = hoje, -1 = ontem; nome "Menstruação"). Remédio e ciclo são dado de saúde: o app só cria com o aceite de saúde. Datas: em_dias (0 = hoje, 1 = amanhã) ou dia_da_semana (0 = domingo … 6 = sábado), nunca a data. ' +
+    'ciclo (menstruação: começou ou terminou, no dia em em_dias, 0 = hoje, -1 = ontem; nome "Menstruação"). ' +
+    'widget (um número fixo no alto do Hoje, até 6: contador de dias desde uma data, com desde, ou até uma data que vem, com em_dias, e nome curto como "Juntos" ou "Até a viagem"; ' +
+    'o número de um hábito que já existe, com widget.de = o nome dele; a semana, os passos dos últimos 7 dias; o dinheiro guardado de um objetivo de juntar, com widget.de = o nome do plano). ' +
+    'Contador de dias sem algo que pode voltar a acontecer (fumar, beber) é hábito de jeito parar; contador só de uma data (desde que casou, até a prova) é widget. Quando a pessoa pede para ver um número no Hoje, é widget. Remédio e ciclo são dado de saúde: o app só cria com o aceite de saúde. Datas: em_dias (0 = hoje, 1 = amanhã) ou dia_da_semana (0 = domingo … 6 = sábado), nunca a data. ' +
     'Área: o apelido de uma que já existe (a1, a2…) ou area_nova com o nome curto de uma nova; as coisas do mesmo pedido podem ir juntas para a mesma área nova. ' +
     'Tarefa e hábito com hora e compromisso com aviso viram lembrete no celular, quando a pessoa ligou os avisos. Plano com etapas e prazo é montar_plano, não aqui. Campos que não valem para o tipo vão null. Depois, diga numa frase curta o que preparou.',
   tipo: 'gravar',
@@ -182,7 +187,7 @@ export const criar: Bloco = {
         items: {
           type: 'object',
           additionalProperties: false,
-          required: ['tipo', 'nome', 'em_dias', 'dia_da_semana', 'hora', 'area', 'area_nova', 'itens', 'repete', 'dias', 'medida', 'jeito', 'desde', 'lugar', 'aviso', 'escala', 'rotina', 'comida', 'kcal', 'remedio', 'ciclo'],
+          required: ['tipo', 'nome', 'em_dias', 'dia_da_semana', 'hora', 'area', 'area_nova', 'itens', 'repete', 'dias', 'medida', 'jeito', 'desde', 'lugar', 'aviso', 'escala', 'rotina', 'comida', 'kcal', 'remedio', 'ciclo', 'widget'],
           properties: {
             tipo: { type: 'string', enum: [...TIPOS_CRIAR] },
             nome: { type: 'string', description: 'Curto, até 80 caracteres, nas palavras da pessoa' },
@@ -213,7 +218,7 @@ export const criar: Bloco = {
               properties: { unidade: { type: 'string' }, alvo: { type: 'number' }, passo: { type: 'number' } },
             },
             jeito: { anyOf: [{ type: 'string', enum: ['parar', 'peso'] }, { type: 'null' }], description: 'Hábito: parar (dias sem, ou contador de dias desde uma data) ou peso; senão null' },
-            desde: ESQUEMA_DESDE,
+            desde: { ...ESQUEMA_DESDE, description: `${ESQUEMA_DESDE.description} No widget contador, a data que já passou vai aqui do mesmo jeito.` },
             lugar: { type: ['string', 'null'], description: 'Compromisso: onde, curto' },
             aviso: { type: ['integer', 'null'], description: 'Compromisso: avisar quantos minutos antes (0, 15, 30, 60, 120 ou 1440 = na véspera)' },
             escala: {
@@ -264,6 +269,21 @@ export const criar: Bloco = {
               properties: { dose: { type: ['string', 'null'] }, horarios: { type: 'array', items: { type: 'string' } }, por_dias: { type: ['integer', 'null'] } },
             },
             ciclo: { anyOf: [{ type: 'string', enum: ['comecou', 'terminou'] }, { type: 'null' }], description: 'Ciclo: comecou ou terminou (o dia vai em em_dias)' },
+            widget: {
+              anyOf: [
+                {
+                  type: 'object',
+                  additionalProperties: false,
+                  required: ['tipo', 'de'],
+                  properties: {
+                    tipo: { type: 'string', enum: [...TIPOS_WIDGET] },
+                    de: { type: ['string', 'null'], description: 'Hábito: o nome do hábito; juntar: o nome do plano; senão null' },
+                  },
+                },
+                { type: 'null' },
+              ],
+              description: 'Só no tipo widget: qual número mostrar no Hoje',
+            },
           },
         },
       },
@@ -285,7 +305,7 @@ export const criar: Bloco = {
         faltou.push(`${nome}: compromisso precisa do dia; pergunte qual`);
         continue;
       }
-      const semArea = tipo === 'escala' || tipo === 'rotina' || tipo === 'comida' || tipo === 'meta_calorias' || tipo === 'ciclo';
+      const semArea = tipo === 'escala' || tipo === 'rotina' || tipo === 'comida' || tipo === 'meta_calorias' || tipo === 'ciclo' || tipo === 'widget';
       if (semArea) {
         c.area = null;
         c.area_nova = null;
@@ -385,6 +405,30 @@ export const criar: Bloco = {
           continue;
         }
         x.ciclo = c.ciclo;
+      }
+      if (tipo === 'widget') {
+        const w = (c.widget ?? {}) as Record<string, unknown>;
+        const qual = (TIPOS_WIDGET as readonly string[]).includes(w.tipo as string) ? (w.tipo as (typeof TIPOS_WIDGET)[number]) : null;
+        if (!qual) {
+          faltou.push(`${nome}: diga qual número mostrar no Hoje`);
+          continue;
+        }
+        const de = curto(w.de, 80) || null;
+        if ((qual === 'habito' || qual === 'juntar') && !de) {
+          faltou.push(`${nome}: diga de qual ${qual === 'habito' ? 'hábito' : 'objetivo'}`);
+          continue;
+        }
+        if (qual === 'contador') {
+          /* a data passada vem em desde (dia e mês ou dias atrás, o código calcula); a que vem, em em_dias (até 10 anos) */
+          const passado = c.desde && typeof c.desde === 'object' && Object.values(c.desde).some(v => v !== null) ? desdeQuando(ctx.hoje, c.desde) : null;
+          const futuro = inteiro(c.em_dias, 0, 3650) ? somarDias(ctx.hoje, c.em_dias as number) : null;
+          if (!passado && !futuro) {
+            faltou.push(`${nome}: contador precisa da data; pergunte qual`);
+            continue;
+          }
+          x.dia = passado ?? futuro;
+        }
+        x.widget = { tipo: qual, de };
       }
       if (tipo === 'compromisso') {
         const lugar = curto(c.lugar, 80);
