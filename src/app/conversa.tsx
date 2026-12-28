@@ -9,13 +9,13 @@
    ("Mudar com o Nivo"), e a versão nova entra no lugar dele. Para a IA vai só a conversa aberta. O que o Nivo sabe de você vale
    para todas. */
 import { router, useLocalSearchParams } from 'expo-router';
-import { ArrowRight, ArrowUp, ChevronLeft, MessagesSquare, Mic, Square } from 'lucide-react-native';
+import { ArrowRight, ArrowUp, Check, ChevronLeft, Flag, MessagesSquare, Mic, Plus, Square } from 'lucide-react-native';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CartaoPlano } from '../components/CartaoPlano';
 import { Montagem } from '../components/Montagem';
-import { Acao, Aviso, Botao, Desfazer, LinhaBloco, Ponto, Simbolo, useLargo } from '../components/ui';
+import { Abrir, Acao, Aviso, Botao, Desfazer, LinhaBloco, Ponto, Simbolo, useLargo } from '../components/ui';
 import { conversaDe, conversaDoPlano, lista, nomeDa, quando, resumoDoPlano } from '../assistente/conversas';
 import { useAceite } from '../assistente/aceite';
 import { useEscrita } from '../assistente/escrita';
@@ -28,6 +28,7 @@ import { type Acesso, type Fase, type Lembrou, LIMITE_MES, PARADO, PLUS, lerAces
 import { quandoCurto, tipoCurto, usePorFrase } from '../assistente/porFrase';
 import { anotarConversas, anotarGratis, restam, usePlano } from '../plus/plano';
 import { useLoja } from '../dados/loja';
+import type { Mensagem } from '../dados/tipos';
 import { COR } from '../tema/cores';
 import { comecouPlano } from '../lib/comeco';
 import { evento } from '../lib/funil';
@@ -269,17 +270,11 @@ export default function Conversa() {
               </Text>
             ) : (
               <View key={m.id} className="mb-6">
-                {m.texto ? (
-                  <View className="mb-4 flex-row gap-3">
-                    <View className="mt-0.5">
-                      <Simbolo />
-                    </View>
-                    <Text className="flex-1 text-[17px] leading-6 text-texto">{m.texto}</Text>
-                  </View>
-                ) : null}
+                {/* a fala do Nivo na largura toda, alinhada com o resto da página (Marcel, 28/12/2026: "muito pra direita"); o símbolo fica no alto */}
+                {m.texto ? <Text className="mb-1 text-[17px] leading-[25px] text-texto">{m.texto}</Text> : null}
                 {/* respostas prontas: só na última fala do Nivo, enquanto a pessoa não respondeu; o campo continua livre */}
                 {m.opcoes?.length && !pensando && m.id === conversa.at(-1)?.id && acesso?.nivel !== 'fechado' ? (
-                  <View className="-mt-2 mb-3 pl-8">
+                  <View className="mb-2">
                     {[...m.opcoes, 'Ainda não sei'].map(o => (
                       <Pressable key={o} accessibilityRole="button" onPress={() => enviar(o)} className="min-h-toque flex-row items-center gap-2 self-start active:opacity-70">
                         <Text className={`text-lg font-bold ${o === 'Ainda não sei' ? 'text-apagado' : 'text-texto'}`}>{o}</Text>
@@ -290,9 +285,9 @@ export default function Conversa() {
                 ) : null}
                 {m.texto ? (
                   avisadas.includes(m.id) ? (
-                    <Text className="-mt-2 mb-3 pl-8 text-sm text-apagado">Obrigado. Vamos olhar esta resposta.</Text>
+                    <Text className="mb-3 text-sm text-apagado">Obrigado. Vamos olhar esta resposta.</Text>
                   ) : avisando === m.id ? (
-                    <View className="-mt-2 mb-3 pl-8">
+                    <View className="mb-3">
                       <Text className="text-sm text-apagado">O que há de errado com esta resposta?</Text>
                       {MOTIVOS.map(({ k, nome }) => (
                         <Pressable
@@ -310,38 +305,20 @@ export default function Conversa() {
                       ))}
                     </View>
                   ) : (
-                    <Pressable accessibilityRole="button" onPress={() => setAvisando(m.id)} className="-mt-3 mb-2 min-h-toque justify-center self-start pl-8 active:opacity-70">
-                      <Text className="text-sm text-apagado">Algo errado nesta resposta?</Text>
+                    /* avisar de uma resposta errada: só a bandeirinha em cinza, embaixo da fala (o nome vai para o leitor de tela) */
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel="Algo errado nesta resposta?"
+                      onPress={() => setAvisando(m.id)}
+                      className="-mb-1 -ml-3 -mt-1 h-11 w-11 items-center justify-center active:opacity-70"
+                    >
+                      <Flag size={16} color={COR.apagado} strokeWidth={2} />
                     </Pressable>
                   )
                 ) : null}
-                {m.criar?.map((c, i) =>
-                  c.criado ? (
-                    <Text key={i} className="mb-3 text-[17px] text-apagado">
-                      Criado: {c.nome}
-                    </Text>
-                  ) : (
-                    <View key={i} className="mb-2">
-                      <Text className="text-[15px] text-apagado">{[tipoCurto(c), quandoCurto(c)].filter(Boolean).join(' · ')}</Text>
-                      {naoCriou[`${m.id}:${i}`] ? <Text className="text-[15px] text-perigo">{naoCriou[`${m.id}:${i}`]}</Text> : null}
-                      <Acao
-                        mais
-                        onPress={() => {
-                          const desfazer = porFrase.criar(c);
-                          if (typeof desfazer === 'string') return setNaoCriou(n => ({ ...n, [`${m.id}:${i}`]: desfazer }));
-                          marcarCriado(m.id, i, true);
-                          setAviso({
-                            texto: `Criei: ${c.nome}`,
-                            desfazer: () => {
-                              desfazer();
-                              marcarCriado(m.id, i, false);
-                            },
-                          });
-                        }}
-                      >{`Criar “${c.nome}”`}</Acao>
-                    </View>
-                  ),
-                )}
+                {m.criar?.length ? (
+                  <ParaCriar m={m} porFrase={porFrase} naoCriou={naoCriou} setNaoCriou={setNaoCriou} marcarCriado={marcarCriado} setAviso={setAviso} />
+                ) : null}
                 {/* a versão que já entrou no plano: a prévia saiu, fica o caminho até ele */}
                 {m.plano && !p && dela ? <Acao href={`/plano/${dela.id}`}>Ver o plano</Acao> : null}
                 {p ? (
@@ -388,12 +365,7 @@ export default function Conversa() {
             );
           })}
           {escrita.mostra ? (
-            <View className="mb-6 flex-row gap-3">
-              <View className="mt-0.5">
-                <Simbolo />
-              </View>
-              <Text className="flex-1 text-[17px] leading-6 text-texto">{escrita.mostra}</Text>
-            </View>
+            <Text className="mb-6 text-[17px] leading-[25px] text-texto">{escrita.mostra}</Text>
           ) : pensando && fases.length ? (
             <Montagem fases={fases} />
           ) : pensando ? (
@@ -530,5 +502,106 @@ function AntesDeComecar({ onConcordar }: { onConcordar: () => void }) {
         </View>
       </ScrollView>
     </SafeAreaView>
+  );
+}
+
+/* O que o Nivo preparou para criar (criar por frase), enxuto (Marcel, 28/12/2026): uma linha por coisa, com o nome, o tipo e o quando
+   em cinza numa linha só, e "Criar" à direita; tocar no nome mostra os detalhes inteiros. Passando de 4, o resto fica numa linha
+   "Mais N" que abre ali; com 2 ou mais, "Criar tudo" (um Desfazer só). O que já foi criado vira uma linha cinza com o ✓. */
+type PorFrase = ReturnType<typeof usePorFrase>;
+type AvisoDesfazer = { texto: string; desfazer: () => void };
+function ParaCriar({
+  m,
+  porFrase,
+  naoCriou,
+  setNaoCriou,
+  marcarCriado,
+  setAviso,
+}: {
+  m: Mensagem;
+  porFrase: PorFrase;
+  naoCriou: Record<string, string>;
+  setNaoCriou: (f: (n: Record<string, string>) => Record<string, string>) => void;
+  marcarCriado: (id: string, i: number, criado: boolean) => void;
+  setAviso: (a: AvisoDesfazer) => void;
+}) {
+  const [aberta, setAberta] = useState<number | null>(null);
+  const itens = m.criar ?? [];
+  const faltam = itens.map((c, i) => ({ c, i })).filter(x => !x.c.criado);
+  /* cria um; devolve o desfazer (ou null quando não deu, com a frase do porquê na linha) */
+  const um = (c: (typeof itens)[number], i: number) => {
+    const desfazer = porFrase.criar(c);
+    if (typeof desfazer === 'string') {
+      setNaoCriou(n => ({ ...n, [`${m.id}:${i}`]: desfazer }));
+      return null;
+    }
+    marcarCriado(m.id, i, true);
+    return () => {
+      desfazer();
+      marcarCriado(m.id, i, false);
+    };
+  };
+  const criarUm = (c: (typeof itens)[number], i: number) => {
+    const volta = um(c, i);
+    if (volta) setAviso({ texto: `Criei: ${c.nome}`, desfazer: volta });
+  };
+  const criarTudo = () => {
+    const voltas = faltam.map(({ c, i }) => um(c, i)).filter((v): v is () => void => !!v);
+    if (voltas.length)
+      setAviso({
+        texto: voltas.length === 1 ? 'Criei 1 coisa' : `Criei ${voltas.length} coisas`,
+        desfazer: () => voltas.forEach(v => v()),
+      });
+  };
+  const linhas = itens.map((c, i) => {
+    const erro = naoCriou[`${m.id}:${i}`];
+    const detalhe = [tipoCurto(c), quandoCurto(c)].filter(Boolean).join(' · ');
+    if (c.criado)
+      return (
+        <View key={i} className="min-h-toque flex-row items-center gap-2 py-1">
+          <Check size={18} color={COR.apagado} strokeWidth={2.2} />
+          <Text className="flex-1 text-[17px] text-apagado" numberOfLines={1}>
+            {c.nome}
+          </Text>
+        </View>
+      );
+    return (
+      <View key={i} className="min-h-toque flex-row items-center gap-3 py-1">
+        <Pressable
+          onPress={() => setAberta(a => (a === i ? null : i))}
+          accessibilityRole="button"
+          accessibilityLabel={`${c.nome}, ${detalhe}`}
+          className="flex-1 active:opacity-70"
+        >
+          <Text className="text-[17px] text-texto" numberOfLines={aberta === i ? undefined : 1}>
+            {c.nome}
+          </Text>
+          <Text className="text-[15px] text-apagado" numberOfLines={aberta === i ? undefined : 1}>
+            {detalhe}
+          </Text>
+          {erro ? <Text className="text-[15px] text-perigo">{erro}</Text> : null}
+        </Pressable>
+        <Pressable
+          onPress={() => criarUm(c, i)}
+          accessibilityRole="button"
+          accessibilityLabel={`Criar ${c.nome}`}
+          className="-mr-2 min-h-toque flex-row items-center gap-1 px-2 active:opacity-70"
+        >
+          <Plus size={20} color={COR.texto} strokeWidth={2} />
+          <Text className="text-lg font-bold text-texto">Criar</Text>
+        </Pressable>
+      </View>
+    );
+  });
+  return (
+    <View className="mb-2">
+      {linhas.slice(0, 4)}
+      {linhas.length > 4 ? <Abrir nome={`Mais ${linhas.length - 4}`}>{linhas.slice(4)}</Abrir> : null}
+      {faltam.length > 1 ? (
+        <Acao mais onPress={criarTudo}>
+          Criar tudo
+        </Acao>
+      ) : null}
+    </View>
   );
 }

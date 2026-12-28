@@ -6,9 +6,9 @@
    linha com a faixa da área à esquerda e o check de 24 px à direita, campo do Nivo em pílula, menu de vidro). O layout das telas não muda:
    no Caderno, Cartao é só um grupo sem caixa. Peça nova diz o que vira no Seda. */
 import { Link, router, type Href } from 'expo-router';
-import { ArrowRight, Check, ChevronLeft, ChevronRight, Mic, Minus, Plus } from 'lucide-react-native';
+import { ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, Mic, Minus, Plus } from 'lucide-react-native';
 import Svg, { Path } from 'react-native-svg';
-import { createContext, useContext, useEffect, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { Image, Platform, Pressable, ScrollView, Text, TextInput, View, useWindowDimensions, type TextInputProps } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { COR } from '../tema/cores';
@@ -517,6 +517,33 @@ export function LinhaBloco({ nome, estado, href, destaque, onPress, ponto }: { n
     </Link>
   ) : (
     corpo
+  );
+}
+
+/* Abrir: um grupo recolhido numa linha (como os detalhes da Ajuda do iPhone): o nome, um resumo em cinza à direita e a seta que gira.
+   Um toque mostra o que está dentro, ali mesmo; outro recolhe. Para o que nem todo mundo quer ver (o que tem num plano, a área, os
+   detalhes do que o Nivo vai criar). Seda: a mesma linha, o texto em 15 px como a LinhaSeda. */
+export function Abrir({ nome, resumo, children, aberto: inicio = false }: { nome: string; resumo?: string; children: ReactNode; aberto?: boolean }) {
+  const [aberto, setAberto] = useState(inicio);
+  return (
+    <View>
+      <Pressable
+        onPress={() => setAberto(a => !a)}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: aberto }}
+        accessibilityLabel={resumo ? `${nome}, ${resumo}` : nome}
+        className="min-h-toque flex-row items-center gap-3 py-1.5 active:opacity-70"
+      >
+        <Text className="shrink-0 text-[17px] text-texto">{nome}</Text>
+        <Text className="flex-1 text-right text-[17px] text-apagado" numberOfLines={1}>
+          {resumo ?? ''}
+        </Text>
+        <View style={{ transform: [{ rotate: aberto ? '180deg' : '0deg' }] }}>
+          <ChevronDown size={18} color={COR.apagado} strokeWidth={2} />
+        </View>
+      </Pressable>
+      {aberto ? <View className="pb-2">{children}</View> : null}
+    </View>
   );
 }
 
