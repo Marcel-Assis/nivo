@@ -47,6 +47,13 @@ Símbolo: a escada de 3 degraus com o quadradinho no alto, lima sobre tinta; no 
 - **Você**: a constância ("21 dias com algum passo" e os pontos das últimas 5 semanas, sem sequência que zera; `src/dados/constancia.ts`), cada plano nos últimos 7 dias,
   a conta, "Trazer do Homya" (em breve) e começar uma conversa nova.
 
+## Tela de carregamento (28/12/2026, versão 0.7.4)
+
+Enquanto o Nivo abre, a escada sobe (os degraus acendem um por vez, depois o quadradinho lima) e, depois de 1 s, "Abrindo o seu dia".
+A peça é `src/components/Abertura.tsx`, com o mesmo símbolo e tamanho da abertura do celular (`expo-splash-screen`, que fica até a primeira
+tela desenhar) e da web (`#abertura` em `public/index.html`, antes de o app baixar). `Esperar` (`src/app/_layout.tsx`) a mostra enquanto a conta
+abre e os dados do aparelho são lidos; no aparelho novo, até chegar o que já está na conta. Nunca passa de 8 s. Com "reduzir movimento", fica parada.
+
 ## Compartilhar nos stories (28/12/2026)
 
 O Nivo fica "social" só pela imagem que a pessoa manda para fora (Marcel): sem perfil, seguidores nem feed. `src/compartilhar/`:
