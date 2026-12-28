@@ -146,6 +146,18 @@ abaixo da `minima` (quando o banco mudou e o app velho não funciona mais), a te
 `eas.json` (perfis `desenvolvimento`, `teste` e `loja`), ícones e abertura em `assets/` (gerados por `python3 tools/icones.py`), `app.json` com
 `app.nivo` e o tema que segue o aparelho. Falta a conta: ver o PR da frente 01 (Expo, Apple e Google).
 
+## Widgets dentro do Hoje (28/12/2026)
+Números que a pessoa escolhe e ficam logo abaixo da frase do Hoje, em duas colunas, sem caixa (no Seda, num cartão de vidro). Até 6.
+Não confundir com o widget da tela do celular (seção seguinte).
+- Tipos (`src/blocos/widgets/regras.ts`): **contador** (nome e data: conta os dias desde uma data passada ou os que faltam até uma futura),
+  **hábito** (o número de hoje do que se mede, os dias sem do "Parar de…", o último peso, ou os dias feitos nos últimos 7), **sua semana**
+  (passos feitos nos últimos 7 dias contra os 7 de antes) e **dinheiro guardado** (o objetivo de juntar).
+- Pôr, mudar a ordem e tirar (com Desfazer) em `/widgets` (`src/app/widgets.tsx`), pelo "Editar os widgets" (ou "Pôr um widget no Hoje") no fim do Hoje.
+  Tocar num widget abre o hábito ou o plano; o contador e a semana abrem a página dele.
+- A lista fica nos extras dos hábitos (`habitos/guardar.ts`, chave `widgets-hoje`), que já sobem para a conta (documento `habitos` da `dados02`): sem migração.
+  `porWidget()` em `widgets/guardar.ts` é a porta para a IA pôr um widget (falta o tipo no `TIPOS_CRIAR` da `nivo-ia`).
+- Testes: `node --import ./testes/frente-02/ts.mjs --test src/blocos/widgets/regras.test.mjs`.
+
 ## Widget do Hoje (frente 02, E2)
 
 `expo-widgets` (com `@expo/ui`), configurado em `app.json` (plugin `expo-widgets`, grupo `group.app.nivo`, alvo `app.nivo.ExpoWidgetsTarget`).

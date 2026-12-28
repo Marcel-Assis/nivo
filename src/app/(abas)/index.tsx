@@ -23,6 +23,8 @@ import { DaCasa, useFaltaDaCasa } from '../../hojeJunto/DaCasa';
 import { marcouPrimeiro, mudarComeco, useComeco } from '../../lib/comeco';
 import { useExtras } from '../../blocos/habitos/guardar';
 import { estadoSemMedida, jeitoNoHoje, type JeitoNoHoje } from '../../blocos/habitos/agora';
+import { WidgetsDoHoje } from '../../blocos/widgets/Widgets';
+import { useWidgets } from '../../blocos/widgets/guardar';
 
 const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -88,6 +90,8 @@ export default function Hoje() {
   const recap = useRecapNoHoje(dia);
   const marcos = useMarcosDeHoje(dia);
   const chegadas = useChegadas(dia);
+  /* widgets (Marcel, 28/12/2026): os números que a pessoa escolheu, logo abaixo da frase; editar no fim da tela */
+  const widgets = useWidgets();
   const vazio = casa === 0 && ativos.length === 0 && doHoje.length === 0 && atras.length === 0 && itens03.length === 0 && atras03.length === 0 && itens04.length === 0;
   const d = new Date();
   const data = `${DIAS[d.getDay()]}, ${d.getDate()} de ${MESES[d.getMonth()]}`;
@@ -146,6 +150,8 @@ export default function Hoje() {
           </Frase>
           {dicaPrimeiro ? <Text className="-mt-3 mb-5 text-[17px] leading-6 text-apagado">Seu plano começou. Quando fizer o primeiro passo, toque no círculo dele.</Text> : null}
           </Cartao>
+
+          <WidgetsDoHoje />
 
           {recap || chegadas.length ? (
             <Cartao>
@@ -286,6 +292,17 @@ export default function Hoje() {
               ))}
             </>
           ) : null}
+
+          {/* como o Editar Resumo do Saúde: discreto, no fim da tela */}
+          <View className="mt-8">
+            {widgets.lista.length ? (
+              <Acao href="/widgets">Editar os widgets</Acao>
+            ) : (
+              <Acao mais href={{ pathname: '/widgets', params: { novo: '1' } }}>
+                Pôr um widget no Hoje
+              </Acao>
+            )}
+          </View>
         </>
       )}
     </Tela>
