@@ -146,12 +146,18 @@ test('cada tipo do Homya: treino, estudo, sono, parar de, peso, leitura, ciclo e
   assert.deepEqual(hs.Treino.dias, [1, 2, 4]);
   assert.equal(hs.Treino.alvo, '3 treinos por semana');
   assert.ok(k('Treino', '2026-12-23') in t.feitos && k('Treino', '2026-12-21') in t.feitos);
-  const nota = t.notas.find(n => n.id.startsWith('homya-t-'));
-  assert.ok(nota.id.length <= 40);
-  assert.equal(nota.area, 'homya-saude');
-  assert.match(nota.texto, /Pernas \(seg, qui\)\n- Agachamento: 3 séries · até 45 kg \(24\/12\)/);
-  assert.match(nota.texto, /Superiores \(ter\)\n- Supino\n- Remada/);
-  assert.match(nota.texto, /Descanso entre séries: 90 s/);
+  /* as fichas e as séries chegam na página do treino */
+  const tr = t.extras[`${hs.Treino.plano}:${hs.Treino.id}`];
+  assert.equal(tr.tipo, 'gym');
+  assert.equal(hs.Treino.tipo, 'gym');
+  const treino = JSON.parse(tr.treino);
+  assert.deepEqual(treino.fichas.map(f => [f.nome, f.dias, f.ex]), [['Pernas', [1, 4], ['e1']], ['Superiores', [2], ['e2', 'e3']]]);
+  assert.equal(treino.descanso, 90);
+  assert.deepEqual(JSON.parse(tr.series), [
+    { dia: '2026-12-21', ex: 'e1', s: [{ kg: 40, r: 10 }, { kg: 40, r: 10 }, { kg: 40, r: 10 }] },
+    { dia: '2026-12-24', ex: 'e1', s: [{ kg: 40, r: 10 }, { kg: 45, r: 8 }, { kg: 45, r: 8 }] },
+  ]);
+  assert.ok(!t.notas.length);
   /* estudo: o alvo em horas vira minutos, e os minutos do dia somam */
   assert.deepEqual(hs.Estudar.medida, { unidade: 'min', alvo: 120, passo: 25 });
   assert.equal(t.registros[k('Estudar', '2026-12-20')], 130);

@@ -65,7 +65,7 @@ export default function Volta() {
       }
       if (typeof r.dados.levado_em === 'string') homya.trouxe(r.dados.levado_em);
       const s = resumo(t, (r.dados.contagem ?? {}) as Record<string, number>);
-      setFim({ fluxo: 'levar', veio: s.veio, dinheiro: s.dinheiro, treino: t.notas.some(n => n.id.startsWith('homya-t-')) });
+      setFim({ fluxo: 'levar', veio: s.veio, dinheiro: s.dinheiro, treino: Object.values(t.extras).some(x => x.tipo === 'gym' && !!x.series) });
     })();
   }, [carregando, usuario, loja, f03, homya, extras, params]);
 
@@ -109,7 +109,7 @@ export default function Volta() {
       <Frase>{fim.veio?.length ? <>Trouxemos <Marca>{fim.veio.join(', ')}</Marca>.</> : 'Não havia nada só seu no Homya.'}</Frase>
       <Text className="-mt-3 mb-5 text-[17px] leading-6 text-apagado">
         {fim.veio?.length ? 'Os hábitos ficaram nas áreas Saúde, Estudo ou Hábitos, com o que você já tinha marcado; os objetivos de juntar, na área Dinheiro, como planos; tarefas, anotações e listas, nos lugares delas. ' : ''}
-        {fim.treino ? 'Suas fichas de treino, com a última carga de cada exercício, estão numa anotação na área Saúde. ' : ''}
+        {fim.treino ? 'O treino veio com as fichas e as cargas de cada exercício, na página dele. ' : ''}
         {fim.dinheiro ? 'Suas contas e gastos ficaram guardados aqui, sem aparecer: as contas continuam no Homya. ' : ''}
         Nada foi apagado do Homya. Trazer de novo não repete nada.
       </Text>

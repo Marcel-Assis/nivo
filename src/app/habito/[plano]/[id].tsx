@@ -12,6 +12,7 @@ import { maisPasso, medidaDe, PRONTAS, progresso, valor as fmt } from '../../../
 import { COR } from '../../../tema/cores';
 import { PorTipo, SemMedida, type TipoSemMedida } from '../../../blocos/habitos/PorTipo';
 import { useExtras } from '../../../blocos/habitos/guardar';
+import { FichasEditar, TreinoHoje } from '../../../blocos/habitos/Treino';
 
 const SEMANAS = 4;
 
@@ -36,6 +37,8 @@ export default function PaginaHabito() {
   /* parar de e peso não têm medida: o tipo fica guardado junto com os dados deles (frente 02) */
   const tipoExtra = String(extras.de(`${p.id}:${h.id}`).tipo ?? h.tipo ?? '');
   const semMedida: TipoSemMedida | null = !m && (tipoExtra === 'quit' || tipoExtra === 'numero') ? tipoExtra : null;
+  /* treino: marca o dia e tem as fichas, as séries e a carga (Marcel, 27/12/2026) */
+  const treino = !m && tipoExtra === 'gym';
   const dia = hoje();
   const chave = chaveHabito(dia, p.id, h.id);
   const valor = registros[chave] ?? 0;
@@ -60,7 +63,7 @@ export default function PaginaHabito() {
     extras.gravar(`${p.id}:${h.id}`, { tipo });
     setErro('');
     setAlvoTexto(null);
-    const comTipo = tipo === 'quit' || tipo === 'numero' ? { tipo: tipo as 'quit' | 'numero' } : { tipo: undefined };
+    const comTipo = tipo === 'quit' || tipo === 'numero' || tipo === 'gym' ? { tipo: tipo as 'quit' | 'numero' | 'gym' } : { tipo: undefined };
     if (!unidade) return mudarHabito(p.id, h.id, { medida: null, ...comTipo });
     const pr = PRONTAS.find(x => x.unidade === unidade)!;
     mudarHabito(p.id, h.id, { medida: { unidade: pr.unidade, alvo: pr.alvo, passo: pr.passo }, tipo: undefined });
@@ -90,8 +93,11 @@ export default function PaginaHabito() {
         </Titulo>
         <Secao>Como medir</Secao>
         <View className="flex-row flex-wrap gap-2">
-          <Ficha ativa={!m && !semMedida} onPress={() => trocarMedida(null)}>
+          <Ficha ativa={!m && !semMedida && !treino} onPress={() => trocarMedida(null)}>
             Só marcar
+          </Ficha>
+          <Ficha ativa={treino} onPress={() => trocarMedida(null, 'gym')}>
+            Treino
           </Ficha>
           <Ficha ativa={semMedida === 'quit'} onPress={() => trocarMedida(null, 'quit')}>
             Dias sem fazer
@@ -124,6 +130,7 @@ export default function PaginaHabito() {
             </Text>
           </View>
         ) : null}
+        {treino ? <FichasEditar habito={`${p.id}:${h.id}`} aoMudarDias={d => mudarHabito(p.id, h.id, { dias: d })} /> : null}
       </Tela>
     );
 
@@ -185,6 +192,14 @@ export default function PaginaHabito() {
           <Text className="text-base text-texto">{feitoHoje ? 'Feito hoje' : 'Marcar como feito'}</Text>
         </View>
       )}
+      {treino ? (
+        <TreinoHoje
+          habito={`${p.id}:${h.id}`}
+          dia={dia}
+          editar={() => setEditando(true)}
+          aoAnotar={() => { if (!feitoHoje) marcar({ tipo: 'habito', plano: p, habito: h, chave, feito: false, atrasado: false, medida: null, valor: 0 }); }}
+        />
+      ) : null}
 
       {!semMedida ? (
         <>

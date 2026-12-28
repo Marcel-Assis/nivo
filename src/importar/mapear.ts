@@ -12,8 +12,7 @@
      do Homya só diz que a noite se repete), o "Parar de…" anota as recaídas (não é dia feito), o treino marca o dia com peso 0;
    - o que a página de cada tipo guarda além do número (o livro, o horário do sono, os dias sem, os pesos, o ciclo) vai em `extras`,
      com a mesma chave das telas (src/blocos/habitos/guardar.ts: plano:hábito, ou "ciclo");
-   - os treinos (as fichas, os exercícios e a última carga de cada um) viram uma anotação na área Saúde, porque o Nivo ainda não tem
-     a página do treino;
+   - o treino chega inteiro na página do treino (as fichas, os exercícios e as séries de cada dia; src/blocos/habitos/treino.ts);
    - o que saiu dos dois apps ou é da casa (humor, tarefas da casa) e a rotina (outro formato; a do Nivo se monta em Você › Rotina)
      não viram hábito: ficam só em do_homya. */
 import { diaDe, entre, novoId } from '../dados/datas';
@@ -23,6 +22,7 @@ import type { CorArea } from '../tema/useCores';
 import type { Tarefa } from '../blocos/tarefas/regras';
 import type { Repetir } from '../blocos/tarefas/repetir';
 import type { Nota, ItemNota } from '../blocos/notas/regras';
+import { anotar, type FeitoTreino, type Serie, type Treino } from '../blocos/habitos/treino';
 import type { Lista, ItemLista } from '../blocos/listas/regras';
 import type { Compromisso } from '../blocos/agenda/regras';
 
@@ -61,7 +61,6 @@ const FORA = ['done', 'archived', 'paused', 'deleted'];
 /* não viram hábito: o humor saiu dos dois apps (P4), "tarefas da casa" é da casa, a rotina tem outro formato e o ciclo vai para
    Você › Ciclo (extras "ciclo"), atrás do aceite de saúde */
 const NAO_E_HABITO = ['mood', 'tasks', 'rotina', 'cycle', 'meta', 'save', 'debt'];
-const SEMANA = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 
 const txt = (v: unknown, max = 200) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : typeof v === 'string' && v.trim() && Number.isFinite(Number(v)) ? Number(v) : null);
@@ -135,6 +134,9 @@ export function habitoDe(g: Linha): Habito {
   } else if (kind === 'quit') {
     tipo = 'quit';
     if (alvo && alvo > 0) alvoTexto = `${vir(alvo)} dias sem`;
+  } else if (kind === 'gym') {
+    tipo = 'gym';
+    if (alvo && alvo > 0) alvoTexto = `${vir(alvo)} ${alvo === 1 ? 'treino' : 'treinos'} por semana`;
   } else if (kind === 'number') {
     tipo = 'numero';
     if (alvo && alvo > 0) alvoTexto = `chegar a ${vir(alvo)}${unidade ? ` ${unidade}` : ''}`;
@@ -156,58 +158,38 @@ export function habitoDe(g: Linha): Habito {
   };
 }
 
-/* "3×10 · 40 kg", "3 séries · até 42,5 kg" ou "10, 10, 8 · 40 kg", como o Homya mostra (treino.ts, series) */
-function seriesTexto(r: Linha) {
-  const [, sets, reps] = String(r.note ?? '').split('|');
-  const kg = num(r.amount) ?? 0;
-  const info = (r.info && typeof r.info === 'object' ? r.info : {}) as Linha;
-  const s = Array.isArray(info.s) ? (info.s as unknown[]).map(y => (Array.isArray(y) ? { kg: num(y[0]) ?? 0, r: Math.round(num(y[1]) ?? 0) } : { kg: 0, r: 0 })) : [];
-  const f = (n: number) => String(Math.round(n * 10) / 10).replace('.', ',');
-  if (s.length && new Set(s.map(y => y.kg)).size > 1) return `${s.length} séries · até ${f(Math.max(...s.map(y => y.kg)))} kg`;
-  if (s.length && new Set(s.map(y => y.r)).size > 1) return `${s.map(y => y.r).join(', ')}${kg ? ` · ${f(kg)} kg` : ''}`;
-  const n = s.length || Number(sets) || 0, rp = s[0]?.r || Number(reps) || 0;
-  return [n && rp ? `${n}×${rp}` : n ? `${n} séries` : '', kg ? `${f(kg)} kg` : ''].filter(Boolean).join(' · ');
-}
-const curtoDia = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
-
-/* as fichas do treino, com a última vez de cada exercício, numa anotação: para a pessoa seguir com as cargas de onde parou */
-function notaDoTreino(g: Linha, registros: Linha[], area: string, agora: number): Nota | null {
+/* o treino do Homya (cfg.ex, cfg.plan, cfg.rest e um registro por exercício por dia: amount = o maior peso,
+   note = "exercício|séries|repetições", info = { s: [[kg, repetições]…], p: [repetições previstas…] }) → as fichas e as séries
+   da página do treino (src/blocos/habitos/treino.ts). "@ficha" com peso 0 só marca o dia (fica nos feitos) */
+function treinoDe(g: Linha, registros: Linha[]): { treino: Treino; series: FeitoTreino[] } {
   const cfg = (g.cfg && typeof g.cfg === 'object' ? g.cfg : {}) as Linha;
-  const exs = (Array.isArray(cfg.ex) ? (cfg.ex as Linha[]) : []).filter(x => x && txt(x.n));
-  const nomeDe = (id: string) => txt(exs.find(x => String(x.id) === id)?.n) || id;
-  const ultima = new Map<string, Linha>();
+  const reps = new Map<string, number>();
+  const series: FeitoTreino[] = [];
   for (const r of registros) {
-    const ex = String(r.note ?? '').split('|')[0];
+    const [ex, sets, rp] = String(r.note ?? '').split('|');
     const d = dia(r.on_day);
     if (!ex || ex.startsWith('@') || !d) continue;
-    const a = ultima.get(ex);
-    if (!a || String(a.on_day) < d) ultima.set(ex, r);
+    const kg = num(r.amount) ?? 0;
+    const info = (r.info && typeof r.info === 'object' ? r.info : {}) as Linha;
+    const s: Serie[] = Array.isArray(info.s)
+      ? (info.s as unknown[]).map(y => (Array.isArray(y) ? { kg: num(y[0]) ?? 0, r: Math.round(num(y[1]) ?? 0) } : { kg: 0, r: 0 }))
+      : Array.from({ length: Math.min(12, Number(sets) || 0) }, () => ({ kg, r: Number(rp) || 0 }));
+    if (Array.isArray(info.p) && info.p.length) reps.set(id40(ex), Math.max(...(info.p as unknown[]).map(x => Math.round(num(x) ?? 0))));
+    series.splice(0, series.length, ...anotar(series, d, id40(ex), s));
   }
-  const linha = (id: string) => {
-    const u = ultima.get(id);
-    const s = u ? seriesTexto(u) : '';
-    return `- ${nomeDe(id)}${s ? `: ${s}` : ''}${u ? ` (${curtoDia(dia(u.on_day)!)})` : ''}`;
-  };
-  const fichas = (Array.isArray(cfg.plan) ? (cfg.plan as Linha[]) : []).filter(f => f && Array.isArray(f.ex) && (f.ex as unknown[]).length);
-  const partes: string[] = [];
-  const usados = new Set<string>();
-  for (const f of fichas) {
-    const wd = diasDaSemana(f.wd);
-    const ids = (f.ex as unknown[]).map(String);
-    ids.forEach(i => usados.add(i));
-    partes.push([`${txt(f.n, 60) || 'Treino'}${wd.length ? ` (${wd.map(d => SEMANA[d]).join(', ')})` : ''}`, ...ids.map(linha)].join('\n'));
-  }
-  /* exercício anotado fora das fichas (ou sem ficha nenhuma) */
-  const soltos = [...new Set([...exs.map(x => String(x.id)), ...ultima.keys()])].filter(i => !usados.has(i) && ultima.has(i));
-  if (soltos.length) partes.push([fichas.length ? 'Outros exercícios' : 'Exercícios', ...soltos.map(linha)].join('\n'));
-  if (!partes.length) return null;
+  const ex = (Array.isArray(cfg.ex) ? (cfg.ex as Linha[]) : [])
+    .filter(x => x && txt(x.n) && x.id != null)
+    .map(x => ({ id: id40(x.id), nome: txt(x.n, 60), ...(reps.get(id40(x.id)) ? { reps: reps.get(id40(x.id)) } : {}) }));
+  /* exercício anotado que não está mais na lista: entra com o nome que o registro tinha */
+  for (const f of series) if (!ex.some(x => x.id === f.ex)) ex.push({ id: f.ex, nome: f.ex.slice(0, 60) });
+  const fichas = (Array.isArray(cfg.plan) ? (cfg.plan as Linha[]) : [])
+    .filter(f => f && Array.isArray(f.ex))
+    .map(f => ({ id: id40(f.id ?? novoId()), nome: txt(f.n, 40) || 'Treino', dias: diasDaSemana(f.wd), ex: (f.ex as unknown[]).map(id40).filter(id => ex.some(x => x.id === id)) }));
+  /* um dia da semana fica numa ficha só (a primeira que o tinha) */
+  const visto = new Set<number>();
+  for (const f of fichas) { f.dias = f.dias.filter(d => !visto.has(d)); f.dias.forEach(d => visto.add(d)); }
   const descanso = num(cfg.rest);
-  if (descanso) partes.push(`Descanso entre séries: ${descanso} s`);
-  return {
-    id: `homya-t-${hash(String(g.id))}`, area, titulo: `${txt(g.title, 60) || 'Treino'} (do Homya)`,
-    texto: `Suas fichas e a última carga de cada exercício no Homya.\n\n${partes.join('\n\n')}`, itens: [], pasta: null, fixada: true,
-    arquivada: false, data: null, lembrete: null, atualizado: quando(g) || agora,
-  };
+  return { treino: { ex, fichas, ...(descanso && descanso > 0 ? { descanso: Math.round(descanso) } : {}) }, series };
 }
 
 function repetirDe(t: Linha): Repetir | null {
@@ -278,8 +260,8 @@ export function mapear(p: Pacote, areasAntes: Area[], hoje: string, agora = Date
       const pesos = [...porDia].sort(([a], [b]) => a.localeCompare(b)).map(([d, x]) => ({ dia: d, valor: x.v }));
       out.extras[chave] = { tipo: 'numero', ...(pesos.length ? { pesos: JSON.stringify(pesos) } : {}) };
     } else if (ph.kind === 'gym') {
-      const n = notaDoTreino(ph.g, regs, ph.area, agora);
-      if (n) out.notas.push(n);
+      const t = treinoDe(ph.g, regs);
+      out.extras[chave] = { tipo: 'gym', treino: JSON.stringify(t.treino), ...(t.series.length ? { series: JSON.stringify(t.series) } : {}) };
     }
   }
 
