@@ -18,7 +18,7 @@ todo, então criar conta e "esqueci a senha" por e-mail travariam. O Google e a 
 Endereço de volta do Supabase, igual para o Google e a Apple: `https://nlmmfactdktyawjhvlqg.supabase.co/auth/v1/callback`
 
 1. **Supabase › Authentication › URL Configuration › Redirect URLs:** conferir que estão `https://nivo.marcel-hrzn.workers.dev/**` e `nivo://**`.
-2. **Google** (Google Cloud Console, o projeto do Homya serve):
+2. **Google** (Google Cloud Console, num **projeto novo "Nivo"**: a tela de consentimento, com nome e logo, é uma por projeto, e mudar a do Homya mudaria o que o Homya mostra):
    - APIs e serviços › Tela de consentimento OAuth: nome "Nivo", e-mail de suporte, escopos `email`, `profile`, `openid`; publicar (sair de "Teste").
    - Credenciais › Criar ID do cliente OAuth › Aplicativo da Web, nome "Nivo".
      Origens JavaScript: `https://nivo.marcel-hrzn.workers.dev`. URIs de redirecionamento: o endereço de volta do Supabase, acima.
