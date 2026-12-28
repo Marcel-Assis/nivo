@@ -15,25 +15,110 @@ todo, então criar conta e "esqueci a senha" por e-mail travariam. O Google e a 
   uma conta nova; o Trazer do Homya, que exige o mesmo e-mail, avisa para entrar pelo Google (`outro_email` em `src/importar/entrar.ts`).
 
 ## O que o Marcel ou o Gus ligam (uma vez)
-Endereço de volta do Supabase, igual para o Google e a Apple: `https://nlmmfactdktyawjhvlqg.supabase.co/auth/v1/callback`
+Leva uns 30 minutos. Faça na ordem: A (Supabase), B (Google), C (Apple), D (conferir). Pode parar entre B e C:
+o botão do Google aparece sozinho assim que ele estiver ligado, mesmo sem a Apple.
 
-1. **Supabase › Authentication › URL Configuration › Redirect URLs:** conferir que estão `https://nivo.marcel-hrzn.workers.dev/**` e `nivo://**`.
-2. **Google** (Google Cloud Console, num **projeto novo "Nivo"**: a tela de consentimento, com nome e logo, é uma por projeto, e mudar a do Homya mudaria o que o Homya mostra):
-   - APIs e serviços › Tela de consentimento OAuth: nome "Nivo", e-mail de suporte, escopos `email`, `profile`, `openid`; publicar (sair de "Teste").
-   - Credenciais › Criar ID do cliente OAuth › Aplicativo da Web, nome "Nivo".
-     Origens JavaScript: `https://nivo.marcel-hrzn.workers.dev`. URIs de redirecionamento: o endereço de volta do Supabase, acima.
-   - Supabase › Authentication › Sign In / Providers › Google: ligar, colar o ID do cliente e a chave secreta, salvar.
-3. **Apple** (developer.apple.com › Certificates, Identifiers & Profiles, a conta do Homya):
-   - Identifiers › App ID `app.nivo`: marcar "Sign in with Apple".
-   - Identifiers › novo Services ID `app.nivo.web` ("Nivo"): ligar "Sign in with Apple" › Configure: App ID principal `app.nivo`,
-     domínio `nlmmfactdktyawjhvlqg.supabase.co`, Return URL = o endereço de volta do Supabase.
-   - Keys › nova chave com "Sign in with Apple" (App ID `app.nivo`): baixar o `.p8` (só baixa uma vez) e anotar o Key ID e o Team ID.
-   - Gerar a chave secreta (um JWT) com o `.p8`, o Key ID, o Team ID e o Services ID: a página "Login with Apple" da documentação do
-     Supabase tem o gerador. **Ela vence a cada 6 meses**: pôr um lembrete para gerar outra.
-   - Supabase › Providers › Apple: ligar; Client IDs `app.nivo.web,app.nivo` (o Services ID para a web e o Android, o App ID para o
-     pedido nativo do iPhone); colar a chave secreta; salvar.
-4. Abrir https://nivo.marcel-hrzn.workers.dev/entrar: os dois botões aparecem sozinhos. Entrar pelo Google com o e-mail da conta que já
-   existe e conferir que os planos estão lá.
+**Valores que se repetem (copie daqui):**
+
+| O quê | Valor |
+|---|---|
+| Endereço de volta do Supabase (callback) | `https://nlmmfactdktyawjhvlqg.supabase.co/auth/v1/callback` |
+| Domínio do Supabase | `nlmmfactdktyawjhvlqg.supabase.co` |
+| Endereço do Nivo | `https://nivo.marcel-hrzn.workers.dev` |
+| App ID (Bundle ID) do Nivo | `app.nivo` |
+| Services ID novo (Apple, para a web e o Android) | `app.nivo.web` |
+
+### A. Supabase: endereços de volta (2 min)
+1. Abra https://supabase.com/dashboard e entre no projeto **nivo**.
+2. Menu da esquerda: **Authentication** › **URL Configuration**.
+3. Em **Site URL**, confira que está `https://nivo.marcel-hrzn.workers.dev`.
+4. Em **Redirect URLs**, confira que existem estas duas linhas (se faltar, **Add URL**, cole e salve):
+   - `https://nivo.marcel-hrzn.workers.dev/**`
+   - `nivo://**`
+5. Deixe a aba aberta: você volta aqui em B e C.
+
+### B. Google (10 min)
+**B1. Projeto novo.** O Google mostra o nome e o logo do projeto na tela "Escolha uma conta"; o do Homya mostraria "Homya". Por isso, um projeto só do Nivo.
+1. Abra https://console.cloud.google.com com a conta Google do Homya.
+2. No alto, ao lado do logo "Google Cloud", clique no seletor de projeto › **Novo projeto**.
+3. Nome do projeto: `Nivo`. Organização: deixe como está. **Criar**. Espere o aviso e selecione o projeto **Nivo** no seletor.
+
+**B2. Tela de permissão** (o Google chama de "Google Auth Platform").
+1. Na busca do alto, digite `Google Auth Platform` e abra. Clique em **Começar** (Get started).
+2. **Informações do app:** nome `Nivo`; e-mail de suporte: o seu. **Próxima**.
+3. **Público** (Audience): **Externo**. **Próxima**.
+4. **Dados de contato:** o seu e-mail. **Próxima**, marque que concorda com a política e **Criar**.
+5. Menu da esquerda: **Branding** (Marca). Envie o logo (`logo-google-120.png`, anexado na conversa; é o `assets/icone.png` em 120×120) e preencha:
+   - Página inicial: `https://nivo.marcel-hrzn.workers.dev`
+   - Política de privacidade: `https://homya.app/nivo/privacidade`
+   - Termos de serviço: `https://homya.app/nivo/termos`
+   - Domínios autorizados: **Adicionar domínio** › `homya.app`, de novo › `marcel-hrzn.workers.dev`, de novo › `supabase.co`. **Salvar**.
+6. Menu da esquerda: **Público** (Audience) › **Publicar app** › **Confirmar**. Sem isso, só as contas de teste conseguem entrar.
+   Os escopos que o Nivo pede (nome e e-mail) não precisam de verificação do Google.
+
+**B3. Cliente OAuth.**
+1. Menu da esquerda: **Clientes** (Clients) › **Criar cliente**.
+2. Tipo de aplicativo: **Aplicativo da Web**. Nome: `Nivo`.
+3. **Origens JavaScript autorizadas** › **Adicionar URI** › `https://nivo.marcel-hrzn.workers.dev`
+4. **URIs de redirecionamento autorizados** › **Adicionar URI** › `https://nlmmfactdktyawjhvlqg.supabase.co/auth/v1/callback`
+5. **Criar**. Abre uma janela com o **ID do cliente** (termina em `.apps.googleusercontent.com`) e a **Chave secreta do cliente**.
+   Copie os dois agora (a chave secreta não aparece de novo; se perder, crie outra no mesmo cliente). Não cole a chave em conversa nem no repositório.
+
+**B4. Ligar no Supabase.**
+1. Na aba do Supabase: **Authentication** › **Sign In / Providers** › **Google**.
+2. Ligue **Enable Sign in with Google**.
+3. **Client IDs:** cole o ID do cliente. **Client Secret (for OAuth):** cole a chave secreta.
+4. Deixe "Skip nonce checks" desligado. **Save**.
+5. Teste já: abra `https://nivo.marcel-hrzn.workers.dev/entrar` numa janela anônima. O botão "Continuar com o Google" aparece.
+
+### C. Apple (15 min)
+Tudo em https://developer.apple.com/account com a conta de desenvolvedor do Homya, em **Certificates, Identifiers & Profiles**.
+
+**C1. Anotar o Team ID.** No alto à direita da página da conta aparece o nome do time e um código de 10 letras e números: é o **Team ID**. Anote.
+
+**C2. App ID do Nivo.**
+1. **Identifiers** › procure `app.nivo` na lista.
+2. Se não existir: botão **+** › **App IDs** › **Continue** › **App** › **Continue**. Description: `Nivo`. Bundle ID: **Explicit** › `app.nivo`.
+3. Na lista de Capabilities, marque **Sign in with Apple** (deixe "Enable as a primary App ID"). **Continue** › **Register** (ou **Save**, se já existia).
+
+**C3. Services ID (para a web e o Android).**
+1. **Identifiers** › **+** › **Services IDs** › **Continue**.
+2. Description: `Nivo` (é o nome que a Apple mostra ao entrar). Identifier: `app.nivo.web`. **Continue** › **Register**.
+3. Abra o `app.nivo.web` na lista › marque **Sign in with Apple** › **Configure**.
+4. Primary App ID: `app.nivo`.
+5. **Domains and Subdomains:** `nlmmfactdktyawjhvlqg.supabase.co`
+6. **Return URLs:** `https://nlmmfactdktyawjhvlqg.supabase.co/auth/v1/callback`
+7. **Next** › **Done** › **Continue** › **Save**.
+
+**C4. Chave (.p8).**
+1. **Keys** › **+**. Key Name: `Nivo Sign in with Apple`.
+2. Marque **Sign in with Apple** › **Configure** › Primary App ID `app.nivo` › **Save** › **Continue** › **Register**.
+3. **Download**: baixa um arquivo `AuthKey_XXXXXXXXXX.p8`. **Só dá para baixar uma vez**: guarde num lugar seguro (fora do repositório).
+4. Anote o **Key ID** (os 10 caracteres depois de `AuthKey_`, também mostrados na página).
+
+**C5. Gerar a chave secreta.** O Supabase pede um texto gerado a partir do `.p8` (um JWT), não o arquivo.
+1. Abra https://supabase.com/docs/guides/auth/social-sign-in/auth-apple e procure o gerador de chave secreta da Apple na página
+   (ele roda no navegador; o `.p8` não sai do seu computador).
+2. Preencha: Team ID (C1), Key ID (C4), Services ID `app.nivo.web`, e escolha o arquivo `.p8`.
+3. Gere e copie o texto longo (começa com `eyJ`).
+4. **Ele vence em 6 meses.** Ponha um lembrete na agenda para 5 meses a partir de hoje: gerar outro igual (com o mesmo `.p8`) e colar no Supabase. Se vencer, o botão da Apple para de funcionar na web e no Android (no iPhone continua).
+
+**C6. Ligar no Supabase.**
+1. **Authentication** › **Sign In / Providers** › **Apple**. Ligue **Enable Sign in with Apple**.
+2. **Client IDs:** `app.nivo.web,app.nivo` (os dois, separados por vírgula, sem espaço).
+3. **Secret Key (for OAuth):** cole o texto de C5. **Save**.
+
+### D. Conferir (3 min)
+1. Janela anônima em `https://nivo.marcel-hrzn.workers.dev/entrar`: aparecem "Continuar com a Apple" e "Continuar com o Google", e embaixo "Entrar com e-mail e senha".
+2. Toque em "Continuar com o Google" e escolha **o mesmo e-mail da sua conta do Nivo**. Você deve cair no Hoje com os seus planos (é a mesma conta).
+3. Saia (Você › Sair) e entre pela Apple. Se aparecer "Compartilhar ou ocultar meu e-mail", escolha **Compartilhar**: assim também cai na mesma conta e o Trazer do Homya continua funcionando.
+4. Avise na conversa: o Claude confere no banco que as identidades entraram na sua conta.
+
+### Se algo der errado
+- **"redirect_uri_mismatch" (Google):** o endereço de B3.4 não está igual ao callback. Copie de novo da tabela, sem barra no fim.
+- **"invalid_client" (Apple):** o Services ID, o domínio ou a Return URL de C3 não batem, ou a chave de C5 foi gerada com o Services ID errado.
+- **"Acesso bloqueado: o app não foi verificado" ou só contas de teste entram:** falta **Publicar app** (B2.6).
+- **O botão não aparece:** o provedor não foi salvo ligado no Supabase, ou a página foi aberta antes; recarregue.
 
 Depois disso, a linha de e-mail e senha só serve para a conta de teste das lojas. Não desligar o provedor de e-mail no Supabase:
 ele leva junto o entrar com senha dessa conta.
