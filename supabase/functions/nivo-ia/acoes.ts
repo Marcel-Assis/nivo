@@ -4,7 +4,7 @@
 // "Criar": nada é criado sem o sim da pessoa. Datas no código: o Nivo diz "daqui a N dias" ou o dia da semana, nunca a data.
 // Remédios e ciclo (Marcel, 27/12/2026): o Nivo prepara, e o app só cria com o aceite de saúde (frente 09). O que já existe deles não vem para o Nivo.
 import type { Bloco, Contexto } from './blocos.ts';
-import { somarDias } from './datas.ts';
+import { desdeQuando, ESQUEMA_DESDE, somarDias } from './datas.ts';
 
 /* uma linha do dia que o app manda (o que aparece no Hoje e se marca); ref é o apelido curto (d1, d2…) */
 export type DoDia = {
@@ -33,6 +33,7 @@ export type Criar = {
   dias?: number[]; // hábito: dias da semana (0 = domingo)
   medida?: MedidaCriar | null; // hábito que se mede (qualquer unidade)
   jeito?: 'parar' | 'peso'; // hábito "Parar de…" (dias sem) ou de anotar o peso
+  desde?: string; // hábito "Parar de…": o dia em que a contagem começa (AAAA-MM-DD, até hoje), quando a pessoa disse
   lugar?: string; // compromisso
   aviso?: number; // compromisso: minutos antes (1440 = na véspera)
   escala?: EscalaCriar; // escala de trabalho (uma das prontas da frente 02)
@@ -158,7 +159,7 @@ export const criar: Bloco = {
     'tarefa (algo a fazer; dia, hora e repete se ela disse); anotacao (algo para lembrar; itens viram linhas); compra (item da lista de compras); ' +
     'compromisso (consulta, prova, aniversário: precisa de dia; hora, lugar e aviso opcionais); lista (nome e itens); projeto (nome e etapas em itens, em ordem); ' +
     'habito (algo para repetir: dias da semana, hora, e como acompanhar: medida com qualquer unidade e alvo por dia, ex. 30 flexões, 5 clientes, humor de 1 a 5; ' +
-    'jeito "parar" para parar de algo, contando os dias sem; jeito "peso" para anotar o peso; sem medida nem jeito, só marcar); ' +
+    'jeito "parar" para parar de algo ou contar os dias desde uma data (contador), com desde quando a pessoa diz uma data passada ou há quanto tempo, que pode ser qualquer dia antes de hoje; jeito "peso" para anotar o peso; sem medida nem jeito, só marcar); ' +
     'area (uma área nova da vida, só o nome); escala (a escala de trabalho: uma das prontas, o primeiro dia de trabalho e o horário; nome = a escala, ex. "12x36"); ' +
     'rotina (os horários de um tipo de dia: trabalho, folga ou descanso depois do plantão; acordar, dormir e blocos com hora, ex. academia 18:00–19:00; nome = o tipo de dia); ' +
     'comida (dieta: o que a pessoa comeu; nome = o alimento simples, ex. "arroz", "banana", com gramas e refeição; dado de saúde: o app só cria com o aceite de saúde); ' +
@@ -181,7 +182,7 @@ export const criar: Bloco = {
         items: {
           type: 'object',
           additionalProperties: false,
-          required: ['tipo', 'nome', 'em_dias', 'dia_da_semana', 'hora', 'area', 'area_nova', 'itens', 'repete', 'dias', 'medida', 'jeito', 'lugar', 'aviso', 'escala', 'rotina', 'comida', 'kcal', 'remedio', 'ciclo'],
+          required: ['tipo', 'nome', 'em_dias', 'dia_da_semana', 'hora', 'area', 'area_nova', 'itens', 'repete', 'dias', 'medida', 'jeito', 'desde', 'lugar', 'aviso', 'escala', 'rotina', 'comida', 'kcal', 'remedio', 'ciclo'],
           properties: {
             tipo: { type: 'string', enum: [...TIPOS_CRIAR] },
             nome: { type: 'string', description: 'Curto, até 80 caracteres, nas palavras da pessoa' },
@@ -211,7 +212,8 @@ export const criar: Bloco = {
               required: ['unidade', 'alvo', 'passo'],
               properties: { unidade: { type: 'string' }, alvo: { type: 'number' }, passo: { type: 'number' } },
             },
-            jeito: { anyOf: [{ type: 'string', enum: ['parar', 'peso'] }, { type: 'null' }], description: 'Hábito: parar (dias sem) ou peso; senão null' },
+            jeito: { anyOf: [{ type: 'string', enum: ['parar', 'peso'] }, { type: 'null' }], description: 'Hábito: parar (dias sem, ou contador de dias desde uma data) ou peso; senão null' },
+            desde: ESQUEMA_DESDE,
             lugar: { type: ['string', 'null'], description: 'Compromisso: onde, curto' },
             aviso: { type: ['integer', 'null'], description: 'Compromisso: avisar quantos minutos antes (0, 15, 30, 60, 120 ou 1440 = na véspera)' },
             escala: {
@@ -310,6 +312,14 @@ export const criar: Bloco = {
         const jeito = c.jeito === 'parar' || c.jeito === 'peso' ? c.jeito : null;
         if (jeito) x.jeito = jeito;
         x.medida = jeito ? null : medidaOk(c.medida);
+        if (jeito === 'parar' && c.desde) {
+          const desde = desdeQuando(ctx.hoje, c.desde);
+          if (!desde) {
+            faltou.push(`${nome}: a data de começo precisa ser hoje ou antes; confira o dia`);
+            continue;
+          }
+          x.desde = desde;
+        }
       }
       if (tipo === 'escala') {
         const e = (c.escala ?? {}) as Record<string, unknown>;

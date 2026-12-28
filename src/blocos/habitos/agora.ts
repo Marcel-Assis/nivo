@@ -2,7 +2,7 @@
    "Parar de…" como se fossem os dias sem). "Parar de…" mostra os dias sem de agora; o peso, o último anotado; os outros, o alvo escrito.
    A meta do "Parar de…" aparece como meta ("meta de 90 dias"), nunca como se fosse o que já foi. Sem tela e sem banco. */
 import type { Habito } from '../../dados/tipos';
-import { diasSem, type Anotacao, type Parar } from './tipos';
+import { diasSem, pararDo, type Anotacao } from './tipos';
 
 type Extras = Record<string, string | number>;
 const lerJson = <T,>(v: unknown, padrao: T): T => { try { return v ? (JSON.parse(String(v)) as T) : padrao; } catch { return padrao; } };
@@ -18,11 +18,13 @@ export function textoDoAlvo(h: Habito, x: Extras = {}): string | null {
 }
 
 /* o que dizer hoje de um hábito sem medida (null = nada além do nome) */
-export function estadoSemMedida(h: Habito, x: Extras, dia: string): string | null {
+/* inicio = o começo do plano: sem nada guardado, a contagem vai do dia que a pessoa disse (h.desde) ou dele */
+export function estadoSemMedida(h: Habito, x: Extras, dia: string, inicio?: string): string | null {
   const tipo = tipoSemMedida(h, x);
   if (tipo === 'quit') {
-    const p = lerJson<Parar | null>(x.parar, null);
-    if (!p?.desde) return textoDoAlvo(h, x);
+    if (!x.parar && !h.desde && !inicio) return textoDoAlvo(h, x);
+    const p = pararDo(x.parar, h.desde, inicio ?? dia);
+    if (p.desde > dia) return textoDoAlvo(h, x);
     const { agora } = diasSem(p, dia);
     return `${agora} ${agora === 1 ? 'dia' : 'dias'} sem`;
   }

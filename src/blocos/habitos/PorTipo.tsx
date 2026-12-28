@@ -6,7 +6,7 @@ import { Text, View } from 'react-native';
 import { Acao, Campo, Desfazer, Frase, Marca, Secao } from '../../components/ui';
 import type { Medida } from '../../dados/tipos';
 import { valor as fmt } from '../../dados/medidas';
-import { aguaPeloPeso, coposQueFaltam, diasSem, focosPara, horasDeSono, lerNumero, lerTempo, mediaDe7, paginasPorDia, pomodoro, registrarVez, ritmoTexto, variacao, type Anotacao, type Parar } from './tipos';
+import { aguaPeloPeso, coposQueFaltam, diasSem, focosPara, horasDeSono, lerNumero, lerTempo, mediaDe7, paginasPorDia, pomodoro, pararDo, registrarVez, ritmoTexto, variacao, type Anotacao, type Parar } from './tipos';
 import { curto } from '../../dados/datas';
 import { useExtras } from './guardar';
 
@@ -158,18 +158,21 @@ export type TipoSemMedida = 'quit' | 'numero';
 const lerJson = <T,>(v: unknown, padrao: T): T => { try { return v ? (JSON.parse(String(v)) as T) : padrao; } catch { return padrao; } };
 const kgTexto = (n: number) => `${n.toFixed(1).replace('.', ',')} kg`;
 
-export function SemMedida({ tipo, habito, dia }: { tipo: TipoSemMedida; habito: string; dia: string }) {
+/* "Parar de…": desde = o dia que a pessoa escolheu (no hábito, muda no Editar), inicio = o começo do plano */
+type SemMedidaProps = { tipo: TipoSemMedida; habito: string; dia: string; desde?: string; inicio?: string };
+export function SemMedida(p: SemMedidaProps) {
   const { pronto } = useExtras();
   if (!pronto) return null;
-  return tipo === 'quit' ? <PararDe habito={habito} dia={dia} /> : <Peso habito={habito} dia={dia} />;
+  return p.tipo === 'quit' ? <PararDe {...p} /> : <Peso habito={p.habito} dia={p.dia} />;
 }
 
-function PararDe({ habito, dia }: { habito: string; dia: string }) {
+function PararDe({ habito, dia, desde, inicio }: SemMedidaProps) {
   const { de, gravar } = useExtras();
-  const [antes, setAntes] = useState<Parar>();
-  const p = lerJson<Parar>(de(habito).parar, { desde: dia, vezes: [] });
+  const [antes, setAntes] = useState<{ desfazer: () => void; texto: string }>();
+  const p = pararDo(de(habito).parar, desde, inicio && inicio <= dia ? inicio : dia);
   const r = diasSem(p, dia);
   const salvar = (n: Parar) => gravar(habito, { parar: JSON.stringify(n) });
+  const guardado = de(habito).parar;
   return (
     <>
       <Frase>
@@ -181,10 +184,10 @@ function PararDe({ habito, dia }: { habito: string; dia: string }) {
       {p.vezes.includes(dia) ? (
         <Text className="text-[17px] text-texto">Anotado hoje. Amanhã é um dia novo.</Text>
       ) : (
-        <Acao onPress={() => (setAntes(p), salvar(registrarVez(p, dia)))}>Aconteceu hoje</Acao>
+        <Acao onPress={() => (setAntes({ desfazer: () => gravar(habito, { parar: String(guardado ?? '') }), texto: 'Anotado.' }), salvar(registrarVez(p, dia)))}>Aconteceu hoje</Acao>
       )}
       <Text className="mt-1 text-[15px] text-apagado">Nada se apaga: a contagem recomeça e a melhor marca fica guardada.</Text>
-      {antes ? <Desfazer texto="Anotado." onDesfazer={() => (salvar(antes), setAntes(undefined))} onFim={() => setAntes(undefined)} /> : null}
+      {antes ? <Desfazer texto={antes.texto} onDesfazer={() => (antes.desfazer(), setAntes(undefined))} onFim={() => setAntes(undefined)} /> : null}
     </>
   );
 }

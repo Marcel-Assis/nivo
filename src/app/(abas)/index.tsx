@@ -295,7 +295,7 @@ export default function Hoje() {
 /* "Plano · quanto": de qual plano vem e quanto leva (ou quanto já foi, no hábito que se mede). A área já está no rótulo do grupo. */
 function detalheDe(i: ItemDoDia, extras: (k: string) => Record<string, string | number>, dia: string) {
   /* o que importa hoje (20 questões, 0 ml de 2 L, 12 dias sem) vem primeiro; o nome do plano só quando não há outra coisa a dizer */
-  const quanto = i.tipo === 'habito' ? (i.medida ? progresso(i.valor, i.medida) : estadoSemMedida(i.habito, extras(`${i.plano.id}:${i.habito.id}`), dia)) : null;
+  const quanto = i.tipo === 'habito' ? (i.medida ? progresso(i.valor, i.medida) : estadoSemMedida(i.habito, extras(`${i.plano.id}:${i.habito.id}`), dia, i.plano.inicio)) : null;
   if (quanto) return quanto;
   return visivel(i.plano) ? i.plano.nome : i.tipo === 'habito' ? 'Hábito' : 'Passo solto';
 }

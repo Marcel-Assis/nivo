@@ -14,3 +14,12 @@ test('peso: o último anotado; o resto, o alvo escrito', () => {
   assert.equal(estadoSemMedida(peso, { pesos: JSON.stringify([{ dia: '2026-12-01', valor: 80 }, { dia: '2026-12-15', valor: 78.5 }]) }, '2026-12-27'), '78,5 kg');
   assert.equal(estadoSemMedida({ ...quit, tipo: 'gym', alvo: '3 treinos por semana' }, {}, '2026-12-27'), '3 treinos por semana');
 });
+
+test('parar de: o começo escolhido (um dia que já passou) vale sobre o guardado e sobre o começo do plano', () => {
+  // antes, sem nada guardado, a contagem ficava em hoje para sempre
+  assert.equal(estadoSemMedida(quit, {}, '2026-12-28', '2026-12-20'), '8 dias sem');
+  assert.equal(estadoSemMedida({ ...quit, desde: '2026-03-10' }, {}, '2026-12-28', '2026-12-20'), '293 dias sem');
+  assert.equal(estadoSemMedida({ ...quit, desde: '2026-03-10' }, { parar: JSON.stringify({ desde: '2026-12-01', vezes: [] }) }, '2026-12-28'), '293 dias sem');
+  // a recaída depois do começo ainda conta; a de antes, não
+  assert.equal(estadoSemMedida({ ...quit, desde: '2026-03-10' }, { parar: JSON.stringify({ desde: '2026-12-01', vezes: ['2026-01-05', '2026-12-18'] }) }, '2026-12-28'), '10 dias sem');
+});
