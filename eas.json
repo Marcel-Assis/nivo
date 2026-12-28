@@ -7,8 +7,8 @@
   },
   "submit": {
     "loja": {
-      "android": { "track": "internal", "releaseStatus": "completed" },
-      "ios": {}
+      "android": { "track": "alpha", "releaseStatus": "completed" },
+      "ios": { "ascAppId": "6853110575" }
     }
   }
 }
