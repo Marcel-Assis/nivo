@@ -34,4 +34,4 @@ export const chegadaDe = (p: Plano, empurrar = 0) => somarDias(p.inicio, p.seman
 
 /* a frase que vai para a conversa da área quando a pessoa pede a versão mais leve */
 export const pedidoMaisLeve = (p: Plano, dias: number) =>
-  `Fiquei ${dias} dias fora do plano "${p.nome}" (${p.habitos.map(h => `${h.nome}${h.alvo ? `, ${h.alvo}` : ''}`).join('; ')}). Monta uma versão mais leve dele, com menos dias e passos menores, para eu voltar sem peso.`;
+  `Fiquei ${dias} dias fora do objetivo "${p.nome}" (${p.habitos.map(h => `${h.nome}${h.alvo ? `, ${h.alvo}` : ''}`).join('; ')}). Monta uma versão mais leve dele, com menos dias e passos menores, para eu voltar sem peso.`;

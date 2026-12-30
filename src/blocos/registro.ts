@@ -42,7 +42,7 @@ const ESTADO: Record<string, string> = { pausado: 'pausado', concluido: 'termina
 export const BLOCOS: Bloco[] = [
   {
     id: 'planos',
-    nome: 'Planos',
+    nome: 'Objetivos',
     sempre: true,
     linhas: c =>
       planosDa(c).map(p => ({

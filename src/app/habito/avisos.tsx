@@ -54,7 +54,7 @@ export default function Avisos() {
           {vale.length ? (
             vale.slice(0, 12).map(a => <LinhaBloco key={`${a.origem}:${a.id}`} nome={a.titulo} estado={`${a.hora} · ${a.data ?? diasPorExtenso(a.dias?.length ? a.dias : [0, 1, 2, 3, 4, 5, 6])}`} />)
           ) : (
-            <Text className="text-[17px] text-apagado">Nada para avisar ainda. Hábitos com hora no plano entram aqui sozinhos.</Text>
+            <Text className="text-[17px] text-apagado">Nada para avisar ainda. Hábitos com hora no objetivo entram aqui sozinhos.</Text>
           )}
         </>
       ) : null}

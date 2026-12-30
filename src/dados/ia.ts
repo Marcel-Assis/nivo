@@ -12,7 +12,7 @@ export type AreaSugerida = { id: string | null; nome: string; nova: boolean };
 /* o que o Nivo guardou em "O que o Nivo sabe de você" nesta resposta (a conversa mostra "Guardei: …" com Desfazer) */
 export type Lembrou = { id: string; texto: string; trocou: string | null };
 /* a frase do 402 (a IA é do Plus); a conversa mostra junto o caminho para o plano feito à mão */
-export const PLUS = 'Conversar com o Nivo faz parte do Nivo Plus. Você pode montar o seu plano à mão.';
+export const PLUS = 'Conversar com o Nivo faz parte do Nivo Plus. Você pode montar o seu objetivo à mão.';
 
 /* quem pode usar o Nivo agora (a IA é do Plus): livre, amostra (o grátis: restam = planos que ainda cabem, o do onboarding e o
    do mês; ajustes = ajustes que ainda cabem; onboarding = o plano do onboarding ainda não saiu) ou fechado */
@@ -22,9 +22,9 @@ export type Acesso = { nivel: 'livre' | 'amostra' | 'fechado'; restam: number | 
 export function textoGratis(a: Acesso) {
   const aj = a.ajustes ?? 0;
   const ajustes = aj === 1 ? '1 ajuste' : `${aj} ajustes`;
-  if (a.onboarding) return 'No grátis, eu monto o seu primeiro plano, com até 5 ajustes.';
-  if ((a.restam ?? 0) > 0) return aj ? `Este mês cabe 1 plano novo. Você ainda tem ${ajustes}.` : 'Este mês cabe 1 plano novo, com 3 ajustes.';
-  return aj ? `Você ainda tem ${ajustes} para os seus planos. No dia 1º libera um plano novo.` : 'No dia 1º libera um plano novo.';
+  if (a.onboarding) return 'No grátis, eu monto o seu primeiro objetivo, com até 5 ajustes.';
+  if ((a.restam ?? 0) > 0) return aj ? `Este mês cabe 1 objetivo novo. Você ainda tem ${ajustes}.` : 'Este mês cabe 1 objetivo novo, com 3 ajustes.';
+  return aj ? `Você ainda tem ${ajustes} para os seus objetivos. No dia 1º libera um objetivo novo.` : 'No dia 1º libera um objetivo novo.';
 }
 
 /* frente 08: acabaram as conversas do mês (o texto vem pronto de limiteDoMes, com o número real) */

@@ -73,8 +73,8 @@ const P = {
 const FUNIL: [string, string][] = [
   ['abriu', 'Abriram o Nivo'],
   ['criou_area', 'Criaram uma área'],
-  ['plano_proposto', 'Receberam um plano do Nivo'],
-  ['plano_comecado', 'Começaram um plano'],
+  ['plano_proposto', 'Receberam um objetivo do Nivo'],
+  ['plano_comecado', 'Começaram um objetivo'],
   ['marcou_passo', 'Marcaram um passo'],
   ['conversou', 'Conversaram com o Nivo'],
 ];
@@ -82,8 +82,8 @@ const ONBOARDING: [string, string][] = [
   ['onboarding_viu', 'Viram a primeira tela'],
   ['onboarding_objetivo', 'Escolheram o objetivo'],
   ['onboarding_rotina', 'Contaram a rotina'],
-  ['onboarding_plano', 'Viram o plano'],
-  ['onboarding_comecou', 'Começaram o plano'],
+  ['onboarding_plano', 'Viram o objetivo'],
+  ['onboarding_comecou', 'Começaram o objetivo'],
   ['onboarding_passo', 'Marcaram o primeiro passo'],
 ];
 const CATEGORIAS: Record<string, string> = {
@@ -93,7 +93,7 @@ const CATEGORIAS: Record<string, string> = {
   lista: 'Lista',
   projeto: 'Projeto',
   anotacao: 'Anotação',
-  plano: 'Plano',
+  plano: 'Objetivo',
   dinheiro: 'Dinheiro',
   saude: 'Saúde',
   casa: 'Casa',
@@ -248,7 +248,7 @@ function Geral({ p, largo }: { p: Painel; largo: boolean }) {
           colunas={['', 'Total', 'Pessoas']}
           linhas={[
             ['Áreas', p.criado.areas, p.criado.pessoas_com_area],
-            ['Planos', planos, p.criado.pessoas_com_plano],
+            ['Objetivos', planos, p.criado.pessoas_com_plano],
             ...Object.entries(p.criado.planos).map(([s, n]) => [`   ${({ ativo: 'em andamento', pausado: 'pausados', concluido: 'concluídos', proposto: 'propostos' } as Record<string, string>)[s] ?? s}`, n, ''] as (string | number)[]),
             ...itens.map(([t, n]) => [ITENS[t] ?? t, n, ''] as (string | number)[]),
             ['Memórias do Nivo', p.criado.memorias, ''],
@@ -349,8 +349,8 @@ function IA({ p, largo }: { p: Painel; largo: boolean }) {
             linhas={[
               ['Pessoas que usaram', p.uso_mes.pessoas],
               ['Conversas', p.uso_mes.conversas],
-              ['Planos novos', p.uso_mes.planos],
-              ['Planos refeitos', p.uso_mes.refazer],
+              ['Objetivos novos', p.uso_mes.planos],
+              ['Objetivos refeitos', p.uso_mes.refazer],
               ['Começaram a amostra grátis', p.ia.amostra_pessoas],
               ['Usaram a amostra toda', p.ia.amostra_acabou],
             ]}

@@ -43,6 +43,7 @@ export type Criar = {
   remedio?: { dose: string | null; horarios: string[]; ate: string | null }; // remédio que a pessoa disse que toma (dias = dias da semana)
   ciclo?: 'comecou' | 'terminou'; // ciclo menstrual: no dia de "dia"
   widget?: { tipo: (typeof TIPOS_WIDGET)[number]; de: string | null }; // um número no alto do Hoje (contador: a data vai em "dia"; hábito e juntar: de = o nome)
+  noPlano?: boolean; // tarefa ou hábito que entra no plano desta conversa (na etapa de agora), sem refazer o plano (Roda da Vida, 30/12/2026)
 };
 export const TIPOS_WIDGET = ['contador', 'habito', 'semana', 'juntar'] as const;
 export const PRONTAS_ESCALA = ['5x2', '12x36', '24x48', '6x1', '5x1', '4x4'] as const;
@@ -172,7 +173,7 @@ export const criar: Bloco = {
     'o número de um hábito que já existe, com widget.de = o nome dele; a semana, os passos dos últimos 7 dias; o dinheiro guardado de um objetivo de juntar, com widget.de = o nome do plano). ' +
     'Contador de dias sem algo que pode voltar a acontecer (fumar, beber) é hábito de jeito parar; contador só de uma data (desde que casou, até a prova) é widget. Quando a pessoa pede para ver um número no Hoje, é widget. Remédio e ciclo são dado de saúde: o app só cria com o aceite de saúde. Datas: em_dias (0 = hoje, 1 = amanhã) ou dia_da_semana (0 = domingo … 6 = sábado), nunca a data. ' +
     'Área: o apelido de uma que já existe (a1, a2…) ou area_nova com o nome curto de uma nova; as coisas do mesmo pedido podem ir juntas para a mesma área nova. ' +
-    'Tarefa e hábito com hora e compromisso com aviso viram lembrete no celular, quando a pessoa ligou os avisos. Plano com etapas e prazo é montar_plano, não aqui. Campos que não valem para o tipo vão null. Depois, diga numa frase curta o que preparou.',
+    'Tarefa e hábito com hora e compromisso com aviso viram lembrete no celular, quando a pessoa ligou os avisos. Plano com etapas e prazo é montar_plano, não aqui. Na conversa de um plano, uma tarefa ou um hábito que a pessoa pede para pôr nele vai com no_plano = true (entra na etapa de agora, sem refazer o plano); mudar o plano inteiro continua sendo montar_plano. Campos que não valem para o tipo vão null. Depois, diga numa frase curta o que preparou.',
   tipo: 'gravar',
   tabelas: ['itens', 'planos', 'areas'],
   estrito: false, // tem mais de 16 campos que podem ser null (o limite da API para strict); o executar confere tudo
@@ -195,6 +196,7 @@ export const criar: Bloco = {
             dia_da_semana: { type: ['integer', 'null'], description: '0 = domingo … 6 = sábado, quando ela disse o dia da semana; senão null' },
             hora: { type: ['string', 'null'], description: 'HH:MM, ou null' },
             area: { type: ['string', 'null'], description: 'Apelido da área (a1, a2…) quando a coisa é claramente de uma; senão null' },
+            no_plano: { type: ['boolean', 'null'], description: 'Só na conversa de um plano: true quando a tarefa ou o hábito é para entrar nesse plano; senão null' },
             area_nova: { type: ['string', 'null'], description: 'Nome curto de uma área nova (Corrida, Estudo…) quando a pessoa pediu ou nenhuma serve; senão null' },
             itens: { type: ['array', 'null'], items: { type: 'string' }, description: 'Lista: os itens. Projeto: as etapas, em ordem. Anotação: linhas para marcar. Até 20, curtos.' },
             repete: {
@@ -322,6 +324,11 @@ export const criar: Bloco = {
       if (tipo === 'area' || (!area && novaNome)) x.areaNova = novaNome;
       const itens = (Array.isArray(c.itens) ? c.itens : []).map(i => curto(i, 80)).filter(Boolean).slice(0, 20);
       if (itens.length && (tipo === 'lista' || tipo === 'projeto' || tipo === 'anotacao')) x.itens = itens;
+      if ((tipo === 'tarefa' || tipo === 'habito') && ctx.doPlano && c.no_plano === true) {
+        x.noPlano = true;
+        x.area = null; // fica na área do plano
+        delete x.areaNova;
+      }
       if (tipo === 'tarefa') {
         const r = repeteOk(c.repete);
         if (r) x.repete = r;

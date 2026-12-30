@@ -13,8 +13,8 @@ export default function Planos() {
   const dia = hoje();
   return (
     <Tela voltar="/areas" estreito>
-      <Titulo>Planos</Titulo>
-      {!grupos.length ? <Frase>Seus planos aparecem aqui: os que estão andando, os pausados e os que terminaram.</Frase> : null}
+      <Titulo>Objetivos</Titulo>
+      {!grupos.length ? <Frase>Seus objetivos aparecem aqui: os que estão andando, os pausados e os que terminaram.</Frase> : null}
       {grupos.map(g => (
         <View key={g.status} className="mb-3">
           <Secao>{g.titulo}</Secao>
@@ -26,11 +26,11 @@ export default function Planos() {
       ))}
       <View className="mt-3">
         <Acao mais href="/plano/editar">
-          Novo plano
+          Novo objetivo
         </Acao>
-        <Acao href="/conversa">Montar um plano com o Nivo</Acao>
+        <Acao href="/conversa">Montar um objetivo com o Nivo</Acao>
       </View>
-      {grupos.length ? <Text className="mt-4 text-[15px] text-apagado">Abra um plano para editar, mudar com o Nivo ou apagar.</Text> : null}
+      {grupos.length ? <Text className="mt-4 text-[15px] text-apagado">Abra um objetivo para editar, mudar com o Nivo ou apagar.</Text> : null}
     </Tela>
   );
 }

@@ -72,24 +72,8 @@ export default function Voce() {
       </View>
       </Cartao>
 
-      {ativos.length ? (
-        <Cartao>
-          <Secao>Planos nos últimos 7 dias</Secao>
-          {ativos.map(p => {
-            const { previstos, feitos: f } = placar(p, somarDias(dia, -6), dia, feitos);
-            return (
-              <View key={p.id} className="min-h-toque flex-row items-center gap-2 py-1.5">
-                <Ponto cor={areas.find(a => a.id === p.area)?.cor} />
-                <Text className="flex-1 text-[17px] text-texto" numberOfLines={1}>
-                  {p.nome}
-                </Text>
-                <Text className="text-[17px] text-apagado">{previstos ? `${f} de ${previstos}` : 'nada previsto'}</Text>
-              </View>
-            );
-          })}
-          <Acao href="/planos">Ver todos os planos</Acao>
-        </Cartao>
-      ) : null}
+      {/* Roda da Vida (Marcel, 30/12/2026, cortes aprovados): o placar de 7 dias de cada objetivo mora na página dele; aqui, só a linha */}
+      {ativos.length ? <LinhaBloco nome="Seus objetivos" estado={String(ativos.length)} href="/planos" /> : null}
 
       <Cartao>
       <Secao>IA do Nivo</Secao>
@@ -126,7 +110,7 @@ export default function Voce() {
       </Cartao>
       {!email ? (
         <Text className="mb-4 mt-2 text-[15px] text-apagado">
-          {configurado ? 'Com a conta, seus planos ficam em qualquer aparelho e o Nivo responde de verdade.' : 'Por enquanto tudo fica neste aparelho.'}
+          {configurado ? 'Com a conta, seus objetivos ficam em qualquer aparelho e o Nivo responde de verdade.' : 'Por enquanto tudo fica neste aparelho.'}
         </Text>
       ) : null}
       {!email && configurado ? <Acao href="/entrar">Entrar ou criar conta</Acao> : null}

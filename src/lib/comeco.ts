@@ -69,7 +69,7 @@ export function pedidoDoComeco(c: Pick<Comeco, 'objetivo' | 'tempo' | 'parte' | 
   /* a triagem e a nota da área entram na frase (Roda da Vida, 30/12/2026): o plano cabe na fase da pessoa */
   const rotina = c.trabalho ? ` ${c.trabalho}.` : '';
   const area = c.area ? ` É para a área ${c.area}${c.nota != null ? `, que hoje eu dou ${c.nota} de 10` : ''}.` : '';
-  return `${objetivo}.${area}${rotina} Tenho ${tempo} por dia para isso, ${quando}. Monte um plano pequeno para eu começar hoje.`;
+  return `${objetivo}.${area}${rotina} Tenho ${tempo} por dia para isso, ${quando}. Monte um objetivo pequeno para eu começar hoje.`;
 }
 
 /* começou um plano pelo começo (do Nivo ou à mão): o Hoje mostra a dica do primeiro passo */

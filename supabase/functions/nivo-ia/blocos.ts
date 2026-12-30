@@ -42,6 +42,8 @@ export type Contexto = {
   hoje: string;
   /* a pessoa deu o aceite de dados de saúde (tabela aceites); false = o Nivo não guarda nem lê memória de saúde (assunto cuidado) */
   saude?: boolean;
+  /* a conversa é de um plano (Mudar com o Nivo): uma tarefa ou um hábito pedido pode entrar nele (criar.no_plano), sem refazer o plano */
+  doPlano?: boolean;
 };
 
 export type Bloco = {

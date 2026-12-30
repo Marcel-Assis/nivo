@@ -44,7 +44,7 @@ export function CartaoPlano(o: { plano: Plano; area?: string; onAceitar?: (area:
   const nomeArea = escolhida === NOVA ? sugerida : areas.find(a => a.id === escolhida)?.nome;
   return (
     <View>
-      <Text className="text-[15px] text-apagado">{proposta ? `Plano · ${plano.semanas} semanas · até ${ate}` : `${plano.semanas} semanas`}</Text>
+      <Text className="text-[15px] text-apagado">{proposta ? `Objetivo · ${plano.semanas} semanas · até ${ate}` : `${plano.semanas} semanas`}</Text>
       <Text className="mb-2 mt-0.5 font-titulo text-[22px] font-bold leading-[27px] tracking-tight text-texto">{plano.nome}</Text>
       <Abrir nome="O que tem" resumo={resumo}>
         {plano.fontes?.length ? (
@@ -94,7 +94,7 @@ export function CartaoPlano(o: { plano: Plano; area?: string; onAceitar?: (area:
               .map(t => (
                 <LinhaBloco key={t.id} nome={t.nome} estado={quando(somarDias(plano.inicio, t.dia), plano.inicio)} />
               ))}
-            {plano.tarefas.length > 5 ? <Text className="pb-1 text-[15px] text-apagado">e mais {plano.tarefas.length - 5} no plano inteiro</Text> : null}
+            {plano.tarefas.length > 5 ? <Text className="pb-1 text-[15px] text-apagado">e mais {plano.tarefas.length - 5} no objetivo inteiro</Text> : null}
           </>
         ) : plano.tarefas.length ? (
           <LinhaBloco nome={plano.tarefas.length === 1 ? '1 tarefa com data' : `${plano.tarefas.length} tarefas com data`} />
@@ -126,7 +126,7 @@ export function CartaoPlano(o: { plano: Plano; area?: string; onAceitar?: (area:
           </>
         ) : null}
         <View className="mt-1">
-          <Acao href={`/plano/${plano.id}`}>Ver o plano inteiro</Acao>
+          <Acao href={`/plano/${plano.id}`}>Ver o objetivo inteiro</Acao>
         </View>
       </Abrir>
       {proposta && onAceitar ? (
@@ -138,7 +138,7 @@ export function CartaoPlano(o: { plano: Plano; area?: string; onAceitar?: (area:
           )}
           <View className="mt-4 gap-1">
             <Botao desligado={!textoAceitar && !escolhida} onPress={textoAceitar ? () => onAceitar(area ?? '') : comecar}>
-              {textoAceitar ?? 'Começar este plano'}
+              {textoAceitar ?? 'Começar este objetivo'}
             </Botao>
             {onMudar ? (
               <Botao onPress={onMudar} tipo="secundario">

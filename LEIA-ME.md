@@ -218,3 +218,9 @@ No painel do Cloudflare: Workers & Pages › Create › Import a repository › 
 Build command `npm run build:web`, deploy command `npx wrangler deploy` (o `wrangler.jsonc` já aponta para a pasta `dist`).
 Cada merge na `main` publica sozinho em `nivo.<sua-conta>.workers.dev`.
 
+
+### Roda da Vida, parte 4 (30/12/2026, versão 0.8.1)
+- Nas telas, o plano se chama **objetivo** ("Começar este objetivo", "Seus objetivos"); no código e no banco continua `plano`.
+- A IA do Nivo recebe o número da roda e a nota de cada área (`perguntar(..., naRoda)` em `src/dados/ia.ts`) e sugere uma área por vez.
+- Na conversa de um objetivo, uma tarefa ou um hábito pedido entra nele, na etapa de agora, sem refazer (`criar.no_plano` na `nivo-ia`, `Criar.noPlano` no app).
+- Você mostra só a linha "Seus objetivos"; o placar dos 7 dias fica na página de cada objetivo.

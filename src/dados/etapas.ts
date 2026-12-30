@@ -76,5 +76,5 @@ export const semanasDe = (inicio: string, etapas: { fim: string }[]) =>
 
 /* o que se pede ao Nivo para montar a próxima etapa (vai na conversa da área, refazendo o plano que já existe) */
 export function pedidoProximaEtapa(p: Plano, e: EtapaComDatas, n: number) {
-  return `Cheguei na etapa ${n - 1} do plano "${p.nome}". Monte os hábitos e as tarefas da etapa ${n}, "${e.nome}" (até ${e.fim.split('-').reverse().slice(0, 2).join('/')}), para eu chegar em: ${e.cheguei}. Mantenha as etapas como estão.`;
+  return `Cheguei na etapa ${n - 1} do objetivo "${p.nome}". Monte os hábitos e as tarefas da etapa ${n}, "${e.nome}" (até ${e.fim.split('-').reverse().slice(0, 2).join('/')}), para eu chegar em: ${e.cheguei}. Mantenha as etapas como estão.`;
 }

@@ -251,19 +251,19 @@ export default function Comecar() {
               <View className="mt-8 gap-1">
                 {fechado ? (
                   <Botao onPress={aMao} desligado={!objetivo.trim()}>
-                    Montar o meu plano
+                    Montar o meu objetivo
                   </Botao>
                 ) : (
                   <>
                     <Botao onPress={comNivo} desligado={!objetivo.trim()}>
-                      Montar o meu plano com o Nivo
+                      Montar o meu objetivo com o Nivo
                     </Botao>
                     <Text className="mt-2 text-center text-[15px] text-apagado">
                       {!usuario && configurado
                         ? 'Antes, você cria a sua conta. Leva um minuto.'
                         : usuario && !plano.plus && plano.gratis?.onboarding
-                          ? `Você vê o plano antes de começar e pode ajustar até ${plano.noGratis.onboardingAjustes} vezes.`
-                          : 'Você vê o plano antes de começar e decide se quer.'}
+                          ? `Você vê o objetivo antes de começar e pode ajustar até ${plano.noGratis.onboardingAjustes} vezes.`
+                          : 'Você vê o objetivo antes de começar e decide se quer.'}
                     </Text>
                   </>
                 )}

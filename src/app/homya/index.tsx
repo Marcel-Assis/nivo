@@ -99,7 +99,7 @@ export default function Homya() {
         resumo="seus passos e hábitos de hoje, só para você"
         aberto={abrir === 'vai'}
         onPress={() => setAbrir(a => (a === 'vai' ? null : 'vai'))}
-        texto="Os passos dos seus planos e os hábitos de hoje, com a área. No Homya só você vê: quem mora com você não vê, a Mya não lê e não conta na Liga. Marcar lá vale aqui."
+        texto="Os passos dos seus objetivos e os hábitos de hoje, com a área. No Homya só você vê: quem mora com você não vê, a Mya não lê e não conta na Liga. Marcar lá vale aqui."
       />
 
       <Secao>Suas coisas do Homya</Secao>

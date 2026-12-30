@@ -124,17 +124,17 @@ export default function Hoje() {
 
   return (
     <Tela estreito>
-      <CampoIA texto={vazio ? 'Quero começar um plano…' : 'Hoje estou sem tempo…'} />
+      <CampoIA texto={vazio ? 'Quero começar um objetivo…' : 'Hoje estou sem tempo…'} />
       <Titulo sobre={data}>Hoje</Titulo>
 
       {vazio ? (
         <>
           <Frase>Aonde você quer chegar?</Frase>
           <Text className="-mt-3 mb-5 text-[17px] leading-6 text-apagado">
-            Monte um plano com o que você quer repetir e o que quer fazer uma vez. Os passos de cada dia aparecem aqui.
+            Monte um objetivo com o que você quer repetir e o que quer fazer uma vez. Os passos de cada dia aparecem aqui.
           </Text>
           <Acao href="/plano/editar" destaque>
-            Montar um plano
+            Montar um objetivo
           </Acao>
           <Acao href="/conversa">Ou peça ao Nivo para montar</Acao>
         </>
@@ -163,7 +163,7 @@ export default function Hoje() {
               </>
             )}
           </Frase>
-          {dicaPrimeiro ? <Text className={`${seda ? 'mt-3 mb-1' : '-mt-3 mb-5'} text-[17px] leading-6 text-apagado`}>Seu plano começou. Quando fizer o primeiro passo, toque no círculo dele.</Text> : null}
+          {dicaPrimeiro ? <Text className={`${seda ? 'mt-3 mb-1' : '-mt-3 mb-5'} text-[17px] leading-6 text-apagado`}>Seu objetivo começou. Quando fizer o primeiro passo, toque no círculo dele.</Text> : null}
           </Cartao>
 
           <WidgetsDoHoje />

@@ -56,7 +56,7 @@ export default function DesligarSaude() {
       ) : null}
       {linhas.length ? (
         <Text className="mb-4 text-[15px] leading-6 text-apagado">
-          Os planos e os outros hábitos continuam. Não dá para desfazer: para anotar de novo, você liga outra vez e começa do zero.
+          Os objetivos e os outros hábitos continuam. Não dá para desfazer: para anotar de novo, você liga outra vez e começa do zero.
         </Text>
       ) : null}
       {linhas.length ? (

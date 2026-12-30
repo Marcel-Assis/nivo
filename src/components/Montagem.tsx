@@ -24,7 +24,7 @@ export function Montagem({ fases }: { fases: Fase[] }) {
   const linhas = linhasDaMontagem(fases);
   return (
     <View className="mb-4 pl-8" accessibilityLiveRegion="polite">
-      <Text className="mb-1 text-sm text-apagado">Montando o seu plano</Text>
+      <Text className="mb-1 text-sm text-apagado">Montando o seu objetivo</Text>
       {linhas.map((t, i) => {
         const agora = i === linhas.length - 1;
         return (

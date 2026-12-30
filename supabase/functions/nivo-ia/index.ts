@@ -332,6 +332,7 @@ async function trabalhar(
     daConversa,
     hoje: hoje.dia,
     saude,
+    doPlano: !!doPlano,
   };
   /* toda resposta que sai conta uma conversa do mês e leva o uso, para o app mostrar quantas faltam (frente 08) */
   const resposta = async (texto: string, plano: unknown = null, extra: Record<string, unknown> = {}) => {

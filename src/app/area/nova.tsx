@@ -95,7 +95,7 @@ export default function NovaArea() {
       ) : null}
       {apagada ? (
         <Desfazer
-          texto="Área apagada. Os planos foram para Sem área."
+          texto="Área apagada. Os objetivos foram para Sem área."
           onDesfazer={() => {
             restaurarArea(apagada);
             setApagada(null);

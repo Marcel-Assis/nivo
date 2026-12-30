@@ -133,15 +133,15 @@ function MontarPlano() {
   /* o botão do fim de cada tela: segue para a próxima ou, vindo do resumo, volta para ele */
   const seguir = () => {
     if (!podeSair()) return;
-    if (vista.k === 'nome' && !r.nome.trim()) return setErro('Dê um nome ao plano, como "Voltar a correr".');
-    if (vista.k === 'area' && !r.area) return setErro('Escolha a área do plano, ou crie uma.');
+    if (vista.k === 'nome' && !r.nome.trim()) return setErro('Dê um nome ao objetivo, como "Voltar a correr".');
+    if (vista.k === 'area' && !r.area) return setErro('Escolha a área do objetivo, ou crie uma.');
     if (vista.k === 'habito' || vista.k === 'etapa' || vista.k === 'lista' || doResumo) return voltar();
     const i = ORDEM.indexOf(vista.k as Passo);
     ir({ k: i + 1 < ORDEM.length ? ORDEM[i + 1] : 'resumo' });
   };
   const aoResumo = () => {
-    if (!r.nome.trim()) return setErro('Dê um nome ao plano, como "Voltar a correr".');
-    if (!r.area) return (setPilha([{ k: 'nome' }, ...(areaFixa ? [] : [{ k: 'area' } as Vista])]), setErro('Escolha a área do plano, ou crie uma.'));
+    if (!r.nome.trim()) return setErro('Dê um nome ao objetivo, como "Voltar a correr".');
+    if (!r.area) return (setPilha([{ k: 'nome' }, ...(areaFixa ? [] : [{ k: 'area' } as Vista])]), setErro('Escolha a área do objetivo, ou crie uma.'));
     ir({ k: 'resumo' });
   };
   const tirar = (texto: string, m: Partial<Rascunho>) => {
@@ -155,7 +155,7 @@ function MontarPlano() {
   const chega = r.etapas.length ? r.etapas[r.etapas.length - 1].fim : somarDias(inicio, r.semanas * 7 - 1);
   const nomeEtapa = (eid?: string) => {
     const i = r.etapas.findIndex(e => e.id === eid);
-    return i < 0 ? 'Plano todo' : `Etapa ${i + 1}`;
+    return i < 0 ? 'Objetivo todo' : `Etapa ${i + 1}`;
   };
   const proxEtapa = (eid?: string) => {
     const i = r.etapas.findIndex(e => e.id === eid);
@@ -174,8 +174,8 @@ function MontarPlano() {
   const mudaLista = (n: number, m: Partial<Lista>) => mudar({ listas: r.listas.map((x, i) => (i === n ? { ...x, ...m } : x)) });
 
   const salvar = () => {
-    if (!r.nome.trim()) return setErro('Dê um nome ao plano, como "Voltar a correr".');
-    if (!r.area) return setErro('Escolha a área do plano, ou crie uma.');
+    if (!r.nome.trim()) return setErro('Dê um nome ao objetivo, como "Voltar a correr".');
+    if (!r.area) return setErro('Escolha a área do objetivo, ou crie uma.');
     if (!r.habitos.some(h => h.nome.trim()) && !r.tarefas.some(t => t.nome.trim()) && !r.alvo)
       return setErro('Ponha pelo menos um hábito ou uma tarefa, como "Correr 20 min".');
     const fim = r.etapas.length ? r.etapas[r.etapas.length - 1].fim : somarDias(inicio, r.semanas * 7 - 1);
@@ -515,8 +515,8 @@ function MontarPlano() {
         {area ? <Ponto cor={area.cor} /> : null}
         <Text className="text-[15px] text-apagado">{area?.nome ?? 'Sem área'}</Text>
       </View>
-      <TituloPasso frase={r.objetivo || undefined}>{r.nome.trim() || 'Novo plano'}</TituloPasso>
-      <Parte titulo="O plano">
+      <TituloPasso frase={r.objetivo || undefined}>{r.nome.trim() || 'Novo objetivo'}</TituloPasso>
+      <Parte titulo="O objetivo">
         <LinhaBloco nome="Nome" estado={r.nome.trim() || 'sem nome'} onPress={() => ir({ k: 'nome' })} />
         <LinhaBloco nome="Área" estado={area?.nome ?? 'escolha a área'} onPress={() => ir({ k: 'area' })} />
         <LinhaBloco
@@ -553,7 +553,7 @@ function MontarPlano() {
       )}
       {erro ? <Text className="mt-4 text-[15px] text-perigo">{erro}</Text> : null}
       <View className="mt-8">
-        <Botao onPress={salvar}>{atual ? 'Salvar' : 'Começar este plano'}</Botao>
+        <Botao onPress={salvar}>{atual ? 'Salvar' : 'Começar este objetivo'}</Botao>
       </View>
     </>,
   );
@@ -669,7 +669,7 @@ function EditarHabito({ h, etapas, mudar, tirar, medidas }: { h: Habito; etapas:
           <Text className="mt-1 text-[15px] text-apagado">Conta os dias sem fazer. Se escorregar, recomeça sem zerar o que já foi.</Text>
           {/* o começo pode ser um dia que já passou ("parei em 10 de março"); sem dia, conta do começo do plano */}
           <View className="mt-2">
-            <CampoDia rotulo="Contando desde" dia={h.desde ?? null} maximo={hoje()} semDia="Do começo do plano" onDia={d => mudar({ desde: d ?? undefined })} />
+            <CampoDia rotulo="Contando desde" dia={h.desde ?? null} maximo={hoje()} semDia="Do começo do objetivo" onDia={d => mudar({ desde: d ?? undefined })} />
           </View>
         </>
       ) : null}
@@ -720,7 +720,7 @@ function EditarHabito({ h, etapas, mudar, tirar, medidas }: { h: Habito; etapas:
           <Secao>Em que etapa</Secao>
           <View accessibilityRole="radiogroup">
             <Escolha ativa={!h.etapa || !etapas.some(e => e.id === h.etapa)} onPress={() => mudar({ etapa: undefined })}>
-              O plano todo
+              O objetivo todo
             </Escolha>
             {etapas.map((e, n) => (
               <Escolha key={e.id} ativa={h.etapa === e.id} onPress={() => mudar({ etapa: e.id })}>

@@ -16,6 +16,7 @@ import * as R from '../blocos/remedios/regras';
 import { repetirValido } from '../blocos/tarefas/repetir';
 import { CORES_AREA } from '../tema/useCores';
 import { limpar } from '../dados/medidas';
+import { novoId } from '../dados/datas';
 import { useRotina } from '../blocos/rotina/guardar';
 import { PRONTAS, type Turno } from '../blocos/rotina/escala';
 import { useExtras } from '../blocos/habitos/guardar';
@@ -84,7 +85,7 @@ export function tipoCurto(c: Criar) {
 }
 
 export function usePorFrase() {
-  const { doDia, marcar, somar, definirValor, areas, criarArea, apagarArea, criarPlano, apagar, planos } = useLoja();
+  const { doDia, marcar, somar, definirValor, areas, criarArea, apagarArea, criarPlano, apagar, planos, devolverAoPlano, tirarDoPlano } = useLoja();
   const widgets = useWidgets();
   const f03 = useLoja03();
   const rotina = useRotina();
@@ -149,7 +150,17 @@ export function usePorFrase() {
   }
 
   /* cria uma coisa da prévia; devolve como desfazer, ou a frase do que impediu (a prévia fica e mostra a frase) */
-  function criar(c: Criar): (() => void) | string {
+  function criar(c: Criar, doPlano?: string): (() => void) | string {
+    /* na conversa de um plano: a tarefa ou o hábito entra nele, na etapa de agora, sem refazer o plano (Roda da Vida, 30/12/2026) */
+    const pl = c.noPlano && doPlano ? planos.find(x => x.id === doPlano) : undefined;
+    if (pl && (c.tipo === 'tarefa' || c.tipo === 'habito')) {
+      const etapa = pl.etapas?.find(e => !e.chegou)?.id;
+      const id = novoId();
+      const quando = c.dia ? Math.max(0, Math.round((Date.parse(c.dia) - Date.parse(pl.inicio)) / 864e5)) : Math.max(0, Math.round((Date.parse(dia) - Date.parse(pl.inicio)) / 864e5));
+      if (c.tipo === 'tarefa') devolverAoPlano({ plano: pl.id, tarefa: { id, nome: c.nome, dia: quando, ...(etapa ? { etapa } : {}) }, pos: pl.tarefas.length, feitos: {}, registros: {} });
+      else devolverAoPlano({ plano: pl.id, habito: { id, nome: c.nome, alvo: null, dias: c.dias?.length ? c.dias : [0, 1, 2, 3, 4, 5, 6], hora: c.hora, medida: limpar(c.medida), ...(etapa ? { etapa } : {}) }, pos: pl.habitos.length, feitos: {}, registros: {} });
+      return () => void tirarDoPlano(pl.id, c.tipo === 'tarefa' ? { tarefa: id } : { habito: id });
+    }
     if (c.tipo === 'escala' && c.escala) {
       const e = c.escala;
       const pronta = PRONTAS.find(p => p.id === e.pronta);

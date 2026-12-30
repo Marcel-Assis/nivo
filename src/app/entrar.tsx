@@ -119,7 +119,7 @@ export default function Entrar() {
         {abertura}
         <Titulo>Entrar</Titulo>
         <Text className="-mt-1 mb-5 text-[17px] leading-6 text-apagado">
-          Use a sua conta da Apple ou do Google. Na primeira vez, ela cria a sua conta do Nivo, com seus planos em qualquer aparelho.
+          Use a sua conta da Apple ou do Google. Na primeira vez, ela cria a sua conta do Nivo, com seus objetivos em qualquer aparelho.
         </Text>
         <View className="max-w-md">
           <BotoesProvedor lista={provedores ?? []} />
@@ -164,7 +164,7 @@ export default function Entrar() {
       {abertura}
       <Titulo>{modo === 'entrar' ? 'Entrar' : modo === 'criar' ? 'Criar conta' : 'Esqueci a senha'}</Titulo>
       <Text className="-mt-1 mb-5 text-[17px] leading-6 text-apagado">
-        {modo === 'esqueci' ? 'Enviamos um link para você criar uma senha nova.' : 'Seus planos e o que você já fez ficam guardados na sua conta, em qualquer aparelho.'}
+        {modo === 'esqueci' ? 'Enviamos um link para você criar uma senha nova.' : 'Seus objetivos e o que você já fez ficam guardados na sua conta, em qualquer aparelho.'}
       </Text>
 
       <View className="max-w-md">

@@ -106,5 +106,6 @@ export type CriarPorFrase = {
   remedio?: { dose: string | null; horarios: string[]; ate: string | null }; // dado de saúde: precisa do aceite
   ciclo?: 'comecou' | 'terminou'; // ciclo menstrual, no dia de "dia"; dado de saúde
   widget?: { tipo: 'contador' | 'habito' | 'semana' | 'juntar'; de: string | null }; // um número no alto do Hoje (src/blocos/widgets): contador com a data em "dia"; de = o nome do hábito ou do plano
+  noPlano?: boolean; // tarefa ou hábito que entra no plano da conversa, na etapa de agora (sem refazer o plano)
   criado?: boolean;
 }; // plano = id da proposta mostrada no cartão; area = a conversa daquela área (sem area = a conversa geral)

@@ -1,5 +1,5 @@
 // Testes do Nivo sem rede nem banco: deno test -A --node-modules-dir=none supabase/functions/nivo-ia
-import { diaDe, limparDoDia } from './acoes.ts';
+import { type Criar, diaDe, limparDoDia } from './acoes.ts';
 import { assert, assertEquals, assertStringIncludes } from 'jsr:@std/assert@1';
 import { BLOCOS, type Contexto, SEM_BLOCO, blocosAtivos, capacidades, ferramentas, rodar } from './blocos.ts';
 import { areaDoPlano } from './areas.ts';
@@ -278,4 +278,17 @@ Deno.test('roda: o número e a nota de cada área vão no contexto', () => {
   const t = contextoDaPessoa(null, '2026-12-30', 'quarta', undefined, areas);
   assertStringIncludes(t, 'a1: Lazer (na roda: 3; nota dela: 3)');
   assertStringIncludes(t, 'a2: Saúde (na roda: 7; ainda sem nota)');
+});
+
+Deno.test('criar no plano: só na conversa de um plano a tarefa vai com noPlano', async () => {
+  const ctx = { db: {}, memoria: [], saida: { lembrou: [], esqueceu: [], pedidoPlano: null, marcou: [], criar: [], opcoes: [] }, ativos: blocosAtivos(true), doDia: [], areas: [], daConversa: null, hoje: '2026-12-30' } as unknown as Contexto;
+  const b = BLOCOS.find(x => x.nome === 'criar')!;
+  const coisa = { tipo: 'tarefa', nome: 'Comprar tênis', em_dias: 2, no_plano: true, area_nova: 'Corrida' };
+  const fora = { ...ctx, saida: { ...ctx.saida, criar: [] as Criar[] }, doPlano: false };
+  await b.executar!({ coisas: [coisa] }, fora);
+  assertEquals(fora.saida.criar[0].noPlano, undefined);
+  const dentro = { ...ctx, saida: { ...ctx.saida, criar: [] as Criar[] }, doPlano: true };
+  await b.executar!({ coisas: [coisa] }, dentro);
+  assertEquals(dentro.saida.criar[0].noPlano, true);
+  assertEquals(dentro.saida.criar[0].areaNova, undefined);
 });
