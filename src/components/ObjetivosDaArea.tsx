@@ -38,14 +38,14 @@ export function ObjetivosDaArea({ area }: { area: Area }) {
               ))}
             </View>
             <View className="mt-1">
-              <Acao href={`/plano/${p.id}`}>Ver o objetivo</Acao>
+              <Acao href={`/plano/${p.id}`}>Ver o plano</Acao>
             </View>
           </Cartao>
         );
       })}
       <View className="mt-5">
         <Acao mais href={{ pathname: '/plano/editar', params: { area: area.id } }}>
-          Novo objetivo
+          Novo plano
         </Acao>
       </View>
     </View>

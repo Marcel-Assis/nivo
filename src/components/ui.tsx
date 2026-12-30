@@ -331,6 +331,19 @@ export function Desfazer({ texto, onDesfazer, onFim }: { texto: string; onDesfaz
   );
 }
 
+/* Um recado curto embaixo, no mesmo lugar do Desfazer, que some sozinho em 4 s (Roda da Vida: "Saúde subiu para 8") */
+export function Recado({ texto, onFim }: { texto: string; onFim: () => void }) {
+  useEffect(() => {
+    const t = setTimeout(onFim, 4000);
+    return () => clearTimeout(t);
+  }, [onFim]);
+  return (
+    <View accessibilityLiveRegion="polite" className="absolute bottom-24 left-5 right-5 self-center rounded-full bg-acao px-6 py-3" style={{ maxWidth: 560 }}>
+      <Text className="text-base text-sobre-acao">{texto}</Text>
+    </View>
+  );
+}
+
 /* O círculo de marcar, de 44 px, à direita: cheio e suave, com um anel fino de 3:1 (Marcel, 26/12/2026), para se ver que se toca.
    Feito = cheio de tinta com o check. */
 export function Marcar({ feito, onPress, rotulo }: { feito: boolean; onPress: () => void; rotulo: string }) {

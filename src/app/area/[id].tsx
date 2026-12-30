@@ -14,8 +14,7 @@ import { hoje } from '../../dados/datas';
 import { deOndeVeio, faltam as faltamNaRoda, numero, roda } from '../../dados/roda';
 
 export default function AreaPorDentro() {
-  const { id, forma } = useLocalSearchParams<{ id: string; forma?: string }>();
-  const porObjetivo = forma === 'objetivos'; // proposta: a área por objetivos (ObjetivosDaArea), só para os prints até o ok
+  const { id } = useLocalSearchParams<{ id: string }>();
   const { areas, planos, pronto, feitos } = useLoja();
   const f03 = useLoja03(); // frente 03: tarefas, listas e anotações
   const f04 = useLoja04(); // frente 04: dinheiro
@@ -28,7 +27,7 @@ export default function AreaPorDentro() {
         {pronto ? <Acao href="/areas">Ver as áreas</Acao> : null}
       </Tela>
     );
-  const temBloco = blocosDa({ area, planos, f03, f04 }).filter(b => !porObjetivo || !['planos', 'habitos', 'projetos'].includes(b.bloco.id));
+  const temBloco = blocosDa({ area, planos, f03, f04 }).filter(b => !['planos', 'habitos'].includes(b.bloco.id)); // a área por objetivos (Marcel, 30/12/2026): os planos e hábitos ficam em ObjetivosDaArea
   const faltam = BLOCOS.filter(b => b.criar && b.novo && !temBloco.some(x => x.bloco.id === b.id));
   return (
     <Tela
@@ -56,7 +55,7 @@ export default function AreaPorDentro() {
           </Text>
         );
       })()}
-      {porObjetivo ? <ObjetivosDaArea area={area} /> : null}
+      <ObjetivosDaArea area={area} />
       {temBloco.map(({ bloco, linhas }) => (
         <Cartao key={bloco.id} cor={area.cor} className="mt-5">
           <BlocoCab titulo={bloco.nome} novo={bloco.novo?.({ area, planos, f03, f04 })} />
