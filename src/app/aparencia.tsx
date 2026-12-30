@@ -1,12 +1,12 @@
 /* Você › Aparência (frente 06; print v2-2 aprovado pelo Gus em 24/12/2026 23:19Z): o tema do Nivo.
-   Caderno claro (padrão), Caderno escuro, Seguir o celular e Seda. Escolhido o Seda, aparecem a Cor do Seda (as 4 do Homya, círculos
+   Caderno claro (padrão), Caderno escuro, Seguir o celular, Seda e Linho (com o Fundo, sem a Cor). Escolhido o Seda, aparecem a Cor do Seda (as 4 do Homya, círculos
    de 44 px com o nome embaixo, o escolhido com anel) e o Fundo numa chave Escuro | Claro | Celular. No Seda a tela fica em cartões de
    vidro; no Caderno, em texto (Cartao sem caixa). Guarda no aparelho e na conta (src/tema/aparencia.tsx). */
 import { Check } from 'lucide-react-native';
 import { Pressable, Text, View } from 'react-native';
 import { Cartao, Escolha, Secao, Tela, Titulo } from '../components/ui';
-import { CORES, DESTAQUES, ESTILOS, FUNDOS, useAparencia } from '../tema/aparencia';
-import { COR, CORES_SEDA, DESTAQUES_LINHO } from '../tema/cores';
+import { CORES, ESTILOS, FUNDOS, useAparencia } from '../tema/aparencia';
+import { COR, CORES_SEDA } from '../tema/cores';
 
 export default function Aparencia() {
   const { escolha, definir, seda, escuro } = useAparencia();
@@ -52,26 +52,6 @@ export default function Aparencia() {
           })}
         </View>
       </Cartao>
-      ) : null}
-
-      {escolha.estilo === 'linho' ? (
-        <Cartao>
-          <Text className="mb-2 text-[16px] font-semibold text-texto">Destaque</Text>
-          <View className="flex-row gap-4" accessibilityRole="radiogroup" accessibilityLabel="Destaque do Linho">
-            {DESTAQUES.map(d => {
-              const on = (escolha.destaque ?? 'lima') === d;
-              const { nome } = DESTAQUES_LINHO[d];
-              return (
-                <Pressable key={d} onPress={() => definir({ destaque: d })} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={nome} className="w-[68px] items-center gap-1.5 py-1 active:opacity-70">
-                  <View className={`h-12 w-12 items-center justify-center rounded-full border-2 ${on ? 'border-texto' : 'border-transparent'}`}>
-                    <View className="h-10 w-10 rounded-full" style={{ backgroundColor: DESTAQUES_LINHO[d][escuro ? 'escuro' : 'claro'] }} />
-                  </View>
-                  <Text className={`text-[13px] ${on ? 'font-semibold text-texto' : 'text-apagado'}`}>{nome}</Text>
-                </Pressable>
-              );
-            })}
-          </View>
-        </Cartao>
       ) : null}
 
       {escolha.estilo === 'seda' || escolha.estilo === 'linho' ? (

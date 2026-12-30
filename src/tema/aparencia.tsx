@@ -1,5 +1,6 @@
 /* A Aparência (frente 06): qual tema a pessoa escolheu em Você › Aparência e as cores que valem agora.
-   Opções: Caderno claro (padrão), Caderno escuro, Seguir o celular (Caderno), Seda (com a Cor e o Fundo: Escuro, Claro ou Celular).
+   Opções: Caderno claro (padrão), Caderno escuro, Seguir o celular (Caderno), Seda (com a Cor e o Fundo: Escuro, Claro ou Celular),
+   Linho (com o Fundo; estilo do app do Claude, 30/12/2026).
    Trocar o tema não muda o layout: as telas são as mesmas; as cores trocam pelas variáveis CSS (as classes bg-fundo, text-texto… e o
    COR.* leem var(--cor-*)) e o Seda troca algumas peças por variantes de vidro (useSeda() em src/components/ui.tsx).
    Guarda no aparelho (AsyncStorage) e, com login, na conta (user_metadata.aparencia do Supabase: sem tabela nova). Ao entrar,
@@ -11,11 +12,11 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, type R
 import { Platform, View, useColorScheme } from 'react-native';
 import { useConta } from '../dados/conta';
 import { configurado, supabase } from '../dados/supabase';
-import { CORES_SEDA, DESTAQUES_LINHO, TEMAS, linho, seda, type CorSeda, type DestaqueLinho, type Tema } from './cores';
+import { CORES_SEDA, TEMAS, linho, seda, type CorSeda, type Tema } from './cores';
 
 export type Estilo = 'caderno-claro' | 'caderno-escuro' | 'celular' | 'seda' | 'linho';
 export type FundoSeda = 'escuro' | 'claro' | 'celular';
-export type Escolha = { estilo: Estilo; cor: CorSeda; fundo: FundoSeda; destaque?: DestaqueLinho; quando: number; subir?: boolean };
+export type Escolha = { estilo: Estilo; cor: CorSeda; fundo: FundoSeda; quando: number; subir?: boolean };
 
 export const PADRAO: Escolha = { estilo: 'caderno-claro', cor: 'verde', fundo: 'escuro', quando: 0 };
 const CHAVE = 'nivo-aparencia-v1';
@@ -27,7 +28,6 @@ export const ESTILOS: { k: Estilo; nome: string; sub?: string }[] = [
   { k: 'seda', nome: 'Seda', sub: 'a cara do Homya' },
   { k: 'linho', nome: 'Linho', sub: 'papel quente, cartões lisos e títulos com serifa' },
 ];
-export const DESTAQUES: DestaqueLinho[] = ['lima', 'terracota'];
 export const FUNDOS: { k: FundoSeda; nome: string }[] = [
   { k: 'escuro', nome: 'Escuro' },
   { k: 'claro', nome: 'Claro' },
@@ -44,7 +44,6 @@ export function limparEscolha(o: unknown): Escolha | null {
     estilo: e.estilo as Estilo,
     cor: CORES.includes(e.cor as CorSeda) ? (e.cor as CorSeda) : 'verde',
     fundo: FUNDOS.some(x => x.k === e.fundo) ? (e.fundo as FundoSeda) : 'escuro',
-    ...(e.destaque && DESTAQUES.includes(e.destaque) ? { destaque: e.destaque } : null),
     quando: typeof e.quando === 'number' ? e.quando : 0,
     ...(e.subir ? { subir: true } : null),
   };
@@ -55,7 +54,7 @@ export function resolver(e: Escolha, celularEscuro: boolean): { seda: boolean; l
   /* Linho: usa as peças do Seda (cartão e linha), com superfície lisa e o fundo do Seda (Escuro, Claro ou Celular) */
   if (e.estilo === 'linho') {
     const escuro = e.fundo === 'celular' ? celularEscuro : e.fundo === 'escuro';
-    return { seda: true, linho: true, escuro, cor: e.cor, cores: linho(e.destaque ?? 'lima', escuro ? 'escuro' : 'claro') };
+    return { seda: true, linho: true, escuro, cor: e.cor, cores: linho(escuro ? 'escuro' : 'claro') };
   }
   if (e.estilo === 'seda') {
     const escuro = e.fundo === 'celular' ? celularEscuro : e.fundo === 'escuro';
@@ -67,7 +66,7 @@ export function resolver(e: Escolha, celularEscuro: boolean): { seda: boolean; l
 
 /* a frase da linha "Aparência" em Você: "Seda · Verde · Escuro", "Caderno claro" */
 export function resumo(e: Escolha) {
-  if (e.estilo === 'linho') return `Linho · ${DESTAQUES_LINHO[e.destaque ?? 'lima'].nome} · ${FUNDOS.find(x => x.k === e.fundo)!.nome}`;
+  if (e.estilo === 'linho') return `Linho · ${FUNDOS.find(x => x.k === e.fundo)!.nome}`;
   if (e.estilo !== 'seda') return ESTILOS.find(x => x.k === e.estilo)!.nome;
   return `Seda · ${CORES_SEDA[e.cor].nome} · ${FUNDOS.find(x => x.k === e.fundo)!.nome}`;
 }

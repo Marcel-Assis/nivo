@@ -13,7 +13,7 @@
 - **Tema Seda** (frente 06; Gus 24/12/2026, igual ao Homya Seda): escolha em Você › Aparência (`src/app/aparencia.tsx`: Caderno claro, Caderno escuro, Seguir o celular, Seda com Cor e Fundo),
   guardada no aparelho e na conta (`user_metadata.aparencia`), em `src/tema/aparencia.tsx`. Cores do Seda em `TEMAS`/`seda()` de `src/tema/cores.js` (mesmos nomes; o destaque entra no lugar do lima);
   as peças de `ui.tsx` leem `useSeda()` e trocam para o vidro sem mudar o layout: agrupe linhas num `Cartao` (no Caderno não tem caixa; `cor` dá a faixa da área), menu de vidro em `MenuVidro`.
-  Fundo Vidro em `assets/fundos`, letra Hanken Grotesk (classe `tema-seda` no html). Cor nova entra em `testes/contraste.test.js` (`npm test`: AA em todos os temas).
+  Fundo Vidro em `assets/fundos`, letra Hanken Grotesk (classe `tema-seda` no html). **Tema Linho** (Marcel, 30/12/2026; estilo do app do Claude, mais um tema e com o lima): as peças do Seda com cartão liso, sem foto, títulos em Source Serif 4 (classe `tema-linho`), cores em `linho()`. Cor nova entra em `testes/contraste.test.js` (`npm test`: AA em todos os temas).
 - Símbolo: a **escada de 3 degraus com o quadradinho no alto**, em lima sobre tinta; no nome "nivo", o quadradinho lima é o pingo do i (Marcel, 26/12/2026;
   `Simbolo` e `Logo` em `ui.tsx`, ícones por `python3 tools/icones.py`).
 - Menu: três palavras, **Áreas · Hoje · Você**, com o Hoje no meio e como primeira tela. **As áreas organizam, o Hoje executa** (Gus, 24/12/2026):

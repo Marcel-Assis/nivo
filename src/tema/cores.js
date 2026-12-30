@@ -133,9 +133,9 @@ const seda = (cor, modo) => {
   return { ...base, lima: c, marca: modo === 'escuro' ? c : `${c}3D`, simbolo: c };
 };
 
-/* Linho (proposta, 30/12/2026; inspirado no visual do app do Claude, sem a marca dele): papel quente e neutro, cartões lisos de
-   contorno fino (sem vidro nem foto), títulos com serifa. O destaque é à escolha: Lima (a cor do Nivo) ou Terracota. Usa as peças
-   do Seda (cartão e linha); o vidro vira superfície lisa. */
+/* Linho (Marcel, 30/12/2026: mais um tema em Aparência, com o lima): inspirado no visual do app do Claude, sem a marca dele.
+   Papel quente e neutro, cartões lisos de contorno fino (sem vidro nem foto), títulos com serifa. Usa as peças do Seda (cartão e
+   linha); o vidro vira superfície lisa. */
 const LINHO_CLARO = {
   fundo: '#F7F6F1',
   texto: '#1F1E1B',
@@ -188,20 +188,11 @@ const LINHO_ESCURO = {
   simbolo: '#15140F',
   'sobre-simbolo': '#D7FF3C',
 };
-/* o destaque do Linho: Lima (como o Caderno: faixa no claro, palavra no escuro) ou Terracota (no claro, faixa a 24%; o símbolo continua lima sobre tinta) */
-const DESTAQUES_LINHO = {
-  lima: { nome: 'Lima', escuro: '#D7FF3C', claro: '#D7FF3C' },
-  terracota: { nome: 'Terracota', escuro: '#E3916B', claro: '#B5532F' },
-};
-const linho = (destaque, modo) => {
-  const base = modo === 'escuro' ? LINHO_ESCURO : LINHO_CLARO;
-  if (destaque !== 'terracota') return base;
-  const c = DESTAQUES_LINHO.terracota[modo];
-  return { ...base, lima: c, 'sobre-lima': '#FFFFFF', marca: modo === 'escuro' ? c : `${c}3D` };
-};
+/* o Linho tem o lima do Nivo como destaque (Marcel, 30/12/2026): faixa no claro, a palavra no escuro, como no Caderno */
+const linho = modo => (modo === 'escuro' ? LINHO_ESCURO : LINHO_CLARO);
 
 const TEMAS = { caderno: { claro: CADERNO_CLARO, escuro: CADERNO_ESCURO }, seda: { claro: SEDA_CLARO, escuro: SEDA_ESCURO }, linho: { claro: LINHO_CLARO, escuro: LINHO_ESCURO } };
 const CLARO = CADERNO_CLARO;
 const ESCURO = CADERNO_ESCURO;
 const COR = Object.fromEntries(Object.keys(CLARO).map(k => [k, `var(--cor-${k})`]));
-module.exports = { COR, CLARO, ESCURO, TEMAS, CORES_SEDA, seda, DESTAQUES_LINHO, linho };
+module.exports = { COR, CLARO, ESCURO, TEMAS, CORES_SEDA, seda, linho };

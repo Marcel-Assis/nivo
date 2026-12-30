@@ -7,6 +7,7 @@ import { ChevronDown, ChevronRight, Plus } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
 import { Acao, Cartao, CampoIA, Frase, Item, LinhaBloco, Marca, Pequena, Secao, Tela, Titulo } from '../../components/ui';
+import { useSeda } from '../../tema/useCores';
 import { useChegadas, useMarcosDeHoje, useRecapNoHoje } from '../../compartilhar/usar';
 import { curto, hoje } from '../../dados/datas';
 import { useLoja, visivel, type ItemDoDia } from '../../dados/loja';
@@ -51,6 +52,7 @@ export function porArea(itens: ItemDoDia[], areas: Area[], itens03: ItemHoje[] =
 
 export default function Hoje() {
   const { doDia, atrasadas, alternar, marcar: marcarNaLoja, somar, paraODia, avulsa, planos, areas, pronto, lida } = useLoja();
+  const seda = useSeda();
   const extras = useExtras();
   /* o começo (onboarding): na primeira vez, sem nenhum plano nem área, abre /comecar; logo depois de começar o plano, a dica
      do primeiro passo fica no alto até a pessoa marcar um */
@@ -148,7 +150,7 @@ export default function Hoje() {
               </>
             )}
           </Frase>
-          {dicaPrimeiro ? <Text className="-mt-3 mb-5 text-[17px] leading-6 text-apagado">Seu plano começou. Quando fizer o primeiro passo, toque no círculo dele.</Text> : null}
+          {dicaPrimeiro ? <Text className={`${seda ? 'mt-3 mb-1' : '-mt-3 mb-5'} text-[17px] leading-6 text-apagado`}>Seu plano começou. Quando fizer o primeiro passo, toque no círculo dele.</Text> : null}
           </Cartao>
 
           <WidgetsDoHoje />
