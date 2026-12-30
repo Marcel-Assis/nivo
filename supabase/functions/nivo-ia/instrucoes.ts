@@ -83,7 +83,14 @@ export function contextoDaPessoa(
   if (memoria) {
     linhas.push(
       memoria.length
-        ? `O que o Nivo sabe de você (apelido: texto):\n${memoria.map(m => `${m.ref} [${m.assunto}]: ${m.texto}`).join('\n')}`
+        ? `O que o Nivo sabe de você (apelido: texto):\n${memoria
+            /* na conversa de uma área, o que é só de outra área fica de fora (cada área com a sua memória; Roda da Vida, 30/12/2026) */
+            .filter(m => !daConversa || !m.area || m.area === daConversa.id)
+            .map(m => {
+              const da = m.area ? areas.find(a => a.id === m.area) : undefined;
+              return `${m.ref} [${m.assunto}${da ? `, só de ${da.ref} ${da.nome}` : ''}]: ${m.texto}`;
+            })
+            .join('\n')}`
         : 'O que o Nivo sabe de você: ainda nada guardado.',
     );
   }

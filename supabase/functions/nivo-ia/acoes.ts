@@ -160,7 +160,7 @@ export const criar: Bloco = {
   descricao:
     'Prepara para criar o que a pessoa pediu, fora de um plano. Não cria sozinho: o app mostra cada coisa e a pessoa toca em Criar. Tipos: ' +
     'tarefa (algo a fazer; dia, hora e repete se ela disse); anotacao (algo para lembrar; itens viram linhas); compra (item da lista de compras); ' +
-    'compromisso (consulta, prova, aniversário: precisa de dia; hora, lugar e aviso opcionais); lista (nome e itens); projeto (nome e etapas em itens, em ordem); ' +
+    'compromisso (consulta, prova, aniversário: precisa de dia; hora, lugar e aviso opcionais); lista (nome e itens); projeto (vira um objetivo com etapas: nome e as etapas em itens, em ordem); ' +
     'habito (algo para repetir: dias da semana, hora, e como acompanhar: medida com qualquer unidade e alvo por dia, ex. 30 flexões, 5 clientes, humor de 1 a 5; ' +
     'jeito "parar" para parar de algo ou contar os dias desde uma data (contador), com desde quando a pessoa diz uma data passada ou há quanto tempo, que pode ser qualquer dia antes de hoje; jeito "peso" para anotar o peso; sem medida nem jeito, só marcar); ' +
     'area (uma área nova da vida, só o nome); escala (a escala de trabalho: uma das prontas, o primeiro dia de trabalho e o horário; nome = a escala, ex. "12x36"); ' +

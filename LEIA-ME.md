@@ -237,3 +237,4 @@ Cada merge na `main` publica sozinho em `nivo.<sua-conta>.workers.dev`.
   O convite aparece ao entrar na área enquanto não respondeu ou com a nota de mais de 30 dias ("Agora não" guarda 30 dias no aparelho).
   Saúde: 3 frases de exame, dor e tratamento (ids `s:`) só depois do aceite de saúde; desligar os dados de saúde tira essas respostas.
   `respostasEmTexto` dá as respostas sem as de saúde, para a IA.
+- 0.8.2: cada área tem a sua memória (`memoria.area`, migração f05_memoria_area): o Nivo guarda o fato de uma área com o apelido dela, e a conversa daquela área não vê o que é só de outra; Você › O que o Nivo sabe mostra "Só de Saúde". O projeto que a IA cria nasce como objetivo com etapas (`porFrase.ts`). A função `nivo-ia` vai pelo conector do Supabase (versão 29).

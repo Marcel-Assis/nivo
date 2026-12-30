@@ -292,3 +292,17 @@ Deno.test('criar no plano: só na conversa de um plano a tarefa vai com noPlano'
   assertEquals(dentro.saida.criar[0].noPlano, true);
   assertEquals(dentro.saida.criar[0].areaNova, undefined);
 });
+
+Deno.test('memória por área: na conversa de uma área, o fato de outra área fica de fora', () => {
+  const areas = [{ id: 'x', ref: 'a1', nome: 'Saúde' }, { id: 'y', ref: 'a2', nome: 'Estudo' }];
+  const mem = [
+    { id: '1', ref: 'm1', texto: 'Trabalha das 9 às 18', assunto: 'rotina' as const, area: null },
+    { id: '2', ref: 'm2', texto: 'Corre melhor de manhã', assunto: 'preferencia' as const, area: 'x' },
+    { id: '3', ref: 'm3', texto: 'Trava em matemática', assunto: 'nao_funcionou' as const, area: 'y' },
+  ];
+  const t = contextoDaPessoa(mem, '2026-12-30', 'quarta', undefined, areas, areas[0]);
+  assertStringIncludes(t, 'm1 [rotina]: Trabalha');
+  assertStringIncludes(t, 'm2 [preferencia, só de a1 Saúde]: Corre');
+  assert(!t.includes('matemática'));
+  assertStringIncludes(contextoDaPessoa(mem, '2026-12-30', 'quarta', undefined, areas), 'matemática');
+});
