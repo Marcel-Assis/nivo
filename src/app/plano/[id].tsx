@@ -1,6 +1,6 @@
 /* A página de um plano (Caderno): "● Área" em cinza, o nome grande, o ritmo e o caminho: as etapas com as datas, a de agora marcada,
    com os hábitos e as tarefas dela e o "Cheguei nesta etapa" (Marcel, 27/12/2026: plano em etapas completo); depois os compromissos,
-   os hábitos e as tarefas do plano todo, rotina, dicas e, no fim, de onde veio (De fora, com a fonte, e De você), tudo em texto. Na proposta, "Em qual área?" e o botão cheio "Começar este plano" no fim. Pausar, retomar, terminar, mudar de área
+   os hábitos e as tarefas do plano todo, dicas, os horários sugeridos (recolhidos) e, no fim, de onde veio (De fora, com a fonte, e De você), tudo em texto. Na proposta, "Em qual área?" e o botão cheio "Começar este plano" no fim. Pausar, retomar, terminar, mudar de área
    e apagar ficam no fim, em texto. Editar (no alto) muda à mão; "Mudar com o Nivo" abre a conversa do plano, e a versão nova
    entra no lugar dele. Apagar pergunta antes, dizendo o que some e o que fica (Marcel, 27/12/2026), e ainda tem Desfazer. */
 import { Link, router, useLocalSearchParams } from 'expo-router';
@@ -11,7 +11,7 @@ import { pedidoRevisao, semanaDo, temRevisao } from '../../assistente/revisao';
 import { diaEHora, dominio } from '../../components/CartaoPlano';
 import { EscolherArea } from '../../components/EscolherArea';
 import { etapaAtual, etapasDe, fimDoPlano, pedidoProximaEtapa, type EtapaComDatas } from '../../dados/etapas';
-import { Acao, BlocoCab, Botao, Confirmar, Desfazer, Frase, Item, LinhaBloco, Marca, Secao, Tela, Titulo } from '../../components/ui';
+import { Abrir, Acao, BlocoCab, Botao, Confirmar, Desfazer, Frase, Item, LinhaBloco, Marca, Secao, Tela, Titulo } from '../../components/ui';
 import { textoApagarPlano } from '../../dados/planos';
 import { curto, diasPorExtenso, entre, hoje, somarDias } from '../../dados/datas';
 import { useExtras } from '../../blocos/habitos/guardar';
@@ -138,18 +138,6 @@ export default function PaginaPlano() {
         </View>
       ) : null}
 
-      {p.rotina.length ? (
-        <View className="mt-5">
-          <BlocoCab titulo="Rotina do dia" />
-          {p.rotina.map(b => (
-            <View key={`${b.hora}${b.nome}`} className="min-h-toque flex-row items-center gap-4 py-1.5">
-              <Text className="w-12 text-[15px] text-apagado">{b.hora}</Text>
-              <Text className="flex-1 text-[17px] text-texto">{b.nome}</Text>
-            </View>
-          ))}
-        </View>
-      ) : null}
-
       {p.dicas.length ? (
         <View className="mt-5">
           <BlocoCab titulo="Dicas" />
@@ -158,6 +146,20 @@ export default function PaginaPlano() {
               {d}
             </Text>
           ))}
+        </View>
+      ) : null}
+
+      {/* a rotina que o Nivo sugeriu (blocos de hora) fica recolhida (30/12/2026: menos à vista; os passos com hora já dizem quando) */}
+      {p.rotina.length ? (
+        <View className="mt-5">
+          <Abrir nome="Horários sugeridos" resumo={p.rotina.length === 1 ? '1 horário' : `${p.rotina.length} horários`}>
+            {p.rotina.map(b => (
+              <View key={`${b.hora}${b.nome}`} className="min-h-toque flex-row items-center gap-4 py-1.5">
+                <Text className="w-12 text-[15px] text-apagado">{b.hora}</Text>
+                <Text className="flex-1 text-[17px] text-texto">{b.nome}</Text>
+              </View>
+            ))}
+          </Abrir>
         </View>
       ) : null}
 

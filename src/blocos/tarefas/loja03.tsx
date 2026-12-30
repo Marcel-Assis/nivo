@@ -45,6 +45,8 @@ type ItemDe<K extends Tipo> = Dados03[K][number];
 
 type Api03 = Dados03 & {
   pronto: boolean;
+  /* a primeira leitura do banco já terminou (ou não há conta): o que estava na conta já chegou ao aparelho */
+  lida: boolean;
   /* grava (cria ou troca) e devolve o de antes (undefined = era novo) */
   gravar: <K extends Tipo>(tipo: K, item: ItemDe<K>) => ItemDe<K> | undefined;
   /* apaga e devolve o apagado, para o Desfazer */
@@ -59,6 +61,7 @@ export function Loja03Provider({ children }: { children: ReactNode }) {
   const { usuario, geracao } = useConta();
   const [d, setD] = useState<Dados03>(VAZIO);
   const [pronto, setPronto] = useState(false);
+  const [lida, setLida] = useState(false);
   const fila = useRef(new Set<string>());
   const enviando = useRef(false);
   const tentativa = useRef(0);
@@ -72,6 +75,7 @@ export function Loja03Provider({ children }: { children: ReactNode }) {
     /* outra conta entrou neste aparelho (src/conta/dono.ts): começa do vazio e lê de novo */
     if (geracao) {
       setPronto(false);
+      setLida(false);
       setD(VAZIO);
       fila.current.clear();
       ultimaLeitura.current = 0;
@@ -114,6 +118,7 @@ export function Loja03Provider({ children }: { children: ReactNode }) {
   /* lê do banco: a primeira vez da conta, tudo (e o que só existe no aparelho entra na fila); depois, só o que mudou (no máximo a cada 5 min) */
   const ultimaLeitura = useRef(0);
   useEffect(() => {
+    if (pronto && (!configurado || !usuario)) setLida(true);
     if (!configurado || !usuario || !pronto) return;
     if (lerDeNovo && Date.now() - ultimaLeitura.current < 5 * 60_000) return;
     ultimaLeitura.current = Date.now();
@@ -127,7 +132,7 @@ export function Loja03Provider({ children }: { children: ReactNode }) {
       let q = supabase.from('itens').select('tipo, id, documento, apagado, atualizado_em');
       if (!completa) q = q.gt('atualizado_em', aPartir(marca.desde)!);
       const r = await q;
-      if (r.error) return; // sem a tabela ou sem internet: fica no aparelho
+      if (r.error) return setLida(true); // sem a tabela ou sem internet: fica no aparelho
       setD(atual => {
         const novo = { ...atual };
         for (const t of TIPOS) {
@@ -148,6 +153,7 @@ export function Loja03Provider({ children }: { children: ReactNode }) {
         }
         return novo;
       });
+      setLida(true);
       const desde = maiorHora(r.data.map(x => x.atualizado_em), marca.desde ?? new Date(0).toISOString());
       AsyncStorage.setItem(CHAVE_LIDO, JSON.stringify({ usuario, desde })).catch(() => {});
       setCutucar(n => n + 1);
@@ -199,6 +205,7 @@ export function Loja03Provider({ children }: { children: ReactNode }) {
     return {
       ...d,
       pronto,
+      lida,
       gravar: (tipo, item) => {
         fila.current.add(chave(tipo, item.id));
         const antes = (d[tipo] as ItemDe<typeof tipo>[]).find(x => x.id === item.id);
@@ -227,7 +234,7 @@ export function Loja03Provider({ children }: { children: ReactNode }) {
         }
       },
     };
-  }, [d, pronto]);
+  }, [d, pronto, lida]);
 
   return <Ctx.Provider value={api}>{children}</Ctx.Provider>;
 }

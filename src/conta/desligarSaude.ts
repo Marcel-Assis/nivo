@@ -1,6 +1,6 @@
 /* Desligar os dados de saúde (frente 09; LGPD art. 11 e 18, Apple 5.1.3): tirar o aceite apaga o que é de saúde, no aparelho e na conta.
    O que conta como saúde: a dieta (o que comeu e a meta), o ciclo, os remédios, os pesos anotados (e o peso dado para o alvo da água),
-   os cuidados de saúde na memória do Nivo e o ciclo e o peso trazidos do Homya. Os hábitos e os planos continuam.
+   os cuidados de saúde na memória do Nivo, as respostas de saúde das perguntas da área e o ciclo e o peso trazidos do Homya. Os hábitos e os planos continuam.
    Com conta, o que só existe no banco (memória e do_homya) apaga primeiro; sem internet, nada muda e a tela diz. O resto vai pelas
    filas de sempre (a dieta e os hábitos pela dados02, os remédios como apagados em itens), que tentam de novo sozinhas. */
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -13,11 +13,12 @@ import { useLoja } from '../dados/loja';
 import { configurado, supabase } from '../dados/supabase';
 import { planoDoGrupo } from '../importar/mapear';
 import { tirarAceiteSaude } from './aceiteSaude';
+import { semSaude } from '../dados/comoEsta';
 
 const PLANO_SAUDE_HOMYA = planoDoGrupo('homya-saude');
 const DO_HOMYA_SAUDE = ['cycle', 'numero'];
 
-export type Contagem = { dieta: number; metaDieta: boolean; ciclo: number; pesos: number; remedios: number; cuidados: number | null; doHomya: number | null };
+export type Contagem = { dieta: number; metaDieta: boolean; ciclo: number; pesos: number; remedios: number; cuidados: number | null; doHomya: number | null; respostas?: number };
 
 /* "1 alimento anotado", "3 remédios" */
 const n = (q: number, um: string, varios: string) => `${q} ${q === 1 ? um : varios}`;
@@ -28,6 +29,7 @@ export function linhasDoQueSai(c: Contagem): string[] {
   if (c.remedios) l.push(`Os remédios: ${n(c.remedios, 'remédio', 'remédios')}, com os horários e o que você tomou`);
   if (c.pesos) l.push(`O seu peso, anotado ${c.pesos === 1 ? 'num hábito (o hábito continua)' : `em ${c.pesos} hábitos (os hábitos continuam)`}`);
   if (c.cuidados) l.push(`O que o Nivo guardou sobre a sua saúde: ${n(c.cuidados, 'cuidado', 'cuidados')} na memória`);
+  if (c.respostas) l.push(`As suas respostas sobre exames, dores e tratamentos em "Como está ${c.respostas === 1 ? 'a área' : 'as áreas'}" (a nota da área continua)`);
   if (c.doHomya) l.push(`O ciclo e o peso que vieram do Homya: ${n(c.doHomya, 'hábito', 'hábitos')} e as anotações deles`);
   return l;
 }
@@ -41,7 +43,9 @@ async function habitosSaudeDoHomya() {
 export function useDesligarSaude() {
   const { usuario } = useConta();
   const naConta = configurado && !!usuario;
-  const { planos, tirarHabitos } = useLoja();
+  const { planos, tirarHabitos, areas, mudarArea } = useLoja();
+  /* as respostas de saúde das perguntas da área (src/dados/comoEsta.ts): quantas áreas têm alguma */
+  const respostas = areas.filter(a => semSaude(a.notas ?? [])).length;
   const f03 = useLoja03();
   const [contagem, setContagem] = useState<Contagem>();
 
@@ -60,11 +64,11 @@ export function useDesligarSaude() {
         const local: ItemMemoria[] = JSON.parse((await AsyncStorage.getItem(CHAVE_MEMORIA)) ?? '[]');
         cuidados = local.filter(m => m.assunto === 'cuidado').length;
       }
-      if (vivo) setContagem({ ...ex, remedios: f03.remedios.length, cuidados, doHomya });
+      if (vivo) setContagem({ ...ex, remedios: f03.remedios.length, cuidados, doHomya, respostas });
     })();
     return () => { vivo = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [naConta, f03.remedios.length]);
+  }, [naConta, f03.remedios.length, respostas]);
 
   /* devolve a frase do erro, ou null quando apagou */
   const desligar = async (): Promise<string | null> => {
@@ -87,6 +91,10 @@ export function useDesligarSaude() {
     const doHomya = planos.find(p => p.id === PLANO_SAUDE_HOMYA);
     if (doHomya) tirarHabitos(doHomya.id, doHomya.habitos.filter(h => homya.includes(h.id)).map(h => h.id));
     for (const r of f03.remedios) f03.apagar('remedios', r.id);
+    for (const a of areas) {
+      const sem = semSaude(a.notas ?? []);
+      if (sem) mudarArea(a.id, { notas: sem });
+    }
     await apagarSaudeDosHabitos();
     await tirarAceiteSaude();
     return null;

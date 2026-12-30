@@ -55,7 +55,7 @@ test('apagar uma conversa: somem as mensagens e as propostas; os planos começad
   assert.deepEqual(o, { mensagens: 3, propostas: ['pp'], comecados: 1 });
   assert.equal(
     textoApagarConversa(o),
-    'Somem 3 mensagens e 1 plano proposto que você não começou. Ficam o plano que você começou nela, o que você criou por ela e o que o Nivo sabe de você.',
+    'Somem 3 mensagens e 1 objetivo proposto que você não começou. Ficam o objetivo que você começou nela, o que você criou por ela e o que o Nivo sabe de você.',
   );
 });
 
@@ -88,6 +88,6 @@ test('apagar um plano diz o que some e o que fica', () => {
   const p = plano({ habitos: [{ id: 'h', nome: 'a', dias: [], alvo: null }], tarefas: [{ id: 't', nome: 'b', dia: 0 }, { id: 'u', nome: 'c', dia: 1 }], listas: [{ nome: 'L', itens: [] }] });
   assert.equal(
     textoApagarPlano(p, 5),
-    'Somem o plano, 1 hábito, 2 tarefas e as 5 marcações que você fez nele, que saem da sua constância. Ficam as listas, anotações e compromissos que ele criou, a conversa dele e o que o Nivo sabe de você. Para guardar o que você fez, toque em Terminar.',
+    'Somem o objetivo, 1 hábito, 2 tarefas e as 5 marcações que você fez nele, que saem da sua constância. Ficam as listas, anotações e compromissos que ele criou, a conversa dele e o que o Nivo sabe de você. Para guardar o que você fez, toque em Terminar.',
   );
 });

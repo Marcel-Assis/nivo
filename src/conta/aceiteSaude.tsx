@@ -116,7 +116,7 @@ export function PedidoAceiteSaude({ assunto, voltar }: { assunto?: string; volta
     <Tela voltar={voltar ?? '/voce'} estreito>
       <Titulo>{assunto ? `Antes de anotar ${assunto}` : 'Antes de anotar dados de saúde'}</Titulo>
       <Text className="-mt-1 mb-5 text-[17px] leading-6 text-apagado">
-        Dieta, remédios, ciclo e peso são dados de saúde. A lei pede o seu aceite antes de guardá-los.
+        Dieta, remédios, ciclo, peso e as perguntas sobre exames e dores são dados de saúde. A lei pede o seu aceite antes de guardá-los.
       </Text>
       <View className="mb-6 gap-4">
         {PONTOS.map((t, k) => (

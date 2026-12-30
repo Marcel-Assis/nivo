@@ -1,7 +1,8 @@
 /* Hoje: a tela inicial e a do meio (Caderno, Gus 24/12/2026). As áreas organizam, o Hoje executa: junta o que cada área manda para
    o dia, agrupado por área (o nome da área em cinza com o ponto da cor dela, depois as linhas). No alto, a linha do Nivo; a frase
    grande responde "quanto falta?" no lugar do cartão. O feito fica riscado no lugar. O que ficou para trás não amontoa no dia:
-   fica recolhido, com "Hoje" em cada linha e "Reorganizar com o Nivo". Depois, a rotina do dia. */
+   fica recolhido, com "Hoje" em cada linha e "Reorganizar com o Nivo". A rotina do objetivo (os blocos de hora que o Nivo sugere) saiu daqui em 30/12/2026: os passos com hora já dizem
+   quando, e a rotina fica recolhida na página do objetivo. */
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { ChevronDown, ChevronRight, Plus } from 'lucide-react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -96,7 +97,6 @@ export default function Hoje() {
   marc03.push(...itens04.filter(i => i.marcavel));
   const feitos = itens.filter(i => i.feito).length;
   const ativos = planos.filter(p => p.status === 'ativo' && visivel(p));
-  const rotina = ativos.flatMap(p => p.rotina.map(b => ({ ...b, plano: p.nome }))).sort((a, b) => a.hora.localeCompare(b.hora));
   const [abrirAtras, setAbrirAtras] = useState(false);
   const [nova, setNova] = useState('');
   /* frente 07: o que é seu da casa hoje, vindo do Homya (Hoje junto); entra na frase do alto */
@@ -293,18 +293,6 @@ export default function Hoje() {
                   </Acao>
                 </>
               ) : null}
-            </>
-          ) : null}
-
-          {rotina.length ? (
-            <>
-              <Secao>Rotina do dia</Secao>
-              {rotina.map(b => (
-                <View key={`${b.hora}${b.nome}`} className="min-h-toque flex-row items-center gap-4 py-1.5">
-                  <Text className="w-12 text-[15px] text-apagado">{b.hora}</Text>
-                  <Text className="flex-1 text-[17px] text-texto">{b.nome}</Text>
-                </View>
-              ))}
             </>
           ) : null}
 
