@@ -40,7 +40,7 @@ export default function Widgets() {
               <LinhaBloco
                 key={x.id}
                 nome={m?.rotulo ?? NOMES[x.tipo]}
-                estado={m ? `${m.numero}${m.unidade ? ` ${m.unidade}` : ''}` : 'não está mais nos seus planos'}
+                estado={m ? `${m.numero}${m.unidade ? ` ${m.unidade}` : ''}` : 'não está mais nos seus objetivos'}
                 ponto={areas.find(a => a.id === p?.area)?.cor}
                 onPress={() => router.setParams({ id: x.id })}
               />
@@ -126,7 +126,7 @@ function UmWidget({ atual, onTirado }: { atual?: Widget; onTirado: (t: { widget:
               {h.nome}
             </Escolha>
           ))}
-          {!habitos.length && !atual ? <Text className="text-[15px] text-apagado">Nenhum hábito nos seus planos ativos ainda.</Text> : null}
+          {!habitos.length && !atual ? <Text className="text-[15px] text-apagado">Nenhum hábito nos seus objetivos ativos ainda.</Text> : null}
         </View>
       ) : null}
 

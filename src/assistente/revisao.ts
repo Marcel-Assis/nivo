@@ -33,5 +33,5 @@ export function pedidoRevisao(p: Plano, s: Semana, dia = hoje()) {
   const semana = Math.min(p.semanas, Math.floor(entre(p.inicio, dia) / 7) + 1);
   const hab = s.habitos.map(h => `${h.nome}: ${h.feitos} de ${h.previstos}`).join('; ');
   const tar = s.tarefas.total ? ` Tarefas: ${s.tarefas.feitas} de ${s.tarefas.total}.` : '';
-  return `Revisão da semana do plano "${p.nome}" (semana ${semana} de ${p.semanas}). Nos últimos 7 dias fiz ${s.feitos} de ${s.previstos} passos. ${hab}.${tar} Como ajusto a próxima semana?`;
+  return `Revisão da semana do objetivo "${p.nome}" (semana ${semana} de ${p.semanas}). Nos últimos 7 dias fiz ${s.feitos} de ${s.previstos} passos. ${hab}.${tar} Como ajusto a próxima semana?`;
 }

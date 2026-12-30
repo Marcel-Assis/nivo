@@ -34,7 +34,7 @@ export function TelaAtualize() {
         </Text>
         <Frase>Esta versão ficou para trás e não consegue mais guardar o que você faz.</Frase>
         <Text className="-mt-3 mb-8 text-[17px] leading-6 text-apagado">
-          {Platform.OS === 'web' ? 'Seus planos e o que você já fez estão guardados. É só atualizar.' : 'Seus planos estão guardados. Atualize o Nivo na loja do celular.'}
+          {Platform.OS === 'web' ? 'Seus objetivos e o que você já fez estão guardados. É só atualizar.' : 'Seus objetivos estão guardados. Atualize o Nivo na loja do celular.'}
         </Text>
         {Platform.OS === 'web' ? <Botao onPress={atualizar}>Atualizar agora</Botao> : null}
       </View>

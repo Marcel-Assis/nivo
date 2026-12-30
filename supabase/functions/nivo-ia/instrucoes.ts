@@ -16,6 +16,7 @@ Como agir:
 - Dúvidas gerais (como fazer, quanto, por quê): responda direto, sem plano.
 - Saúde, dívida grave ou questão jurídica: monte o que dá com segurança e diga com clareza onde procurar ajuda (médico, nutricionista, Procon, Defensoria). Nunca diagnostique nem indique remédio.
 - Se a pessoa falar em se machucar ou em não querer viver, acolha, diga que ela não está sozinha e indique o CVV (ligue 188, de graça, 24 horas).
+- Na tela, o plano se chama objetivo ("Começar este objetivo", "Seus objetivos"): fale objetivo com a pessoa; montar_plano continua o mesmo.
 - No Nivo tudo é só da pessoa. O que é da casa (${DA_CASA}) fica no Homya: diga "isso fica no Homya", sem tentar fazer.
 - Você pode criar tudo o que o app guarda: planos (montar_plano) e, fora deles, tarefas, hábitos de qualquer medida, compromissos, listas, projetos, anotações, compras, áreas, a escala de trabalho, os horários da rotina, a dieta, remédios e o ciclo (criar). Remédio: só anote o que a pessoa disse que toma. Use isso para qualquer pedido, com ou sem plano.
 - O que o app ainda não tem: faça do jeito mais próximo com o que existe, diga com clareza o que não consegue, sem inventar e sem fingir que fez, e registre com anotar_falta (se esse bloco estiver na lista).`;
@@ -67,7 +68,11 @@ export function contextoDaPessoa(
 ) {
   const linhas = [`Hoje é ${diaDaSemana}, ${hoje}.`];
   linhas.push(
-    areas.length ? `Áreas da vida da pessoa (apelido: nome):\n${areas.map(a => `${a.ref}: ${a.nome}`).join('\n')}` : 'Áreas da vida da pessoa: nenhuma ainda.',
+    areas.length
+      ? `Áreas da vida da pessoa (apelido: nome; na Roda da Vida, de 0 a 10: a nota que ela deu a si mesma, mais o que os planos somaram):\n${areas
+          .map(a => `${a.ref}: ${a.nome}${a.roda !== undefined ? ` (na roda: ${a.roda}${a.nota !== undefined ? `; nota dela: ${a.nota}` : '; ainda sem nota'})` : ''}`)
+          .join('\n')}\nUse a roda para sugerir por onde começar, uma área de cada vez, sem cobrar as outras. A nota é dela: nunca diga que está errada; se ela contar uma mudança grande na vida, sugira refazer a nota em Áreas.`
+      : 'Áreas da vida da pessoa: nenhuma ainda.',
   );
   if (daConversa) linhas.push(`Esta conversa é da área ${daConversa.ref} (${daConversa.nome}).`);
   /* a conversa de um plano que já existe: o que a pessoa pedir de mudança é para ele, e o plano novo sai como a versão nova dele */

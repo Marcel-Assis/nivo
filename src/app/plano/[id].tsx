@@ -38,9 +38,9 @@ export default function PaginaPlano() {
     return (
       <Tela voltar="/areas" estreito>
         {apagado ? (
-          <Desfazer texto="Plano apagado" onDesfazer={() => (restaurarPlano(apagado), setApagado(null))} onFim={() => router.replace('/planos')} />
+          <Desfazer texto="Objetivo apagado" onDesfazer={() => (restaurarPlano(apagado), setApagado(null))} onFim={() => router.replace('/planos')} />
         ) : (
-          <Text className="text-[17px] text-apagado">Este plano não existe mais.</Text>
+          <Text className="text-[17px] text-apagado">Este objetivo não existe mais.</Text>
         )}
       </Tela>
     );
@@ -73,7 +73,7 @@ export default function PaginaPlano() {
         )
       }
     >
-      <Titulo sobre={proposta ? 'Plano proposto' : (area?.nome ?? 'Sem área')} ponto={area?.cor}>
+      <Titulo sobre={proposta ? 'Objetivo proposto' : (area?.nome ?? 'Sem área')} ponto={area?.cor}>
         {p.nome}
       </Titulo>
       <Text className="-mt-1 mb-2 text-[17px] text-apagado">{ritmo}</Text>
@@ -119,7 +119,7 @@ export default function PaginaPlano() {
 
       {p.habitos.some(h => !daEtapa(h)) ? (
         <View className="mt-5">
-          <BlocoCab titulo={es.length ? 'Hábitos do plano todo' : 'Hábitos'} />
+          <BlocoCab titulo={es.length ? 'Hábitos do objetivo todo' : 'Hábitos'} />
           {p.habitos.filter(h => !daEtapa(h)).map(h => (
             <LinhaHabito key={h.id} plano={p} h={h} proposta={proposta} />
           ))}
@@ -128,7 +128,7 @@ export default function PaginaPlano() {
 
       {p.tarefas.some(t => !daEtapa(t)) ? (
         <View className="mt-5">
-          <BlocoCab titulo={es.length ? 'Tarefas do plano todo' : 'Tarefas'} />
+          <BlocoCab titulo={es.length ? 'Tarefas do objetivo todo' : 'Tarefas'} />
           {p.tarefas
             .filter(t => !daEtapa(t))
             .sort((a, b) => a.dia - b.dia)
@@ -189,7 +189,7 @@ export default function PaginaPlano() {
           <EscolherArea valor={escolhida} onEscolher={setEscolhida} />
           <View className="mt-6">
             <Botao desligado={!escolhida} onPress={() => escolhida && aceitar(p.id, escolhida)}>
-              Começar este plano
+              Começar este objetivo
             </Botao>
           </View>
         </>
@@ -219,7 +219,7 @@ export default function PaginaPlano() {
           <Confirmar
             titulo={`Apagar “${p.nome}”?`}
             texto={textoApagarPlano(p, Object.keys(feitos).filter(doPlano(p.id)).length + Object.keys(registros).filter(k => doPlano(p.id)(k) && !(k in feitos)).length)}
-            sim="Apagar o plano"
+            sim="Apagar o objetivo"
             onSim={() => setApagado(apagarPlano(p.id) ?? null)}
             onNao={() => setPerguntando(false)}
           />

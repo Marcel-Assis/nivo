@@ -69,8 +69,8 @@ export default function Plus() {
   if (plano.plus) {
     const linhas: [string, ReturnType<typeof restam>, number | null][] = [
       ['Conversas com o Nivo', restam(plano.conversas), plano.conversas.limite],
-      ['Planos novos', restam(plano.planos), plano.planos.limite],
-      ['Refazer um plano', restam(plano.refazer), plano.refazer.limite],
+      ['Objetivos novos', restam(plano.planos), plano.planos.limite],
+      ['Refazer um objetivo', restam(plano.refazer), plano.refazer.limite],
     ];
     return (
       <Tela voltar="/voce" estreito>
@@ -100,8 +100,8 @@ export default function Plus() {
   const mudancas: [string, string, string][] = [
     ...(plano.areasMax !== null ? [['Áreas', `${areas.length} de ${plano.areasMax}`, 'quantas quiser'] as [string, string, string]] : []),
     /* o grátis (Marcel, 27/12/2026): o plano do começo com 5 ajustes, depois 1 por mês com 3 ajustes cada */
-    ['Planos do Nivo', `${plano.noGratis.planosMes} por mês`, `${plano.noPlus.planosMes} novos por mês`],
-    ['Ajustar um plano', `${plano.noGratis.ajustesPorPlano} em cada plano`, `até ${plano.noPlus.refazerMes} por mês`],
+    ['Objetivos do Nivo', `${plano.noGratis.planosMes} por mês`, `${plano.noPlus.planosMes} novos por mês`],
+    ['Ajustar um objetivo', `${plano.noGratis.ajustesPorPlano} em cada objetivo`, `até ${plano.noPlus.refazerMes} por mês`],
     ['Conversas', `${plano.noGratis.conversasMes} por mês`, `${plano.noPlus.conversasPrimeiroMes} no 1º mês, depois ${plano.noPlus.conversasMes}`],
     ['Revisão da semana', 'o resumo', 'com o ajuste pronto'],
   ];
@@ -179,7 +179,7 @@ export default function Plus() {
       ) : null}
       <Text className="mt-3 text-[15px] leading-5 text-apagado">
         {opcao === 'vitalicio'
-          ? `Paga uma vez e não renova. Os limites do mês do Plus valem igual: ${plano.noPlus.conversasPrimeiroMes} conversas no 1º mês e ${plano.noPlus.conversasMes} nos outros, ${plano.noPlus.planosMes} planos novos e até ${plano.noPlus.refazerMes} refazer por mês.`
+          ? `Paga uma vez e não renova. Os limites do mês do Plus valem igual: ${plano.noPlus.conversasPrimeiroMes} conversas no 1º mês e ${plano.noPlus.conversasMes} nos outros, ${plano.noPlus.planosMes} objetivos novos e até ${plano.noPlus.refazerMes} refazer por mês.`
           : 'Renova sozinha no fim de cada período. Cancele quando quiser na loja, até 24 horas antes de renovar.'}
       </Text>
       <Rodape onRestaurar={recuperar} ocupado={ocupado} />

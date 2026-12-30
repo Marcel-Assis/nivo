@@ -84,7 +84,7 @@ export default function Semana() {
           </Text>
         </>
       ) : null}
-      {r.comFeito < 7 ? <Text className="mt-5 text-[17px] leading-6 text-apagado">Um dia sem nada não zera nada. O plano segue igual.</Text> : null}
+      {r.comFeito < 7 ? <Text className="mt-5 text-[17px] leading-6 text-apagado">Um dia sem nada não zera nada. O objetivo segue igual.</Text> : null}
     </>,
     ...(r.destaques.length
       ? [
@@ -114,7 +114,7 @@ export default function Semana() {
         <>
           <Text className={`mt-4 text-[40px] leading-[44px] ${grande}`}>
             Semana {Math.min(plano.semanas, semanaDoPlano(plano, dia) + (r.ate < dia ? 0 : 1))}
-            {'\n'}de {plano.semanas} do plano{'\n'}
+            {'\n'}de {plano.semanas} do objetivo{'\n'}
             <Marca>{plano.nome}</Marca>
           </Text>
           <Text className="mb-5 mt-6 text-[19px] leading-7 text-apagado">Quer mudar algo para caber melhor na sua semana? O Nivo ajusta com você.</Text>

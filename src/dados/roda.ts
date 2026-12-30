@@ -39,7 +39,7 @@ export type Ponto = { plano: string; dia: string; n: number };
 /* os pontos de cada área, com o objetivo e o dia de onde vieram (é o que a área mostra em "De onde veio") */
 export function pontosPorArea(planos: Plano[], feitos: Record<string, number>) {
   const valem = new Map(planos.filter(p => p.status !== 'proposta').map(p => [p.id, p]));
-  const porDia = new Map<string, number>(); // plano|dia → passos
+  const porDia = new Map<string, number>(); // objetivo|dia → passos
   for (const [chave, quando] of Object.entries(feitos)) {
     const p = planoDe(chave);
     if (!p || !valem.has(p)) continue;

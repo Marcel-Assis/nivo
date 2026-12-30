@@ -26,7 +26,7 @@ const n = (q: number, um: string, varios: string) => `${q} ${q === 1 ? um : vari
 
 /* marcados = quantos feitos e registros o plano tem */
 export function textoApagarPlano(p: Plano, marcados: number) {
-  const some = ['o plano', p.habitos.length ? n(p.habitos.length, 'hábito', 'hábitos') : null, p.tarefas.length ? n(p.tarefas.length, 'tarefa', 'tarefas') : null, marcados ? `${marcados === 1 ? 'a marcação' : `as ${marcados} marcações`} que você fez nele` : null].filter(Boolean) as string[];
+  const some = ['o objetivo', p.habitos.length ? n(p.habitos.length, 'hábito', 'hábitos') : null, p.tarefas.length ? n(p.tarefas.length, 'tarefa', 'tarefas') : null, marcados ? `${marcados === 1 ? 'a marcação' : `as ${marcados} marcações`} que você fez nele` : null].filter(Boolean) as string[];
   const lista = some.length > 1 ? `${some.slice(0, -1).join(', ')} e ${some.at(-1)}` : some[0];
   const criou = p.listas?.length || p.anotacoes?.length || p.compromissos?.length ? 'as listas, anotações e compromissos que ele criou, ' : '';
   return `Somem ${lista}${marcados ? ', que saem da sua constância' : ''}. Ficam ${criou}a conversa dele e o que o Nivo sabe de você. Para guardar o que você fez, toque em Terminar.`;

@@ -137,7 +137,7 @@ export function responderExemplo(texto: string): { texto: string; plano: Propost
   if (m) return { texto: m.texto, plano: m.plano, area: { id: null, nome: m.area, nova: true } };
   return {
     texto:
-      'Me conte o que você quer mudar e em quanto tempo, por exemplo "quero voltar a correr", "preciso estudar para uma prova em março" ou "quero dormir melhor". Eu monto o plano com hábitos, tarefas e a rotina do dia.',
+      'Me conte o que você quer mudar e em quanto tempo, por exemplo "quero voltar a correr", "preciso estudar para uma prova em março" ou "quero dormir melhor". Eu monto o objetivo com hábitos, tarefas e a rotina do dia.',
     plano: null,
   };
 }

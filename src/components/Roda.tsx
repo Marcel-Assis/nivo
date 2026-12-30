@@ -62,7 +62,7 @@ export function Roda({ simples }: { simples?: boolean } = {}) {
         ) : baixa ? (
           `${baixa.area.nome} está em ${numero(baixa)}. Quer começar por ela?`
         ) : (
-          'Cada passo dos planos faz a fatia da área crescer.'
+          'Cada passo dos objetivos faz a fatia da área crescer.'
         )}
       </Frase>
       <View style={{ width: L, height: L, alignSelf: 'center' }} accessibilityRole="image" accessibilityLabel={lista.map(x => `${x.area.nome}: ${numero(x)} de 10`).join('; ')}>
@@ -102,7 +102,7 @@ export function Roda({ simples }: { simples?: boolean } = {}) {
           );
         })}
       </View>
-      {somaram ? <Text className="mt-1 text-center text-[15px] text-apagado">A parte clara é o que os seus planos somaram.</Text> : null}
+      {somaram ? <Text className="mt-1 text-center text-[15px] text-apagado">A parte clara é o que os seus objetivos somaram.</Text> : null}
       {!simples && baixa && !subiram.length ? (
         <View className="mt-3">
           <Acao ir onPress={() => router.push({ pathname: '/conversa', params: { sugestao: `Quero melhorar ${baixa.area.nome.toLowerCase()}`, area: baixa.area.id } })}>

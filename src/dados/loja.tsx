@@ -38,7 +38,7 @@ export type ConversaApagada = { conversa: Conversa | undefined; mensagens: Mensa
 function comAreas(d: Dados): Dados {
   const soltos = d.planos.filter(p => p.id !== AVULSOS && p.status !== 'proposta' && !p.area);
   if (!soltos.length || d.areas.length) return d;
-  const area: Area = { id: novoId(), nome: 'Meus planos', cor: 'a1', criada: Date.now(), atualizado: Date.now() };
+  const area: Area = { id: novoId(), nome: 'Meus objetivos', cor: 'a1', criada: Date.now(), atualizado: Date.now() };
   return { ...d, areas: [area], planos: d.planos.map(p => (soltos.includes(p) ? { ...p, area: area.id, atualizado: Date.now() } : p)) };
 }
 
@@ -127,7 +127,7 @@ export type PlanoManual = Pick<Plano, 'nome' | 'objetivo' | 'semanas' | 'habitos
 function limparManual(m: PlanoManual) {
   const semanas = Math.max(1, Math.min(52, Math.round(m.semanas || 4)));
   return {
-    nome: m.nome.trim().slice(0, 80) || 'Meu plano',
+    nome: m.nome.trim().slice(0, 80) || 'Meu objetivo',
     objetivo: m.objetivo.trim().slice(0, 200),
     semanas,
     area: m.area,

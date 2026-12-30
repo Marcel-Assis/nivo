@@ -133,11 +133,11 @@ const n = (q: number, um: string, varios: string) => `${q} ${q === 1 ? um : vari
 
 /* a frase da confirmação: o que some e o que fica */
 export function textoApagarConversa(o: ReturnType<typeof aoApagar>) {
-  const some = [n(o.mensagens, 'mensagem', 'mensagens'), o.propostas.length ? n(o.propostas.length, 'plano proposto que você não começou', 'planos propostos que você não começou') : null].filter(Boolean).join(' e ');
-  const fica = [o.comecados ? (o.comecados === 1 ? 'o plano que você começou nela' : 'os planos que você começou nela') : null, 'o que você criou por ela', 'o que o Nivo sabe de você'].filter(Boolean);
+  const some = [n(o.mensagens, 'mensagem', 'mensagens'), o.propostas.length ? n(o.propostas.length, 'objetivo proposto que você não começou', 'objetivos propostos que você não começou') : null].filter(Boolean).join(' e ');
+  const fica = [o.comecados ? (o.comecados === 1 ? 'o objetivo que você começou nela' : 'os objetivos que você começou nela') : null, 'o que você criou por ela', 'o que o Nivo sabe de você'].filter(Boolean);
   return `Somem ${some}. Ficam ${fica.slice(0, -1).join(', ')} e ${fica.at(-1)}.`;
 }
 
 export function textoApagarTodas(mensagens: number, propostas: number) {
-  return `Somem ${n(mensagens, 'mensagem', 'mensagens')}${propostas ? ` e ${n(propostas, 'plano proposto que você não começou', 'planos propostos que você não começou')}` : ''}. Ficam os planos que você começou, o que você criou nas conversas e o que o Nivo sabe de você.`;
+  return `Somem ${n(mensagens, 'mensagem', 'mensagens')}${propostas ? ` e ${n(propostas, 'objetivo proposto que você não começou', 'objetivos propostos que você não começou')}` : ''}. Ficam os objetivos que você começou, o que você criou nas conversas e o que o Nivo sabe de você.`;
 }

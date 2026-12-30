@@ -32,12 +32,13 @@ import type { Mensagem } from '../dados/tipos';
 import { COR } from '../tema/cores';
 import { comecouPlano } from '../lib/comeco';
 import { evento } from '../lib/funil';
+import { numero, roda } from '../dados/roda';
 
 /* na conversa de um plano: os pedidos de mudança mais comuns */
 const MUDAR: { texto: string; frase: string }[] = [
-  { texto: 'Deixar mais leve', frase: 'Está pesado. Deixe o plano mais leve, com passos menores.' },
-  { texto: 'Mudar os dias', frase: 'Quero mudar os dias da semana do plano.' },
-  { texto: 'Trocar um hábito', frase: 'Quero trocar um dos hábitos do plano.' },
+  { texto: 'Deixar mais leve', frase: 'Está pesado. Deixe o objetivo mais leve, com passos menores.' },
+  { texto: 'Mudar os dias', frase: 'Quero mudar os dias da semana do objetivo.' },
+  { texto: 'Trocar um hábito', frase: 'Quero trocar um dos hábitos do objetivo.' },
 ];
 
 const IDEIAS: { texto: string; frase: string }[] = [
@@ -50,7 +51,7 @@ const IDEIAS: { texto: string; frase: string }[] = [
 export default function Conversa() {
   const largo = useLargo();
   const { usuario, carregando } = useConta();
-  const { conversa: todas, conversas, planos, areas, falar, ligarPlano, proposta, aceitar, mudarStatus, marcarCriado, juntarNaEtapa, trocarPlano, restaurar } = useLoja();
+  const { conversa: todas, conversas, planos, areas, feitos, falar, ligarPlano, proposta, aceitar, mudarStatus, marcarCriado, juntarNaEtapa, trocarPlano, restaurar } = useLoja();
   /* criar e marcar por frase: o dia vai para o Nivo, e o que ele devolve o app aplica (marcar na hora, criar com o toque em Criar) */
   const porFrase = usePorFrase();
   const [aviso, setAviso] = useState<{ texto: string; desfazer: () => void } | null>(null);
@@ -130,7 +131,7 @@ export default function Conversa() {
       if (f.fase === 'montando') escrita.limpar();
       setFases(a => [...a, f]);
     };
-    const r = await perguntar([...conversa, minha], !!usuario, planos, areas, area, porFrase.paraOIvo, ctl.signal, usuario ? aoVivo : undefined, dela ? resumoDoPlano(dela, hoje()) : undefined);
+    const r = await perguntar([...conversa, minha], !!usuario, planos, areas, area, porFrase.paraOIvo, ctl.signal, usuario ? aoVivo : undefined, dela ? resumoDoPlano(dela, hoje()) : undefined, Object.fromEntries(roda(areas, planos, feitos, hoje()).map(x => [x.area.id, { roda: numero(x), nota: x.nota }])));
     pedido.current = null;
     /* parou no meio: fica o que a pessoa já leu */
     const lido = r.erro === PARADO ? escrita.atual() : '';
@@ -219,7 +220,7 @@ export default function Conversa() {
           </View>
           {vazia && dela ? (
             <View className="mb-6 mt-2">
-              <Text className="font-titulo text-[40px] font-bold leading-[42px] tracking-tighter text-texto">O que mudar no plano?</Text>
+              <Text className="font-titulo text-[40px] font-bold leading-[42px] tracking-tighter text-texto">O que mudar no objetivo?</Text>
               <Text className="mt-3 text-[17px] leading-6 text-apagado">
                 Esta conversa é de {dela.nome}. Conte o que está difícil ou o que mudou: o Nivo monta a versão nova e você decide se usa.
               </Text>
@@ -248,7 +249,7 @@ export default function Conversa() {
                 </Acao>
               ))}
               <Text className="mb-1 mt-6 text-sm text-apagado">Prefere fazer do seu jeito?</Text>
-              <Acao href={{ pathname: '/plano/editar', params: area ? { area } : {} }}>Montar o plano eu mesmo</Acao>
+              <Acao href={{ pathname: '/plano/editar', params: area ? { area } : {} }}>Montar o objetivo eu mesmo</Acao>
             </View>
           ) : null}
           {/* conversa nova: as últimas para voltar num toque (a lista toda fica no ícone do alto) */}
@@ -317,15 +318,15 @@ export default function Conversa() {
                   )
                 ) : null}
                 {m.criar?.length ? (
-                  <ParaCriar m={m} porFrase={porFrase} naoCriou={naoCriou} setNaoCriou={setNaoCriou} marcarCriado={marcarCriado} setAviso={setAviso} />
+                  <ParaCriar m={m} porFrase={porFrase} naoCriou={naoCriou} setNaoCriou={setNaoCriou} marcarCriado={marcarCriado} setAviso={setAviso} doPlano={dela?.id} />
                 ) : null}
                 {/* a versão que já entrou no plano: a prévia saiu, fica o caminho até ele */}
-                {m.plano && !p && dela ? <Acao href={`/plano/${dela.id}`}>Ver o plano</Acao> : null}
+                {m.plano && !p && dela ? <Acao href={`/plano/${dela.id}`}>Ver o objetivo</Acao> : null}
                 {p ? (
                   <CartaoPlano
                     plano={p}
                     area={area}
-                    textoAceitar={naEtapa ? 'Pôr nesta etapa' : dela ? 'Usar esta versão no plano' : undefined}
+                    textoAceitar={naEtapa ? 'Pôr nesta etapa' : dela ? 'Usar esta versão no objetivo' : undefined}
                     onAceitar={a => {
                       if (naEtapa) {
                         juntarNaEtapa(etapaDe!, etapa!, p.id);
@@ -345,7 +346,7 @@ export default function Conversa() {
                           },
                           antes.area ?? a,
                         );
-                        setAviso({ texto: `Mudei o plano “${antes.nome}”`, desfazer: () => restaurar(antes) });
+                        setAviso({ texto: `Mudei o objetivo “${antes.nome}”`, desfazer: () => restaurar(antes) });
                         return;
                       }
                       aceitar(p.id, a);
@@ -356,7 +357,7 @@ export default function Conversa() {
                       router.replace('/');
                     }}
                     onMudar={() => {
-                      setTexto('Mude o plano: ');
+                      setTexto('Mude o objetivo: ');
                       campo.current?.focus();
                     }}
                   />
@@ -372,17 +373,17 @@ export default function Conversa() {
             <Text className="mb-4 text-[17px] text-apagado">Pensando…</Text>
           ) : null}
           {erro ? <Aviso>{erro}</Aviso> : null}
-          {(erro === PLUS && acesso?.nivel !== 'fechado') || semConversas ? <Acao href={{ pathname: '/plano/editar', params: area ? { area } : {} }}>Montar o plano eu mesmo</Acao> : null}
+          {(erro === PLUS && acesso?.nivel !== 'fechado') || semConversas ? <Acao href={{ pathname: '/plano/editar', params: area ? { area } : {} }}>Montar o objetivo eu mesmo</Acao> : null}
           {(erro === PLUS || semConversas) && acesso?.nivel !== 'fechado' && !plano.plus ? <Acao href="/plus">Conhecer o Plus</Acao> : null}
         </ScrollView>
 
         {usuario && acesso?.nivel === 'fechado' ? (
           <View className={`w-full max-w-2xl self-center pb-6 ${largo ? 'px-12 pb-8' : 'px-[26px]'}`}>
-            <Text className="text-[17px] font-semibold text-texto">O plano do Nivo deste mês já saiu</Text>
+            <Text className="text-[17px] font-semibold text-texto">O objetivo do Nivo deste mês já saiu</Text>
             <Text className="mt-1 text-[15px] leading-[22px] text-apagado">
-              No grátis, o Nivo monta {plano.noGratis.planosMes === 1 ? '1 plano' : `${plano.noGratis.planosMes} planos`} por mês, e no dia 1º libera de novo. Até lá, você monta e muda os planos à mão. No Plus, são {plano.noPlus.planosMes} planos por mês.
+              No grátis, o Nivo monta {plano.noGratis.planosMes === 1 ? '1 objetivo' : `${plano.noGratis.planosMes} objetivos`} por mês, e no dia 1º libera de novo. Até lá, você monta e muda os planos à mão. No Plus, são {plano.noPlus.planosMes} planos por mês.
             </Text>
-            <Acao href={{ pathname: '/plano/editar', params: area ? { area } : {} }}>Montar o plano eu mesmo</Acao>
+            <Acao href={{ pathname: '/plano/editar', params: area ? { area } : {} }}>Montar o objetivo eu mesmo</Acao>
             {!plano.plus ? <Acao href="/plus">Conhecer o Plus</Acao> : null}
           </View>
         ) : (
@@ -427,7 +428,7 @@ export default function Conversa() {
             )}
           </View>
           {voz.erro ? <Text className="mt-2 text-center text-sm text-apagado">{voz.erro}</Text> : null}
-          {!usuario ? <Text className="mt-2 text-center text-sm text-apagado">Sem conta, o Nivo responde com planos de exemplo.</Text> : null}
+          {!usuario ? <Text className="mt-2 text-center text-sm text-apagado">Sem conta, o Nivo responde com objetivos de exemplo.</Text> : null}
           {usuario && acesso?.nivel === 'amostra' ? <Text className="mt-2 text-center text-sm text-apagado">{textoGratis(acesso)}</Text> : null}
           {/* frente 08: quando faltam poucas conversas no mês, avisa antes, com o número real e sem bronca */}
           {faltam !== null && faltam > 0 && faltam <= 3 ? (
@@ -517,7 +518,9 @@ function ParaCriar({
   setNaoCriou,
   marcarCriado,
   setAviso,
+  doPlano,
 }: {
+  doPlano?: string;
   m: Mensagem;
   porFrase: PorFrase;
   naoCriou: Record<string, string>;
@@ -530,7 +533,7 @@ function ParaCriar({
   const faltam = itens.map((c, i) => ({ c, i })).filter(x => !x.c.criado);
   /* cria um; devolve o desfazer (ou null quando não deu, com a frase do porquê na linha) */
   const um = (c: (typeof itens)[number], i: number) => {
-    const desfazer = porFrase.criar(c);
+    const desfazer = porFrase.criar(c, doPlano);
     if (typeof desfazer === 'string') {
       setNaoCriou(n => ({ ...n, [`${m.id}:${i}`]: desfazer }));
       return null;

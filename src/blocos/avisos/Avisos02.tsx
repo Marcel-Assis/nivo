@@ -11,7 +11,7 @@ export function Avisos02() {
     if (!pronto) return;
     const avisos: Aviso[] = planos
       .filter(p => p.status === 'ativo' && visivel(p))
-      .flatMap(p => p.habitos.filter(h => h.hora && h.dias.length).map(h => ({ id: `${p.id}:${h.id}`, titulo: h.nome, texto: `Do plano ${p.nome}`, hora: h.hora!, dias: h.dias })));
+      .flatMap(p => p.habitos.filter(h => h.hora && h.dias.length).map(h => ({ id: `${p.id}:${h.id}`, titulo: h.nome, texto: `Do objetivo ${p.nome}`, hora: h.hora!, dias: h.dias })));
     definirAvisos('habitos', avisos);
   }, [planos, pronto]);
   return null;

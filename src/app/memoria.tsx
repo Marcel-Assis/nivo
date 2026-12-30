@@ -67,7 +67,7 @@ export default function Memoria() {
       <CampoIA texto="Conte algo de você ao Nivo…" />
       <Titulo sobre="Você">O que o Nivo sabe de você</Titulo>
       <Text className="-mt-2 mb-2 text-[17px] leading-6 text-apagado">
-        O Nivo usa isto para montar e ajustar seus planos e diz quando usou. Mude ou apague o que quiser.
+        O Nivo usa isto para montar e ajustar seus objetivos e diz quando usou. Mude ou apague o que quiser.
       </Text>
       {!m.naConta ? <Text className="mb-2 text-[15px] text-apagado">Sem conta, fica só neste aparelho e sobe quando você entrar.</Text> : null}
       {m.erro ? <Aviso>{m.erro}</Aviso> : null}

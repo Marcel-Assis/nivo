@@ -18,7 +18,7 @@ function resumo(a: Area, planos: Plano[]) {
   const ativos = da.filter(p => p.status === 'ativo');
   const habitos = ativos.reduce((s, p) => s + p.habitos.length, 0);
   if (!da.length) return 'Nada ainda';
-  return [ativos.length ? `${ativos.length} ${ativos.length === 1 ? 'plano' : 'planos'}` : 'Sem plano andando', habitos ? `${habitos} ${habitos === 1 ? 'hábito' : 'hábitos'}` : null]
+  return [ativos.length ? `${ativos.length} ${ativos.length === 1 ? 'objetivo' : 'objetivos'}` : 'Sem objetivo andando', habitos ? `${habitos} ${habitos === 1 ? 'hábito' : 'hábitos'}` : null]
     .filter(Boolean)
     .join(' · ');
 }
@@ -36,7 +36,7 @@ export default function Areas() {
       {areas.length === 0 ? (
         <>
           <Frase>As partes da sua vida, cada uma no seu lugar.</Frase>
-          <Text className="-mt-3 mb-5 text-[17px] leading-6 text-apagado">Crie uma área, como Estudo ou Saúde. Os planos e hábitos dela vão para o Hoje.</Text>
+          <Text className="-mt-3 mb-5 text-[17px] leading-6 text-apagado">Crie uma área, como Estudo ou Saúde. Os objetivos e hábitos dela vão para o Hoje.</Text>
         </>
       ) : (
         <Roda />
@@ -62,7 +62,7 @@ export default function Areas() {
       {/* todos os planos num lugar só: ver, editar à mão ou com o Nivo, apagar */}
       {todos ? (
         <View className="mt-2">
-          <LinhaBloco nome="Todos os planos" estado={String(todos)} href="/planos" />
+          <LinhaBloco nome="Todos os objetivos" estado={String(todos)} href="/planos" />
         </View>
       ) : null}
 

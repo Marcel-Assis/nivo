@@ -31,7 +31,7 @@ export default function Rotina() {
         </Frase>
       ) : (
         <>
-          <Frase>Conte como é a sua semana de trabalho e o Nivo encaixa os planos nela.</Frase>
+          <Frase>Conte como é a sua semana de trabalho e o Nivo encaixa os objetivos nela.</Frase>
           <Acao href="/rotina/escala" destaque>Escolher a escala</Acao>
         </>
       )}
