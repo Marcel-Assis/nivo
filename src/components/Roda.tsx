@@ -36,7 +36,8 @@ function fatia(a0: number, a1: number, r: number, r1 = 0) {
   return `M${u0} ${v0}L${x0} ${y0}A${r} ${r} 0 ${g} 1 ${x1} ${y1}L${u1} ${v1}A${r1} ${r1} 0 ${g} 0 ${u0} ${v0}Z`;
 }
 
-export function Roda() {
+/* simples: só a frase e a roda (o começo usa assim, sem o Conversar nem o pedido da nota) */
+export function Roda({ simples }: { simples?: boolean } = {}) {
   const { areas, planos, feitos } = useLoja();
   const lista = roda(areas, planos, feitos, hoje()).slice(0, 8);
   const dias = diasDaNota(areas, hoje());
@@ -56,6 +57,8 @@ export function Roda() {
             <Marca>{subiram.length > 2 ? `${subiram.length} áreas` : subiram.map(x => x.area.nome).join(' e ')}</Marca>{' '}
             {subiram.length === 1 ? `subiu para ${numero(subiram[0])}` : 'subiram'} nesta semana.
           </>
+        ) : simples ? (
+          'Esta é a sua roda hoje.'
         ) : baixa ? (
           `${baixa.area.nome} está em ${numero(baixa)}. Quer começar por ela?`
         ) : (
@@ -100,14 +103,14 @@ export function Roda() {
         })}
       </View>
       {somaram ? <Text className="mt-1 text-center text-[15px] text-apagado">A parte clara é o que os seus planos somaram.</Text> : null}
-      {baixa && !subiram.length ? (
+      {!simples && baixa && !subiram.length ? (
         <View className="mt-3">
           <Acao ir onPress={() => router.push({ pathname: '/conversa', params: { sugestao: `Quero melhorar ${baixa.area.nome.toLowerCase()}`, area: baixa.area.id } })}>
             {`Conversar sobre ${baixa.area.nome}`}
           </Acao>
         </View>
       ) : null}
-      {dias === null || dias >= NOTA_DIAS ? (
+      {!simples && (dias === null || dias >= NOTA_DIAS) ? (
         <View className="mt-3">
           <Text className="mb-1 text-[15px] text-apagado">
             {dias === null ? 'Dê uma nota a cada área, de 0 a 10: a roda começa de onde você está.' : `Sua última nota foi há ${dias} dias.`}

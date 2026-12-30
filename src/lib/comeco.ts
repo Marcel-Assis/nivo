@@ -10,7 +10,7 @@ import { aoTrocarConta } from '../conta/dono';
 /* novo: ainda não abriu · respondendo: está nas perguntas · montando: foi para o plano · comecou: começou o plano, falta o
    primeiro passo · feito: marcou o primeiro passo (ou já tinha planos) · pulou: saiu antes */
 export type Estado = 'novo' | 'respondendo' | 'montando' | 'comecou' | 'feito' | 'pulou';
-export type Comeco = { estado: Estado; objetivo: string; tempo: string; parte: string };
+export type Comeco = { estado: Estado; objetivo: string; tempo: string; parte: string; trabalho?: string; area?: string };
 
 export const TEMPOS = ['15 min', '30 min', '1 hora', 'Mais de 1 hora'];
 export const PARTES = ['De manhã', 'À tarde', 'À noite', 'Varia'];
@@ -62,11 +62,14 @@ export function useComeco() {
 }
 
 /* a frase que vai para o Nivo montar o plano, com as respostas */
-export function pedidoDoComeco(c: Pick<Comeco, 'objetivo' | 'tempo' | 'parte'>) {
+export function pedidoDoComeco(c: Pick<Comeco, 'objetivo' | 'tempo' | 'parte' | 'trabalho'> & { area?: string; nota?: number | null }) {
   const quando = c.parte === 'Varia' ? 'em horários que variam' : c.parte.toLowerCase();
   const tempo = c.tempo === 'Mais de 1 hora' ? 'mais de 1 hora' : c.tempo;
   const objetivo = c.objetivo.trim().replace(/[.!]+$/, '');
-  return `${objetivo}. Tenho ${tempo} por dia para isso, ${quando}. Monte um plano pequeno para eu começar hoje.`;
+  /* a triagem e a nota da área entram na frase (Roda da Vida, 30/12/2026): o plano cabe na fase da pessoa */
+  const rotina = c.trabalho ? ` ${c.trabalho}.` : '';
+  const area = c.area ? ` É para a área ${c.area}${c.nota != null ? `, que hoje eu dou ${c.nota} de 10` : ''}.` : '';
+  return `${objetivo}.${area}${rotina} Tenho ${tempo} por dia para isso, ${quando}. Monte um plano pequeno para eu começar hoje.`;
 }
 
 /* começou um plano pelo começo (do Nivo ou à mão): o Hoje mostra a dica do primeiro passo */
