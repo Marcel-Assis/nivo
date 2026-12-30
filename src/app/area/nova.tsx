@@ -22,7 +22,7 @@ export default function NovaArea() {
   const [apagada, setApagada] = useState<{ area: Area; planos: string[] } | null>(null);
   const plus = usePlano();
 
-  /* frente 08: no grátis, 2 áreas; chegou aqui por um link com as 2 já criadas, mostra o que o Plus libera */
+  /* frente 08: no grátis, 8 áreas (Roda da Vida, 30/12/2026); chegou aqui por um link com todas já criadas, mostra o que o Plus libera */
   if (!atual && !cabeArea(plus, areas.length))
     return (
       <Tela voltar="/areas" estreito>

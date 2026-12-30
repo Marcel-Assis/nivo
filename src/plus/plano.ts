@@ -37,7 +37,7 @@ export const GRATIS: Plano = {
   ate: null,
   fundador: false,
   vitalicio: false,
-  areasMax: 2,
+  areasMax: 8, // Roda da Vida (Marcel, 30/12/2026): as 8 áreas também no grátis
   conversas: { usadas: 0, limite: 30 },
   planos: { usadas: 0, limite: 1 },
   refazer: { usadas: 0, limite: null },
