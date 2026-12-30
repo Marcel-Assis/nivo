@@ -47,6 +47,13 @@ Símbolo: a escada de 3 degraus com o quadradinho no alto, lima sobre tinta; no 
 - **Você**: a constância ("21 dias com algum passo" e os pontos das últimas 5 semanas, sem sequência que zera; `src/dados/constancia.ts`), cada plano nos últimos 7 dias,
   a conta, "Trazer do Homya" (em breve) e começar uma conversa nova.
 
+## Tema Linho (30/12/2026, versão 0.7.5)
+
+Mais um tema em Você › Aparência, no estilo do app do Claude (Marcel, 30/12/2026: "mais um tema", com o lima do Nivo; o Caderno continua o padrão).
+Papel quente e neutro (`#F7F6F1`, escuro `#262522`), cartões lisos de contorno fino, títulos com serifa (Source Serif 4, classe `tema-linho`
+no html) e o texto em Instrument Sans. Cores em `linho()` de `src/tema/cores.js`; usa as peças do Seda (`useSeda()` é verdade) sem a foto de
+fundo (`FundoSeda` devolve só o papel) e com o Fundo Escuro, Claro ou Celular. Sem logo, nome nem letras do Claude.
+
 ## Tela de carregamento (28/12/2026, versão 0.7.4)
 
 Enquanto o Nivo abre, a escada sobe (os degraus acendem um por vez, depois o quadradinho lima) e, depois de 1 s, "Abrindo o seu dia".

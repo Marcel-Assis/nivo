@@ -1,5 +1,6 @@
 /* A Aparência (frente 06): qual tema a pessoa escolheu em Você › Aparência e as cores que valem agora.
-   Opções: Caderno claro (padrão), Caderno escuro, Seguir o celular (Caderno), Seda (com a Cor e o Fundo: Escuro, Claro ou Celular).
+   Opções: Caderno claro (padrão), Caderno escuro, Seguir o celular (Caderno), Seda (com a Cor e o Fundo: Escuro, Claro ou Celular),
+   Linho (com o Fundo; estilo do app do Claude, 30/12/2026).
    Trocar o tema não muda o layout: as telas são as mesmas; as cores trocam pelas variáveis CSS (as classes bg-fundo, text-texto… e o
    COR.* leem var(--cor-*)) e o Seda troca algumas peças por variantes de vidro (useSeda() em src/components/ui.tsx).
    Guarda no aparelho (AsyncStorage) e, com login, na conta (user_metadata.aparencia do Supabase: sem tabela nova). Ao entrar,
@@ -11,9 +12,9 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, type R
 import { Platform, View, useColorScheme } from 'react-native';
 import { useConta } from '../dados/conta';
 import { configurado, supabase } from '../dados/supabase';
-import { CORES_SEDA, TEMAS, seda, type CorSeda, type Tema } from './cores';
+import { CORES_SEDA, TEMAS, linho, seda, type CorSeda, type Tema } from './cores';
 
-export type Estilo = 'caderno-claro' | 'caderno-escuro' | 'celular' | 'seda';
+export type Estilo = 'caderno-claro' | 'caderno-escuro' | 'celular' | 'seda' | 'linho';
 export type FundoSeda = 'escuro' | 'claro' | 'celular';
 export type Escolha = { estilo: Estilo; cor: CorSeda; fundo: FundoSeda; quando: number; subir?: boolean };
 
@@ -25,6 +26,7 @@ export const ESTILOS: { k: Estilo; nome: string; sub?: string }[] = [
   { k: 'caderno-escuro', nome: 'Caderno escuro' },
   { k: 'celular', nome: 'Seguir o celular', sub: 'Caderno claro ou escuro, como o celular estiver' },
   { k: 'seda', nome: 'Seda', sub: 'a cara do Homya' },
+  { k: 'linho', nome: 'Linho', sub: 'papel quente, cartões lisos e títulos com serifa' },
 ];
 export const FUNDOS: { k: FundoSeda; nome: string }[] = [
   { k: 'escuro', nome: 'Escuro' },
@@ -48,17 +50,23 @@ export function limparEscolha(o: unknown): Escolha | null {
 }
 
 /* o tema que vale: o Seda ou o Caderno, claro ou escuro, e as cores dele */
-export function resolver(e: Escolha, celularEscuro: boolean): { seda: boolean; escuro: boolean; cor: CorSeda; cores: Tema } {
+export function resolver(e: Escolha, celularEscuro: boolean): { seda: boolean; linho: boolean; escuro: boolean; cor: CorSeda; cores: Tema } {
+  /* Linho: usa as peças do Seda (cartão e linha), com superfície lisa e o fundo do Seda (Escuro, Claro ou Celular) */
+  if (e.estilo === 'linho') {
+    const escuro = e.fundo === 'celular' ? celularEscuro : e.fundo === 'escuro';
+    return { seda: true, linho: true, escuro, cor: e.cor, cores: linho(escuro ? 'escuro' : 'claro') };
+  }
   if (e.estilo === 'seda') {
     const escuro = e.fundo === 'celular' ? celularEscuro : e.fundo === 'escuro';
-    return { seda: true, escuro, cor: e.cor, cores: seda(e.cor, escuro ? 'escuro' : 'claro') };
+    return { seda: true, linho: false, escuro, cor: e.cor, cores: seda(e.cor, escuro ? 'escuro' : 'claro') };
   }
   const escuro = e.estilo === 'celular' ? celularEscuro : e.estilo === 'caderno-escuro';
-  return { seda: false, escuro, cor: e.cor, cores: escuro ? TEMAS.caderno.escuro : TEMAS.caderno.claro };
+  return { seda: false, linho: false, escuro, cor: e.cor, cores: escuro ? TEMAS.caderno.escuro : TEMAS.caderno.claro };
 }
 
 /* a frase da linha "Aparência" em Você: "Seda · Verde · Escuro", "Caderno claro" */
 export function resumo(e: Escolha) {
+  if (e.estilo === 'linho') return `Linho · ${FUNDOS.find(x => x.k === e.fundo)!.nome}`;
   if (e.estilo !== 'seda') return ESTILOS.find(x => x.k === e.estilo)!.nome;
   return `Seda · ${CORES_SEDA[e.cor].nome} · ${FUNDOS.find(x => x.k === e.fundo)!.nome}`;
 }
@@ -136,9 +144,10 @@ export function AparenciaProvider({ children }: { children: ReactNode }) {
     h.style.colorScheme = r.escuro ? 'dark' : 'light';
     h.style.backgroundColor = r.cores.fundo;
     document.body.style.backgroundColor = r.cores.fundo;
-    h.classList.toggle('tema-seda', r.seda);
+    h.classList.toggle('tema-seda', r.seda && !r.linho);
+    h.classList.toggle('tema-linho', r.linho);
     document.querySelectorAll('meta[name="theme-color"]').forEach(m => m.setAttribute('content', r.cores.fundo));
-  }, [r.cores, r.escuro, r.seda]);
+  }, [r.cores, r.escuro, r.seda, r.linho]);
 
   const api = useMemo<Api>(
     () => ({
@@ -150,7 +159,7 @@ export function AparenciaProvider({ children }: { children: ReactNode }) {
         AsyncStorage.setItem(CHAVE, JSON.stringify(e)).catch(() => {});
       },
     }),
-    [r.cores, r.seda, r.escuro, escolha], // eslint-disable-line react-hooks/exhaustive-deps
+    [r.cores, r.seda, r.linho, r.escuro, escolha], // eslint-disable-line react-hooks/exhaustive-deps
   );
 
   /* no celular, as variáveis valem para tudo o que está dentro desta View (nativewind) */

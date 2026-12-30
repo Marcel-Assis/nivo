@@ -133,8 +133,66 @@ const seda = (cor, modo) => {
   return { ...base, lima: c, marca: modo === 'escuro' ? c : `${c}3D`, simbolo: c };
 };
 
-const TEMAS = { caderno: { claro: CADERNO_CLARO, escuro: CADERNO_ESCURO }, seda: { claro: SEDA_CLARO, escuro: SEDA_ESCURO } };
+/* Linho (Marcel, 30/12/2026: mais um tema em Aparência, com o lima): inspirado no visual do app do Claude, sem a marca dele.
+   Papel quente e neutro, cartões lisos de contorno fino (sem vidro nem foto), títulos com serifa. Usa as peças do Seda (cartão e
+   linha); o vidro vira superfície lisa. */
+const LINHO_CLARO = {
+  fundo: '#F7F6F1',
+  texto: '#1F1E1B',
+  apagado: '#66645D',
+  fraco: '#ECEAE2',
+  anel: '#8E8B82',
+  linha: '#1F1E1B1A',
+  lima: '#D7FF3C',
+  'sobre-lima': '#1F1E1B',
+  acao: '#1F1E1B',
+  'sobre-acao': '#FFFFFF',
+  a1: '#2F6FDB',
+  a2: '#B4570B',
+  a3: '#0A7F5A',
+  a4: '#7A4FD1',
+  ok: '#2E6B00',
+  perigo: '#B42318',
+  vidro: '#FFFFFF',
+  'vidro-borda': '#1F1E1B1F',
+  'vidro-topo': '#1F1E1B1F',
+  menu: '#FFFFFF',
+  superficie: '#FFFFFF',
+  marca: '#D7FF3C',
+  simbolo: '#1F1E1B',
+  'sobre-simbolo': '#D7FF3C',
+};
+const LINHO_ESCURO = {
+  fundo: '#262522',
+  texto: '#F3F1EA',
+  apagado: '#B3B0A6',
+  fraco: '#3A3934',
+  anel: '#8A877E',
+  linha: '#FFFFFF17',
+  lima: '#D7FF3C',
+  'sobre-lima': '#1F1E1B',
+  acao: '#F3F1EA',
+  'sobre-acao': '#1F1E1B',
+  a1: '#3D8BDB',
+  a2: '#E07A3A',
+  a3: '#3FA866',
+  a4: '#8A6CF0',
+  ok: '#B6F26A',
+  perigo: '#FF8A80',
+  vidro: '#302F2B',
+  'vidro-borda': '#FFFFFF14',
+  'vidro-topo': '#FFFFFF14',
+  menu: '#1E1D1A',
+  superficie: '#302F2B',
+  marca: '#D7FF3C',
+  simbolo: '#15140F',
+  'sobre-simbolo': '#D7FF3C',
+};
+/* o Linho tem o lima do Nivo como destaque (Marcel, 30/12/2026): faixa no claro, a palavra no escuro, como no Caderno */
+const linho = modo => (modo === 'escuro' ? LINHO_ESCURO : LINHO_CLARO);
+
+const TEMAS = { caderno: { claro: CADERNO_CLARO, escuro: CADERNO_ESCURO }, seda: { claro: SEDA_CLARO, escuro: SEDA_ESCURO }, linho: { claro: LINHO_CLARO, escuro: LINHO_ESCURO } };
 const CLARO = CADERNO_CLARO;
 const ESCURO = CADERNO_ESCURO;
 const COR = Object.fromEntries(Object.keys(CLARO).map(k => [k, `var(--cor-${k})`]));
-module.exports = { COR, CLARO, ESCURO, TEMAS, CORES_SEDA, seda };
+module.exports = { COR, CLARO, ESCURO, TEMAS, CORES_SEDA, seda, linho };

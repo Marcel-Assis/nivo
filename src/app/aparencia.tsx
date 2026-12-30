@@ -1,5 +1,5 @@
 /* Você › Aparência (frente 06; print v2-2 aprovado pelo Gus em 24/12/2026 23:19Z): o tema do Nivo.
-   Caderno claro (padrão), Caderno escuro, Seguir o celular e Seda. Escolhido o Seda, aparecem a Cor do Seda (as 4 do Homya, círculos
+   Caderno claro (padrão), Caderno escuro, Seguir o celular, Seda e Linho (com o Fundo, sem a Cor). Escolhido o Seda, aparecem a Cor do Seda (as 4 do Homya, círculos
    de 44 px com o nome embaixo, o escolhido com anel) e o Fundo numa chave Escuro | Claro | Celular. No Seda a tela fica em cartões de
    vidro; no Caderno, em texto (Cartao sem caixa). Guarda no aparelho e na conta (src/tema/aparencia.tsx). */
 import { Check } from 'lucide-react-native';
@@ -54,8 +54,9 @@ export default function Aparencia() {
       </Cartao>
       ) : null}
 
-      {escolha.estilo === 'seda' ? (
+      {escolha.estilo === 'seda' || escolha.estilo === 'linho' ? (
         <>
+          {escolha.estilo === 'seda' ? (
           <Cartao>
             <Text className="mb-2 text-[16px] font-semibold text-texto">Cor do Seda</Text>
             <View className="flex-row justify-between" accessibilityRole="radiogroup" accessibilityLabel="Cor do Seda">
@@ -81,10 +82,11 @@ export default function Aparencia() {
               })}
             </View>
           </Cartao>
+          ) : null}
 
           <Cartao>
             <Text className="mb-2 text-[16px] font-semibold text-texto">Fundo</Text>
-            <View className="flex-row rounded-full border border-linha p-[3px]" accessibilityRole="radiogroup" accessibilityLabel="Fundo do Seda">
+            <View className="flex-row rounded-full border border-linha p-[3px]" accessibilityRole="radiogroup" accessibilityLabel="Fundo">
               {FUNDOS.map(f => {
                 const on = escolha.fundo === f.k;
                 return (

@@ -10,3 +10,4 @@ export const ESCURO: Tema;
 export const TEMAS: Record<string, { claro: Tema; escuro: Tema }>;
 export const CORES_SEDA: Record<CorSeda, { nome: string; escuro: string; claro: string }>;
 export const seda: (cor: CorSeda, modo: 'claro' | 'escuro') => Tema;
+export const linho: (modo: 'claro' | 'escuro') => Tema;
