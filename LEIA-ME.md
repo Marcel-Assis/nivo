@@ -224,5 +224,19 @@ Cada merge na `main` publica sozinho em `nivo.<sua-conta>.workers.dev`.
 - A IA do Nivo recebe o número da roda e a nota de cada área (`perguntar(..., naRoda)` em `src/dados/ia.ts`) e sugere uma área por vez.
 - Na conversa de um objetivo, uma tarefa ou um hábito pedido entra nele, na etapa de agora, sem refazer (`criar.no_plano` na `nivo-ia`, `Criar.noPlano` no app).
 - Você mostra só a linha "Seus objetivos"; o placar dos 7 dias fica na página de cada objetivo.
+
 - 0.8.2: cada área tem a sua memória (`memoria.area`, migração f05_memoria_area): o Nivo guarda o fato de uma área com o apelido dela, e a conversa daquela área não vê o que é só de outra; Você › O que o Nivo sabe mostra "Só de Saúde". O projeto que a IA cria nasce como objetivo com etapas (`porFrase.ts`). A função `nivo-ia` vai pelo conector do Supabase (versão 29).
 - 0.8.3: as áreas se ligam (`Plano.ajuda`): na página do objetivo, "Ligar a outras áreas" (chaves); na área, o bloco "Também ajudam X" com os objetivos de outras áreas. Só mostra: os passos somam na área do objetivo. Pela conversa, o Nivo prepara `mudar_area`, `apagar_area` (pergunta antes, no lugar, e tem Desfazer), `mover_objetivo` e `ligar` (os dois últimos só na conversa do objetivo), com a prévia e o botão Mudar, Apagar, Levar ou Ligar.
+
+### Roda da Vida, parte 5 (30/12/2026, versão 0.8.4)
+- **Projetos juntaram com os objetivos**: cada projeto vira um objetivo com o mesmo id e as mesmas etapas (`paraObjetivo` em
+  `src/blocos/projetos/regras.ts`; o prazo vira o fim da etapa, a etapa feita vira "cheguei" no dia em que foi feita, sem prazo = 2 semanas).
+  A conversão roda sozinha (`JuntarProjetos.tsx`, no `_layout`) depois que as duas lojas leram a conta; o projeto fica guardado em `itens` com
+  `virou`. O bloco Projetos saiu da área; `/projeto/<id>` abre o objetivo; o projeto pela IA nasce como objetivo (porFrase). Testes em
+  `src/blocos/projetos/regras.test.mjs`. A roda conta o "terminado" no dia do último "cheguei", quando há.
+- **A rotina do objetivo** (os blocos de hora que o Nivo sugere) saiu do Hoje e fica recolhida em "Horários sugeridos" na página do objetivo.
+- **As perguntas de cada área** (`perguntasDa` em `src/dados/comoEsta.ts`, tela `/area/perguntas`): a frase do começo e 3 ou 4 a mais, com as
+  mesmas 5 respostas; a nota é a média, ajustável, e vira a base da área. As respostas ficam na nota (`NotaArea.respostas`, sem tabela nova).
+  O convite aparece ao entrar na área enquanto não respondeu ou com a nota de mais de 30 dias ("Agora não" guarda 30 dias no aparelho).
+  Saúde: 3 frases de exame, dor e tratamento (ids `s:`) só depois do aceite de saúde; desligar os dados de saúde tira essas respostas.
+  `respostasEmTexto` dá as respostas sem as de saúde, para a IA.

@@ -1,7 +1,8 @@
 /* Projeto (frente 03): um objetivo com etapas em ordem, como um plano simples dentro da área. A frase grande diz a etapa de agora;
    cada etapa se marca na linha e, ao tocar, abre o prazo e o que conta como "cheguei". Novo tem o botão cheio no fim. */
 import { CampoDia } from '../../components/CampoDia';
-import { router } from 'expo-router';
+import { Redirect, router, useLocalSearchParams } from 'expo-router';
+import { useLoja03 } from '../../blocos/tarefas/loja03';
 import { ArrowDown, ArrowUp, Plus } from 'lucide-react-native';
 import { useState } from 'react';
 import { Pressable, TextInput, View } from 'react-native';
@@ -12,7 +13,14 @@ import { Acao, Botao, Campo, Desfazer, Frase, Item, Marca, Pequena, Secao, Tela,
 import { hoje } from '../../dados/datas';
 import { COR } from '../../tema/cores';
 
+/* Projetos juntaram com os objetivos (30/12/2026): o link antigo de um projeto abre o objetivo em que ele virou; "nova" abre o
+   objetivo novo à mão, que tem etapas */
 export default function ProjetoPronto() {
+  const f03 = useLoja03();
+  const { id, area } = useLocalSearchParams<{ id: string; area?: string }>();
+  const pr = f03.projetos.find(p => p.id === id);
+  if (id === 'nova') return <Redirect href={{ pathname: '/plano/editar', params: area ? { area } : {} }} />;
+  if (pr?.virou) return <Redirect href={`/plano/${pr.virou}`} />;
   return <Pronta>{(id, area) => <ProjetoTela key={id} id={id} area={area} />}</Pronta>;
 }
 

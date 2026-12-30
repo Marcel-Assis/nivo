@@ -56,7 +56,10 @@ export function pontosPorArea(planos: Plano[], feitos: Record<string, number>) {
   }
   for (const p of valem.values()) {
     for (const e of etapasDe(p)) if (e.chegou) pôr(p, 5, e.chegou);
-    if (p.status === 'concluido') pôr(p, 10, new Date(p.atualizado).toISOString().slice(0, 10));
+    /* o dia em que terminou: com "cheguei" em todas as etapas, o último deles (o projeto que virou objetivo já terminado não soma hoje) */
+    const es = etapasDe(p);
+    const ultima = es.length && es.every(e => e.chegou) ? es.map(e => e.chegou!).sort().pop() : undefined;
+    if (p.status === 'concluido') pôr(p, 10, ultima ?? new Date(p.atualizado).toISOString().slice(0, 10));
   }
   return por;
 }

@@ -77,16 +77,8 @@ export const blocos03: Bloco[] = [
     },
     novo: novo('/compromisso/[id]'),
   },
-  {
-    id: 'projetos',
-    nome: 'Projetos',
-    criar: 'Novo projeto',
-    linhas: c =>
-      daArea(c.f03?.projetos, c)
-        .filter(p => !p.arquivado)
-        .map(p => ({ id: p.id, nome: p.nome, estado: P.textoProgresso(p).toLowerCase(), href: { pathname: '/projeto/[id]', params: { id: p.id } } as Href })),
-    novo: novo('/projeto/[id]'),
-  },
+  /* Projetos juntaram com os objetivos (30/12/2026): cada projeto virou um objetivo com etapas (src/blocos/projetos/JuntarProjetos.tsx);
+     o objetivo com etapas se monta no + de Objetivos */
   {
     id: 'remedios',
     nome: 'Remédios',

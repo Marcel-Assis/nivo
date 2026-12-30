@@ -11,7 +11,10 @@ import { Acao, BlocoCab, CampoIA, Cartao, LinhaBloco, Tela, Titulo } from '../..
 import { useLoja, visivel } from '../../dados/loja';
 import { ObjetivosDaArea } from '../../components/ObjetivosDaArea';
 import { hoje } from '../../dados/datas';
-import { deOndeVeio, faltam as faltamNaRoda, numero, roda } from '../../dados/roda';
+import { deOndeVeio, faltam as faltamNaRoda, NOTA_DIAS, notaDe, numero, roda } from '../../dados/roda';
+import { perguntasDa } from '../../dados/comoEsta';
+import { curto, entre } from '../../dados/datas';
+import { useDepois } from '../../lib/perguntasDepois';
 
 export default function AreaPorDentro() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -20,6 +23,7 @@ export default function AreaPorDentro() {
   const f04 = useLoja04(); // frente 04: dinheiro
   const area = areas.find(a => a.id === id);
   const [abrir, setAbrir] = useState(false);
+  const depois = useDepois();
   if (!area)
     return (
       <Tela voltar="/areas" estreito>
@@ -29,6 +33,11 @@ export default function AreaPorDentro() {
     );
   const temBloco = blocosDa({ area, planos, f03, f04 }).filter(b => !['planos', 'habitos'].includes(b.bloco.id)); // a área por objetivos (Marcel, 30/12/2026): os planos e hábitos ficam em ObjetivosDaArea
   const faltam = BLOCOS.filter(b => b.criar && b.novo && !temBloco.some(x => x.bloco.id === b.id));
+  /* as perguntas da área (parte 5): o convite aparece ao entrar, enquanto não respondeu ou quando a nota passou de 30 dias;
+     "Agora não" guarda por 30 dias neste aparelho. As de saúde contam só depois do aceite (são opcionais) */
+  const nPerguntas = perguntasDa(area.nome).filter(p => !p.saude).length;
+  const ultima = notaDe(area);
+  const convidar = nPerguntas > 0 && (!ultima?.respostas || entre(ultima.dia, hoje()) >= NOTA_DIAS) && !depois.adiou(area.id);
   return (
     <Tela
       voltar="/areas"
@@ -55,6 +64,25 @@ export default function AreaPorDentro() {
           </Text>
         );
       })()}
+      {/* as perguntas da área (parte 5): o convite aparece ao entrar, enquanto não respondeu ou quando a nota passou de 30 dias;
+         "Agora não" guarda por 30 dias neste aparelho */}
+      {convidar ? (
+        <View className="mb-2 mt-4">
+          <Text className="text-[17px] leading-6 text-texto">
+            {notaDe(area)?.respostas
+              ? `A sua nota de ${area.nome} tem mais de 30 dias. Ela ainda combina com você?`
+              : `Como está ${area.nome} para você? ${nPerguntas} frases curtas deixam a nota mais perto de você e ajudam o Nivo a saber por onde começar.`}
+          </Text>
+          <View className="mt-2 flex-row flex-wrap items-center gap-x-4">
+            <Acao ir href={{ pathname: '/area/perguntas', params: { id: area.id } }}>
+              {`Responder as ${nPerguntas} frases`}
+            </Acao>
+            <Pressable accessibilityRole="button" onPress={() => depois.adiar(area.id)} className="min-h-toque justify-center px-1 active:opacity-70">
+              <Text className="text-[17px] text-apagado">Agora não</Text>
+            </Pressable>
+          </View>
+        </View>
+      ) : null}
       <ObjetivosDaArea area={area} />
       {/* as áreas se ligam (Marcel, 30/12/2026: "ter mais dinheiro requer um trabalho melhor, que requer estudo"): os objetivos de outras
          áreas que também ajudam esta (Plano.ajuda). Só mostra; os passos deles somam na área de cada um */}
@@ -110,6 +138,16 @@ export default function AreaPorDentro() {
           </View>
         ) : null;
       })()}
+      {/* refazer as perguntas quando quiser: uma linha discreta no fim */}
+      {nPerguntas && !convidar ? (
+        <View className="mt-8">
+          <LinhaBloco
+            nome="Perguntas da área"
+            estado={ultima?.respostas ? curto(ultima.dia) : `${nPerguntas} frases`}
+            href={{ pathname: '/area/perguntas', params: { id: area.id } }}
+          />
+        </View>
+      ) : null}
     </Tela>
   );
 }

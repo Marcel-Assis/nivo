@@ -98,3 +98,13 @@ test('subiu: só quando passou de número nos últimos 7 dias', () => {
   assert.equal(roda([area('a')], [plano('p', 'a')], f, dia(31))[0].subiu, true);
   assert.equal(roda([area('a')], [plano('p', 'a')], f, dia(45))[0].subiu, false);
 });
+
+test('projeto antigo que virou objetivo já terminado não soma no dia da conversão', async () => {
+  const P = await import('../blocos/projetos/regras.ts');
+  let pr = P.novo('Pintar o quarto', ['Comprar tinta', 'Pintar'], { area: 'casa' });
+  for (const e of pr.etapas) pr = P.marcarEtapa(pr, e.id, '2026-12-01');
+  const o = P.paraObjetivo(pr, '2026-12-30');
+  const area = { id: 'casa', nome: 'Casa', cor: 'a1', criada: 0, atualizado: 0, notas: [{ dia: '2026-12-20', nota: 6 }] };
+  const [x] = roda([area], [o], {}, '2026-12-30');
+  assert.equal(x.valor, 6); // as etapas e o "terminado" são de 01/12, antes da nota
+});

@@ -17,7 +17,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Acao, Botao, Escolha, Secao, Simbolo, useLargo } from '../components/ui';
 import { NotaAreas, salvarNotas } from '../components/NotaAreas';
 import { Roda } from '../components/Roda';
-import { FRASES, RESPOSTAS, TRABALHOS, ideiasDe, notaDasRespostas } from '../dados/comoEsta';
+import { FRASES, TRABALHOS, ideiasDe, notaDasRespostas } from '../dados/comoEsta';
+import { Respostas } from '../components/Respostas';
 import { hoje } from '../dados/datas';
 import { useLoja } from '../dados/loja';
 import { notaDe } from '../dados/roda';
@@ -154,30 +155,13 @@ export default function Comecar() {
               <Text className="font-titulo text-[40px] font-bold leading-[42px] tracking-tighter text-texto">Como você está?</Text>
               <Text className="mt-3 text-[17px] leading-6 text-apagado">Quanto cada frase tem a ver com você hoje. Pule a que não importa agora.</Text>
               {FRASES.map(f => (
-                <View key={f.area} className="mt-6">
-                  <Text className="text-[15px] text-apagado">{f.area}</Text>
-                  <Text className="mt-0.5 text-[19px] font-semibold leading-6 text-texto">{f.frase}</Text>
-                  <View className="mt-2 flex-row justify-between" accessibilityRole="radiogroup" accessibilityLabel={f.frase}>
-                    {RESPOSTAS.map((r, i) => {
-                      const ativa = respostas[f.area] === i;
-                      return (
-                        <Pressable
-                          key={r}
-                          accessibilityRole="radio"
-                          accessibilityLabel={r}
-                          accessibilityState={{ selected: ativa }}
-                          onPress={() => setRespostas(x => (ativa ? Object.fromEntries(Object.entries(x).filter(([k]) => k !== f.area)) : { ...x, [f.area]: i }))}
-                          className="min-h-toque flex-1 items-center gap-1 active:opacity-70"
-                        >
-                          <View className={`h-7 w-7 rounded-full border-[1.5px] ${ativa ? 'border-texto bg-texto' : 'border-anel'}`} />
-                          <Text numberOfLines={1} className={`text-[12px] ${ativa ? 'font-bold text-texto' : 'text-apagado'}`}>
-                            {r}
-                          </Text>
-                        </Pressable>
-                      );
-                    })}
-                  </View>
-                </View>
+                <Respostas
+                  key={f.area}
+                  sobre={f.area}
+                  frase={f.frase}
+                  valor={respostas[f.area]}
+                  onEscolher={i => setRespostas(x => (i === undefined ? Object.fromEntries(Object.entries(x).filter(([k]) => k !== f.area)) : { ...x, [f.area]: i }))}
+                />
               ))}
               <View className="mt-8">
                 <Botao onPress={verRoda} desligado={!Object.keys(respostas).length}>

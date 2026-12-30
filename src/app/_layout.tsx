@@ -14,6 +14,7 @@ import { Portao } from '../conta/Portao';
 import { VoltarATrazer } from '../importar/querTrazer';
 import { LojaProvider, useLoja } from '../dados/loja';
 import { Loja03Provider } from '../blocos/tarefas/loja03';
+import { JuntarProjetos } from '../blocos/projetos/JuntarProjetos';
 import { Loja04Provider } from '../blocos/dinheiro/loja04';
 import { ObjetivosViramPlanos } from '../blocos/dinheiro/ViramPlanos';
 import { Sincronizar02 } from '../blocos/habitos/Sincronizar02';
@@ -63,6 +64,7 @@ export default function Raiz() {
         <Avisos03 />
         <AtualizarWidget />
         <ObjetivosViramPlanos />
+        <JuntarProjetos />
         {versao === 'nova' ? <LinhaVersaoNova /> : null}
         <Corpo largo={largo} desenhou={desenhou} />
       </Loja04Provider>

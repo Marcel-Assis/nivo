@@ -6,7 +6,9 @@ import type { CorArea } from '../tema/useCores';
 
 /* notas: a nota que a pessoa deu à área, de 0 a 10 ("como está hoje?", a Roda da Vida clássica), da mais antiga para a mais nova.
    É o que ela sente; o nível (src/dados/roda.ts) é o que ela já fez nos planos. As duas coisas ficam separadas. */
-export type NotaArea = { dia: string; nota: number };
+/* respostas: as frases de "Como está a área" que a pessoa respondeu nesse dia (id da pergunta → índice de RESPOSTAS, ver
+   src/dados/comoEsta.ts); a nota é a média delas, ajustada por ela. Ids com "s:" são de saúde (só com o aceite) */
+export type NotaArea = { dia: string; nota: number; respostas?: Record<string, number> };
 export type Area = { id: string; nome: string; cor: CorArea; criada: number; atualizado: number; notas?: NotaArea[] };
 /* Medida: o hábito que se mede (água em ml, leitura em páginas, estudo em minutos, corrida em km, sono em horas), como os hábitos
    prontos do Pessoal do Homya. alvo = quanto por dia; passo = quanto soma cada toque no "+". Sem medida, o hábito só se marca. */
