@@ -118,6 +118,7 @@ export function versaoNova(velho: Plano, novo: Plano, dia: string): Plano {
     ...novo,
     id: velho.id,
     area: velho.area ?? novo.area,
+    ajuda: velho.ajuda,
     areaSugerida: undefined,
     status: 'ativo',
     inicio: dia,

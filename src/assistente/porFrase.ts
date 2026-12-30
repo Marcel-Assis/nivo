@@ -45,7 +45,7 @@ export function quandoCurto(c: Criar, dia = hoje()) {
   return qual + h;
 }
 const TIPO_CURTO: Record<Criar['tipo'], string> = {
-  tarefa: 'Tarefa', anotacao: 'Anotação', compra: 'Compra', compromisso: 'Compromisso', lista: 'Lista', projeto: 'Projeto', habito: 'Hábito', area: 'Área nova',
+  tarefa: 'Tarefa', anotacao: 'Anotação', compra: 'Compra', compromisso: 'Compromisso', lista: 'Lista', projeto: 'Projeto', habito: 'Hábito', area: 'Área nova', mudar_area: 'Novo nome da área', apagar_area: 'Apagar área', mover_objetivo: 'Levar o objetivo para', ligar: 'Também ajuda',
   escala: 'Escala de trabalho', rotina: 'Rotina', comida: 'Dieta', meta_calorias: 'Dieta', remedio: 'Remédio', ciclo: 'Ciclo', widget: 'Widget no Hoje',
 };
 const DIA_ROTINA = { trabalho: 'util', folga: 'folga', descanso: 'descanso' } as const;
@@ -84,7 +84,7 @@ export function tipoCurto(c: Criar) {
 }
 
 export function usePorFrase() {
-  const { doDia, marcar, somar, definirValor, areas, criarArea, apagarArea, criarPlano, apagar, planos, devolverAoPlano, tirarDoPlano } = useLoja();
+  const { doDia, marcar, somar, definirValor, areas, criarArea, apagarArea, restaurarArea, mudarArea, moverPlano, ajudaDoPlano, criarPlano, apagar, planos, devolverAoPlano, tirarDoPlano } = useLoja();
   const widgets = useWidgets();
   const f03 = useLoja03();
   const rotina = useRotina();
@@ -250,6 +250,34 @@ export function usePorFrase() {
       return () => void posto.then(id => (id ? tirarWidget(id) : undefined));
     }
     if (c.tipo === 'area') return areaDe({ ...c, areaNova: c.areaNova ?? c.nome }).desfazer;
+    /* Roda da Vida (30/12/2026): cuidar das áreas pela conversa. Mudar o nome, apagar (a tela pergunta antes), e, na conversa de um
+       objetivo, levar o objetivo para outra área ou ligar as áreas que ele também ajuda. Tudo com Desfazer. */
+    if (c.tipo === 'mudar_area') {
+      const a = areas.find(x => x.id === c.area);
+      if (!a) return 'Não achei essa área.';
+      const antes = a.nome;
+      mudarArea(a.id, { nome: c.nome });
+      return () => mudarArea(a.id, { nome: antes });
+    }
+    if (c.tipo === 'apagar_area') {
+      if (!c.area) return 'Não achei essa área.';
+      const tirado = apagarArea(c.area);
+      if (!tirado) return 'Não achei essa área.';
+      return () => restaurarArea(tirado);
+    }
+    if (c.tipo === 'mover_objetivo' || c.tipo === 'ligar') {
+      const pl = doPlano ? planos.find(x => x.id === doPlano) : undefined;
+      if (!pl) return 'Abra a conversa do objetivo para isso.';
+      if (c.tipo === 'ligar') {
+        const antes = ajudaDoPlano(pl.id, [...(pl.ajuda ?? []), ...(c.itens ?? []).filter(id => areas.some(a => a.id === id))]);
+        return () => void ajudaDoPlano(pl.id, antes);
+      }
+      const { area, desfazer: semArea } = areaDe(c);
+      if (!area) return 'Não achei essa área.';
+      const antes = pl.area;
+      moverPlano(pl.id, area);
+      return () => (antes ? moverPlano(pl.id, antes) : undefined, semArea());
+    }
     const { area, desfazer: semArea } = areaDe(c);
     const junto = (f: () => void) => () => (f(), semArea());
     if (c.tipo === 'tarefa') {
