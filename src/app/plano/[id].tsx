@@ -11,7 +11,7 @@ import { pedidoRevisao, semanaDo, temRevisao } from '../../assistente/revisao';
 import { diaEHora, dominio } from '../../components/CartaoPlano';
 import { EscolherArea } from '../../components/EscolherArea';
 import { etapaAtual, etapasDe, fimDoPlano, pedidoProximaEtapa, type EtapaComDatas } from '../../dados/etapas';
-import { Abrir, Acao, BlocoCab, Botao, Confirmar, Desfazer, Frase, Item, LinhaBloco, Marca, Secao, Tela, Titulo } from '../../components/ui';
+import { Abrir, Acao, BlocoCab, Botao, Chave, Confirmar, Desfazer, Frase, Item, LinhaBloco, Marca, Secao, Tela, Titulo } from '../../components/ui';
 import { textoApagarPlano } from '../../dados/planos';
 import { curto, diasPorExtenso, entre, hoje, somarDias } from '../../dados/datas';
 import { useExtras } from '../../blocos/habitos/guardar';
@@ -25,12 +25,13 @@ import { Barra, CampoValor, Nota } from '../../blocos/dinheiro/pecas';
 
 export default function PaginaPlano() {
   const { id, area: areaParam } = useLocalSearchParams<{ id: string; area?: string }>();
-  const { planos, feitos, registros, areas, aceitar, mudarStatus, apagarPlano, restaurarPlano, restaurar, alternar, moverPlano, refazer, chegarEtapa, juntarNoPlano } = useLoja();
+  const { planos, feitos, registros, areas, aceitar, mudarStatus, apagarPlano, restaurarPlano, restaurar, alternar, moverPlano, ajudaDoPlano, refazer, chegarEtapa, juntarNoPlano } = useLoja();
   const [chegou, setChegou] = useState<{ antes: Plano; nome: string } | null>(null);
   const [guardou, setGuardou] = useState<{ antes: Plano; texto: string } | null>(null);
   const [apagado, setApagado] = useState<PlanoApagado | null>(null);
   const [perguntando, setPerguntando] = useState(false);
   const [mudando, setMudando] = useState(false);
+  const [ligando, setLigando] = useState(false);
   const p = planos.find(x => x.id === id);
   const [escolhida, setEscolhida] = useState<string | undefined>(p?.area ?? areaParam ?? (areas.length === 1 ? areas[0].id : undefined));
 
@@ -205,6 +206,28 @@ export default function PaginaPlano() {
         />
       ) : null}
 
+      {/* as áreas se ligam: as outras áreas que este objetivo também ajuda (aparece em "Também ajudam" de cada uma, sem somar na roda dela) */}
+      {!proposta && p.area && ligando ? (
+        <View className="mt-6">
+          <Text className="mb-1 text-[15px] text-apagado">Este objetivo também ajuda</Text>
+          {areas
+            .filter(a => a.id !== p.area)
+            .map(a => {
+              const ligada = !!p.ajuda?.includes(a.id);
+              return (
+                <Chave key={a.id} ligada={ligada} onPress={() => ajudaDoPlano(p.id, ligada ? (p.ajuda ?? []).filter(x => x !== a.id) : [...(p.ajuda ?? []), a.id])}>
+                  {a.nome}
+                </Chave>
+              );
+            })}
+          <Text className="mt-1 text-[13px] text-apagado">Os passos somam só em {area?.nome ?? 'a área dele'}. As outras mostram o objetivo em “Também ajudam”.</Text>
+        </View>
+      ) : !proposta && p.ajuda?.length ? (
+        <Text className="mt-6 text-[15px] text-apagado">
+          Também ajuda {areas.filter(a => p.ajuda?.includes(a.id)).map(a => a.nome).join(', ')}
+        </Text>
+      ) : null}
+
       <View className="mt-8 gap-1">
         {!proposta ? <Acao href={{ pathname: '/conversa', params: { plano: p.id } }}>Mudar com o Nivo</Acao> : null}
         {p.status === 'ativo' ? (
@@ -217,6 +240,7 @@ export default function PaginaPlano() {
           <Acao onPress={() => mudarStatus(p.id, 'ativo')}>{p.status === 'pausado' ? 'Retomar' : 'Reabrir'}</Acao>
         ) : null}
         {!proposta && !mudando ? <Acao onPress={() => setMudando(true)}>{area ? 'Mudar de área' : 'Escolher a área'}</Acao> : null}
+        {!proposta && p.area && areas.length > 1 ? <Acao onPress={() => setLigando(l => !l)}>{ligando ? 'Pronto' : 'Ligar a outras áreas'}</Acao> : null}
         {perguntando ? (
           <Confirmar
             titulo={`Apagar “${p.nome}”?`}

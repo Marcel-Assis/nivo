@@ -226,8 +226,9 @@ Cada merge na `main` publica sozinho em `nivo.<sua-conta>.workers.dev`.
 - Você mostra só a linha "Seus objetivos"; o placar dos 7 dias fica na página de cada objetivo.
 
 - 0.8.2: cada área tem a sua memória (`memoria.area`, migração f05_memoria_area): o Nivo guarda o fato de uma área com o apelido dela, e a conversa daquela área não vê o que é só de outra; Você › O que o Nivo sabe mostra "Só de Saúde". O projeto que a IA cria nasce como objetivo com etapas (`porFrase.ts`). A função `nivo-ia` vai pelo conector do Supabase (versão 29).
+- 0.8.3: as áreas se ligam (`Plano.ajuda`): na página do objetivo, "Ligar a outras áreas" (chaves); na área, o bloco "Também ajudam X" com os objetivos de outras áreas. Só mostra: os passos somam na área do objetivo. Pela conversa, o Nivo prepara `mudar_area`, `apagar_area` (pergunta antes, no lugar, e tem Desfazer), `mover_objetivo` e `ligar` (os dois últimos só na conversa do objetivo), com a prévia e o botão Mudar, Apagar, Levar ou Ligar.
 
-### Roda da Vida, parte 5 (30/12/2026)
+### Roda da Vida, parte 5 (30/12/2026, versão 0.8.4)
 - **Projetos juntaram com os objetivos**: cada projeto vira um objetivo com o mesmo id e as mesmas etapas (`paraObjetivo` em
   `src/blocos/projetos/regras.ts`; o prazo vira o fim da etapa, a etapa feita vira "cheguei" no dia em que foi feita, sem prazo = 2 semanas).
   A conversão roda sozinha (`JuntarProjetos.tsx`, no `_layout`) depois que as duas lojas leram a conta; o projeto fica guardado em `itens` com

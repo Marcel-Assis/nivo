@@ -22,7 +22,7 @@ export type Marcou = { chave: string; tipo: DoDia['tipo']; titulo: string; somar
 export type Repete = { tipo: 'dias' | 'depois'; cada: number } | { tipo: 'semana'; dias: number[]; cada: number } | { tipo: 'mes'; dia: number } | { tipo: 'ano' };
 export type MedidaCriar = { unidade: string; alvo: number; passo: number };
 export type Criar = {
-  tipo: 'tarefa' | 'anotacao' | 'compra' | 'compromisso' | 'lista' | 'projeto' | 'habito' | 'area' | 'escala' | 'rotina' | 'comida' | 'meta_calorias' | 'remedio' | 'ciclo' | 'widget';
+  tipo: 'tarefa' | 'anotacao' | 'compra' | 'compromisso' | 'lista' | 'projeto' | 'habito' | 'area' | 'escala' | 'rotina' | 'comida' | 'meta_calorias' | 'remedio' | 'ciclo' | 'widget' | 'mudar_area' | 'apagar_area' | 'mover_objetivo' | 'ligar';
   nome: string;
   dia: string | null;
   hora: string | null;
@@ -128,7 +128,7 @@ export const marcar: Bloco = {
   },
 };
 
-const TIPOS_CRIAR = ['tarefa', 'anotacao', 'compra', 'compromisso', 'lista', 'projeto', 'habito', 'area', 'escala', 'rotina', 'comida', 'meta_calorias', 'remedio', 'ciclo', 'widget'] as const;
+const TIPOS_CRIAR = ['tarefa', 'anotacao', 'compra', 'compromisso', 'lista', 'projeto', 'habito', 'area', 'escala', 'rotina', 'comida', 'meta_calorias', 'remedio', 'ciclo', 'widget', 'mudar_area', 'apagar_area', 'mover_objetivo', 'ligar'] as const;
 const AVISOS = [0, 15, 30, 60, 120, 1440];
 const inteiro = (v: unknown, min: number, max: number) => Number.isInteger(v) && (v as number) >= min && (v as number) <= max;
 /* o mesmo que o app aceita (src/blocos/tarefas/repetir.ts, repetirValido) */
@@ -173,7 +173,7 @@ export const criar: Bloco = {
     'o número de um hábito que já existe, com widget.de = o nome dele; a semana, os passos dos últimos 7 dias; o dinheiro guardado de um objetivo de juntar, com widget.de = o nome do plano). ' +
     'Contador de dias sem algo que pode voltar a acontecer (fumar, beber) é hábito de jeito parar; contador só de uma data (desde que casou, até a prova) é widget. Quando a pessoa pede para ver um número no Hoje, é widget. Remédio e ciclo são dado de saúde: o app só cria com o aceite de saúde. Datas: em_dias (0 = hoje, 1 = amanhã) ou dia_da_semana (0 = domingo … 6 = sábado), nunca a data. ' +
     'Área: o apelido de uma que já existe (a1, a2…) ou area_nova com o nome curto de uma nova; as coisas do mesmo pedido podem ir juntas para a mesma área nova. ' +
-    'Tarefa e hábito com hora e compromisso com aviso viram lembrete no celular, quando a pessoa ligou os avisos. Plano com etapas e prazo é montar_plano, não aqui. Na conversa de um plano, uma tarefa ou um hábito que a pessoa pede para pôr nele vai com no_plano = true (entra na etapa de agora, sem refazer o plano); mudar o plano inteiro continua sendo montar_plano. Campos que não valem para o tipo vão null. Depois, diga numa frase curta o que preparou.',
+    'Tarefa e hábito com hora e compromisso com aviso viram lembrete no celular, quando a pessoa ligou os avisos. Plano com etapas e prazo é montar_plano, não aqui. Na conversa de um plano, uma tarefa ou um hábito que a pessoa pede para pôr nele vai com no_plano = true (entra na etapa de agora, sem refazer o plano); mudar o plano inteiro continua sendo montar_plano. Cuidar das áreas (a pessoa vê a prévia e toca para fazer): mudar_area troca o nome da área em area pelo nome novo em nome; apagar_area apaga a área em area (nome = o nome dela; o app pergunta antes; os objetivos dela ficam sem área); só na conversa de um plano, mover_objetivo leva o plano para a área em area (ou area_nova) e ligar põe em itens os apelidos das outras áreas que o plano também ajuda (dinheiro ← trabalho ← estudo; nome = os nomes delas; ligar não dá ponto na roda, só mostra). Nunca apague nem mude área sem a pessoa pedir. Campos que não valem para o tipo vão null. Depois, diga numa frase curta o que preparou.',
   tipo: 'gravar',
   tabelas: ['itens', 'planos', 'areas'],
   estrito: false, // tem mais de 16 campos que podem ser null (o limite da API para strict); o executar confere tudo
@@ -195,10 +195,10 @@ export const criar: Bloco = {
             em_dias: { type: ['integer', 'null'], description: 'Daqui a quantos dias (0 = hoje); null se não disse' },
             dia_da_semana: { type: ['integer', 'null'], description: '0 = domingo … 6 = sábado, quando ela disse o dia da semana; senão null' },
             hora: { type: ['string', 'null'], description: 'HH:MM, ou null' },
-            area: { type: ['string', 'null'], description: 'Apelido da área (a1, a2…) quando a coisa é claramente de uma; senão null' },
+            area: { type: ['string', 'null'], description: 'Apelido da área (a1, a2…) quando a coisa é claramente de uma; em mudar_area e apagar_area, a área que muda; em mover_objetivo, para onde vai; senão null' },
             no_plano: { type: ['boolean', 'null'], description: 'Só na conversa de um plano: true quando a tarefa ou o hábito é para entrar nesse plano; senão null' },
             area_nova: { type: ['string', 'null'], description: 'Nome curto de uma área nova (Corrida, Estudo…) quando a pessoa pediu ou nenhuma serve; senão null' },
-            itens: { type: ['array', 'null'], items: { type: 'string' }, description: 'Lista: os itens. Projeto: as etapas, em ordem. Anotação: linhas para marcar. Até 20, curtos.' },
+            itens: { type: ['array', 'null'], items: { type: 'string' }, description: 'Lista: os itens. Projeto: as etapas, em ordem. Anotação: linhas para marcar. Ligar: os apelidos das áreas (a1, a2…). Até 20, curtos.' },
             repete: {
               type: ['object', 'null'],
               description: 'Tarefa que se repete: dias (a cada N dias), depois (N dias depois de feita), semana (dias da semana, a cada N semanas), mes (dia do mês, -1 = o último) ou ano',
@@ -311,6 +311,50 @@ export const criar: Bloco = {
       if (semArea) {
         c.area = null;
         c.area_nova = null;
+      }
+      /* cuidar das áreas: as que mexem numa área que já existe, ou no plano desta conversa */
+      if (tipo === 'mudar_area' || tipo === 'apagar_area') {
+        const a = ctx.areas.find(x => x.ref === c.area);
+        if (!a) {
+          faltou.push(`${nome}: diga qual área (o apelido)`);
+          continue;
+        }
+        const novo = tipo === 'mudar_area' ? curto(c.nome, 40) : a.nome;
+        if (tipo === 'mudar_area' && novo.toLocaleLowerCase('pt-BR') === a.nome.toLocaleLowerCase('pt-BR')) {
+          faltou.push(`${nome}: já é o nome da área`);
+          continue;
+        }
+        ctx.saida.criar.push({ tipo, nome: novo, dia: null, hora: null, area: a.id });
+        prontas.push(`${tipo}: ${a.nome}${tipo === 'mudar_area' ? ` vira ${novo}` : ''}`);
+        continue;
+      }
+      if (tipo === 'mover_objetivo' || tipo === 'ligar') {
+        if (!ctx.doPlano) {
+          faltou.push(`${nome}: só na conversa do objetivo (Mudar com o Nivo, na página dele)`);
+          continue;
+        }
+        if (tipo === 'ligar') {
+          const ligadas = ctx.areas.filter(a => (Array.isArray(c.itens) ? c.itens : []).includes(a.ref));
+          if (!ligadas.length) {
+            faltou.push(`${nome}: diga quais áreas (os apelidos em itens)`);
+            continue;
+          }
+          const nomes = ligadas.map(a => a.nome).join(', ');
+          ctx.saida.criar.push({ tipo, nome: nomes, dia: null, hora: null, area: null, itens: ligadas.map(a => a.id) });
+          prontas.push(`ligar: o objetivo também ajuda ${nomes}`);
+          continue;
+        }
+        const para = ctx.areas.find(a => a.ref === c.area);
+        const nova = para ? '' : curto(c.area_nova, 30);
+        if (!para && !nova) {
+          faltou.push(`${nome}: diga para qual área`);
+          continue;
+        }
+        const x: Criar = { tipo, nome: para?.nome ?? nova, dia: null, hora: null, area: para?.id ?? null };
+        if (!para) x.areaNova = nova;
+        ctx.saida.criar.push(x);
+        prontas.push(`mover_objetivo: para ${x.nome}`);
+        continue;
       }
       const daArea = tipo === 'area' ? null : (ctx.areas.find(a => a.ref === c.area)?.id ?? null);
       const novaNome = tipo === 'area' ? nome : curto(c.area_nova, 30);

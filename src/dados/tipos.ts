@@ -48,6 +48,9 @@ export type Plano = {
   /* objetivo de dinheiro (Marcel, 27/12/2026: "Juntar R$ 5 mil até junho" é um objetivo como passar num concurso; o resto do
      Dinheiro saiu das telas): quanto juntar, até que mês e o que a pessoa já guardou. Valores em centavos; ver src/dados/juntar.ts */
   juntar?: Juntar;
+  /* Roda da Vida (Marcel, 30/12/2026: "áreas podem conversar entre si e se interligarem"): as outras áreas que este objetivo também ajuda.
+     Só mostra a ligação (a área diz "Ajudam esta área"); os pontos da roda continuam só na área do objetivo. */
+  ajuda?: string[];
   atualizado: number;
 };
 export type Juntar = { alvo: number; ate: string | null; lancamentos: { dia: string; valor: number }[] }; // ate = 'AAAA-MM'; valor negativo = tirou
@@ -84,7 +87,7 @@ export type Mensagem = { id: string; quem: 'eu' | 'ia'; texto: string; plano?: s
 export type Conversa = { id: string; nome: string; area?: string; plano?: string; criada: number; atualizada: number };
 /* tudo o que o Nivo cria por frase: a mesma lista de TIPOS_CRIAR da função nivo-ia (acoes.ts). O app só mostra a prévia dos tipos
    daqui, então um tipo novo no servidor entra aqui também (src/dados/criarTipos.test.mjs confere que as duas listas são iguais) */
-export const TIPOS_CRIAR = ['tarefa', 'anotacao', 'compra', 'compromisso', 'lista', 'projeto', 'habito', 'area', 'escala', 'rotina', 'comida', 'meta_calorias', 'remedio', 'ciclo', 'widget'] as const;
+export const TIPOS_CRIAR = ['tarefa', 'anotacao', 'compra', 'compromisso', 'lista', 'projeto', 'habito', 'area', 'escala', 'rotina', 'comida', 'meta_calorias', 'remedio', 'ciclo', 'widget', 'mudar_area', 'apagar_area', 'mover_objetivo', 'ligar'] as const;
 /* o que o Nivo preparou para criar por frase (prévia com Criar); criado = a pessoa já tocou em Criar */
 export type CriarPorFrase = {
   tipo: (typeof TIPOS_CRIAR)[number];

@@ -15,7 +15,7 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput,
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CartaoPlano } from '../components/CartaoPlano';
 import { Montagem } from '../components/Montagem';
-import { Abrir, Acao, CONTORNO, Aviso, Botao, Desfazer, LinhaBloco, Ponto, Simbolo, useLargo } from '../components/ui';
+import { Abrir, Acao, CONTORNO, Aviso, Confirmar, Botao, Desfazer, LinhaBloco, Ponto, Simbolo, useLargo } from '../components/ui';
 import { conversaDe, conversaDoPlano, lista, nomeDa, quando, resumoDoPlano } from '../assistente/conversas';
 import { useAceite } from '../assistente/aceite';
 import { useEscrita } from '../assistente/escrita';
@@ -510,6 +510,14 @@ function AntesDeComecar({ onConcordar }: { onConcordar: () => void }) {
    em cinza numa linha só, e "Criar" à direita; tocar no nome mostra os detalhes inteiros. Passando de 4, o resto fica numa linha
    "Mais N" que abre ali; com 2 ou mais, "Criar tudo" (um Desfazer só). O que já foi criado vira uma linha cinza com o ✓. */
 type PorFrase = ReturnType<typeof usePorFrase>;
+/* o botão de quem não cria (cuidar das áreas pela conversa) e o aviso depois do toque */
+const BOTAO: Record<string, string | undefined> = {
+  mudar_area: 'Mudar',
+  apagar_area: 'Apagar',
+  mover_objetivo: 'Levar',
+  ligar: 'Ligar',
+};
+const FEITO: Record<string, string | undefined> = { mudar_area: 'Mudei o nome', apagar_area: 'Apaguei a área', mover_objetivo: 'Levei para', ligar: 'Liguei' };
 type AvisoDesfazer = { texto: string; desfazer: () => void };
 function ParaCriar({
   m,
@@ -529,8 +537,12 @@ function ParaCriar({
   setAviso: (a: AvisoDesfazer) => void;
 }) {
   const [aberta, setAberta] = useState<number | null>(null);
+  const { areas } = useLoja();
+  /* apagar uma área pergunta antes, no lugar (como apagar um objetivo), e ainda tem Desfazer */
+  const [confirmando, setConfirmando] = useState<number | null>(null);
   const itens = m.criar ?? [];
-  const faltam = itens.map((c, i) => ({ c, i })).filter(x => !x.c.criado);
+  /* "Criar tudo" nunca apaga: o Apagar de uma área vai só pelo toque dele */
+  const faltam = itens.map((c, i) => ({ c, i })).filter(x => !x.c.criado && x.c.tipo !== 'apagar_area');
   /* cria um; devolve o desfazer (ou null quando não deu, com a frase do porquê na linha) */
   const um = (c: (typeof itens)[number], i: number) => {
     const desfazer = porFrase.criar(c, doPlano);
@@ -546,7 +558,7 @@ function ParaCriar({
   };
   const criarUm = (c: (typeof itens)[number], i: number) => {
     const volta = um(c, i);
-    if (volta) setAviso({ texto: `Criei: ${c.nome}`, desfazer: volta });
+    if (volta) setAviso({ texto: `${FEITO[c.tipo] ?? 'Criei'}: ${c.nome}`, desfazer: volta });
   };
   const criarTudo = () => {
     const voltas = faltam.map(({ c, i }) => um(c, i)).filter((v): v is () => void => !!v);
@@ -558,7 +570,8 @@ function ParaCriar({
   };
   const linhas = itens.map((c, i) => {
     const erro = naoCriou[`${m.id}:${i}`];
-    const detalhe = [tipoCurto(c), quandoCurto(c)].filter(Boolean).join(' · ');
+    const daArea = c.tipo === 'mudar_area' ? areas.find(a => a.id === c.area)?.nome : undefined;
+    const detalhe = daArea ? `Novo nome de ${daArea}` : [tipoCurto(c), quandoCurto(c)].filter(Boolean).join(' · ');
     if (c.criado)
       return (
         <View key={i} className="min-h-toque flex-row items-center gap-2 py-1">
@@ -585,21 +598,37 @@ function ParaCriar({
           {erro ? <Text className="text-[15px] text-perigo">{erro}</Text> : null}
         </Pressable>
         <Pressable
-          onPress={() => criarUm(c, i)}
+          onPress={() => (c.tipo === 'apagar_area' ? setConfirmando(i) : criarUm(c, i))}
           accessibilityRole="button"
-          accessibilityLabel={`Criar ${c.nome}`}
-          className={`min-h-toque flex-row items-center gap-1 active:opacity-70 ${CONTORNO}`}
+          accessibilityLabel={`${BOTAO[c.tipo] ?? 'Criar'} ${c.nome}`}
+          className={`min-h-toque flex-row items-center gap-1 active:opacity-70 ${c.tipo === 'apagar_area' ? CONTORNO.replace('border-texto', 'border-perigo') : CONTORNO}`}
         >
-          <Plus size={20} color={COR.texto} strokeWidth={2} />
-          <Text className="text-lg font-bold text-texto">Criar</Text>
+          {BOTAO[c.tipo] ? null : <Plus size={20} color={COR.texto} strokeWidth={2} />}
+          <Text className={`text-lg font-bold ${c.tipo === 'apagar_area' ? 'text-perigo' : 'text-texto'}`}>{BOTAO[c.tipo] ?? 'Criar'}</Text>
         </Pressable>
       </View>
     );
   });
+  const comConfirmar = linhas.map((l, i) =>
+    confirmando === i ? (
+      <View key={i}>
+        {l}
+        <Confirmar
+          titulo={`Apagar a área ${itens[i].nome}?`}
+          texto="Some a área e a nota dela na roda. Os objetivos ficam, sem área, em Todos os objetivos."
+          sim="Apagar"
+          onSim={() => (setConfirmando(null), criarUm(itens[i], i))}
+          onNao={() => setConfirmando(null)}
+        />
+      </View>
+    ) : (
+      l
+    ),
+  );
   return (
     <View className="mb-2">
-      {linhas.slice(0, 4)}
-      {linhas.length > 4 ? <Abrir nome={`Mais ${linhas.length - 4}`}>{linhas.slice(4)}</Abrir> : null}
+      {comConfirmar.slice(0, 4)}
+      {linhas.length > 4 ? <Abrir nome={`Mais ${linhas.length - 4}`}>{comConfirmar.slice(4)}</Abrir> : null}
       {faltam.length > 1 ? (
         <Acao mais onPress={criarTudo}>
           Criar tudo
