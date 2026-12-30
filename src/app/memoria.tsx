@@ -5,9 +5,11 @@ import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { ASSUNTOS, type Assunto, type ItemMemoria, useMemoria } from '../assistente/memoria';
 import { Acao, Aviso, Botao, CampoIA, Campo, Desfazer, Ficha, Frase, Secao, Tela, Titulo } from '../components/ui';
+import { useLoja } from '../dados/loja';
 
 export default function Memoria() {
   const m = useMemoria();
+  const { areas } = useLoja(); // o fato que é de uma área diz qual (Roda da Vida, 30/12/2026)
   const [aberto, setAberto] = useState<string | null>(null); // id do item aberto, ou 'novo'
   const [texto, setTexto] = useState('');
   const [assunto, setAssunto] = useState<Assunto>('rotina');
@@ -97,7 +99,11 @@ export default function Memoria() {
                   className="min-h-[48px] justify-center py-2 active:opacity-70"
                 >
                   <Text className="text-[17px] leading-6 text-texto">{i.texto}</Text>
-                  {i.origem === 'ivo' ? <Text className="mt-0.5 text-[15px] text-apagado">o Nivo guardou da conversa</Text> : null}
+                  {i.area || i.origem === 'ivo' ? (
+                    <Text className="mt-0.5 text-[15px] text-apagado">
+                      {[i.area ? `Só de ${areas.find(a => a.id === i.area)?.nome ?? 'uma área'}` : null, i.origem === 'ivo' ? 'o Nivo guardou da conversa' : null].filter(Boolean).join(' · ')}
+                    </Text>
+                  ) : null}
                 </Pressable>
               ),
             )}

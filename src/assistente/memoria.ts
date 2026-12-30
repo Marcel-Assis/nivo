@@ -7,7 +7,8 @@ import { useConta } from '../dados/conta';
 import { configurado, supabase } from '../dados/supabase';
 
 export type Assunto = 'rotina' | 'preferencia' | 'nao_funcionou' | 'cuidado' | 'outro';
-export type ItemMemoria = { id: string; texto: string; assunto: Assunto; origem: 'pessoa' | 'ivo'; criado: number };
+/* area: o id da área quando o fato é só dela (a conversa daquela área usa; Roda da Vida, 30/12/2026); sem area, vale para tudo */
+export type ItemMemoria = { id: string; texto: string; assunto: Assunto; origem: 'pessoa' | 'ivo'; criado: number; area?: string | null };
 
 /* na ordem da tela, com o nome que a pessoa lê */
 export const ASSUNTOS: { k: Assunto; nome: string }[] = [
@@ -25,8 +26,8 @@ const CHAVE = CHAVE_MEMORIA;
 const uuid = () => 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => ((c === 'x' ? Math.random() * 16 : (Math.random() * 4) | 8) | 0).toString(16));
 const limpar = (t: string) => t.trim().replace(/\s+/g, ' ').slice(0, 160);
 
-type Linha = { id: string; texto: string; assunto: Assunto; origem: 'pessoa' | 'ivo'; criado_em: string };
-const daLinha = (r: Linha): ItemMemoria => ({ id: r.id, texto: r.texto, assunto: r.assunto, origem: r.origem, criado: Date.parse(r.criado_em) || Date.now() });
+type Linha = { id: string; texto: string; assunto: Assunto; origem: 'pessoa' | 'ivo'; criado_em: string; area?: string | null };
+const daLinha = (r: Linha): ItemMemoria => ({ id: r.id, texto: r.texto, assunto: r.assunto, origem: r.origem, criado: Date.parse(r.criado_em) || Date.now(), area: r.area ?? null });
 
 export function useMemoria() {
   const { usuario } = useConta();
@@ -50,7 +51,7 @@ export function useMemoria() {
         .upsert(local.map(m => ({ id: m.id, texto: m.texto, assunto: m.assunto, origem: m.origem })), { onConflict: 'id', ignoreDuplicates: true });
       if (!error) await AsyncStorage.removeItem(CHAVE);
     }
-    const { data, error } = await supabase.from('memoria').select('id, texto, assunto, origem, criado_em').order('criado_em');
+    const { data, error } = await supabase.from('memoria').select('id, texto, assunto, origem, criado_em, area').order('criado_em');
     if (error) setErro('Não consegui abrir agora. Confira a internet.');
     else setItens((data as Linha[]).map(daLinha));
     setPronto(true);
@@ -104,7 +105,7 @@ export function useMemoria() {
     },
     restaurar: (m: ItemMemoria) =>
       aplicar([...itens, m].sort((a, b) => a.criado - b.criado), () =>
-        supabase.from('memoria').insert({ id: m.id, texto: m.texto, assunto: m.assunto, origem: m.origem }),
+        supabase.from('memoria').insert({ id: m.id, texto: m.texto, assunto: m.assunto, origem: m.origem, area: m.area ?? null }),
       ),
   };
 }

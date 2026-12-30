@@ -11,7 +11,6 @@ import * as L from '../blocos/listas/regras';
 import * as N from '../blocos/notas/regras';
 import * as T from '../blocos/tarefas/regras';
 import * as A from '../blocos/agenda/regras';
-import * as P from '../blocos/projetos/regras';
 import * as R from '../blocos/remedios/regras';
 import { repetirValido } from '../blocos/tarefas/repetir';
 import { CORES_AREA } from '../tema/useCores';
@@ -275,9 +274,10 @@ export function usePorFrase() {
       return junto(() => f03.apagar('listas', l.id));
     }
     if (c.tipo === 'projeto') {
-      const pr = P.novo(c.nome, c.itens ?? [], { area });
-      f03.gravar('projetos', pr);
-      return junto(() => f03.apagar('projetos', pr.id));
+      /* o projeto virou objetivo com etapas (Roda da Vida, 30/12/2026): cada item é uma etapa de 2 semanas */
+      const etapas = (c.itens ?? []).map(nome => ({ nome, cheguei: '', semanas: 2 }));
+      const p = criarPlano({ nome: c.nome, objetivo: '', semanas: Math.max(1, etapas.length * 2), habitos: [], tarefas: [], area: area ?? undefined, etapas });
+      return junto(() => apagar(p.id));
     }
     if (c.tipo === 'habito') {
       /* hábito solto: um plano dele, de um ano, na área (o mesmo caminho do + de Hábitos, que abre um plano) */

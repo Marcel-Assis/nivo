@@ -14,7 +14,8 @@ export type Assunto = 'rotina' | 'preferencia' | 'nao_funcionou' | 'cuidado' | '
 export const ASSUNTOS: Assunto[] = ['rotina', 'preferencia', 'nao_funcionou', 'cuidado', 'outro'];
 
 /* um item de "O que o Nivo sabe de você"; ref é o apelido curto (m1, m2…) que o Nivo usa, para não gastar com o id inteiro */
-export type ItemMemoria = { id: string; ref: string; texto: string; assunto: Assunto };
+/* area: o id da área quando o fato é só dela (Roda da Vida, 30/12/2026); null = vale para tudo */
+export type ItemMemoria = { id: string; ref: string; texto: string; assunto: Assunto; area?: string | null };
 
 /* o que a resposta leva para o app além do texto: o app mostra "Guardei: …" com Desfazer */
 export type Saida = {
@@ -76,15 +77,16 @@ const lembrar: Bloco = {
   nome: 'lembrar',
   resumo: 'guardo o que você me conta de você (rotina, horário em que rende, gostos, o que já não funcionou) para usar nos planos',
   descricao:
-    'Guarda em "O que o Nivo sabe de você" um fato que a pessoa disse sobre ela mesma e que vale por mais tempo (rotina, escala, tempo livre, horário em que rende, gostos, o que já não funcionou, um limite de saúde). Use só com o que ela disse, nunca com um palpite seu. Para atualizar algo que já está guardado, passe o apelido dele em troca. Depois, diga numa frase curta o que guardou.',
+    'Guarda em "O que o Nivo sabe de você" um fato que a pessoa disse sobre ela mesma e que vale por mais tempo (rotina, escala, tempo livre, horário em que rende, gostos, o que já não funcionou, um limite de saúde). Use só com o que ela disse, nunca com um palpite seu. Fato que só vale para uma área ("na corrida, prefiro de manhã", "no estudo, travo em matemática") leva o apelido dela em area; o que vale para a vida toda (rotina, escala, tempo livre) vai com area null. Para atualizar algo que já está guardado, passe o apelido dele em troca. Depois, diga numa frase curta o que guardou.',
   tipo: 'gravar',
   tabelas: ['memoria'],
   precisaMemoria: true,
   esquema: {
     type: 'object',
     additionalProperties: false,
-    required: ['texto', 'assunto', 'troca'],
+    required: ['texto', 'assunto', 'troca', 'area'],
     properties: {
+      area: { type: ['string', 'null'], description: 'Apelido da área (a1, a2…) quando o fato é só dela; null quando vale para tudo' },
       texto: { type: 'string', description: 'Em terceira pessoa e curto, até 160 caracteres. Ex.: "Rende mais de manhã, antes das 9h"' },
       assunto: { type: 'string', enum: ASSUNTOS, description: 'rotina, preferencia, nao_funcionou, cuidado (saúde e limites) ou outro' },
       troca: { type: ['string', 'null'], description: 'Apelido (m1, m2…) do item que este substitui, ou null' },
@@ -94,21 +96,22 @@ const lembrar: Bloco = {
     const t = texto(e.texto, 160);
     if (!t) return 'Nada guardado: o texto veio vazio.';
     const a = assunto(e.assunto);
+    const area = ctx.areas.find(x => x.ref === e.area)?.id ?? null;
     if (a === 'cuidado' && ctx.saude === false)
       return 'Não guardei: é dado de saúde, e a pessoa não deu o aceite de saúde. Diga que, para o Nivo lembrar disso, ela aceita em Você › Conta.';
     const velho = e.troca ? porRef(ctx, e.troca) : undefined;
     if (velho) {
-      const { error } = await ctx.db.from('memoria').update({ texto: t, assunto: a, atualizado_em: new Date().toISOString() }).eq('id', velho.id);
+      const { error } = await ctx.db.from('memoria').update({ texto: t, assunto: a, area, atualizado_em: new Date().toISOString() }).eq('id', velho.id);
       if (error) return 'Não consegui guardar agora.';
       ctx.saida.lembrou.push({ id: velho.id, texto: t, assunto: a, trocou: velho.texto });
-      Object.assign(velho, { texto: t, assunto: a });
+      Object.assign(velho, { texto: t, assunto: a, area });
       return `Trocado ${velho.ref}: ${t}`;
     }
     if (ctx.memoria.length >= MEMORIA_MAX) return `Não guardei: já há ${MEMORIA_MAX} coisas guardadas. Sugira à pessoa apagar o que não vale mais.`;
-    const { data, error } = await ctx.db.from('memoria').insert({ texto: t, assunto: a, origem: 'ivo' }).select('id').single();
+    const { data, error } = await ctx.db.from('memoria').insert({ texto: t, assunto: a, origem: 'ivo', area }).select('id').single();
     if (error || !data) return 'Não consegui guardar agora.';
     const ref = `m${ctx.memoria.length + 1}`;
-    ctx.memoria.push({ id: data.id, ref, texto: t, assunto: a });
+    ctx.memoria.push({ id: data.id, ref, texto: t, assunto: a, area });
     ctx.saida.lembrou.push({ id: data.id, texto: t, assunto: a, trocou: null });
     return `Guardado como ${ref}: ${t}`;
   },
