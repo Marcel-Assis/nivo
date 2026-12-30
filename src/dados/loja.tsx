@@ -59,7 +59,7 @@ type Api = Dados & {
   /* a primeira leitura da conta já terminou (no aparelho novo, o que é da pessoa ainda pode estar chegando) */
   lida: boolean;
   criarArea: (nome: string, cor: CorArea) => Area;
-  mudarArea: (id: string, patch: Partial<Pick<Area, 'nome' | 'cor'>>) => void;
+  mudarArea: (id: string, patch: Partial<Pick<Area, 'nome' | 'cor' | 'notas'>>) => void;
   /* apaga a área e tira os planos dela (eles ficam em "Sem área"); devolve o que precisa para o Desfazer */
   apagarArea: (id: string) => { area: Area; planos: string[] } | undefined;
   restaurarArea: (a: { area: Area; planos: string[] }) => void;
@@ -255,7 +255,7 @@ export function LojaProvider({ children }: { children: ReactNode }) {
         pedir(supabase.from('planos').select('id, documento, atualizado_em'), 'planos', 'atualizado_em'),
         pedir(supabase.from('feitos').select('chave, feito_em'), 'feitos', 'feito_em'),
         pedir(supabase.from('registros').select('chave, valor, atualizado_em'), 'registros', 'atualizado_em'),
-        pedir(supabase.from('areas').select('id, nome, cor, criada_em, atualizado_em'), 'areas', 'atualizado_em'),
+        pedir(supabase.from('areas').select('id, nome, cor, notas, criada_em, atualizado_em'), 'areas', 'atualizado_em'),
       ]);
       setLida(true); // deu certo ou não (sem internet), o Hoje não espera mais
       if (p.error || f.error) return;
@@ -288,7 +288,7 @@ export function LojaProvider({ children }: { children: ReactNode }) {
         if (!ar.error) {
           const porArea = new Map(atual.areas.map(x => [x.id, x]));
           for (const r of ar.data) {
-            const doc: Area = { id: r.id, nome: r.nome, cor: r.cor as CorArea, criada: Date.parse(r.criada_em), atualizado: Date.parse(r.atualizado_em) };
+            const doc: Area = { id: r.id, nome: r.nome, cor: r.cor as CorArea, criada: Date.parse(r.criada_em), atualizado: Date.parse(r.atualizado_em), ...(Array.isArray(r.notas) && r.notas.length ? { notas: r.notas as Area['notas'] } : {}) };
             const local = porArea.get(r.id);
             if (!local || local.atualizado < doc.atualizado) porArea.set(r.id, doc);
           }
@@ -333,7 +333,7 @@ export function LojaProvider({ children }: { children: ReactNode }) {
       for (const id of fila.areas) {
         const a = dRef.current.areas.find(x => x.id === id);
         const r = a
-          ? await supabase.from('areas').upsert({ id, owner_id: usuario, nome: a.nome, cor: a.cor, criada_em: new Date(a.criada).toISOString(), atualizado_em: new Date(a.atualizado).toISOString() }, { onConflict: 'owner_id,id' })
+          ? await supabase.from('areas').upsert({ id, owner_id: usuario, nome: a.nome, cor: a.cor, notas: a.notas ?? [], criada_em: new Date(a.criada).toISOString(), atualizado_em: new Date(a.atualizado).toISOString() }, { onConflict: 'owner_id,id' })
           : await supabase.from('areas').delete().eq('id', id);
         if (r.error) devolver('areas', id, r.error.code);
       }

@@ -47,6 +47,21 @@ Símbolo: a escada de 3 degraus com o quadradinho no alto, lima sobre tinta; no 
 - **Você**: a constância ("21 dias com algum passo" e os pontos das últimas 5 semanas, sem sequência que zera; `src/dados/constancia.ts`), cada plano nos últimos 7 dias,
   a conta, "Trazer do Homya" (em breve) e começar uma conversa nova.
 
+## Roda da Vida (30/12/2026, versão 0.8.0)
+
+O Nivo passa a girar em torno da roda (Marcel, 30/12/2026). Proposta completa: https://claude.ai/artifact/6SGZ7ibm293GgGzMc1LE7p.
+- **As fatias são as áreas da pessoa**, com **um número só, de 0 a 10** (`src/dados/roda.ts`): a nota que ela deu ("como está hoje?") é a base, e
+  os passos dos planos da área somam em cima (30 passos = +1; hábito ou tarefa = 1, etapa "cheguei" = 5, plano terminado = 10). No máximo 3 passos
+  por plano por dia; cada passo vale só na área do plano dele; corrigir (desmarcar, apagar, mudar de área) recalcula; parar não faz descer.
+  Testes: `node --import ./testes/ts.mjs --test src/dados/roda.test.mjs`.
+- **A roda** fica no alto de Áreas (`src/components/Roda.tsx`): a parte cheia é a nota, a parte clara é o que os planos somaram; "Conversar sobre"
+  a área mais baixa; a nota é oferecida a cada 30 dias (`/roda/nota`). No Hoje, só o recado "Saúde subiu para 8 na roda" (`Recado`).
+- **O começo** (`/comecar`, 4 telas): rotina (trabalho, tempo, parte do dia), como você está (uma frase por área, `src/dados/comoEsta.ts`:
+  Nada 0, Pouco 3, Médio 5, Bastante 8, Muito 10), sua roda (ajustável no − e no +; autoavaliação, não diagnóstico) e por onde começar
+  (uma área por vez). A rotina e a nota vão na frase do plano. Nada de dado de saúde no começo.
+- **A área por planos** (`src/components/ObjetivosDaArea.tsx`): cada plano inteiro, com a etapa de agora e os passos dela, no lugar dos blocos
+  Planos e Hábitos; "De onde veio" mostra quanto cada plano somou. A nota mora em `areas.notas` (jsonb). O grátis tem as 8 áreas.
+
 ## Tema Linho (30/12/2026, versão 0.7.5)
 
 Mais um tema em Você › Aparência, no estilo do app do Claude (Marcel, 30/12/2026: "mais um tema", com o lima do Nivo; o Caderno continua o padrão).

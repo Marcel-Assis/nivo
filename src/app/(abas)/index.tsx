@@ -4,9 +4,10 @@
    fica recolhido, com "Hoje" em cada linha e "Reorganizar com o Nivo". Depois, a rotina do dia. */
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { ChevronDown, ChevronRight, Plus } from 'lucide-react-native';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { numero, roda } from '../../dados/roda';
 import { Pressable, Text, TextInput, View } from 'react-native';
-import { Acao, Cartao, CampoIA, Frase, Item, LinhaBloco, Marca, Pequena, Secao, Tela, Titulo } from '../../components/ui';
+import { Acao, Cartao, CampoIA, Frase, Item, LinhaBloco, Marca, Pequena, Recado, Secao, Tela, Titulo } from '../../components/ui';
 import { useSeda } from '../../tema/useCores';
 import { useChegadas, useMarcosDeHoje, useRecapNoHoje } from '../../compartilhar/usar';
 import { curto, hoje } from '../../dados/datas';
@@ -51,7 +52,7 @@ export function porArea(itens: ItemDoDia[], areas: Area[], itens03: ItemHoje[] =
 }
 
 export default function Hoje() {
-  const { doDia, atrasadas, alternar, marcar: marcarNaLoja, somar, paraODia, avulsa, planos, areas, pronto, lida } = useLoja();
+  const { doDia, atrasadas, alternar, marcar: marcarNaLoja, somar, paraODia, avulsa, planos, areas, pronto, lida, feitos: feitosLoja } = useLoja();
   const seda = useSeda();
   const extras = useExtras();
   /* o começo (onboarding): na primeira vez, sem nenhum plano nem área, abre /comecar; logo depois de começar o plano, a dica
@@ -62,8 +63,20 @@ export default function Hoje() {
   useEffect(() => {
     if (pronto && comeco.pronto && comeco.estado === 'novo' && (planos.length || areas.length)) mudarComeco({ estado: 'feito' });
   }, [pronto, comeco.pronto, comeco.estado, planos.length, areas.length]);
+  /* Roda da Vida: quando um passo marcado aqui faz a área subir de número, o recado de baixo avisa ("Saúde subiu para 8") */
+  const antes = useRef<Map<string, number> | null>(null);
+  const [subiu, setSubiu] = useState('');
+  const fimSubiu = useCallback(() => setSubiu(''), []);
+  useEffect(() => {
+    if (!antes.current) return;
+    const agora = roda(areas, planos, feitosLoja, hoje());
+    const x = agora.find(a => numero(a) > (antes.current!.get(a.area.id) ?? 99));
+    antes.current = null;
+    if (x) setSubiu(`${x.area.nome} subiu para ${numero(x)} na roda.`);
+  }, [feitosLoja]); // eslint-disable-line react-hooks/exhaustive-deps
   const marcar = (i: ItemDoDia) => {
     marcouPrimeiro();
+    if (!i.feito) antes.current = new Map(roda(areas, planos, feitosLoja, hoje()).map(a => [a.area.id, numero(a)]));
     marcarNaLoja(i);
   };
   const dia = hoje();
@@ -307,6 +320,7 @@ export default function Hoje() {
           </View>
         </>
       )}
+      {subiu ? <Recado texto={subiu} onFim={fimSubiu} /> : null}
     </Tela>
   );
 }

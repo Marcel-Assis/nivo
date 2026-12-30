@@ -9,10 +9,13 @@ import { useLoja03 } from '../../blocos/tarefas/loja03';
 import { useLoja04 } from '../../blocos/dinheiro/loja04';
 import { Acao, BlocoCab, CampoIA, Cartao, LinhaBloco, Tela, Titulo } from '../../components/ui';
 import { useLoja } from '../../dados/loja';
+import { ObjetivosDaArea } from '../../components/ObjetivosDaArea';
+import { hoje } from '../../dados/datas';
+import { deOndeVeio, faltam as faltamNaRoda, numero, roda } from '../../dados/roda';
 
 export default function AreaPorDentro() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { areas, planos, pronto } = useLoja();
+  const { areas, planos, pronto, feitos } = useLoja();
   const f03 = useLoja03(); // frente 03: tarefas, listas e anotações
   const f04 = useLoja04(); // frente 04: dinheiro
   const area = areas.find(a => a.id === id);
@@ -24,7 +27,7 @@ export default function AreaPorDentro() {
         {pronto ? <Acao href="/areas">Ver as áreas</Acao> : null}
       </Tela>
     );
-  const temBloco = blocosDa({ area, planos, f03, f04 });
+  const temBloco = blocosDa({ area, planos, f03, f04 }).filter(b => !['planos', 'habitos'].includes(b.bloco.id)); // a área por objetivos (Marcel, 30/12/2026): os planos e hábitos ficam em ObjetivosDaArea
   const faltam = BLOCOS.filter(b => b.criar && b.novo && !temBloco.some(x => x.bloco.id === b.id));
   return (
     <Tela
@@ -42,6 +45,17 @@ export default function AreaPorDentro() {
       <Titulo sobre="Área" ponto={area.cor}>
         {area.nome}
       </Titulo>
+      {/* o número da área na Roda da Vida (src/dados/roda.ts): começa na nota e sobe com os passos dos planos */}
+      {(() => {
+        const n = roda([area], planos, feitos, hoje())[0];
+        const f = faltamNaRoda(n);
+        return (
+          <Text className="-mt-2 mb-2 text-[15px] text-apagado">
+            Na roda: {numero(n)} de 10{f ? ` · faltam ${f} ${f === 1 ? 'passo' : 'passos'} para o ${numero(n) + 1}` : ''}
+          </Text>
+        );
+      })()}
+      <ObjetivosDaArea area={area} />
       {temBloco.map(({ bloco, linhas }) => (
         <Cartao key={bloco.id} cor={area.cor} className="mt-5">
           <BlocoCab titulo={bloco.nome} novo={bloco.novo?.({ area, planos, f03, f04 })} />
@@ -70,6 +84,19 @@ export default function AreaPorDentro() {
           )}
         </View>
       ) : null}
+      {/* de onde veio o que a área somou desde a nota: cada objetivo com o que ele somou; tocar abre o objetivo, onde a área se corrige */}
+      {(() => {
+        const v = deOndeVeio(area, planos, feitos);
+        return v.length ? (
+          <View className="mt-8">
+            <Text className="mb-1 text-[15px] text-apagado">De onde veio o que {area.nome} somou na roda</Text>
+            {v.map(x => (
+              <LinhaBloco key={x.plano.id} nome={x.plano.nome} estado={`+${x.somou.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} · ${x.pontos} ${x.pontos === 1 ? 'passo' : 'passos'}`} href={`/plano/${x.plano.id}`} />
+            ))}
+            <Text className="mt-1 text-[13px] text-apagado">No máximo 3 passos por objetivo contam por dia. Objetivo na área errada? Abra e mude a área: os passos vão junto.</Text>
+          </View>
+        ) : null;
+      })()}
     </Tela>
   );
 }

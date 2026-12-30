@@ -13,16 +13,16 @@ import { prontasQueFaltam } from '../../dados/areasProntas';
 
 
 export default function NovaArea() {
-  const { id } = useLocalSearchParams<{ id?: string }>();
+  const { id, nome: sugerido } = useLocalSearchParams<{ id?: string; nome?: string }>();
   const { areas, criarArea, mudarArea, apagarArea, restaurarArea } = useLoja();
   const atual = areas.find(a => a.id === id);
-  const [nome, setNome] = useState(atual?.nome ?? '');
+  const [nome, setNome] = useState(atual?.nome ?? sugerido ?? '');
   const [cor, setCor] = useState<CorArea>(atual?.cor ?? CORES_AREA[areas.length % 4].k);
   const [erro, setErro] = useState('');
   const [apagada, setApagada] = useState<{ area: Area; planos: string[] } | null>(null);
   const plus = usePlano();
 
-  /* frente 08: no grátis, 2 áreas; chegou aqui por um link com as 2 já criadas, mostra o que o Plus libera */
+  /* frente 08: no grátis, 8 áreas (Roda da Vida, 30/12/2026); chegou aqui por um link com todas já criadas, mostra o que o Plus libera */
   if (!atual && !cabeArea(plus, areas.length))
     return (
       <Tela voltar="/areas" estreito>

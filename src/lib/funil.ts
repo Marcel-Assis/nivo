@@ -16,6 +16,7 @@ export type Evento =
   | 'conversou'
   /* o começo (onboarding), na ordem das etapas; pulou = saiu antes de começar um plano */
   | 'onboarding_viu'
+  | 'onboarding_nota'
   | 'onboarding_objetivo'
   | 'onboarding_rotina'
   | 'onboarding_plano'
