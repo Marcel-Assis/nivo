@@ -225,6 +225,8 @@ Cada merge na `main` publica sozinho em `nivo.<sua-conta>.workers.dev`.
 - Na conversa de um objetivo, uma tarefa ou um hábito pedido entra nele, na etapa de agora, sem refazer (`criar.no_plano` na `nivo-ia`, `Criar.noPlano` no app).
 - Você mostra só a linha "Seus objetivos"; o placar dos 7 dias fica na página de cada objetivo.
 
+- 0.8.2: cada área tem a sua memória (`memoria.area`, migração f05_memoria_area): o Nivo guarda o fato de uma área com o apelido dela, e a conversa daquela área não vê o que é só de outra; Você › O que o Nivo sabe mostra "Só de Saúde". O projeto que a IA cria nasce como objetivo com etapas (`porFrase.ts`). A função `nivo-ia` vai pelo conector do Supabase (versão 29).
+
 ### Roda da Vida, parte 5 (30/12/2026)
 - **Projetos juntaram com os objetivos**: cada projeto vira um objetivo com o mesmo id e as mesmas etapas (`paraObjetivo` em
   `src/blocos/projetos/regras.ts`; o prazo vira o fim da etapa, a etapa feita vira "cheguei" no dia em que foi feita, sem prazo = 2 semanas).
@@ -237,4 +239,3 @@ Cada merge na `main` publica sozinho em `nivo.<sua-conta>.workers.dev`.
   O convite aparece ao entrar na área enquanto não respondeu ou com a nota de mais de 30 dias ("Agora não" guarda 30 dias no aparelho).
   Saúde: 3 frases de exame, dor e tratamento (ids `s:`) só depois do aceite de saúde; desligar os dados de saúde tira essas respostas.
   `respostasEmTexto` dá as respostas sem as de saúde, para a IA.
-- 0.8.2: cada área tem a sua memória (`memoria.area`, migração f05_memoria_area): o Nivo guarda o fato de uma área com o apelido dela, e a conversa daquela área não vê o que é só de outra; Você › O que o Nivo sabe mostra "Só de Saúde". O projeto que a IA cria nasce como objetivo com etapas (`porFrase.ts`). A função `nivo-ia` vai pelo conector do Supabase (versão 29).
