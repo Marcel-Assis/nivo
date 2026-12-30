@@ -59,7 +59,7 @@ type Api = Dados & {
   /* a primeira leitura da conta já terminou (no aparelho novo, o que é da pessoa ainda pode estar chegando) */
   lida: boolean;
   criarArea: (nome: string, cor: CorArea) => Area;
-  mudarArea: (id: string, patch: Partial<Pick<Area, 'nome' | 'cor'>>) => void;
+  mudarArea: (id: string, patch: Partial<Pick<Area, 'nome' | 'cor' | 'notas'>>) => void;
   /* apaga a área e tira os planos dela (eles ficam em "Sem área"); devolve o que precisa para o Desfazer */
   apagarArea: (id: string) => { area: Area; planos: string[] } | undefined;
   restaurarArea: (a: { area: Area; planos: string[] }) => void;

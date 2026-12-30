@@ -1,4 +1,6 @@
 /* O começo do Nivo (onboarding, 27/12/2026). Abre na primeira vez, quando ainda não há nenhum plano, com o objetivo no centro:
+   0. "Como está cada parte da sua vida?" (Roda da Vida, 30/12/2026): a nota de 0 a 10 das áreas clássicas; as que ganham nota viram
+      as áreas da pessoa, e as mais baixas aparecem na pergunta seguinte como ponto de partida;
    1. "O que você quer alcançar?", com ideias para tocar;
    2. quanto tempo por dia e em que parte do dia;
    3. o plano: o Nivo monta na conversa (no grátis, o plano do começo vem com 5 ajustes) ou a pessoa monta à mão;
@@ -11,6 +13,10 @@ import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Acao, Botao, Escolha, Secao, Simbolo, useLargo } from '../components/ui';
+import { NotaAreas, linhasDaNota, salvarNotas } from '../components/NotaAreas';
+import { hoje } from '../dados/datas';
+import { useLoja } from '../dados/loja';
+import { notaDe } from '../dados/roda';
 import { useConta } from '../dados/conta';
 import { configurado } from '../dados/supabase';
 import { PARTES, TEMPOS, mudarComeco, pedidoDoComeco, useComeco } from '../lib/comeco';
@@ -25,7 +31,16 @@ export default function Comecar() {
   const { usuario } = useConta();
   const plano = usePlano();
   const c = useComeco();
-  const [passo, setPasso] = useState<1 | 2>(1);
+  const loja = useLoja();
+  const [passo, setPasso] = useState<0 | 1 | 2>(0);
+  const linhasNota = linhasDaNota(loja.areas, true);
+  const [notas, setNotas] = useState<Record<string, number>>({});
+  /* as duas áreas com a nota mais baixa (até 6), para sugerir por onde começar */
+  const baixas = loja.areas
+    .map(a => ({ nome: a.nome, nota: notaDe(a)?.nota ?? null }))
+    .filter((x): x is { nome: string; nota: number } => x.nota !== null && x.nota <= 6)
+    .sort((a, b) => a.nota - b.nota)
+    .slice(0, 2);
   const [objetivo, setObjetivo] = useState('');
   const [tempo, setTempo] = useState('');
   const [parte, setParte] = useState('');
@@ -36,6 +51,7 @@ export default function Comecar() {
     if (c.objetivo) setObjetivo(o => o || c.objetivo);
     if (c.tempo) setTempo(t => t || c.tempo);
     if (c.parte) setParte(p => p || c.parte);
+    if (loja.areas.some(a => notaDe(a) !== null)) setPasso(1);
     if (c.objetivo && c.tempo) setPasso(2);
     if (c.estado === 'novo') {
       evento('onboarding_viu');
@@ -73,23 +89,50 @@ export default function Comecar() {
       <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerClassName={`w-full max-w-2xl self-center pb-10 ${largo ? 'px-12 pt-10' : 'px-[26px] pt-2'}`}>
           <View className="mb-4 h-12 flex-row items-center justify-between">
-            {passo === 2 ? (
-              <Pressable onPress={() => setPasso(1)} accessibilityRole="button" accessibilityLabel="Voltar" className="-ml-2.5 min-h-toque min-w-toque items-center justify-center">
+            {passo > 0 ? (
+              <Pressable onPress={() => setPasso(passo === 2 ? 1 : 0)} accessibilityRole="button" accessibilityLabel="Voltar" className="-ml-2.5 min-h-toque min-w-toque items-center justify-center">
                 <ChevronLeft size={24} color={COR.texto} />
               </Pressable>
             ) : (
               <Simbolo />
             )}
-            <Text className="text-[15px] text-apagado">{passo} de 3</Text>
+            <Text className="text-[15px] text-apagado">{passo + 1} de 4</Text>
             <Pressable onPress={pular} accessibilityRole="button" className="-mr-2 min-h-toque min-w-toque items-center justify-center px-2">
               <Text className="text-[17px] text-apagado">Pular</Text>
             </Pressable>
           </View>
 
-          {passo === 1 ? (
+          {passo === 0 ? (
+            <>
+              <Text className="font-titulo text-[40px] font-bold leading-[42px] tracking-tighter text-texto">Como está cada parte da sua vida?</Text>
+              <Text className="mt-3 text-[17px] leading-6 text-apagado">De 0 a 10, do jeito que você sente. Dê nota só às que importam agora: elas viram as suas áreas.</Text>
+              <View className="mt-4">
+                <NotaAreas linhas={linhasNota} notas={notas} mudar={(k, n) => setNotas(x => ({ ...x, [k]: n }))} />
+              </View>
+              <View className="mt-8">
+                <Botao
+                  desligado={!Object.keys(notas).length}
+                  onPress={() => {
+                    evento('onboarding_nota');
+                    salvarNotas(linhasNota, notas, hoje(), loja);
+                    setPasso(1);
+                  }}
+                >
+                  Continuar
+                </Botao>
+              </View>
+              <View className="mt-4 items-center">
+                <Acao onPress={() => setPasso(1)}>Agora não</Acao>
+              </View>
+            </>
+          ) : passo === 1 ? (
             <>
               <Text className="font-titulo text-[40px] font-bold leading-[42px] tracking-tighter text-texto">O que você quer alcançar?</Text>
-              <Text className="mt-3 text-[17px] leading-6 text-apagado">Pode ser grande ou pequeno. O Nivo transforma em passos que cabem no seu dia.</Text>
+              <Text className="mt-3 text-[17px] leading-6 text-apagado">
+                {baixas.length
+                  ? `${baixas.map(b => `${b.nome} está com ${b.nota}`).join(' e ')}. Pode começar por ${baixas.length === 1 ? 'ela' : 'uma delas'}, ou por qualquer outra coisa.`
+                  : 'Pode ser grande ou pequeno. O Nivo transforma em passos que cabem no seu dia.'}
+              </Text>
               <TextInput
                 value={objetivo}
                 onChangeText={setObjetivo}
