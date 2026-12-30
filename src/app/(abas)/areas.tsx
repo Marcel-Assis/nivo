@@ -10,6 +10,7 @@ import type { Area, Plano } from '../../dados/tipos';
 import { TravaAreas } from '../../plus/Trava';
 import { cabeArea, usePlano } from '../../plus/plano';
 import { COR } from '../../tema/cores';
+import { Roda } from '../../components/Roda';
 
 /* o resumo da linha: quantos planos andando e quantos hábitos */
 function resumo(a: Area, planos: Plano[]) {
@@ -37,7 +38,9 @@ export default function Areas() {
           <Frase>As partes da sua vida, cada uma no seu lugar.</Frase>
           <Text className="-mt-3 mb-5 text-[17px] leading-6 text-apagado">Crie uma área, como Estudo ou Saúde. Os planos e hábitos dela vão para o Hoje.</Text>
         </>
-      ) : null}
+      ) : (
+        <Roda />
+      )}
 
       {areas.map(a => (
         <Link key={a.id} href={`/area/${a.id}`} asChild>

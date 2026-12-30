@@ -13,10 +13,10 @@ import { prontasQueFaltam } from '../../dados/areasProntas';
 
 
 export default function NovaArea() {
-  const { id } = useLocalSearchParams<{ id?: string }>();
+  const { id, nome: sugerido } = useLocalSearchParams<{ id?: string; nome?: string }>();
   const { areas, criarArea, mudarArea, apagarArea, restaurarArea } = useLoja();
   const atual = areas.find(a => a.id === id);
-  const [nome, setNome] = useState(atual?.nome ?? '');
+  const [nome, setNome] = useState(atual?.nome ?? sugerido ?? '');
   const [cor, setCor] = useState<CorArea>(atual?.cor ?? CORES_AREA[areas.length % 4].k);
   const [erro, setErro] = useState('');
   const [apagada, setApagada] = useState<{ area: Area; planos: string[] } | null>(null);

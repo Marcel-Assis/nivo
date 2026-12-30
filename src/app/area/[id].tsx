@@ -9,10 +9,12 @@ import { useLoja03 } from '../../blocos/tarefas/loja03';
 import { useLoja04 } from '../../blocos/dinheiro/loja04';
 import { Acao, BlocoCab, CampoIA, Cartao, LinhaBloco, Tela, Titulo } from '../../components/ui';
 import { useLoja } from '../../dados/loja';
+import { hoje } from '../../dados/datas';
+import { roda } from '../../dados/roda';
 
 export default function AreaPorDentro() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { areas, planos, pronto } = useLoja();
+  const { areas, planos, pronto, feitos } = useLoja();
   const f03 = useLoja03(); // frente 03: tarefas, listas e anotações
   const f04 = useLoja04(); // frente 04: dinheiro
   const area = areas.find(a => a.id === id);
@@ -42,6 +44,15 @@ export default function AreaPorDentro() {
       <Titulo sobre="Área" ponto={area.cor}>
         {area.nome}
       </Titulo>
+      {/* o nível da área na Roda da Vida (src/dados/roda.ts): só sobe */}
+      {(() => {
+        const n = roda([area], planos, feitos, hoje())[0];
+        return (
+          <Text className="-mt-2 mb-2 text-[15px] text-apagado">
+            Nível {n.nivel} na roda{n.falta ? ` · faltam ${n.falta} ${n.falta === 1 ? 'passo' : 'passos'} para o ${n.nivel + 1}` : ''}
+          </Text>
+        );
+      })()}
       {temBloco.map(({ bloco, linhas }) => (
         <Cartao key={bloco.id} cor={area.cor} className="mt-5">
           <BlocoCab titulo={bloco.nome} novo={bloco.novo?.({ area, planos, f03, f04 })} />
