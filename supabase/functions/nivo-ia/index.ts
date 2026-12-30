@@ -220,9 +220,10 @@ const proporPlano: Anthropic.Tool = {
 
 /* "O que o Nivo sabe de você"; null quando a tabela ainda não existe no banco (aí o Nivo conversa sem memória) */
 async function lerMemoria(db: SupabaseClient): Promise<ItemMemoria[] | null> {
-  const { data, error } = await db.from('memoria').select('id, texto, assunto').order('criado_em').limit(MEMORIA_MAX);
+  const { data, error } = await db.from('memoria').select('id, texto, assunto, area').order('criado_em').limit(MEMORIA_MAX);
   if (error) return null;
-  return (data as { id: string; texto: string; assunto: string }[]).map((m, i) => ({
+  return (data as { id: string; texto: string; assunto: string; area?: string | null }[]).map((m, i) => ({
+    area: m.area ?? null,
     id: m.id,
     ref: `m${i + 1}`,
     texto: String(m.texto),

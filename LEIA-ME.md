@@ -224,3 +224,4 @@ Cada merge na `main` publica sozinho em `nivo.<sua-conta>.workers.dev`.
 - A IA do Nivo recebe o número da roda e a nota de cada área (`perguntar(..., naRoda)` em `src/dados/ia.ts`) e sugere uma área por vez.
 - Na conversa de um objetivo, uma tarefa ou um hábito pedido entra nele, na etapa de agora, sem refazer (`criar.no_plano` na `nivo-ia`, `Criar.noPlano` no app).
 - Você mostra só a linha "Seus objetivos"; o placar dos 7 dias fica na página de cada objetivo.
+- 0.8.2: cada área tem a sua memória (`memoria.area`, migração f05_memoria_area): o Nivo guarda o fato de uma área com o apelido dela, e a conversa daquela área não vê o que é só de outra; Você › O que o Nivo sabe mostra "Só de Saúde". O projeto que a IA cria nasce como objetivo com etapas (`porFrase.ts`). A função `nivo-ia` vai pelo conector do Supabase (versão 29).
