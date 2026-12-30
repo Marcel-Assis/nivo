@@ -5,8 +5,8 @@
 import { Check } from 'lucide-react-native';
 import { Pressable, Text, View } from 'react-native';
 import { Cartao, Escolha, Secao, Tela, Titulo } from '../components/ui';
-import { CORES, ESTILOS, FUNDOS, useAparencia } from '../tema/aparencia';
-import { COR, CORES_SEDA } from '../tema/cores';
+import { CORES, DESTAQUES, ESTILOS, FUNDOS, useAparencia } from '../tema/aparencia';
+import { COR, CORES_SEDA, DESTAQUES_LINHO } from '../tema/cores';
 
 export default function Aparencia() {
   const { escolha, definir, seda, escuro } = useAparencia();
@@ -54,8 +54,29 @@ export default function Aparencia() {
       </Cartao>
       ) : null}
 
-      {escolha.estilo === 'seda' ? (
+      {escolha.estilo === 'linho' ? (
+        <Cartao>
+          <Text className="mb-2 text-[16px] font-semibold text-texto">Destaque</Text>
+          <View className="flex-row gap-4" accessibilityRole="radiogroup" accessibilityLabel="Destaque do Linho">
+            {DESTAQUES.map(d => {
+              const on = (escolha.destaque ?? 'lima') === d;
+              const { nome } = DESTAQUES_LINHO[d];
+              return (
+                <Pressable key={d} onPress={() => definir({ destaque: d })} accessibilityRole="radio" accessibilityState={{ selected: on }} accessibilityLabel={nome} className="w-[68px] items-center gap-1.5 py-1 active:opacity-70">
+                  <View className={`h-12 w-12 items-center justify-center rounded-full border-2 ${on ? 'border-texto' : 'border-transparent'}`}>
+                    <View className="h-10 w-10 rounded-full" style={{ backgroundColor: DESTAQUES_LINHO[d][escuro ? 'escuro' : 'claro'] }} />
+                  </View>
+                  <Text className={`text-[13px] ${on ? 'font-semibold text-texto' : 'text-apagado'}`}>{nome}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </Cartao>
+      ) : null}
+
+      {escolha.estilo === 'seda' || escolha.estilo === 'linho' ? (
         <>
+          {escolha.estilo === 'seda' ? (
           <Cartao>
             <Text className="mb-2 text-[16px] font-semibold text-texto">Cor do Seda</Text>
             <View className="flex-row justify-between" accessibilityRole="radiogroup" accessibilityLabel="Cor do Seda">
@@ -81,10 +102,11 @@ export default function Aparencia() {
               })}
             </View>
           </Cartao>
+          ) : null}
 
           <Cartao>
             <Text className="mb-2 text-[16px] font-semibold text-texto">Fundo</Text>
-            <View className="flex-row rounded-full border border-linha p-[3px]" accessibilityRole="radiogroup" accessibilityLabel="Fundo do Seda">
+            <View className="flex-row rounded-full border border-linha p-[3px]" accessibilityRole="radiogroup" accessibilityLabel="Fundo">
               {FUNDOS.map(f => {
                 const on = escolha.fundo === f.k;
                 return (

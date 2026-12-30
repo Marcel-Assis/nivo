@@ -16,7 +16,7 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..700&family=Hanken+Grotesk:wght@400..800&display=swap" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Instrument+Sans:wght@400..700&family=Hanken+Grotesk:wght@400..800&family=Source+Serif+4:opsz,wght@8..60,400..700&display=swap" />
     <style id="expo-reset">
       html, body { height: 100%; background-color: #F4F2EC; }
       @media (prefers-color-scheme: dark) { html, body { background-color: #100F0C; } }
@@ -28,6 +28,8 @@
       /* tema Seda (frente 06): Hanken Grotesk em tudo, título com -0,035em; o html ganha a classe tema-seda (src/tema/aparencia.tsx) */
       html.tema-seda #root, html.tema-seda #root * { font-family: 'Hanken Grotesk', system-ui, -apple-system, sans-serif; }
       html.tema-seda #root .font-titulo, html.tema-seda #root .font-titulo * { font-family: 'Hanken Grotesk', system-ui, sans-serif; letter-spacing: -0.035em; }
+      /* tema Linho: títulos com serifa (Source Serif 4, peso médio), o texto continua em Instrument Sans */
+      html.tema-linho #root .font-titulo, html.tema-linho #root .font-titulo * { font-family: 'Source Serif 4', Georgia, serif; font-weight: 500 !important; letter-spacing: -0.015em; }
           /* o campo já fica dentro de uma pílula: sem o contorno azul do navegador; o foco do teclado segue no anel da pílula */
       #root input:focus, #root textarea:focus { outline: none; }
       /* a abertura da web, enquanto o app baixa: o mesmo símbolo da Abertura (src/components/Abertura.tsx), que a tira ao desenhar */

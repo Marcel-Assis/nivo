@@ -3,7 +3,7 @@
    Rode com `npm test` (node --test, sem biblioteca nova). Cor nova em src/tema/cores.js: acrescente o par aqui. */
 const { test } = require('node:test');
 const assert = require('node:assert');
-const { TEMAS, CORES_SEDA, seda } = require('../src/tema/cores');
+const { TEMAS, CORES_SEDA, seda, DESTAQUES_LINHO, linho } = require('../src/tema/cores');
 
 /* #RGB(AA) → [r, g, b, a] */
 const rgba = h => {
@@ -85,3 +85,19 @@ for (const modo of ['claro', 'escuro']) {
     });
   }
 }
+
+/* Linho (proposta de 30/12/2026): cartão liso; o texto vale no papel e no cartão, a faixa da área precisa de 3:1 no cartão */
+for (const modo of ['claro', 'escuro'])
+  for (const d of Object.keys(DESTAQUES_LINHO))
+    test(`Linho ${modo} ${d}`, () => {
+      const t = linho(d, modo);
+      const nome = `Linho ${modo} ${d}`;
+      comum(nome, t);
+      for (const sup of [t.fundo, t.vidro]) {
+        conferir(`${nome} texto`, t.texto, sup, 4.5);
+        conferir(`${nome} secundário`, t.apagado, sup, 4.5);
+      }
+      if (modo === 'escuro') conferir(`${nome} palavra no destaque`, t.lima, t.fundo, 4.5);
+      else conferir(`${nome} texto sobre a faixa`, t.texto, sobre(t.marca, t.vidro), 4.5);
+      for (const a of ['a1', 'a2', 'a3', 'a4']) conferir(`${nome} faixa ${a}`, t[a], t.vidro, 3);
+    });

@@ -650,7 +650,9 @@ const FUNDOS_SEDA = {
   },
 } as const;
 export function FundoSeda() {
-  const { escuro, cor } = useAparencia();
+  const { escuro, cor, linho } = useAparencia();
+  /* o Linho não tem foto: só o papel */
+  if (linho) return <View pointerEvents="none" className="absolute inset-0 bg-fundo" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />;
   /* a foto é 1:2 (887 × 1774): cobre a tela toda; no celular, a tela inteira; no computador, a largura, presa no alto */
   const { width, height } = useWindowDimensions();
   const alta = Math.max(height, width * 2);
