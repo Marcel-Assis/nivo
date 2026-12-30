@@ -67,6 +67,8 @@ type Api = Dados & {
   /* começa o plano, na área escolhida */
   aceitar: (id: string, area?: string) => void;
   moverPlano: (id: string, area: string) => void;
+  /* as outras áreas que o objetivo também ajuda (Plano.ajuda); devolve as de antes, para o Desfazer */
+  ajudaDoPlano: (id: string, areas: string[]) => string[];
   mudarStatus: (id: string, s: Status) => void;
   /* o plano montado à mão (o grátis, sem o Nivo; Marcel 26/12/2026): nasce já valendo, na área escolhida */
   criarPlano: (p: PlanoManual) => Plano;
@@ -444,6 +446,11 @@ export function LojaProvider({ children }: { children: ReactNode }) {
         }));
       },
       moverPlano: (id, area) => mudarPlano(id, p => ({ ...p, area })),
+      ajudaDoPlano: (id, areas) => {
+        const antes = d.planos.find(p => p.id === id)?.ajuda ?? [];
+        mudarPlano(id, p => ({ ...p, ajuda: [...new Set(areas.filter(a => a !== p.area))].slice(0, 4) }));
+        return antes;
+      },
       refazer: (id, empurrar) =>
         mudarPlano(id, p => ({ ...empurrarEtapas(p, Math.max(0, empurrar)), inicio: somarDias(p.inicio, Math.max(0, empurrar)), revisto: hoje() })),
       chegarEtapa: (id, etapa) => {

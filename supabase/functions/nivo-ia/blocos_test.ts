@@ -306,3 +306,23 @@ Deno.test('memória por área: na conversa de uma área, o fato de outra área f
   assert(!t.includes('matemática'));
   assertStringIncludes(contextoDaPessoa(mem, '2026-12-30', 'quarta', undefined, areas), 'matemática');
 });
+
+Deno.test('cuidar das áreas: mudar e apagar pedem uma área que existe; mover e ligar só na conversa do plano', async () => {
+  const areas = [{ id: 'x', ref: 'a1', nome: 'Saúde' }, { id: 'y', ref: 'a2', nome: 'Estudo' }, { id: 'z', ref: 'a3', nome: 'Dinheiro' }];
+  const novo = (doPlano: boolean) => ({ db: {}, memoria: [], saida: { lembrou: [], esqueceu: [], pedidoPlano: null, marcou: [], criar: [] as Criar[], opcoes: [] }, ativos: blocosAtivos(true), doDia: [], areas, daConversa: null, hoje: '2026-12-30', doPlano }) as unknown as Contexto;
+  const b = BLOCOS.find(x => x.nome === 'criar')!;
+  const c1 = novo(false);
+  await b.executar!({ coisas: [
+    { tipo: 'mudar_area', nome: 'Corpo', area: 'a1' },
+    { tipo: 'mudar_area', nome: 'Saúde', area: 'a1' },
+    { tipo: 'apagar_area', nome: 'Estudo', area: 'a2' },
+    { tipo: 'apagar_area', nome: 'Viagem', area: 'a9' },
+    { tipo: 'ligar', nome: 'Dinheiro', itens: ['a3'] },
+  ] }, c1);
+  assertEquals(c1.saida.criar.map(c => [c.tipo, c.nome, c.area]), [['mudar_area', 'Corpo', 'x'], ['apagar_area', 'Estudo', 'y']]);
+  const c2 = novo(true);
+  await b.executar!({ coisas: [{ tipo: 'ligar', nome: 'x', itens: ['a3', 'a7'] }, { tipo: 'mover_objetivo', nome: 'x', area: null, area_nova: 'Carreira' }] }, c2);
+  assertEquals(c2.saida.criar[0].itens, ['z']);
+  assertEquals(c2.saida.criar[0].nome, 'Dinheiro');
+  assertEquals(c2.saida.criar[1].areaNova, 'Carreira');
+});

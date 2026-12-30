@@ -8,7 +8,7 @@ import { BLOCOS, blocosDa } from '../../blocos/registro';
 import { useLoja03 } from '../../blocos/tarefas/loja03';
 import { useLoja04 } from '../../blocos/dinheiro/loja04';
 import { Acao, BlocoCab, CampoIA, Cartao, LinhaBloco, Tela, Titulo } from '../../components/ui';
-import { useLoja } from '../../dados/loja';
+import { useLoja, visivel } from '../../dados/loja';
 import { ObjetivosDaArea } from '../../components/ObjetivosDaArea';
 import { hoje } from '../../dados/datas';
 import { deOndeVeio, faltam as faltamNaRoda, numero, roda } from '../../dados/roda';
@@ -56,6 +56,19 @@ export default function AreaPorDentro() {
         );
       })()}
       <ObjetivosDaArea area={area} />
+      {/* as áreas se ligam (Marcel, 30/12/2026: "ter mais dinheiro requer um trabalho melhor, que requer estudo"): os objetivos de outras
+         áreas que também ajudam esta (Plano.ajuda). Só mostra; os passos deles somam na área de cada um */}
+      {(() => {
+        const ajudam = planos.filter(p => visivel(p) && p.status === 'ativo' && p.area !== area.id && p.ajuda?.includes(area.id));
+        return ajudam.length ? (
+          <Cartao cor={area.cor} className="mt-6">
+            <BlocoCab titulo={`Também ajudam ${area.nome}`} />
+            {ajudam.map(p => (
+              <LinhaBloco key={p.id} nome={p.nome} estado={areas.find(a => a.id === p.area)?.nome} href={`/plano/${p.id}`} />
+            ))}
+          </Cartao>
+        ) : null;
+      })()}
       {temBloco.map(({ bloco, linhas }) => (
         <Cartao key={bloco.id} cor={area.cor} className="mt-5">
           <BlocoCab titulo={bloco.nome} novo={bloco.novo?.({ area, planos, f03, f04 })} />
