@@ -272,3 +272,10 @@ Deno.test('esquemas: no máximo 16 campos com união nas ferramentas strict', as
   const n = (plano.match(/type: \[|anyOf: \[/g) ?? []).length;
   assert(n <= 16, `propor_plano: ${n} campos com união`);
 });
+
+Deno.test('roda: o número e a nota de cada área vão no contexto', () => {
+  const areas = [{ id: 'x', ref: 'a1', nome: 'Lazer', roda: 3, nota: 3 }, { id: 'y', ref: 'a2', nome: 'Saúde', roda: 7 }];
+  const t = contextoDaPessoa(null, '2026-12-30', 'quarta', undefined, areas);
+  assertStringIncludes(t, 'a1: Lazer (na roda: 3; nota dela: 3)');
+  assertStringIncludes(t, 'a2: Saúde (na roda: 7; ainda sem nota)');
+});

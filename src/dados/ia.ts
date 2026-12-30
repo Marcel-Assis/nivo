@@ -136,6 +136,8 @@ export async function perguntar(
   onFase?: (f: Fase) => void,
   /* a conversa de um plano: o plano como está (resumoDoPlano), para o Nivo ajustar o que existe; conta como ajuste */
   doPlano?: string,
+  /* Roda da Vida: o número e a nota de cada área (src/dados/roda.ts), para o Nivo saber por onde sugerir começar */
+  naRoda: Record<string, { roda: number; nota: number | null }> = {},
 ): Promise<Resposta> {
   const ultima = historico.at(-1)?.texto ?? '';
   if (!configurado || !logado) {
@@ -145,7 +147,7 @@ export async function perguntar(
     return { ...r, area: igual ? { id: igual.id, nome: igual.nome, nova: false } : (r.area ?? null) };
   }
   const mensagens = historico.slice(-20).map(m => ({ role: m.quem === 'eu' ? 'user' : 'assistant', content: m.quem === 'ia' ? comPlano(m, planos) : m.texto }));
-  const body = { mensagens, area, areas: areas.map(a => ({ id: a.id, nome: a.nome })), doDia, ...(doPlano ? { plano: doPlano } : null) };
+  const body = { mensagens, area, areas: areas.map(a => ({ id: a.id, nome: a.nome, ...(naRoda[a.id] ? { roda: naRoda[a.id].roda, ...(naRoda[a.id].nota !== null ? { nota: naRoda[a.id].nota } : null) } : null) })), doDia, ...(doPlano ? { plano: doPlano } : null) };
   let data: Record<string, unknown> | null = null;
   let st = 200;
   try {

@@ -32,6 +32,7 @@ import type { Mensagem } from '../dados/tipos';
 import { COR } from '../tema/cores';
 import { comecouPlano } from '../lib/comeco';
 import { evento } from '../lib/funil';
+import { numero, roda } from '../dados/roda';
 
 /* na conversa de um plano: os pedidos de mudança mais comuns */
 const MUDAR: { texto: string; frase: string }[] = [
@@ -50,7 +51,7 @@ const IDEIAS: { texto: string; frase: string }[] = [
 export default function Conversa() {
   const largo = useLargo();
   const { usuario, carregando } = useConta();
-  const { conversa: todas, conversas, planos, areas, falar, ligarPlano, proposta, aceitar, mudarStatus, marcarCriado, juntarNaEtapa, trocarPlano, restaurar } = useLoja();
+  const { conversa: todas, conversas, planos, areas, feitos, falar, ligarPlano, proposta, aceitar, mudarStatus, marcarCriado, juntarNaEtapa, trocarPlano, restaurar } = useLoja();
   /* criar e marcar por frase: o dia vai para o Nivo, e o que ele devolve o app aplica (marcar na hora, criar com o toque em Criar) */
   const porFrase = usePorFrase();
   const [aviso, setAviso] = useState<{ texto: string; desfazer: () => void } | null>(null);
@@ -130,7 +131,7 @@ export default function Conversa() {
       if (f.fase === 'montando') escrita.limpar();
       setFases(a => [...a, f]);
     };
-    const r = await perguntar([...conversa, minha], !!usuario, planos, areas, area, porFrase.paraOIvo, ctl.signal, usuario ? aoVivo : undefined, dela ? resumoDoPlano(dela, hoje()) : undefined);
+    const r = await perguntar([...conversa, minha], !!usuario, planos, areas, area, porFrase.paraOIvo, ctl.signal, usuario ? aoVivo : undefined, dela ? resumoDoPlano(dela, hoje()) : undefined, Object.fromEntries(roda(areas, planos, feitos, hoje()).map(x => [x.area.id, { roda: numero(x), nota: x.nota }])));
     pedido.current = null;
     /* parou no meio: fica o que a pessoa já leu */
     const lido = r.erro === PARADO ? escrita.atual() : '';

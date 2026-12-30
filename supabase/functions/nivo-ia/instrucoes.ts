@@ -67,7 +67,11 @@ export function contextoDaPessoa(
 ) {
   const linhas = [`Hoje é ${diaDaSemana}, ${hoje}.`];
   linhas.push(
-    areas.length ? `Áreas da vida da pessoa (apelido: nome):\n${areas.map(a => `${a.ref}: ${a.nome}`).join('\n')}` : 'Áreas da vida da pessoa: nenhuma ainda.',
+    areas.length
+      ? `Áreas da vida da pessoa (apelido: nome; na Roda da Vida, de 0 a 10: a nota que ela deu a si mesma, mais o que os planos somaram):\n${areas
+          .map(a => `${a.ref}: ${a.nome}${a.roda !== undefined ? ` (na roda: ${a.roda}${a.nota !== undefined ? `; nota dela: ${a.nota}` : '; ainda sem nota'})` : ''}`)
+          .join('\n')}\nUse a roda para sugerir por onde começar, uma área de cada vez, sem cobrar as outras. A nota é dela: nunca diga que está errada; se ela contar uma mudança grande na vida, sugira refazer a nota em Áreas.`
+      : 'Áreas da vida da pessoa: nenhuma ainda.',
   );
   if (daConversa) linhas.push(`Esta conversa é da área ${daConversa.ref} (${daConversa.nome}).`);
   /* a conversa de um plano que já existe: o que a pessoa pedir de mudança é para ele, e o plano novo sai como a versão nova dele */
