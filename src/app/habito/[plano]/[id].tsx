@@ -188,7 +188,7 @@ export default function PaginaHabito() {
           <View className="mt-3 h-[3px] bg-fraco">
             <View className="h-[3px] bg-texto" style={{ width: `${Math.min(100, (valor / m.alvo) * 100)}%` }} />
           </View>
-          <View className="mt-5 flex-row items-center gap-3">
+          <View className="mt-5 flex-row flex-wrap items-center gap-3">
             <Pressable
               onPress={() => somar(chave, -m.passo, m)}
               disabled={valor <= 0}

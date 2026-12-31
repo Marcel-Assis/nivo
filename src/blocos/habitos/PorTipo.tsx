@@ -70,8 +70,8 @@ function Sono({ habito, dia, definir }: Props) {
     <>
       <Secao>Esta noite</Secao>
       <View className="flex-row gap-3">
-        <View className="flex-1"><Campo rotulo="Dormiu" value={dormiu} onChangeText={setDormiu} inputMode="numeric" placeholder="23:00" /></View>
-        <View className="flex-1"><Campo rotulo="Acordou" value={acordou} onChangeText={setAcordou} inputMode="numeric" placeholder="07:00" erro={ok ? undefined : 'Escreva assim: 07:00.'} /></View>
+        <View className="min-w-0 flex-1"><Campo rotulo="Dormiu" value={dormiu} onChangeText={setDormiu} inputMode="numeric" placeholder="23:00" /></View>
+        <View className="min-w-0 flex-1"><Campo rotulo="Acordou" value={acordou} onChangeText={setAcordou} inputMode="numeric" placeholder="07:00" erro={ok ? undefined : 'Escreva assim: 07:00.'} /></View>
       </View>
       {ok ? <Acao onPress={() => (gravar(k, { dormiu, acordou }), gravar(habito, { dormiu, acordou }), definir(horas))}>{`Anotar ${fmt(horas, 'h')} de sono`}</Acao> : null}
     </>
@@ -91,9 +91,9 @@ function Leitura({ habito, m, mudarAlvo }: Props) {
     <>
       <Secao>O livro</Secao>
       <View className="flex-row gap-3">
-        <View className="flex-1"><Campo rotulo="Páginas" value={total} onChangeText={setTotal} onBlur={salvar} inputMode="numeric" placeholder="300" /></View>
-        <View className="flex-1"><Campo rotulo="Já leu" value={lidas} onChangeText={setLidas} onBlur={salvar} inputMode="numeric" placeholder="0" /></View>
-        <View className="flex-1"><Campo rotulo="Dias" value={dias} onChangeText={setDias} onBlur={salvar} inputMode="numeric" placeholder="30" /></View>
+        <View className="min-w-0 flex-1"><Campo rotulo="Páginas" value={total} onChangeText={setTotal} onBlur={salvar} inputMode="numeric" placeholder="300" /></View>
+        <View className="min-w-0 flex-1"><Campo rotulo="Já leu" value={lidas} onChangeText={setLidas} onBlur={salvar} inputMode="numeric" placeholder="0" /></View>
+        <View className="min-w-0 flex-1"><Campo rotulo="Dias" value={dias} onChangeText={setDias} onBlur={salvar} inputMode="numeric" placeholder="30" /></View>
       </View>
       {por ? (
         <>
