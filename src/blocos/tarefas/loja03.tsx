@@ -17,6 +17,7 @@ import * as N from '../notas/regras';
 import * as P from '../projetos/regras';
 import type { Projeto } from '../projetos/regras';
 import * as R from '../remedios/regras';
+import { REMEDIOS } from '../remedios/ligado';
 import type { Remedio } from '../remedios/regras';
 import type { ItemHoje } from './comum';
 import * as T from './regras';
@@ -247,6 +248,6 @@ export function useLoja03() {
 
 /* tudo o que a frente 03 manda para o Hoje deste dia */
 export const hojeDa03 = (d: Dados03, dia: string): ItemHoje[] => [
-  ...A.noHoje(d.compromissos, dia), ...R.noHoje(d.remedios, dia), ...T.noHoje(d.tarefas, dia), ...P.noHoje(d.projetos, dia),
+  ...A.noHoje(d.compromissos, dia), ...(REMEDIOS ? R.noHoje(d.remedios, dia) : []), ...T.noHoje(d.tarefas, dia), ...P.noHoje(d.projetos, dia),
   ...N.noHoje(d.notas, dia), ...L.noHoje(d.listas, dia),
 ].sort((a, b) => (a.hora ?? '').localeCompare(b.hora ?? ''));

@@ -128,7 +128,7 @@ export const marcar: Bloco = {
   },
 };
 
-const TIPOS_CRIAR = ['tarefa', 'anotacao', 'compra', 'compromisso', 'lista', 'projeto', 'habito', 'area', 'escala', 'rotina', 'comida', 'meta_calorias', 'remedio', 'ciclo', 'widget', 'mudar_area', 'apagar_area', 'mover_objetivo', 'ligar'] as const;
+const TIPOS_CRIAR = ['tarefa', 'anotacao', 'compra', 'compromisso', 'lista', 'projeto', 'habito', 'area', 'escala', 'rotina', 'comida', 'meta_calorias', 'ciclo', 'widget', 'mudar_area', 'apagar_area', 'mover_objetivo', 'ligar'] as const;
 const AVISOS = [0, 15, 30, 60, 120, 1440];
 const inteiro = (v: unknown, min: number, max: number) => Number.isInteger(v) && (v as number) >= min && (v as number) <= max;
 /* o mesmo que o app aceita (src/blocos/tarefas/repetir.ts, repetirValido) */
@@ -167,11 +167,10 @@ export const criar: Bloco = {
     'rotina (os horários de um tipo de dia: trabalho, folga ou descanso depois do plantão; acordar, dormir e blocos com hora, ex. academia 18:00–19:00; nome = o tipo de dia); ' +
     'comida (dieta: o que a pessoa comeu; nome = o alimento simples, ex. "arroz", "banana", com gramas e refeição; dado de saúde: o app só cria com o aceite de saúde); ' +
     'meta_calorias (dieta: a meta de kcal do dia em kcal; nome "Meta de calorias"); ' +
-    'remedio (um remédio que a pessoa disse que toma, com os horários, a dose e por quantos dias; nunca sugira remédio nem dose: só anote o que ela disse); ' +
     'ciclo (menstruação: começou ou terminou, no dia em em_dias, 0 = hoje, -1 = ontem; nome "Menstruação"). ' +
     'widget (um número fixo no alto do Hoje, até 6: contador de dias desde uma data, com desde, ou até uma data que vem, com em_dias, e nome curto como "Juntos" ou "Até a viagem"; ' +
     'o número de um hábito que já existe, com widget.de = o nome dele; a semana, os passos dos últimos 7 dias; o dinheiro guardado de um objetivo de juntar, com widget.de = o nome do plano). ' +
-    'Contador de dias sem algo que pode voltar a acontecer (fumar, beber) é hábito de jeito parar; contador só de uma data (desde que casou, até a prova) é widget. Quando a pessoa pede para ver um número no Hoje, é widget. Remédio e ciclo são dado de saúde: o app só cria com o aceite de saúde. Datas: em_dias (0 = hoje, 1 = amanhã) ou dia_da_semana (0 = domingo … 6 = sábado), nunca a data. ' +
+    'Contador de dias sem algo que pode voltar a acontecer (fumar, beber) é hábito de jeito parar; contador só de uma data (desde que casou, até a prova) é widget. Quando a pessoa pede para ver um número no Hoje, é widget. Lembrete de remédio o app não guarda (fora por enquanto): se a pessoa pedir, diga isso e sugira o despertador do celular; nunca crie como tarefa nem hábito. O ciclo é dado de saúde: o app só cria com o aceite de saúde. Datas: em_dias (0 = hoje, 1 = amanhã) ou dia_da_semana (0 = domingo … 6 = sábado), nunca a data. ' +
     'Área: o apelido de uma que já existe (a1, a2…) ou area_nova com o nome curto de uma nova; as coisas do mesmo pedido podem ir juntas para a mesma área nova. ' +
     'Tarefa e hábito com hora e compromisso com aviso viram lembrete no celular, quando a pessoa ligou os avisos. Plano com etapas e prazo é montar_plano, não aqui. Na conversa de um plano, uma tarefa ou um hábito que a pessoa pede para pôr nele vai com no_plano = true (entra na etapa de agora, sem refazer o plano); mudar o plano inteiro continua sendo montar_plano. Cuidar das áreas (a pessoa vê a prévia e toca para fazer): mudar_area troca o nome da área em area pelo nome novo em nome; apagar_area apaga a área em area (nome = o nome dela; o app pergunta antes; os objetivos dela ficam sem área); só na conversa de um plano, mover_objetivo leva o plano para a área em area (ou area_nova) e ligar põe em itens os apelidos das outras áreas que o plano também ajuda (dinheiro ← trabalho ← estudo; nome = os nomes delas; ligar não dá ponto na roda, só mostra). Nunca apague nem mude área sem a pessoa pedir. Campos que não valem para o tipo vão null. Depois, diga numa frase curta o que preparou.',
   tipo: 'gravar',
@@ -299,6 +298,7 @@ export const criar: Bloco = {
       const nome = curto(c.nome, 80);
       const tipo = (TIPOS_CRIAR as readonly string[]).includes(c.tipo as string) ? (c.tipo as Criar['tipo']) : 'tarefa';
       if (!nome) continue;
+      if (c.tipo === 'remedio') { faltou.push(`${nome}: lembrete de remédio o app não guarda por enquanto; diga isso à pessoa`); continue; }
       const comData = tipo === 'tarefa' || tipo === 'anotacao' || tipo === 'compromisso';
       const dia = tipo === 'ciclo'
         ? (inteiro(c.em_dias, -30, 0) ? somarDias(ctx.hoje, c.em_dias as number) : ctx.hoje)

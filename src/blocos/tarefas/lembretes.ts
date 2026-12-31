@@ -5,6 +5,7 @@ import { somarDias } from '../../dados/datas';
 import { quandoAvisar, type Compromisso } from '../agenda/regras';
 import type { Nota } from '../notas/regras';
 import { doses, type Remedio } from '../remedios/regras';
+import { REMEDIOS } from '../remedios/ligado';
 import { minutos, horaCurta } from './comum';
 import { caiNoDia, emDia, type Tarefa } from './regras';
 
@@ -16,7 +17,7 @@ export function avisosDoDia(
   limite = 8,
 ): Aviso[] {
   const sempre: Aviso[] = [], resto: Aviso[] = [];
-  for (const r of o.remedios ?? [])
+  for (const r of REMEDIOS ? o.remedios ?? [] : [])
     for (const d of doses(r, dia)) if (!d.tomada) sempre.push({ id: `remedio:${r.id}:${d.hora}`, dia, hora: d.hora, titulo: r.nome, texto: r.dose ? `Hora do remédio: ${r.dose}` : 'Hora do remédio', origem: 'remedio' });
   for (const t0 of o.tarefas ?? []) {
     const t = emDia(t0, dia);
