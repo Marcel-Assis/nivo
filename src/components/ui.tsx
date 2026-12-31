@@ -103,6 +103,8 @@ function Voltar({ href }: { href: Href }) {
 /* o título da aba: Bricolage 40 px. sobre: a linha cinza de cima ("Terça, 22 de dezembro", "● Área") */
 export function Titulo({ children, sobre, ponto }: { children: ReactNode; sobre?: string; ponto?: CorArea }) {
   const seda = useSeda();
+  /* nome longo (o de um objetivo, "Voltar a correr: 5 km em 8 semanas") em 32 px: em 40 px ele ocupava 3 ou 4 linhas no celular */
+  const longo = typeof children === 'string' && children.length > 22;
   return (
     <View className="mb-3.5">
       {sobre ? (
@@ -112,7 +114,7 @@ export function Titulo({ children, sobre, ponto }: { children: ReactNode; sobre?
         </View>
       ) : null}
       <Text
-        className={`mt-0.5 font-titulo font-bold tracking-tighter text-texto ${seda ? 'text-[32px] leading-[38px]' : 'text-[40px] leading-[42px]'}`}
+        className={`mt-0.5 font-titulo font-bold tracking-tighter text-texto ${seda ? 'text-[32px] leading-[38px]' : longo ? 'text-[32px] leading-[36px]' : 'text-[40px] leading-[42px]'}`}
         accessibilityRole="header"
       >
         {children}
@@ -235,7 +237,7 @@ export function Botao({
       accessibilityRole="button"
       accessibilityState={{ disabled: !!desligado }}
     >
-      <Text className={`text-[17px] font-semibold ${principal ? (desligado ? 'text-apagado' : 'text-sobre-acao') : 'text-texto'}`}>{children}</Text>
+      <Text className={`text-center text-[17px] font-semibold ${principal ? (desligado ? 'text-apagado' : 'text-sobre-acao') : 'text-texto'}`}>{children}</Text>
     </Pressable>
   );
   return href && !desligado ? (
@@ -512,11 +514,13 @@ export function LinhaBloco({ nome, estado, href, destaque, onPress, ponto }: { n
   const corpo = (
     <View className="min-h-toque flex-row items-center justify-between gap-3 py-1.5">
       {ponto ? <Ponto cor={ponto} /> : null}
-      <Text className={`text-[17px] text-texto ${ponto ? 'shrink grow' : 'grow shrink-0 basis-auto'}`} numberOfLines={1}>
+      {/* o nome quebra em até 2 linhas e o estado fica inteiro (até metade da linha): antes o nome não encolhia e o estado virava
+         "a…", e o › diminuía (layout, 31/12/2026) */}
+      <Text className="flex-1 text-[17px] leading-[22px] text-texto" numberOfLines={2}>
         {nome}
       </Text>
-      {estado ? <Text className={`text-right text-[17px] text-apagado ${ponto ? 'shrink-0' : 'shrink'}`} numberOfLines={1}>{destaque ? <Marca>{estado}</Marca> : estado}</Text> : null}
-      {href || onPress ? <ChevronRight size={18} color={COR.apagado} strokeWidth={2} /> : null}
+      {estado ? <Text className="max-w-[50%] shrink-0 text-right text-[17px] text-apagado" numberOfLines={1}>{destaque ? <Marca>{estado}</Marca> : estado}</Text> : null}
+      {href || onPress ? <View className="shrink-0"><ChevronRight size={18} color={COR.apagado} strokeWidth={2} /></View> : null}
     </View>
   );
   if (onPress)

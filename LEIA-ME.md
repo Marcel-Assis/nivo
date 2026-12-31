@@ -47,6 +47,21 @@ Símbolo: a escada de 3 degraus com o quadradinho no alto, lima sobre tinta; no 
 - **Você**: a constância ("21 dias com algum passo" e os pontos das últimas 5 semanas, sem sequência que zera; `src/dados/constancia.ts`), cada plano nos últimos 7 dias,
   a conta, "Trazer do Homya" (em breve) e começar uma conversa nova.
 
+## Layout no celular (31/12/2026, versão 0.8.8)
+
+Consertos do que estava quebrado (Marcel, 31/12/2026): nas linhas com valor à direita (`LinhaBloco`, a linha do Você) o nome quebra em até 2 linhas
+e o valor fica inteiro; o `Botao` centraliza o texto que quebra; o `Titulo` com mais de 22 letras usa 32 px; as ações do objetivo ficam lado a lado;
+na área, Novo objetivo e Adicionar à área ficam juntos no fim.
+
+## Evolução dos hábitos (31/12/2026, versão 0.8.7)
+
+Trazida do Desempenho e da Análise do Pessoal do Homya, no grátis (Marcel, 31/12/2026). Na página do hábito, abaixo das 4 semanas:
+a frase dos últimos 7 dias contra a média, o gráfico de 7 dias, 8 semanas ou 6 meses (`Barras`, o mesmo gráfico do treino; no só marcar, sem os 7 dias),
+dias no alvo e média; os recordes (maior dia, melhor semana, desde o começo: só sobem, nada conta dias seguidos); e o que ajuda e o que atrapalha
+(fim de semana, melhor e pior dia, tendência de 4 semanas, outro hábito que anda junto), com 14 dias anotados nas últimas 8 semanas, e uma ideia para a semana.
+Contas sem IA em `src/blocos/habitos/evolucao.ts` (testes em `testes/frente-02/evolucao.test.mjs`), tela em `src/blocos/habitos/Evolucao.tsx`.
+Peso, ciclo e parar de ficam de fora (têm a evolução própria).
+
 ## Roda da Vida (30/12/2026, versão 0.8.0)
 
 O Nivo passa a girar em torno da roda (Marcel, 30/12/2026). Proposta completa: https://claude.ai/artifact/6SGZ7ibm293GgGzMc1LE7p.
@@ -249,7 +264,7 @@ Cada merge na `main` publica sozinho em `nivo.<sua-conta>.workers.dev`.
 - A IA monta as fichas: hábito com `jeito: 'treino'` e `treino` (fichas, exercícios com séries e repetições, descanso) no `propor_plano` da `nivo-ia`; o app limpa com `treinoDaIA` e grava as fichas nos extras do hábito já na proposta (o cartão mostra).
 
 
-### Planos personalizados em todas as áreas (31/12/2026, versão 0.8.7)
+### Planos personalizados em todas as áreas (31/12/2026, versão 0.8.8)
 - As respostas de "Como está a área" chegam ao Nivo (`comoDaArea` em
   `src/dados/comoEsta.ts`, `como` em cada área do pedido; `limparComo` e `textoDoComo` na `nivo-ia`): a frase e a resposta da última vez, para o
   plano começar pelo que está em Nada ou Pouco. As de saúde só vão com o aceite de saúde, à parte, e o servidor confere o aceite de novo.

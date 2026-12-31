@@ -228,7 +228,8 @@ export default function PaginaPlano() {
         </Text>
       ) : null}
 
-      <View className="mt-8 gap-1">
+      {/* as ações lado a lado, quebrando linha (layout, 31/12/2026: uma por linha virava uma coluna de seis pílulas) */}
+      <View className="mt-8 flex-row flex-wrap gap-x-3">
         {!proposta ? <Acao href={{ pathname: '/conversa', params: { plano: p.id } }}>Mudar com o Nivo</Acao> : null}
         {p.status === 'ativo' ? (
           <>
@@ -242,6 +243,7 @@ export default function PaginaPlano() {
         {!proposta && !mudando ? <Acao onPress={() => setMudando(true)}>{area ? 'Mudar de área' : 'Escolher a área'}</Acao> : null}
         {!proposta && p.area && areas.length > 1 ? <Acao onPress={() => setLigando(l => !l)}>{ligando ? 'Pronto' : 'Ligar a outras áreas'}</Acao> : null}
         {perguntando ? (
+          <View className="w-full">
           <Confirmar
             titulo={`Apagar “${p.nome}”?`}
             texto={textoApagarPlano(p, Object.keys(feitos).filter(doPlano(p.id)).length + Object.keys(registros).filter(k => doPlano(p.id)(k) && !(k in feitos)).length)}
@@ -249,6 +251,7 @@ export default function PaginaPlano() {
             onSim={() => setApagado(apagarPlano(p.id) ?? null)}
             onNao={() => setPerguntando(false)}
           />
+          </View>
         ) : (
           <Acao perigo onPress={() => setPerguntando(true)}>
             Apagar
