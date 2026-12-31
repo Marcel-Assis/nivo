@@ -47,6 +47,12 @@ Símbolo: a escada de 3 degraus com o quadradinho no alto, lima sobre tinta; no 
 - **Você**: a constância ("21 dias com algum passo" e os pontos das últimas 5 semanas, sem sequência que zera; `src/dados/constancia.ts`), cada plano nos últimos 7 dias,
   a conta, "Trazer do Homya" (em breve) e começar uma conversa nova.
 
+## Layout no celular (31/12/2026, versão 0.8.8)
+
+Consertos do que estava quebrado (Marcel, 31/12/2026): nas linhas com valor à direita (`LinhaBloco`, a linha do Você) o nome quebra em até 2 linhas
+e o valor fica inteiro; o `Botao` centraliza o texto que quebra; o `Titulo` com mais de 22 letras usa 32 px; as ações do objetivo ficam lado a lado;
+na área, Novo objetivo e Adicionar à área ficam juntos no fim.
+
 ## Evolução dos hábitos (31/12/2026, versão 0.8.7)
 
 Trazida do Desempenho e da Análise do Pessoal do Homya, no grátis (Marcel, 31/12/2026). Na página do hábito, abaixo das 4 semanas:

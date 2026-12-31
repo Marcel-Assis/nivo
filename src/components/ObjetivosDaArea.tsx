@@ -43,11 +43,6 @@ export function ObjetivosDaArea({ area }: { area: Area }) {
           </Cartao>
         );
       })}
-      <View className="mt-5">
-        <Acao mais href={{ pathname: '/plano/editar', params: { area: area.id } }}>
-          Novo objetivo
-        </Acao>
-      </View>
     </View>
   );
 }

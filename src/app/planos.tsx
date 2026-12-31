@@ -28,7 +28,7 @@ export default function Planos() {
         <Acao mais href="/plano/editar">
           Novo objetivo
         </Acao>
-        <Acao href="/conversa">Montar um objetivo com o Nivo</Acao>
+        <Acao href="/conversa">Montar com o Nivo</Acao>
       </View>
       {grupos.length ? <Text className="mt-4 text-[15px] text-apagado">Abra um objetivo para editar, mudar com o Nivo ou apagar.</Text> : null}
     </Tela>
