@@ -7,6 +7,7 @@ import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { juntarAceiteComConta } from '../conta/aceiteSaude';
 import { prepararAparelho } from '../conta/dono';
+import { sairDoGoogle } from '../conta/provedores';
 import { raizDaWeb } from '../lib/endereco';
 import { CHAVE_SESSAO, configurado, supabase, traduzirErro } from './supabase';
 
@@ -155,6 +156,7 @@ export function ContaProvider({ children }: { children: ReactNode }) {
       sair: async () => {
         /* sai só deste aparelho. Sem internet, o Supabase tenta renovar o acesso por até 30 s antes de sair: depois de 1,5 s,
            a sessão sai do aparelho por aqui mesmo e a pessoa vai para a tela de entrar */
+        sairDoGoogle();
         await Promise.race([supabase.auth.signOut({ scope: 'local' }), new Promise(r => setTimeout(r, 1500))]);
         await AsyncStorage.removeItem(CHAVE_SESSAO).catch(() => {});
         saiuAgora = true;

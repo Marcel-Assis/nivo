@@ -6,6 +6,8 @@ import { Platform, Pressable, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { Aviso } from '../components/ui';
 import { COR } from '../tema/cores';
+import { useEscuro } from '../tema/useCores';
+import { BotaoGoogleWeb } from './BotaoGoogleWeb';
 import { entrarCom, type Provedor } from './provedores';
 
 function Maca() {
@@ -34,6 +36,7 @@ const NOME: Record<Provedor, string> = { apple: 'Continuar com a Apple', google:
 export function BotoesProvedor({ lista }: { lista: Provedor[] }) {
   const [indo, setIndo] = useState<Provedor | null>(null);
   const [erro, setErro] = useState<string | null>(null);
+  const escuro = useEscuro();
   /* no Android a Apple só pelo navegador: funciona, mas fica depois do Google */
   const ordem = Platform.OS === 'android' ? [...lista].sort(a => (a === 'google' ? -1 : 1)) : lista;
   if (!ordem.length) return null;
@@ -50,17 +53,37 @@ export function BotoesProvedor({ lista }: { lista: Provedor[] }) {
     <View>
       {erro ? <Aviso>{erro}</Aviso> : null}
       <View className="gap-3">
-        {ordem.map(p => (
-          <Pressable
-            key={p}
-            accessibilityRole="button"
-            onPress={indo ? undefined : () => void ir(p)}
-            className="min-h-[54px] flex-row items-center justify-center gap-3 rounded-full bg-fraco px-6 active:opacity-70"
-          >
-            {p === 'apple' ? <Maca /> : <G />}
-            <Text className="text-[17px] font-semibold text-texto">{indo === p ? 'Abrindo…' : NOME[p]}</Text>
-          </Pressable>
-        ))}
+        {ordem.map(p => {
+          const pilula = (
+            <Pressable
+              key={p}
+              accessibilityRole="button"
+              onPress={indo ? undefined : () => void ir(p)}
+              className="min-h-[54px] flex-row items-center justify-center gap-3 rounded-full bg-fraco px-6 active:opacity-70"
+            >
+              {p === 'apple' ? <Maca /> : <G />}
+              <Text className="text-[17px] font-semibold text-texto">{indo === p ? 'Abrindo…' : NOME[p]}</Text>
+            </Pressable>
+          );
+          /* na web, o Google entra pelo botão oficial dele (sem o endereço do Supabase); a pílula fica de reserva */
+          if (p === 'google' && Platform.OS === 'web')
+            return (
+              <BotaoGoogleWeb
+                key={p}
+                escuro={escuro}
+                reserva={pilula}
+                aoComecar={() => {
+                  setErro(null);
+                  setIndo('google');
+                }}
+                aoTerminar={e => {
+                  setIndo(null);
+                  if (e) setErro('Não deu para entrar agora. Confira a internet e tente de novo.');
+                }}
+              />
+            );
+          return pilula;
+        })}
       </View>
     </View>
   );

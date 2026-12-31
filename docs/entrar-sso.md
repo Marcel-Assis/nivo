@@ -77,6 +77,16 @@ o botão do Google aparece sozinho assim que ele estiver ligado, mesmo sem a App
 4. Deixe "Skip nonce checks" desligado. **Save**.
 5. Teste já: abra `https://nivo.marcel-hrzn.workers.dev/entrar` numa janela anônima. O botão "Continuar com o Google" aparece.
 
+### B2. Google sem o endereço do Supabase (feito em 31/12/2026)
+O Google nativo no Android e o botão do Google na web conferem o token direto no Supabase (`signInWithIdToken`), sem a página do Supabase no meio.
+No Google Cloud (projeto nivo-519111), em **Clientes**:
+- **Nivo** (web): `https://homya.app` em **Origens JavaScript autorizadas**.
+- **Nivo iPhone** (iOS, pacote `app.nivo`, equipe 7TM5LPN2KV): o ID está em `src/conta/googleIds.ts` e no `app.config.js`.
+- **Nivo Android (Play)** e **Nivo Android (EAS)** (Android, pacote `app.nivo`): o SHA-1 da **Assinatura de apps** da Play e o da chave de upload
+  (Play Console › Nivo › Proteger › Assinatura de apps). Chave nova = cliente Android novo; sem ele, o app volta ao navegador (DEVELOPER_ERROR).
+No Supabase, Google › **Client IDs**: o ID da web e o do iPhone, separados por vírgula. Para o Google nativo no iPhone falta ligar **Skip nonce checks**
+(o SDK do iOS põe um nonce que a biblioteca grátis não mostra) e trocar `GOOGLE_NATIVO_IOS` para `true`, numa build nova.
+
 ### C. Apple (15 min)
 Tudo em https://developer.apple.com/account com a conta de desenvolvedor do Homya, em **Certificates, Identifiers & Profiles**.
 
