@@ -3,6 +3,7 @@
    perguntas fica para quando a pessoa entra na área. É autoavaliação, não diagnóstico: nada aqui é dado de saúde (a frase de
    Saúde fala de energia e disposição). Perguntas de saúde de verdade (doenças, remédios) só com o aceite de saúde, na área.
    A conta é fixa e se explica numa linha: cada resposta vale 0, 3, 5, 8 ou 10, e a nota da área é a média das respostas dela. */
+import type { Area } from './tipos';
 export const RESPOSTAS = ['Nada', 'Pouco', 'Médio', 'Bastante', 'Muito'] as const;
 export const VALOR = [0, 3, 5, 8, 10];
 
@@ -91,12 +92,38 @@ const MAIS: Record<string, Pergunta[]> = {
     { id: 'proxima', frase: 'Sei qual vai ser a minha próxima leitura.' },
   ],
 };
-const chaveDe = (nome: string) => nome.trim().toLocaleLowerCase('pt-BR');
+/* Área com outro nome (Marcel, 31/12/2026: "o nivo consegue abranger todas as areas com seus planos personalizados?"): o nome que
+   quer dizer o mesmo que uma área pronta usa as perguntas dela ("Trabalho" = Profissional); o resto ganha as perguntas gerais, que
+   servem para qualquer área (Minha banda, Pets, Fé…). */
+const SINONIMOS: Record<string, string> = {
+  trabalho: 'profissional', carreira: 'profissional', emprego: 'profissional', negócio: 'profissional', negocio: 'profissional', empresa: 'profissional',
+  finanças: 'dinheiro', financas: 'dinheiro', financeiro: 'dinheiro', 'vida financeira': 'dinheiro',
+  corpo: 'saúde', saude: 'saúde', 'saúde física': 'saúde', 'saude fisica': 'saúde', forma: 'saúde', 'forma física': 'saúde',
+  mente: 'saúde mental', 'saude mental': 'saúde mental', 'bem-estar': 'saúde mental', emocional: 'saúde mental', 'vida emocional': 'saúde mental',
+  amigos: 'relacionamentos', amizades: 'relacionamentos', amor: 'relacionamentos', relacionamento: 'relacionamentos', 'vida amorosa': 'relacionamentos', social: 'relacionamentos',
+  familia: 'família', filhos: 'família',
+  diversão: 'lazer', diversao: 'lazer', hobby: 'lazer', hobbies: 'lazer', hobbys: 'lazer',
+  'espiritualidade': 'espiritual', fé: 'espiritual', fe: 'espiritual', propósito: 'espiritual', proposito: 'espiritual',
+  estudos: 'estudo', faculdade: 'estudo', escola: 'estudo', concurso: 'estudo', idiomas: 'estudo', inglês: 'estudo', ingles: 'estudo',
+  lar: 'casa', livros: 'leitura',
+};
+const GERAIS: Pergunta[] = [
+  { id: 'g:hoje', frase: 'Estou bem com esta parte da minha vida.' },
+  { id: 'g:rumo', frase: 'Sei o que quero mudar aqui.' },
+  { id: 'g:tempo', frase: 'Tenho tempo e energia para cuidar disto.' },
+  { id: 'g:avanco', frase: 'Sinto que estou avançando.' },
+];
+const chaveDe = (nome: string) => {
+  const k = nome.trim().replace(/\s+/g, ' ').toLocaleLowerCase('pt-BR');
+  return SINONIMOS[k] ?? k;
+};
 
-/* as perguntas da área pelo nome: a frase do começo (id "0") e as de MAIS; área com outro nome não tem perguntas */
+/* as perguntas da área pelo nome: a frase do começo (id "0") e as de MAIS; área com outro nome ganha as gerais */
 export function perguntasDa(nome: string): Pergunta[] {
   const comeco = FRASES.find(f => chaveDe(f.area) === chaveDe(nome));
-  return [...(comeco ? [{ id: '0', frase: comeco.frase }] : []), ...(MAIS[chaveDe(nome)] ?? [])];
+  const mais = MAIS[chaveDe(nome)];
+  if (!comeco && !mais) return GERAIS;
+  return [...(comeco ? [{ id: '0', frase: comeco.frase }] : []), ...(mais ?? [])];
 }
 export const ehDeSaude = (id: string) => id.startsWith('s:');
 /* tira as respostas de saúde (desligar os dados de saúde): devolve as notas sem elas, ou null quando não havia nenhuma */
@@ -104,14 +131,30 @@ export function semSaude<N extends { respostas?: Record<string, number> }>(notas
   if (!notas.some(n => Object.keys(n.respostas ?? {}).some(ehDeSaude))) return null;
   return notas.map(n => (n.respostas ? { ...n, respostas: Object.fromEntries(Object.entries(n.respostas).filter(([k]) => !ehDeSaude(k))) } : n));
 }
-/* para a IA do Nivo: as respostas da última nota em palavras ("Tenho uma reserva para imprevistos: Pouco"), sem as de saúde */
-export function respostasEmTexto(nome: string, respostas: Record<string, number> | undefined): string[] {
+/* para a IA do Nivo: as respostas da última nota em palavras ("Tenho uma reserva para imprevistos: Pouco"). As de saúde só com o
+   aceite de saúde (comSaude), e à parte, para o servidor conferir o aceite de novo */
+export function respostasEmTexto(nome: string, respostas: Record<string, number> | undefined, comSaude = false): string[] {
+  const c = comoParaIA(nome, respostas, comSaude);
+  return [...c.gerais, ...c.saude];
+}
+export function comoParaIA(nome: string, respostas: Record<string, number> | undefined, comSaude = false): { gerais: string[]; saude: string[] } {
   const ps = perguntasDa(nome);
-  return Object.entries(respostas ?? {})
-    .filter(([k]) => !ehDeSaude(k))
-    .map(([k, i]) => {
-      const p = ps.find(x => x.id === k);
-      return p && RESPOSTAS[i] ? `${p.frase.replace(/\.$/, '')}: ${RESPOSTAS[i]}` : null;
-    })
-    .filter((x): x is string => !!x);
+  const gerais: string[] = [];
+  const saude: string[] = [];
+  for (const [k, i] of Object.entries(respostas ?? {})) {
+    const p = ps.find(x => x.id === k);
+    if (!p || !RESPOSTAS[i]) continue;
+    if (ehDeSaude(k) && !comSaude) continue;
+    (ehDeSaude(k) ? saude : gerais).push(`${p.frase.replace(/\.$/, '')}: ${RESPOSTAS[i]}`);
+  }
+  return { gerais, saude };
+}
+/* o que vai para o Nivo de uma área: o dia e as respostas da última vez que a pessoa respondeu (null quando não respondeu nada) */
+export type ComoDaArea = { dia: string; gerais: string[]; saude?: string[] };
+export function comoDaArea(area: Pick<Area, 'nome' | 'notas'>, comSaude = false): ComoDaArea | null {
+  const ultima = [...(area.notas ?? [])].reverse().find(n => n.respostas && Object.keys(n.respostas).length);
+  if (!ultima) return null;
+  const c = comoParaIA(area.nome, ultima.respostas, comSaude);
+  if (!c.gerais.length && !c.saude.length) return null;
+  return { dia: ultima.dia, gerais: c.gerais, ...(c.saude.length ? { saude: c.saude } : null) };
 }

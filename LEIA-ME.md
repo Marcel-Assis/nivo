@@ -263,3 +263,11 @@ Cada merge na `main` publica sozinho em `nivo.<sua-conta>.workers.dev`.
 - **O gráfico do Nivo é um só**: `src/components/Barras.tsx` (barras no cinza do anel, destaque em tinta com o quadradinho lima, alvo e média tracejados, tocar mostra o valor). Gráfico novo usa ele.
 - A IA monta as fichas: hábito com `jeito: 'treino'` e `treino` (fichas, exercícios com séries e repetições, descanso) no `propor_plano` da `nivo-ia`; o app limpa com `treinoDaIA` e grava as fichas nos extras do hábito já na proposta (o cartão mostra).
 
+
+### Planos personalizados em todas as áreas (31/12/2026, versão 0.8.8)
+- As respostas de "Como está a área" chegam ao Nivo (`comoDaArea` em
+  `src/dados/comoEsta.ts`, `como` em cada área do pedido; `limparComo` e `textoDoComo` na `nivo-ia`): a frase e a resposta da última vez, para o
+  plano começar pelo que está em Nada ou Pouco. As de saúde só vão com o aceite de saúde, à parte, e o servidor confere o aceite de novo.
+  Na conversa de uma área, só as dela. Área com outro nome também tem perguntas: sinônimos usam as da área pronta (Trabalho = Profissional,
+  Finanças = Dinheiro, Corpo = Saúde…) e o resto ganha 4 perguntas gerais (ids `g:`).
+- A conversa da `nivo-ia` usa o mesmo system em todas as voltas (um `lembrar` no meio mudava a memória do contexto e a volta seguinte dava 400).
