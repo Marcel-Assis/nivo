@@ -10,7 +10,7 @@
      de área recalcula, porque o número é sempre a conta do que está marcado hoje. A proposta que a pessoa não começou não conta;
    - a pessoa manda na base: quando dá a nota de novo (uma vez por mês, se quiser), a nota nova vira a base e os pontos voltam a
      somar dali. Fazer muito numa área sem a vida melhorar ali se corrige assim.
-   Na roda, a parte cheia da fatia é a nota e a parte clara em cima é o que os planos somaram. Conta tudo no aparelho, sem tabela
+   Na barra da área, a parte em tinta é a nota e a parte em lima é o que os planos somaram. Conta tudo no aparelho, sem tabela
    nova: os feitos já sobem para o banco. */
 import { etapasDe } from './etapas';
 import { entre, somarDias } from './datas';
