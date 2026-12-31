@@ -3,6 +3,7 @@
    aceita, e o plano vira os hábitos, as tarefas e a rotina do dia.
    Datas em texto AAAA-MM-DD, no fuso do aparelho. dias da semana: 0 = domingo … 6 = sábado. */
 import type { CorArea } from '../tema/useCores';
+import type { TreinoDaIA } from '../blocos/habitos/treino';
 
 /* notas: a nota que a pessoa deu à área, de 0 a 10 ("como está hoje?", a Roda da Vida clássica), da mais antiga para a mais nova.
    É o que ela sente; o nível (src/dados/roda.ts) é o que ela já fez nos planos. As duas coisas ficam separadas. */
@@ -65,7 +66,8 @@ export type PropostaIA = {
   objetivo: string;
   semanas: number;
   /* etapa: o número da etapa (1 = a primeira) */
-  habitos: { nome: string; alvo: string | null; dias: number[]; hora: string | null; medida?: Medida | null; jeito?: 'parar' | 'peso' | null; desde?: string; etapa?: number }[];
+  /* jeito treino (31/12/2026): a IA monta as fichas pela conversa (treino: fichas com dias e exercícios, séries × repetições, descanso) */
+  habitos: { nome: string; alvo: string | null; dias: number[]; hora: string | null; medida?: Medida | null; jeito?: 'parar' | 'peso' | 'treino' | null; desde?: string; etapa?: number; treino?: TreinoDaIA | null }[];
   tarefas: { nome: string; dia: number; etapa?: number }[];
   rotina: Bloco[];
   dicas: string[];

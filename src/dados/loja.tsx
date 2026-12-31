@@ -16,6 +16,8 @@ import type { CorArea } from '../tema/useCores';
 import type { Area, Conversa, Etapa, Habito, Juntar, Medida, Mensagem, Plano, PropostaIA, Status, Tarefa } from './tipos';
 import { aoApagar, comConversas, conversaDe, nomeCurto, versaoNova } from '../assistente/conversas';
 import { marcarTirados } from '../importar/guardarTirados';
+import { gravarExtra } from '../blocos/habitos/guardar';
+import { treinoDaIA } from '../blocos/habitos/treino';
 
 const CHAVE = 'nivo-dados-v1';
 /* conversa = todas as mensagens com o Nivo, em ordem; conversas = a lista das conversas (threads), cada mensagem diz a sua */
@@ -488,6 +490,7 @@ export function LojaProvider({ children }: { children: ReactNode }) {
           const e = Number.isInteger(n) ? extras.etapas?.[(n as number) - 1] : undefined;
           return e?.id ? { etapa: e.id } : {};
         };
+        const ids = ia.habitos.map(() => novoId());
         const p: Plano = {
           id: novoId(),
           nome: ia.nome,
@@ -495,12 +498,12 @@ export function LojaProvider({ children }: { children: ReactNode }) {
           semanas: Math.max(1, Math.min(52, Math.round(ia.semanas || 4))),
           inicio: hoje(),
           status: 'proposta',
-          habitos: ia.habitos.map(({ etapa: _e, jeito, desde, ...h }) => ({
+          habitos: ia.habitos.map(({ etapa: _e, jeito, desde, treino: _t, ...h }, i) => ({
             ...h,
-            id: novoId(),
+            id: ids[i],
             dias: h.dias.filter(x => x >= 0 && x <= 6),
             medida: jeito || h.medida === null ? null : (limpar(h.medida) ?? medidaDe({ ...h, id: '', medida: undefined })),
-            ...(jeito === 'parar' ? { tipo: 'quit' as const } : jeito === 'peso' ? { tipo: 'numero' as const } : {}),
+            ...(jeito === 'parar' ? { tipo: 'quit' as const } : jeito === 'peso' ? { tipo: 'numero' as const } : jeito === 'treino' ? { tipo: 'gym' as const } : {}),
             ...(jeito === 'parar' && typeof desde === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(desde) && desde <= hoje() ? { desde } : {}),
             ...daEtapa(_e),
           })),
@@ -513,6 +516,11 @@ export function LojaProvider({ children }: { children: ReactNode }) {
           atualizado: Date.now(),
         };
         evento('plano_proposto');
+        /* o treino que a IA montou: as fichas vão para os extras do hábito já na proposta (o cartão mostra; some com a proposta) */
+        ia.habitos.forEach((h, i) => {
+          const t = h.jeito === 'treino' ? treinoDaIA(h.treino, novoId) : null;
+          if (t) gravarExtra(`${p.id}:${ids[i]}`, () => ({ tipo: 'gym', treino: JSON.stringify(t) }));
+        });
         setD(a => ({ ...a, planos: [...a.planos, p] }));
         return p;
       },
