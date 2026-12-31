@@ -87,6 +87,10 @@ No Google Cloud (projeto nivo-519111), em **Clientes**:
 No Supabase, Google › **Client IDs**: o ID da web e o do iPhone, separados por vírgula. Para o Google nativo no iPhone falta ligar **Skip nonce checks**
 (o SDK do iOS põe um nonce que a biblioteca grátis não mostra) e trocar `GOOGLE_NATIVO_IOS` para `true`, numa build nova.
 
+Apple na web (0.8.13): a janelinha da Apple aberta pelo homya.app (`entrarComAppleNaWeb`). Precisa, no Services ID **app.nivo.web**
+(Certificates, IDs & Profiles › Identifiers › Services IDs › Sign In with Apple › Configure), de `homya.app` em **Domains** e de `https://homya.app` em **Return URLs**.
+Apple no Android continua pelo navegador: a Apple não tem login nativo no Android, e o caminho dela pela web precisa de um endereço que receba a resposta.
+
 ### C. Apple (15 min)
 Tudo em https://developer.apple.com/account com a conta de desenvolvedor do Homya, em **Certificates, Identifiers & Profiles**.
 

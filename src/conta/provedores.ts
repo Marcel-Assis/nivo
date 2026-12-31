@@ -4,6 +4,7 @@
      sem senha) e signInWithIdToken, sem passar pelo endereço do Supabase (Marcel, 31/12/2026, como o Homya). Sem o módulo (Expo Go),
      sem o Play Services ou com a assinatura fora do Google Cloud (DEVELOPER_ERROR), volta para o navegador, como antes.
    - Google na web, em homya.app: o botão oficial do Google (BotaoGoogleWeb, googleWeb.ts), também sem o Supabase no caminho.
+   - Apple na web, em homya.app: a janelinha da Apple (entrarComAppleNaWeb, googleWeb.ts), sem o Supabase no caminho.
    - Web (o resto): o Supabase leva ao Google/Apple e volta para a mesma página (detectSessionInUrl).
    - Apple no Android, e o Google onde não há o nativo: abre a página de login numa janela do sistema (expo-web-browser) e volta por nivo://entrar.
    - Apple no iPhone: o pedido nativo (expo-apple-authentication) e signInWithIdToken (a regra 4.8 da Apple pede este jeito).
@@ -18,6 +19,7 @@ import { Platform } from 'react-native';
 import { supabase } from '../dados/supabase';
 import { raizDaWeb } from '../lib/endereco';
 import { GOOGLE_ID_IOS, GOOGLE_ID_WEB } from './googleIds';
+import { entrarComAppleNaWeb } from './googleWeb';
 
 export type Provedor = 'google' | 'apple';
 
@@ -112,6 +114,10 @@ export async function entrarCom(p: Provedor): Promise<null | 'cancelou' | string
       const nome = [cred.fullName?.givenName, cred.fullName?.familyName].filter(Boolean).join(' ');
       if (nome) await supabase.auth.updateUser({ data: { full_name: nome } });
       return null;
+    }
+    if (Platform.OS === 'web' && p === 'apple') {
+      const r = await entrarComAppleNaWeb();
+      if (r !== 'navegador') return r;
     }
     if (Platform.OS === 'web') {
       const { error } = await supabase.auth.signInWithOAuth({ provider: p, options: { redirectTo: `${raizDaWeb()}/voce` } });

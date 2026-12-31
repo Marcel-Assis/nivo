@@ -1,13 +1,14 @@
 /* "Continuar com a Apple" e "Continuar com o Google" (frente 09), o jeito de entrar e de criar a conta (28/12/2026). Caderno: a mesma pílula suave do campo de texto
    (sem contorno), com a marca de cada empresa; a Apple vem primeiro e do mesmo tamanho (regra 4.8 e guia da Apple).
    As marcas são as únicas cores fora dos tokens: o G do Google tem as cores dele (guia da marca); a maçã segue a cor do texto. */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { Aviso } from '../components/ui';
 import { COR } from '../tema/cores';
 import { useEscuro } from '../tema/useCores';
 import { BotaoGoogleWeb } from './BotaoGoogleWeb';
+import { prepararAppleNaWeb } from './googleWeb';
 import { entrarCom, type Provedor } from './provedores';
 
 function Maca() {
@@ -37,6 +38,10 @@ export function BotoesProvedor({ lista }: { lista: Provedor[] }) {
   const [indo, setIndo] = useState<Provedor | null>(null);
   const [erro, setErro] = useState<string | null>(null);
   const escuro = useEscuro();
+  /* a janelinha da Apple na web só abre no mesmo toque: o script e o nonce ficam prontos ao abrir a tela */
+  useEffect(() => {
+    if (Platform.OS === 'web' && lista.includes('apple')) prepararAppleNaWeb().catch(() => {});
+  }, [lista]);
   /* no Android a Apple só pelo navegador: funciona, mas fica depois do Google */
   const ordem = Platform.OS === 'android' ? [...lista].sort(a => (a === 'google' ? -1 : 1)) : lista;
   if (!ordem.length) return null;
