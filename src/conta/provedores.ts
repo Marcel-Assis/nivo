@@ -53,9 +53,9 @@ export function useProvedores() {
   return lista;
 }
 
-/* No iPhone, o SDK do Google põe no token um nonce que a biblioteca grátis não mostra ao app: o Supabase só aceita com
-   "Skip nonce checks" ligado no provedor Google. Até lá, o Google no iPhone segue pelo navegador. */
-const GOOGLE_NATIVO_IOS = false;
+/* No iPhone, o SDK do Google põe no token um nonce que a biblioteca grátis não mostra ao app: o Supabase aceita porque o
+   "Skip nonce checks" do provedor Google está ligado (Marcel, 31/12/2026). Desligar aqui manda o Google do iPhone de volta ao navegador. */
+const GOOGLE_NATIVO_IOS = true;
 
 type ModuloGoogle = typeof import('@react-native-google-signin/google-signin');
 let googleConfigurado = false;
