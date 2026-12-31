@@ -47,6 +47,15 @@ Símbolo: a escada de 3 degraus com o quadradinho no alto, lima sobre tinta; no 
 - **Você**: a constância ("21 dias com algum passo" e os pontos das últimas 5 semanas, sem sequência que zera; `src/dados/constancia.ts`), cada plano nos últimos 7 dias,
   a conta, "Trazer do Homya" (em breve) e começar uma conversa nova.
 
+## Evolução dos hábitos (31/12/2026, versão 0.8.7)
+
+Trazida do Desempenho e da Análise do Pessoal do Homya, no grátis (Marcel, 31/12/2026). Na página do hábito, abaixo das 4 semanas:
+a frase dos últimos 7 dias contra a média, o gráfico de 7 dias, 8 semanas ou 6 meses (`Barras`, o mesmo gráfico do treino; no só marcar, sem os 7 dias),
+dias no alvo e média; os recordes (maior dia, melhor semana, desde o começo: só sobem, nada conta dias seguidos); e o que ajuda e o que atrapalha
+(fim de semana, melhor e pior dia, tendência de 4 semanas, outro hábito que anda junto), com 14 dias anotados nas últimas 8 semanas, e uma ideia para a semana.
+Contas sem IA em `src/blocos/habitos/evolucao.ts` (testes em `testes/frente-02/evolucao.test.mjs`), tela em `src/blocos/habitos/Evolucao.tsx`.
+Peso, ciclo e parar de ficam de fora (têm a evolução própria).
+
 ## Roda da Vida (30/12/2026, versão 0.8.0)
 
 O Nivo passa a girar em torno da roda (Marcel, 30/12/2026). Proposta completa: https://claude.ai/artifact/6SGZ7ibm293GgGzMc1LE7p.
