@@ -1,6 +1,6 @@
 /* A página de um hábito, trazida do Pessoal do Homya (a janela do hábito, Constância e Desempenho), no tema Caderno:
    o dia de hoje com o "+" e o "−" (hábito que se mede) ou o marcar; as últimas 4 semanas em bolinhas, sem sequência que zera;
-   dias no alvo, média e melhor dia; e, em Editar (no alto), "Como medir", para trocar a unidade e o alvo. Tudo com o que a pessoa anotou, nada inventado.
+   a Evolução (gráfico, recordes, o que ajuda ou atrapalha, em blocos/habitos/Evolucao.tsx); e, em Editar (no alto), "Como medir", para trocar a unidade e o alvo. Tudo com o que a pessoa anotou, nada inventado.
    No fim, "Apagar este hábito", com Desfazer (Marcel, 28/12/2026: direto no hábito, não escondido no Editar do plano). */
 import { router, useLocalSearchParams } from 'expo-router';
 import { Minus, Plus } from 'lucide-react-native';
@@ -8,7 +8,7 @@ import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Acao, Botao, Campo, Desfazer, Ficha, Marcar, Secao, Tela, Titulo } from '../../../components/ui';
 import { medidaDoMes } from '../../../compartilhar/contas';
-import { curto, diaDaSemana, diasPorExtenso, entre, hoje, SEMANA_CURTA, somarDias } from '../../../dados/datas';
+import { diaDaSemana, diasPorExtenso, entre, hoje, SEMANA_CURTA, somarDias } from '../../../dados/datas';
 import { chaveHabito, useLoja, type ItemTirado } from '../../../dados/loja';
 import { maisPasso, medidaDe, PRONTAS, progresso, valor as fmt } from '../../../dados/medidas';
 import { COR } from '../../../tema/cores';
@@ -18,6 +18,8 @@ import { FichasEditar, TreinoHoje } from '../../../blocos/habitos/Treino';
 import { textoDoAlvo } from '../../../blocos/habitos/agora';
 import { pararDo } from '../../../blocos/habitos/tipos';
 import { CampoDia } from '../../../components/CampoDia';
+import { Evolucao } from '../../../blocos/habitos/Evolucao';
+import { comecoDe, type Fonte, type Outro } from '../../../blocos/habitos/evolucao';
 
 const SEMANAS = 4;
 
@@ -68,9 +70,20 @@ export default function PaginaHabito() {
   const passados = dias.filter(d => d <= dia);
   const previstos = passados.filter(d => vale(d) || chaveHabito(d, p.id, h.id) in feitos);
   const noAlvo = previstos.filter(d => chaveHabito(d, p.id, h.id) in feitos).length;
-  const comValor = m ? passados.map(d => ({ d, v: registros[chaveHabito(d, p.id, h.id)] ?? 0 })).filter(x => x.v > 0) : [];
-  const media = comValor.length ? comValor.reduce((s, x) => s + x.v, 0) / comValor.length : 0;
-  const melhor = comValor.reduce<{ d: string; v: number } | null>((a, x) => (!a || x.v > a.v ? x : a), null);
+
+  /* a evolução (31/12/2026): o mesmo dia a dia das bolinhas, desde o começo do plano */
+  const fonte: Fonte = {
+    comeco: comecoDe(p.inicio, dia),
+    previsto: vale,
+    valor: d => (m ? (registros[chaveHabito(d, p.id, h.id)] ?? 0) : chaveHabito(d, p.id, h.id) in feitos ? 1 : 0),
+    feito: d => chaveHabito(d, p.id, h.id) in feitos || (!!m && (registros[chaveHabito(d, p.id, h.id)] ?? 0) >= m.alvo),
+    alvo: m ? m.alvo : null,
+    fmt: v => (m ? fmt(v, m.unidade) : String(v)),
+  };
+  /* os outros hábitos ativos da pessoa, para o "anda junto" */
+  const outros: Outro[] = planos
+    .filter(x => x.status === 'ativo')
+    .flatMap(x => x.habitos.filter(y => !(x.id === p.id && y.id === h.id)).map(y => ({ nome: y.nome, fez: (d: string) => chaveHabito(d, x.id, y.id) in feitos || (registros[chaveHabito(d, x.id, y.id)] ?? 0) > 0 })));
 
   const trocarMedida = (unidade: string | null, tipo = '') => {
     extras.gravar(`${p.id}:${h.id}`, { tipo });
@@ -257,10 +270,8 @@ export default function PaginaHabito() {
       </View>
       <Text className="mt-1 text-sm text-apagado">Cheia: chegou no alvo. Com contorno: fez uma parte.</Text>
 
-      <View className="mt-6 flex-row">
-        <Numero rotulo="Dias no alvo" valor={`${noAlvo} de ${previstos.length}`} />
-        {m && comValor.length ? <Numero rotulo="Média" valor={fmt(Math.round(media * 10) / 10, m.unidade)} /> : null}
-        {m && melhor ? <Numero rotulo={`Melhor, ${curto(melhor.d)}`} valor={fmt(melhor.v, m.unidade)} /> : null}
+      <View className="mt-8">
+        <Evolucao f={fonte} hoje={dia} outros={outros} />
       </View>
       {/* compartilhar (28/12/2026): o que se mede no mês vira um cartão para os stories (peso e quilos ficam de fora) */}
       {medidaDoMes(p, h, registros, dia) ? (
@@ -283,11 +294,3 @@ export default function PaginaHabito() {
   );
 }
 
-function Numero({ rotulo, valor }: { rotulo: string; valor: string }) {
-  return (
-    <View className="flex-1 pr-3">
-      <Text className="text-2xl font-titulo font-bold text-texto">{valor}</Text>
-      <Text className="mt-0.5 text-sm text-apagado">{rotulo}</Text>
-    </View>
-  );
-}
