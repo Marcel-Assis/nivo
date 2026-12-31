@@ -77,7 +77,7 @@ export default function AreaPorDentro() {
             <Acao ir href={{ pathname: '/area/perguntas', params: { id: area.id } }}>
               {`Responder as ${nPerguntas} frases`}
             </Acao>
-            <Pressable accessibilityRole="button" onPress={() => depois.adiar(area.id)} className="min-h-toque justify-center px-1 active:opacity-70">
+            <Pressable accessibilityRole="button" onPress={() => depois.adiar(area.id)} className="my-1 min-h-toque justify-center active:opacity-70">
               <Text className="text-[17px] text-apagado">Agora não</Text>
             </Pressable>
           </View>
@@ -109,20 +109,23 @@ export default function AreaPorDentro() {
       ))}
       {/* os blocos que ainda não têm nada nesta área ficam numa linha só, "+ Adicionar à área", que abre a escolha ali mesmo
          (curadoria, 27/12/2026: antes eram três ou mais "+ Nova…" soltos no fim) */}
-      {faltam.length ? (
-        <View className="mt-6">
-          {abrir ? (
-            <>
-              <Text className="mb-1 text-[15px] text-apagado">Adicionar à área</Text>
-              {faltam.map(b => (
-                <LinhaBloco key={b.id} nome={b.criar!} href={b.novo!({ area, planos, f03, f04 })} />
-              ))}
-            </>
-          ) : (
-            <Acao mais onPress={() => setAbrir(true)}>
-              Adicionar à área
-            </Acao>
-          )}
+      {/* Novo objetivo e Adicionar à área lado a lado (layout, 31/12/2026: antes, duas pílulas soltas uma embaixo da outra) */}
+      <View className="mt-6 flex-row flex-wrap gap-x-3">
+        <Acao mais href={{ pathname: '/plano/editar', params: { area: area.id } }}>
+          Novo objetivo
+        </Acao>
+        {faltam.length && !abrir ? (
+          <Acao mais onPress={() => setAbrir(true)}>
+            Adicionar à área
+          </Acao>
+        ) : null}
+      </View>
+      {faltam.length && abrir ? (
+        <View className="mt-4">
+          <Text className="mb-1 text-[15px] text-apagado">Adicionar à área</Text>
+          {faltam.map(b => (
+            <LinhaBloco key={b.id} nome={b.criar!} href={b.novo!({ area, planos, f03, f04 })} />
+          ))}
         </View>
       ) : null}
       {/* de onde veio o que a área somou desde a nota: cada objetivo com o que ele somou; tocar abre o objetivo, onde a área se corrige */}
