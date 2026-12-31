@@ -5,7 +5,7 @@
    Fica nos extras do hábito (src/blocos/habitos/guardar.ts, chave plano:hábito): `treino` (as fichas) e `series` (o que foi feito),
    em JSON, como os pesos e os dias sem. */
 
-export type Exercicio = { id: string; nome: string; reps?: number }; // reps: as repetições que a pessoa quer fazer em cada série
+export type Exercicio = { id: string; nome: string; reps?: number; series?: number }; // reps: as repetições que quer fazer em cada série; series: quantas (a IA diz ao montar)
 export type FichaTreino = { id: string; nome: string; dias: number[]; ex: string[] };
 export type Treino = { ex: Exercicio[]; fichas: FichaTreino[]; descanso?: number };
 export type Serie = { kg: number; r: number };
@@ -72,7 +72,7 @@ export function sugestao(e: Exercicio | undefined, u: FeitoTreino | null): strin
 
 /* as séries para começar a anotar hoje: as da última vez; sem última vez, 3 séries com as repetições que quer */
 export const seriesIniciais = (e: Exercicio | undefined, u: FeitoTreino | null): Serie[] =>
-  u?.s.length ? u.s.map(x => ({ ...x })) : Array.from({ length: 3 }, () => ({ kg: 0, r: e?.reps ?? 10 }));
+  u?.s.length ? u.s.map(x => ({ ...x })) : Array.from({ length: e?.series ?? 3 }, () => ({ kg: 0, r: e?.reps ?? 10 }));
 
 /* anota (ou troca) as séries de um exercício num dia; séries sem repetição saem; o histórico fica dos mais novos */
 export function anotar(h: FeitoTreino[], dia: string, ex: string, s: Serie[]): FeitoTreino[] {
@@ -121,3 +121,90 @@ export const diasDoTreino = (t: Treino) => {
   const d = [...new Set(t.fichas.flatMap(f => f.dias))].sort();
   return d.length ? d : [0, 1, 2, 3, 4, 5, 6];
 };
+
+/* ---------- a evolução (Marcel, 31/12/2026: "organizar visualmente os treinos como o Homya fazia") ---------- */
+/* volume = peso × repetições de cada série (sem peso, conta as repetições, como no Homya) */
+export const volume = (s: Serie[]) => s.reduce((t, x) => t + (x.kg > 0 ? x.kg * x.r : 0), 0);
+const comPeso = (h: FeitoTreino[], ex: string) => h.some(x => x.ex === ex && x.s.some(y => y.kg > 0));
+
+/* o melhor de cada vez: o maior peso (sem peso nenhum, o maior número de repetições numa série) */
+const melhorDe = (s: Serie[], peso: boolean) => Math.max(0, ...s.map(x => (peso ? x.kg : x.r)));
+
+/* o recorde de um exercício e o dia em que veio; un = kg ou repetições */
+export function recorde(h: FeitoTreino[], ex: string): { v: number; dia: string; un: 'kg' | 'repetições' } | null {
+  const peso = comPeso(h, ex);
+  let r: { v: number; dia: string } | null = null;
+  for (const x of h) if (x.ex === ex && x.s.length) {
+    const v = melhorDe(x.s, peso);
+    if (v > 0 && (!r || v > r.v)) r = { v, dia: x.dia }; // empate: fica o primeiro dia em que chegou
+  }
+  return r ? { ...r, un: peso ? 'kg' : 'repetições' } : null;
+}
+
+/* os pontos do gráfico: o melhor de cada treino, os n mais novos, do mais velho para o mais novo; recorde = a vez que bateu o recorde */
+export function evolucao(h: FeitoTreino[], ex: string, n = 10) {
+  const peso = comPeso(h, ex);
+  const vezes = h.filter(x => x.ex === ex && x.s.length).sort((a, b) => a.dia.localeCompare(b.dia));
+  let maior = 0;
+  const pontos = vezes.map(x => {
+    const v = melhorDe(x.s, peso);
+    const bateu = v > maior;
+    if (bateu) maior = v;
+    return { dia: x.dia, v, recorde: bateu, vol: volume(x.s) };
+  });
+  return { pontos: pontos.slice(-n), un: peso ? ('kg' as const) : ('repetições' as const), vezes: vezes.length };
+}
+
+/* a semana (de domingo) e o mês do dia: treinos (dias com séries), séries e volume */
+export function resumoDoPeriodo(h: FeitoTreino[], dia: string, periodo: 'semana' | 'mes') {
+  const d = new Date(`${dia}T12:00:00`);
+  if (periodo === 'semana') d.setDate(d.getDate() - d.getDay());
+  else d.setDate(1);
+  const desde = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const L = h.filter(x => x.dia >= desde && x.dia <= dia);
+  return { treinos: new Set(L.map(x => x.dia)).size, series: L.reduce((t, x) => t + x.s.length, 0), volume: L.reduce((t, x) => t + volume(x.s), 0) };
+}
+
+/* "4.250 kg"; acima de 10 t, "12,5 t" */
+export const pesoTexto = (kg: number) =>
+  kg >= 10000 ? `${virgula(kg / 1000)} t` : `${Math.round(kg).toLocaleString('pt-BR')} kg`;
+export const valorTexto = (v: number, un: 'kg' | 'repetições') => (un === 'kg' ? `${virgula(v)} kg` : `${v} ${v === 1 ? 'repetição' : 'repetições'}`);
+
+/* ---------- o descanso que começa ao marcar a série ---------- */
+export const DESCANSO_PADRAO = 90;
+/* "1:05" */
+export const relogio = (s: number) => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.max(0, s) % 60).padStart(2, '0')}`;
+
+/* ---------- a ficha que a IA monta pela conversa ---------- */
+export type FichaDaIA = { nome: string; dias: number[]; exercicios: { nome: string; series?: number; reps?: number }[] };
+export type TreinoDaIA = { descanso_s?: number | null; fichas: FichaDaIA[] };
+/* limpa o que a IA mandou (pode vir a mais ou fora do formato): até 6 fichas, 10 exercícios cada, um dia da semana numa ficha só;
+   exercício de mesmo nome em duas fichas é o mesmo (a evolução segue junto) */
+export function treinoDaIA(ia: TreinoDaIA | null | undefined, id: () => string): Treino | null {
+  if (!ia || !Array.isArray(ia.fichas)) return null;
+  let t: Treino = { ex: [], fichas: [] };
+  const usados = new Set<number>();
+  for (const f of ia.fichas.slice(0, 6)) {
+    const nome = String(f?.nome ?? '').trim().slice(0, 40);
+    const dias = [...new Set((Array.isArray(f?.dias) ? f.dias : []).map(Number).filter(d => Number.isInteger(d) && d >= 0 && d <= 6 && !usados.has(d)))].sort();
+    dias.forEach(d => usados.add(d));
+    const ex: string[] = [];
+    for (const e of (Array.isArray(f?.exercicios) ? f.exercicios : []).slice(0, 10)) {
+      const n = String(e?.nome ?? '').trim().slice(0, 60);
+      if (!n) continue;
+      t = novoExercicio(t, n, id());
+      const eid = idDoExercicio(t, n)!;
+      const reps = Math.round(Number(e?.reps));
+      const series = Math.round(Number(e?.series));
+      t = { ...t, ex: t.ex.map(x => (x.id === eid ? { ...x, ...(reps > 0 && reps <= 100 ? { reps } : {}), ...(series > 0 && series <= MAX_SERIES ? { series } : {}) } : x)) };
+      if (!ex.includes(eid)) ex.push(eid);
+    }
+    if (ex.length) t = { ...t, fichas: [...t.fichas, { id: id(), nome: nome || `Treino ${String.fromCharCode(65 + t.fichas.length)}`, dias, ex }] };
+  }
+  if (!t.fichas.length) return null;
+  const d = Math.round(Number(ia.descanso_s));
+  return d > 0 && d <= 600 ? { ...t, descanso: d } : t;
+}
+
+/* "3×10" de um exercício da ficha (o que a IA propôs) */
+export const metaDoExercicio = (e: Exercicio | undefined) => (e?.reps ? `${e.series ?? 3}×${e.reps}` : '');

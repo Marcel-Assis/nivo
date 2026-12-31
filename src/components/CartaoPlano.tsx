@@ -12,11 +12,14 @@ import type { Plano } from '../dados/tipos';
 import { CORES_AREA } from '../tema/useCores';
 import { EscolherArea, NOVA } from './EscolherArea';
 import { Abrir, Acao, Botao, LinhaBloco, Secao } from './ui';
+import { useExtras } from '../blocos/habitos/guardar';
+import { DESCANSO_PADRAO, lerTreino, metaDoExercicio } from '../blocos/habitos/treino';
 
 /* textoAceitar: a prévia da próxima etapa de um plano que já existe ("Pôr nesta etapa"): sem escolher área */
 export function CartaoPlano(o: { plano: Plano; area?: string; onAceitar?: (area: string) => void; onMudar?: () => void; textoAceitar?: string }) {
   const { plano, area, onAceitar, onMudar, textoAceitar } = o;
   const { areas, criarArea } = useLoja();
+  const extras = useExtras();
   const proposta = plano.status === 'proposta';
   /* a área nova que o Nivo sugeriu entra marcada; só vira área de verdade no "Começar este plano" */
   const sugerida = plano.areaSugerida && !areas.some(a => a.nome.toLowerCase() === plano.areaSugerida!.toLowerCase()) ? plano.areaSugerida : undefined;
@@ -83,7 +86,28 @@ export function CartaoPlano(o: { plano: Plano; area?: string; onAceitar?: (area:
         {grupos && plano.habitos.length ? <Secao>Hábitos</Secao> : null}
         {plano.habitos.map(h => {
           const m = medidaDe(h);
-          return <LinhaBloco key={h.id} nome={h.nome} estado={m ? valor(m.alvo, m.unidade) : diasPorExtenso(h.dias)} />;
+          const t = h.tipo === 'gym' ? lerTreino(extras.de(`${plano.id}:${h.id}`).treino) : null;
+          return (
+            <View key={h.id}>
+              <LinhaBloco nome={h.nome} estado={m ? valor(m.alvo, m.unidade) : diasPorExtenso(h.dias)} />
+              {/* o treino que o Nivo montou: cada ficha com os dias e os exercícios (séries × repetições) */}
+              {t?.fichas.map(f => (
+                <View key={f.id} className="mb-2 mt-1">
+                  <Text className="text-[15px] font-semibold text-texto">{`${f.nome} · ${diasPorExtenso(f.dias)}`}</Text>
+                  {f.ex.map(id => {
+                    const e = t.ex.find(x => x.id === id);
+                    return (
+                      <View key={id} className="flex-row justify-between py-0.5">
+                        <Text className="shrink text-[15px] text-apagado">{e?.nome}</Text>
+                        <Text className="ml-3 text-[15px] text-apagado">{metaDoExercicio(e)}</Text>
+                      </View>
+                    );
+                  })}
+                </View>
+              ))}
+              {t?.fichas.length ? <Text className="mb-1 text-[15px] text-apagado">{`Descanso de ${t.descanso ?? DESCANSO_PADRAO} s entre séries. Dá para mudar depois, no Editar do treino.`}</Text> : null}
+            </View>
+          );
         })}
         {grupos && plano.tarefas.length ? (
           <>
