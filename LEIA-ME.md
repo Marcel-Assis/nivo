@@ -264,7 +264,7 @@ Cada merge na `main` publica sozinho em `nivo.<sua-conta>.workers.dev`.
 - A IA monta as fichas: hábito com `jeito: 'treino'` e `treino` (fichas, exercícios com séries e repetições, descanso) no `propor_plano` da `nivo-ia`; o app limpa com `treinoDaIA` e grava as fichas nos extras do hábito já na proposta (o cartão mostra).
 
 
-### Planos personalizados em todas as áreas (31/12/2026, versão 0.8.8)
+### Planos personalizados em todas as áreas (31/12/2026, versão 0.8.9)
 - As respostas de "Como está a área" chegam ao Nivo (`comoDaArea` em
   `src/dados/comoEsta.ts`, `como` em cada área do pedido; `limparComo` e `textoDoComo` na `nivo-ia`): a frase e a resposta da última vez, para o
   plano começar pelo que está em Nada ou Pouco. As de saúde só vão com o aceite de saúde, à parte, e o servidor confere o aceite de novo.
