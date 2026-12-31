@@ -375,6 +375,10 @@ async function trabalhar(
     const tools = ferramentas(bs);
     let textoConversa = '';
     let falhas = 0;
+    /* o system fica igual em todas as voltas: o pensamento da volta anterior é assinado com ele, e um lembrar no meio mudaria a
+       memória do contexto (a API recusa com 400, "Invalid signature in thinking block"; achado no teste de 31/12/2026). O que foi
+       guardado na volta já aparece no resultado do lembrar. */
+    const sistemaDaConversa = sistema(fixo, contextoDaPessoa(memoria && [...ctx.memoria], hoje.dia, hoje.semana, undefined, areas, daConversa, ctx.doDia, doPlano));
     for (let volta = 0; volta < VOLTAS; volta++) {
       /* em partes: cada pedaço de texto vai para o app na hora (ao vivo); sem ao vivo, fase não faz nada */
       const antes = textoConversa;
@@ -383,7 +387,7 @@ async function trabalhar(
           model: CONVERSA,
           max_tokens: 4000,
           output_config: { effort: 'low' },
-          system: sistema(fixo, contextoDaPessoa(memoria && ctx.memoria, hoje.dia, hoje.semana, undefined, areas, daConversa, ctx.doDia, doPlano)),
+          system: sistemaDaConversa,
           tools,
           messages: conversa,
         },
