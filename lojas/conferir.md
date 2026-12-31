@@ -14,7 +14,7 @@
 | Busca na web | ✓ | Só ao montar plano novo, ferramenta `web_search` da Anthropic, até 3 buscas; a prévia mostra a fonte. Na política. |
 | Voz | ✓ | `expo-speech-recognition` (`src/assistente/voz.ts`), sem `requiresOnDeviceRecognition`: Apple ou Google podem processar o áudio nos servidores deles. O Nivo recebe só o texto. Questionário: "áudio" não é coletado pelo app; a política cita Apple e Google. |
 | Dieta | ✓ | Base TACO dentro do app (`src/blocos/habitos/taco.ts`); nada sai para buscar. Atrás do aceite de saúde. |
-| Ciclo e remédios | ✓ | Atrás do aceite (`usePortaoSaude`, e `porFrase.ts` confere antes de criar pelo que a IA prepara). O servidor nunca lê dieta, remédios nem ciclo (frente 05, PR 55). |
+| Ciclo (remédios fora do app desde 31/12/2026) | ✓ | Atrás do aceite (`usePortaoSaude`, e `porFrase.ts` confere antes de criar pelo que a IA prepara). O servidor nunca lê dieta, remédios nem ciclo (frente 05, PR 55). |
 | Aceite de saúde | ✓ | Tela própria antes do primeiro dado de saúde. Sem aceite, a IA não guarda nem lê memória de "cuidado" (nivo-ia v19). |
 | Tirar o aceite apaga (Apple 5.1.3, LGPD art. 18) | ✓ | `src/app/conta/desligar-saude.tsx` + `src/conta/desligarSaude.ts`: mostra o que sai, com o número de cada coisa, e apaga dieta, ciclo, remédios, pesos (e o kg da água), memória "cuidado" e o ciclo e o peso trazidos do Homya, no aparelho e na conta. Com conta, sem internet, não apaga nada e diz. |
 | Uso do app e funil | ✓ | Tabela `eventos`: nome da ação (inclusive `onboarding_*`), dia, versão e plataforma, nunca o conteúdo; só com login. |

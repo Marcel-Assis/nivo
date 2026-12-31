@@ -14,7 +14,7 @@ Só com login, na conta da pessoa (Supabase, tabelas com `owner_id`):
 | Áreas, planos, hábitos, feitos e registros (minutos, páginas, km, ml), rotina | `areas`, `planos`, `feitos`, `registros`, `dados02` | o app funcionar em vários aparelhos |
 | Tarefas, anotações, listas, compromissos, projetos | `itens` | idem |
 | Objetivo de juntar dinheiro (alvo e o que guardou); contas e gastos trazidos do Homya, sem tela | `planos` (`juntar`), `do_homya`, `dinheiro` | idem |
-| Saúde, só com o aceite de saúde: dieta, peso (e o kg da água), ciclo menstrual, remédios | `dados02`, `itens`; memória "cuidado" | idem; desligar apaga tudo (`desligar-saude`) |
+| Saúde, só com o aceite de saúde: dieta, peso (e o kg da água), ciclo menstrual | `dados02`, `itens`; memória "cuidado" | idem; desligar apaga tudo (`desligar-saude`) |
 | Memória da IA (o que o Nivo sabe de você, editável) | `memoria` | personalizar o plano |
 | Resposta da IA que a pessoa avisou como errada (texto da resposta e motivo) | `avisos_ia` | segurança da IA (política do Play) |
 | Contagem e custo do uso da IA, sem texto | `usar_ia`, `privado.uso_mes`, `privado.custo_ia`, `privado.ia_gratis`, `privado.faltas_ia` | limites do plano |
@@ -35,7 +35,7 @@ Dados coletados (todos **vinculados à pessoa**, nenhum usado para rastrear):
 | Tipo na App Store | Marcar | Finalidade |
 |---|---|---|
 | Informações de contato › E-mail | Sim | Funcionalidade do app |
-| Saúde e condicionamento › Saúde | Sim (só para quem aceita os dados de saúde: dieta, peso, ciclo, remédios) | Funcionalidade do app |
+| Saúde e condicionamento › Saúde | Sim (só para quem aceita os dados de saúde: dieta, peso, ciclo) | Funcionalidade do app |
 | Saúde e condicionamento › Condicionamento físico | Sim (hábitos de treino e corrida medidos) | Funcionalidade do app |
 | Informações financeiras › Outras informações financeiras | Sim (o objetivo de juntar e o que a pessoa guardou; o que veio do Homya) | Funcionalidade do app |
 | Conteúdo do usuário › Outro conteúdo do usuário | Sim (planos, hábitos, tarefas, anotações, listas, memória da IA, resposta avisada) | Funcionalidade do app; Personalização do app |
@@ -77,7 +77,7 @@ Dados processados de forma efêmera: não marcar (a conversa enviada à Anthropi
 - **Anúncios:** o app não tem anúncios.
 - **Público-alvo:** **18 anos ou mais** (recomendado; ver a decisão no fim). O app não é para crianças e não entra no programa Famílias.
 - **Apps de saúde (declaração de recursos de saúde):** marcar só o que existe: Nutrição e controle de peso (dieta, peso), Condicionamento físico (treinos e corrida medidos),
-  Saúde menstrual (ciclo), Gerenciamento de medicamentos (lembrete de remédio), Sono (hábitos de sono). Não é dispositivo médico, não dá diagnóstico nem tratamento.
+  Saúde menstrual (ciclo), Sono (hábitos de sono). **Não marque Controle de medicamentos**: é categoria Médica e o Google exige conta de empresa (recusa de 28/12/2026); os lembretes de remédio saíram do app (`src/blocos/remedios/ligado.ts`). Não é dispositivo médico, não dá diagnóstico nem tratamento.
   Não usa Health Connect. Tudo atrás do aceite de saúde e desligável com exclusão.
 - **Recursos financeiros:** "Meu app não oferece recursos financeiros" (o objetivo de juntar é só um acompanhamento que a pessoa anota; nada de banco, empréstimo ou pagamento a terceiros).
 - **Conteúdo gerado por IA (política de IA generativa):** o app gera texto com IA (planos e respostas). Há o "Algo errado nesta resposta?" em cada resposta (`avisos_ia`),
@@ -101,7 +101,7 @@ Dados processados de forma efêmera: não marcar (a conversa enviada à Anthropi
 | Anúncios | Não |
 | Palavrões, horror, álcool/tabaco/drogas, temas adultos, sexo, nudez, violência, armas | Nenhum |
 | Namoro e relacionamentos (inclui companheiro virtual romântico) | Não |
-| Informações médicas ou de tratamento | Não (o lembrete de remédio guarda o que a pessoa escreve; o app não informa sobre remédios nem tratamento) |
+| Informações médicas ou de tratamento | Não (o app não informa sobre remédios nem tratamento) |
 | Temas de saúde ou bem-estar | **Sim** (dieta com calorias, exercício, sono, água) |
 | Jogos de azar, simulados, concursos com prêmio, caixas de recompensa | Não |
 

@@ -27,7 +27,7 @@ AI AND PRIVACY (Guideline 5.1.2(i))
 Before the first AI message the app shows a screen explaining that messages are sent to Anthropic to generate the answer, what is sent, and that the AI can make mistakes. Nothing is created until the user taps "Começar este plano" (Start this plan). Every AI answer has "Algo errado nesta resposta?" (Something wrong with this answer?) to report it.
 
 HEALTH DATA (Guideline 5.1.3)
-Optional diet, weight, cycle and medication reminders stay behind a separate health consent screen. The app does not use HealthKit, does not diagnose and does not recommend medication. Turning the consent off deletes that data (You > Account > Health data > Turn off).
+Optional diet, weight and cycle tracking stay behind a separate health consent screen. The app does not use HealthKit, does not diagnose and does not recommend medication. Turning the consent off deletes that data (You > Account > Health data > Turn off).
 
 SUBSCRIPTIONS (Guideline 3.1.2)
 Nivo Plus: monthly (R$ 19,90), yearly (R$ 159,90) and a one-time lifetime purchase (R$ 399,90, limited to the first 200 buyers, with the same monthly AI limits as Plus). The purchase screen shows the price, the period, auto-renewal, Restore Purchases and links to the Terms of Use (https://homya.app/nivo/termos) and the Privacy Policy (https://homya.app/nivo/privacidade). The free tier keeps working: habits, lists, notes and hand-made plans have no limit.
@@ -46,7 +46,7 @@ Excluir a conta e baixar os dados: Você › Conta.
 
 **IA (5.1.2(i)):** antes da primeira mensagem, a tela "Antes de conversar" diz que vai para a Anthropic, o que vai junto e que a IA pode errar. Nada é criado sem "Começar este plano". Toda resposta tem "Algo errado nesta resposta?".
 
-**Saúde (5.1.3):** dieta, peso, ciclo e remédios ficam atrás do aceite de saúde; sem HealthKit, sem diagnóstico; desligar apaga.
+**Saúde (5.1.3):** dieta, peso e ciclo ficam atrás do aceite de saúde; sem HealthKit, sem diagnóstico; desligar apaga.
 
 **Assinaturas (3.1.2):** mensal R$ 19,90, anual R$ 159,90 e vitalício R$ 399,90 (só as 200 primeiras vagas, com os limites do mês do Plus). A tela mostra preço, período, renovação, Restaurar compras e os links dos termos e da privacidade.
 
