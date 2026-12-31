@@ -240,3 +240,4 @@ Cada merge na `main` publica sozinho em `nivo.<sua-conta>.workers.dev`.
   O convite aparece ao entrar na área enquanto não respondeu ou com a nota de mais de 30 dias ("Agora não" guarda 30 dias no aparelho).
   Saúde: 3 frases de exame, dor e tratamento (ids `s:`) só depois do aceite de saúde; desligar os dados de saúde tira essas respostas.
   `respostasEmTexto` dá as respostas sem as de saúde, para a IA.
+- 0.8.5: a Roda da Vida vira barras (Marcel, 31/12/2026, entre três opções com menos cor): uma linha por área com o nome, o número e a barra, a nota em tinta e o que os objetivos somaram em lima. Sem as cores das áreas.
