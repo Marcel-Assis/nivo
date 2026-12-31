@@ -12,6 +12,7 @@ import * as N from '../blocos/notas/regras';
 import * as T from '../blocos/tarefas/regras';
 import * as A from '../blocos/agenda/regras';
 import * as R from '../blocos/remedios/regras';
+import { REMEDIOS } from '../blocos/remedios/ligado';
 import { repetirValido } from '../blocos/tarefas/repetir';
 import { CORES_AREA } from '../tema/useCores';
 import { limpar } from '../dados/medidas';
@@ -182,6 +183,7 @@ export function usePorFrase() {
       return () => rotina.voltar(antes);
     }
     if (c.tipo === 'remedio' && c.remedio) {
+      if (!REMEDIOS) return 'Lembretes de remédio não estão no Nivo por enquanto.';
       if (!aceiteSaude) return 'Remédio é dado de saúde: aceite os dados de saúde em Você › Conta antes.';
       const re = R.novo(c.nome, c.remedio.horarios, dia, { dose: c.remedio.dose, ate: c.remedio.ate, dias: c.dias?.length && c.dias.length < 7 ? c.dias : null });
       if (!re.horarios.length) return 'Faltaram os horários do remédio.';

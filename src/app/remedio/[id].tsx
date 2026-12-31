@@ -1,6 +1,6 @@
 /* Remédio (frente 03): nome e dose → horários → dias → até quando. No Hoje, uma linha por dose, na hora dela.
    Parar o tratamento tira do Hoje sem apagar o que já foi tomado. É dado de saúde: fica só com a pessoa (não vai para o Nivo). */
-import { router } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import { Plus } from 'lucide-react-native';
 import { useState } from 'react';
 import { Text, TextInput, View } from 'react-native';
@@ -12,10 +12,12 @@ import { Acao, Botao, Campo, Desfazer, Ficha, Item, Pequena, Secao, Tela, Titulo
 import { entre, hoje } from '../../dados/datas';
 import { COR } from '../../tema/cores';
 import { usePortaoSaude } from '../../conta/aceiteSaude';
+import { REMEDIOS } from '../../blocos/remedios/ligado';
 
 const SEMANA: [number, string][] = [[1, 'seg'], [2, 'ter'], [3, 'qua'], [4, 'qui'], [5, 'sex'], [6, 'sáb'], [0, 'dom']];
 
 export default function RemedioPronto() {
+  if (!REMEDIOS) return <Redirect href="/" />; // fora do app (src/blocos/remedios/ligado.ts)
   return <Pronta>{(id, area) => <RemedioTela key={id} id={id} area={area} />}</Pronta>;
 }
 

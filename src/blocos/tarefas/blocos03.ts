@@ -7,6 +7,7 @@ import * as A from '../agenda/regras';
 import * as L from '../listas/regras';
 import * as P from '../projetos/regras';
 import * as R from '../remedios/regras';
+import { REMEDIOS } from '../remedios/ligado';
 import * as N from '../notas/regras';
 import * as T from './regras';
 import { horaCurta } from './comum';
@@ -79,16 +80,16 @@ export const blocos03: Bloco[] = [
   },
   /* Projetos juntaram com os objetivos (30/12/2026): cada projeto virou um objetivo com etapas (src/blocos/projetos/JuntarProjetos.tsx);
      o objetivo com etapas se monta no + de Objetivos */
-  {
-    id: 'remedios',
-    nome: 'Remédios',
-    criar: 'Novo remédio',
-    linhas: c => {
-      const dia = hoje();
-      return daArea(c.f03?.remedios, c)
-        .filter(r => !R.terminou(r, dia))
-        .map(r => ({ id: r.id, nome: r.nome, estado: r.horarios.map(horaCurta).join(', '), href: { pathname: '/remedio/[id]', params: { id: r.id } } as Href }));
-    },
-    novo: novo('/remedio/[id]'),
-  },
+  ...(REMEDIOS ? ([{
+      id: 'remedios',
+      nome: 'Remédios',
+      criar: 'Novo remédio',
+      linhas: c => {
+        const dia = hoje();
+        return daArea(c.f03?.remedios, c)
+          .filter(r => !R.terminou(r, dia))
+          .map(r => ({ id: r.id, nome: r.nome, estado: r.horarios.map(horaCurta).join(', '), href: { pathname: '/remedio/[id]', params: { id: r.id } } as Href }));
+      },
+      novo: novo('/remedio/[id]'),
+    }] as Bloco[]) : []),
 ];
