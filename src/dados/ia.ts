@@ -4,6 +4,7 @@ import { responderExemplo } from './exemplo';
 import { semMarkdown } from '../lib/semMarkdown';
 import { fetch as fetchVivo } from 'expo/fetch';
 import { SUPABASE_CHAVE, SUPABASE_URL, configurado, supabase } from './supabase';
+import type { ComoDaArea } from './comoEsta';
 import { TIPOS_CRIAR, type Area, type CriarPorFrase, type Mensagem, type Plano, type PropostaIA } from './tipos';
 import type { Marcou, ParaOIvo } from '../assistente/porFrase';
 
@@ -137,7 +138,8 @@ export async function perguntar(
   /* a conversa de um plano: o plano como está (resumoDoPlano), para o Nivo ajustar o que existe; conta como ajuste */
   doPlano?: string,
   /* Roda da Vida: o número e a nota de cada área (src/dados/roda.ts), para o Nivo saber por onde sugerir começar */
-  naRoda: Record<string, { roda: number; nota: number | null }> = {},
+  /* como: as respostas da última vez em "Como está a área" (comoDaArea), para o plano partir do que a pessoa contou */
+  naRoda: Record<string, { roda: number; nota: number | null; como?: ComoDaArea | null }> = {},
 ): Promise<Resposta> {
   const ultima = historico.at(-1)?.texto ?? '';
   if (!configurado || !logado) {
@@ -147,7 +149,7 @@ export async function perguntar(
     return { ...r, area: igual ? { id: igual.id, nome: igual.nome, nova: false } : (r.area ?? null) };
   }
   const mensagens = historico.slice(-20).map(m => ({ role: m.quem === 'eu' ? 'user' : 'assistant', content: m.quem === 'ia' ? comPlano(m, planos) : m.texto }));
-  const body = { mensagens, area, areas: areas.map(a => ({ id: a.id, nome: a.nome, ...(naRoda[a.id] ? { roda: naRoda[a.id].roda, ...(naRoda[a.id].nota !== null ? { nota: naRoda[a.id].nota } : null) } : null) })), doDia, ...(doPlano ? { plano: doPlano } : null) };
+  const body = { mensagens, area, areas: areas.map(a => ({ id: a.id, nome: a.nome, ...(naRoda[a.id] ? { roda: naRoda[a.id].roda, ...(naRoda[a.id].nota !== null ? { nota: naRoda[a.id].nota } : null), ...(naRoda[a.id].como ? { como: naRoda[a.id].como } : null) } : null) })), doDia, ...(doPlano ? { plano: doPlano } : null) };
   let data: Record<string, unknown> | null = null;
   let st = 200;
   try {

@@ -55,6 +55,23 @@ Agora é hora de montar o plano: chame propor_plano com o plano inteiro e escrev
 - Não calcule datas: diga quantas semanas leva cada etapa; o app calcula a data de chegada.
 - Se for uma mudança, devolva o plano inteiro já mudado (as mensagens marcadas [plano proposto] mostram o plano atual).`;
 
+/* "Como está a área" (Marcel, 31/12/2026: planos personalizados em todas as áreas): as frases que a pessoa respondeu, com a resposta,
+   para o plano partir do que vai mal e se apoiar no que vai bem. Na conversa de uma área, só as dela. As de saúde só chegam aqui com o
+   aceite de saúde (o app e lerAreas conferem). */
+const diaCurto = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
+function textoDoComo(areas: Area[], daConversa: Area | null, hoje: string) {
+  const com = areas.filter(a => a.como && (!daConversa || a.id === daConversa.id));
+  if (!com.length) return '';
+  const velho = (d: string) => (Date.parse(hoje) - Date.parse(d)) / 86400000 > 45;
+  const linhas = com.map(a => {
+    const c = a.como!;
+    const partes = [`${a.ref} ${a.nome}, em ${diaCurto(c.dia)}${velho(c.dia) ? ' (faz tempo)' : ''}: ${c.gerais.join('; ')}`];
+    if (c.saude?.length) partes.push(`  saúde (dado sensível, só para montar o plano, sem diagnosticar nem repetir para ela): ${c.saude.join('; ')}`);
+    return partes.join('\n');
+  });
+  return `\n\nComo ela disse que está em cada área (frase: Nada, Pouco, Médio, Bastante ou Muito):\n${linhas.join('\n')}\nNum plano dessas áreas, ataque primeiro o que ela respondeu Nada ou Pouco e se apoie no que vai bem; diga em meia frase de onde partiu ("como a reserva está em Nada, comecei por ela"), sem ler a lista de volta. Resposta de faz tempo: confirme antes se ainda vale.`;
+}
+
 /* a parte que muda por pessoa e por dia: vem depois do começo fixo, para o cache valer */
 export function contextoDaPessoa(
   memoria: ItemMemoria[] | null,
@@ -71,7 +88,7 @@ export function contextoDaPessoa(
     areas.length
       ? `Áreas da vida da pessoa (apelido: nome; na Roda da Vida, de 0 a 10: a nota que ela deu a si mesma, mais o que os planos somaram):\n${areas
           .map(a => `${a.ref}: ${a.nome}${a.roda !== undefined ? ` (na roda: ${a.roda}${a.nota !== undefined ? `; nota dela: ${a.nota}` : '; ainda sem nota'})` : ''}`)
-          .join('\n')}\nUse a roda para sugerir por onde começar, uma área de cada vez, sem cobrar as outras. A nota é dela: nunca diga que está errada; se ela contar uma mudança grande na vida, sugira refazer a nota em Áreas.`
+          .join('\n')}\nUse a roda para sugerir por onde começar, uma área de cada vez, sem cobrar as outras. A nota é dela: nunca diga que está errada; se ela contar uma mudança grande na vida, sugira refazer a nota em Áreas.${textoDoComo(areas, daConversa, hoje)}`
       : 'Áreas da vida da pessoa: nenhuma ainda.',
   );
   if (daConversa) linhas.push(`Esta conversa é da área ${daConversa.ref} (${daConversa.nome}).`);

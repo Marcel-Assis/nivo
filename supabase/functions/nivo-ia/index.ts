@@ -6,7 +6,7 @@
 import Anthropic from 'npm:@anthropic-ai/sdk';
 import { type SupabaseClient, createClient } from 'npm:@supabase/supabase-js@2';
 import { type Assunto, type Contexto, type ItemMemoria, ASSUNTOS, MEMORIA_MAX, blocosAtivos, ferramentas, rodar } from './blocos.ts';
-import { type Area, areaDoPlano } from './areas.ts';
+import { type Area, areaDoPlano, limparComo } from './areas.ts';
 import { limparDoDia } from './acoes.ts';
 import { chegada, desdeDoTexto, hojeSP, semanasDoPlano } from './datas.ts';
 import { SISTEMA_PLANO, contextoDaPessoa, sistemaConversa } from './instrucoes.ts';
@@ -232,13 +232,16 @@ async function lerMemoria(db: SupabaseClient): Promise<ItemMemoria[] | null> {
 }
 
 /* as áreas da pessoa: o app manda a lista (vale também o que ainda não subiu); sem ela, lê a tabela areas */
-async function lerAreas(db: SupabaseClient, doApp: unknown): Promise<Area[]> {
+async function lerAreas(db: SupabaseClient, doApp: unknown, saude: boolean): Promise<Area[]> {
   const num = (v: unknown) => (typeof v === 'number' && v >= 0 && v <= 10 ? Math.round(v) : undefined);
-  const limpar = (l: { id?: unknown; nome?: unknown; roda?: unknown; nota?: unknown }[]) =>
+  const limpar = (l: { id?: unknown; nome?: unknown; roda?: unknown; nota?: unknown; como?: unknown }[]) =>
     l
       .filter(a => typeof a.id === 'string' && typeof a.nome === 'string' && a.nome.trim())
       .slice(0, 30)
-      .map((a, i) => ({ id: a.id as string, ref: `a${i + 1}`, nome: (a.nome as string).trim().slice(0, 40), roda: num(a.roda), nota: num(a.nota) }));
+      .map((a, i) => {
+        const como = limparComo(a.como, saude);
+        return { id: a.id as string, ref: `a${i + 1}`, nome: (a.nome as string).trim().slice(0, 40), roda: num(a.roda), nota: num(a.nota), ...(como ? { como } : null) };
+      });
   if (Array.isArray(doApp)) return limpar(doApp);
   const { data, error } = await db.from('areas').select('id, nome').order('criada_em');
   return error ? [] : limpar(data);
@@ -316,7 +319,7 @@ async function trabalhar(
   const { data: aceite } = await db.from('aceites').select('saude_em').maybeSingle();
   const saude = !!(aceite as { saude_em?: string | null } | null)?.saude_em;
   const memoria = (await lerMemoria(db))?.filter(m => saude || m.assunto !== 'cuidado').map((m, i) => ({ ...m, ref: `m${i + 1}` })) ?? null;
-  const areas = await lerAreas(db, corpo.areas);
+  const areas = await lerAreas(db, corpo.areas, saude);
   const daConversa = areas.find(a => a.id === corpo.area) ?? null;
   const bs = blocosAtivos(memoria !== null);
   const hoje = hojeSP();

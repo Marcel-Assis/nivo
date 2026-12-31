@@ -2,7 +2,7 @@
 import { type Criar, diaDe, limparDoDia } from './acoes.ts';
 import { assert, assertEquals, assertStringIncludes } from 'jsr:@std/assert@1';
 import { BLOCOS, type Contexto, SEM_BLOCO, blocosAtivos, capacidades, ferramentas, rodar } from './blocos.ts';
-import { areaDoPlano } from './areas.ts';
+import { areaDoPlano, limparComo } from './areas.ts';
 import { chegada, hojeSP, semanasDoPlano } from './datas.ts';
 import { contextoDaPessoa, sistemaConversa } from './instrucoes.ts';
 
@@ -325,4 +325,24 @@ Deno.test('cuidar das áreas: mudar e apagar pedem uma área que existe; mover e
   assertEquals(c2.saida.criar[0].itens, ['z']);
   assertEquals(c2.saida.criar[0].nome, 'Dinheiro');
   assertEquals(c2.saida.criar[1].areaNova, 'Carreira');
+});
+
+Deno.test('como está a área: as respostas vão no contexto; saúde só com o aceite; na conversa de uma área, só as dela', () => {
+  const como = { dia: '2026-12-30', gerais: ['Tenho uma reserva para imprevistos: Nada'], saude: ['Nenhuma dor ou doença atrapalha o meu dia: Pouco'] };
+  assertEquals(limparComo(como, false), { dia: '2026-12-30', gerais: ['Tenho uma reserva para imprevistos: Nada'] });
+  assertEquals(limparComo(como, true)?.saude?.length, 1);
+  assertEquals(limparComo({ dia: 'ontem', gerais: ['x'] }, true), undefined);
+  assertEquals(limparComo({ dia: '2026-12-30', gerais: [], saude: ['x'] }, false), undefined);
+  const areas = [
+    { id: 'x', ref: 'a1', nome: 'Dinheiro', roda: 2, nota: 2, como: limparComo(como, false) },
+    { id: 'y', ref: 'a2', nome: 'Saúde', roda: 4, nota: 4, como: limparComo({ ...como, dia: '2026-10-01' }, true) },
+  ];
+  const t = contextoDaPessoa(null, '2026-12-30', 'quarta', undefined, areas);
+  assertStringIncludes(t, 'a1 Dinheiro, em 30/12: Tenho uma reserva para imprevistos: Nada');
+  assertStringIncludes(t, 'a2 Saúde, em 01/10 (faz tempo)');
+  assertStringIncludes(t, 'dado sensível');
+  const daArea = contextoDaPessoa(null, '2026-12-30', 'quarta', undefined, areas, areas[0]);
+  assertStringIncludes(daArea, 'reserva para imprevistos: Nada');
+  assert(!daArea.includes('dado sensível'));
+  assert(!contextoDaPessoa(null, '2026-12-30', 'quarta', undefined, [{ id: 'z', ref: 'a1', nome: 'Lazer' }]).includes('Como ela disse'));
 });

@@ -32,7 +32,9 @@ import type { Mensagem } from '../dados/tipos';
 import { COR } from '../tema/cores';
 import { comecouPlano } from '../lib/comeco';
 import { evento } from '../lib/funil';
-import { numero, roda } from '../dados/roda';
+import { notaDe, numero, roda } from '../dados/roda';
+import { comoDaArea } from '../dados/comoEsta';
+import { useAceiteSaude } from '../conta/aceiteSaude';
 
 /* na conversa de um plano: os pedidos de mudança mais comuns */
 const MUDAR: { texto: string; frase: string }[] = [
@@ -83,6 +85,7 @@ export default function Conversa() {
   const faltam = usuario ? restam(plano.conversas) : null;
   const [guardou, setGuardou] = useState<Lembrou[]>([]);
   const { aceito, aceitar: concordar } = useAceite();
+  const aceiteSaude = !!useAceiteSaude(); // as respostas de saúde de cada área só vão para o Nivo com o aceite de saúde
   /* o pedido em andamento, para o botão Parar */
   const pedido = useRef<AbortController | null>(null);
   /* "Avisar sobre esta resposta": a mensagem aberta para escolher o motivo e as já avisadas */
@@ -131,7 +134,7 @@ export default function Conversa() {
       if (f.fase === 'montando') escrita.limpar();
       setFases(a => [...a, f]);
     };
-    const r = await perguntar([...conversa, minha], !!usuario, planos, areas, area, porFrase.paraOIvo, ctl.signal, usuario ? aoVivo : undefined, dela ? resumoDoPlano(dela, hoje()) : undefined, Object.fromEntries(roda(areas, planos, feitos, hoje()).map(x => [x.area.id, { roda: numero(x), nota: x.nota }])));
+    const r = await perguntar([...conversa, minha], !!usuario, planos, areas, area, porFrase.paraOIvo, ctl.signal, usuario ? aoVivo : undefined, dela ? resumoDoPlano(dela, hoje()) : undefined, Object.fromEntries(roda(areas, planos, feitos, hoje()).map(x => [x.area.id, { roda: numero(x), nota: x.nota, como: comoDaArea(x.area, aceiteSaude) }])));
     pedido.current = null;
     /* parou no meio: fica o que a pessoa já leu */
     const lido = r.erro === PARADO ? escrita.atual() : '';
