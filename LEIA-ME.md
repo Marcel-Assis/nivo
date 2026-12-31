@@ -241,3 +241,10 @@ Cada merge na `main` publica sozinho em `nivo.<sua-conta>.workers.dev`.
   Saúde: 3 frases de exame, dor e tratamento (ids `s:`) só depois do aceite de saúde; desligar os dados de saúde tira essas respostas.
   `respostasEmTexto` dá as respostas sem as de saúde, para a IA.
 - 0.8.5: a Roda da Vida vira barras (Marcel, 31/12/2026, entre três opções com menos cor): uma linha por área com o nome, o número e a barra, a nota em tinta e o que os objetivos somaram em lima. Sem as cores das áreas.
+
+### Treino como o Homya (31/12/2026, versão 0.8.6)
+- Página do treino: "Recorde" no exercício que bateu a marca hoje, **Seus números** (treinos e volume da semana, treinos no mês) e **Recordes**, que abrem `/exercicio` (recorde, melhor volume, gráfico do maior peso de cada treino, cada vez que fez). Contas em `src/blocos/habitos/treino.ts` (`recorde`, `evolucao`, `resumoDoPeriodo`).
+- Série por série: o círculo de cada série grava na hora e começa o descanso (padrão 90 s, +30 s, Pular, vibra no fim); "Anotar todas" grava de uma vez.
+- **O gráfico do Nivo é um só**: `src/components/Barras.tsx` (barras no cinza do anel, destaque em tinta com o quadradinho lima, alvo e média tracejados, tocar mostra o valor). Gráfico novo usa ele.
+- A IA monta as fichas: hábito com `jeito: 'treino'` e `treino` (fichas, exercícios com séries e repetições, descanso) no `propor_plano` da `nivo-ia`; o app limpa com `treinoDaIA` e grava as fichas nos extras do hábito já na proposta (o cartão mostra).
+
