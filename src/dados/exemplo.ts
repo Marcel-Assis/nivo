@@ -35,6 +35,40 @@ const MODELOS: { chaves: string[]; area: string; texto: string; plano: PropostaI
     },
   },
   {
+    chaves: ['academia', 'musculação', 'musculacao', 'treino', 'ficha', 'hipertrofia', 'ganhar massa'], area: 'Saúde',
+    texto: 'Montei duas fichas, A e B, três vezes por semana, com descanso no meio. Cada exercício já vem com as séries e as repetições; a carga você anota no primeiro treino:',
+    plano: {
+      nome: 'Musculação 3 vezes por semana',
+      objetivo: 'Treinar 3 vezes por semana e subir a carga aos poucos',
+      semanas: 8,
+      habitos: [
+        {
+          nome: 'Treino', alvo: null, dias: [1, 3, 5], hora: '18:30', medida: null, jeito: 'treino',
+          treino: {
+            descanso_s: 90,
+            fichas: [
+              { nome: 'Treino A · Pernas', dias: [1, 5], exercicios: [
+                { nome: 'Agachamento', series: 4, reps: 10 }, { nome: 'Leg press', series: 3, reps: 12 },
+                { nome: 'Cadeira extensora', series: 3, reps: 12 }, { nome: 'Panturrilha em pé', series: 3, reps: 15 },
+              ] },
+              { nome: 'Treino B · Superiores', dias: [3], exercicios: [
+                { nome: 'Supino reto', series: 4, reps: 10 }, { nome: 'Remada curvada', series: 3, reps: 10 },
+                { nome: 'Desenvolvimento', series: 3, reps: 12 }, { nome: 'Puxada na frente', series: 3, reps: 12 },
+              ] },
+            ],
+          },
+        },
+        { nome: 'Beber água', alvo: '2 litros', dias: TODO_DIA, hora: null, medida: { unidade: 'ml', alvo: 2000, passo: 250 } },
+      ],
+      tarefas: [
+        { nome: 'Primeiro treino: anotar a carga de cada exercício', dia: 0 },
+        { nome: 'Rever as cargas e subir o que ficou fácil', dia: 27 },
+      ],
+      rotina: [{ hora: '18:30', nome: 'Treino (seg, qua, sex)' }],
+      dicas: ['Fez todas as repetições em todas as séries? Na próxima, o Nivo sugere subir 2,5 kg.', 'Dor no joelho ou nas costas é sinal para baixar a carga.'],
+    },
+  },
+  {
     chaves: ['estud', 'prova', 'concurso', 'vestibular', 'enem'], area: 'Estudo',
     texto: 'Blocos curtos todo dia e revisão no fim de semana, por 6 semanas:',
     plano: {
@@ -142,4 +176,4 @@ export function responderExemplo(texto: string): { texto: string; plano: Propost
   };
 }
 
-export const SUGESTOES = ['Quero voltar a correr', 'Preciso estudar para uma prova', 'Quero dormir melhor', 'Quero ler mais'];
+export const SUGESTOES = ['Quero voltar a correr', 'Monte meu treino de academia', 'Preciso estudar para uma prova', 'Quero dormir melhor', 'Quero ler mais'];

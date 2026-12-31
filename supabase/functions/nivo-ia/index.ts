@@ -161,7 +161,7 @@ const proporPlano: Anthropic.Tool = {
         items: {
           type: 'object',
           additionalProperties: false,
-          required: ['nome', 'alvo', 'dias', 'hora', 'medida', 'jeito', 'desde', 'etapa'],
+          required: ['nome', 'alvo', 'dias', 'hora', 'medida', 'jeito', 'desde', 'etapa', 'treino'],
           properties: {
             nome: { type: 'string' },
             etapa: { type: ['integer', 'null'], description: 'Número da etapa do hábito (1 = a primeira); null se vale o plano todo' },
@@ -174,7 +174,40 @@ const proporPlano: Anthropic.Tool = {
               required: ['unidade', 'alvo', 'passo'],
               properties: { unidade: { type: 'string' }, alvo: { type: 'number' }, passo: { type: 'number' } },
             },
-            jeito: { anyOf: [{ type: 'string', enum: ['parar', 'peso'] }, { type: 'null' }], description: 'parar = parar de algo (fumar, beber), contando os dias sem; peso = anotar o peso de vez em quando; null nos outros' },
+            jeito: {
+              anyOf: [{ type: 'string', enum: ['parar', 'peso', 'treino'] }, { type: 'null' }],
+              description: 'parar = parar de algo (fumar, beber), contando os dias sem; peso = anotar o peso de vez em quando; treino = musculação ou academia com fichas (preencha treino); null nos outros',
+            },
+            treino: {
+              type: ['object', 'null'],
+              description: 'Só no jeito treino: as fichas (Treino A, B…), cada uma com os dias da semana (0 = domingo; um dia em uma ficha só) e os exercícios com séries e repetições; descanso_s entre séries (ex.: 90). null nos outros hábitos.',
+              additionalProperties: false,
+              required: ['descanso_s', 'fichas'],
+              properties: {
+                descanso_s: { type: ['integer', 'null'] },
+                fichas: {
+                  type: 'array',
+                  items: {
+                    type: 'object',
+                    additionalProperties: false,
+                    required: ['nome', 'dias', 'exercicios'],
+                    properties: {
+                      nome: { type: 'string', description: 'Curto, ex.: "Treino A · Pernas"' },
+                      dias: { type: 'array', items: { type: 'integer' } },
+                      exercicios: {
+                        type: 'array',
+                        items: {
+                          type: 'object',
+                          additionalProperties: false,
+                          required: ['nome', 'series', 'reps'],
+                          properties: { nome: { type: 'string' }, series: { type: 'integer' }, reps: { type: 'integer' } },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
             desde: {
               type: 'string',
               description:
