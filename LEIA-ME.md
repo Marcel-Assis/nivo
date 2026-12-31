@@ -241,3 +241,8 @@ Cada merge na `main` publica sozinho em `nivo.<sua-conta>.workers.dev`.
   Saúde: 3 frases de exame, dor e tratamento (ids `s:`) só depois do aceite de saúde; desligar os dados de saúde tira essas respostas.
   `respostasEmTexto` dá as respostas sem as de saúde, para a IA.
 - 0.8.5: a Roda da Vida vira barras (Marcel, 31/12/2026, entre três opções com menos cor): uma linha por área com o nome, o número e a barra, a nota em tinta e o que os objetivos somaram em lima. Sem as cores das áreas.
+- 0.8.6 (Marcel, 31/12/2026: planos personalizados em todas as áreas): as respostas de "Como está a área" chegam ao Nivo (`comoDaArea` em
+  `src/dados/comoEsta.ts`, `como` em cada área do pedido; `limparComo` e `textoDoComo` na `nivo-ia`): a frase e a resposta da última vez, para o
+  plano começar pelo que está em Nada ou Pouco. As de saúde só vão com o aceite de saúde, à parte, e o servidor confere o aceite de novo.
+  Na conversa de uma área, só as dela. Área com outro nome também tem perguntas: sinônimos usam as da área pronta (Trabalho = Profissional,
+  Finanças = Dinheiro, Corpo = Saúde…) e o resto ganha 4 perguntas gerais (ids `g:`).
