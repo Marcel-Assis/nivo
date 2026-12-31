@@ -6,6 +6,7 @@
    No celular instalado pela loja, o site é EXPO_PUBLIC_SITE (sem ele, não confere). */
 import { useEffect, useState } from 'react';
 import { AppState, Platform } from 'react-native';
+import { CAMINHO } from './endereco';
 import local from '../../public/versao.json';
 
 export const VERSAO = local.versao;
@@ -28,7 +29,7 @@ export function estadoDe(app: string, site: { versao: string; minima: string }):
   return 'em-dia';
 }
 
-const SITE = Platform.OS === 'web' ? '' : (process.env.EXPO_PUBLIC_SITE ?? '');
+const SITE = Platform.OS === 'web' ? CAMINHO : (process.env.EXPO_PUBLIC_SITE ?? '');
 const INTERVALO = 30 * 60_000;
 let ultima = 0;
 

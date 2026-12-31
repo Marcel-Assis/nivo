@@ -8,6 +8,7 @@ import { FunctionsHttpError } from '@supabase/supabase-js';
 import * as WebBrowser from 'expo-web-browser';
 import { Platform } from 'react-native';
 import { supabase } from '../dados/supabase';
+import { raizDaWeb } from '../lib/endereco';
 import { sha256 } from './sha256';
 
 export const HOMYA_AUTH = 'https://btxhdniugpyfmhtspiqj.supabase.co/auth/v1/oauth/authorize';
@@ -18,7 +19,7 @@ type Pedido = { fluxo: Fluxo; verifier: string; state: string; redirect: string;
 const CHAVE = 'nivo-homya-entrar-v1';
 
 const web = Platform.OS === 'web' && typeof window !== 'undefined';
-export const enderecoDeVolta = () => (web ? `${window.location.origin}/homya/volta` : 'nivo://homya/volta');
+export const enderecoDeVolta = () => (web ? `${raizDaWeb()}/homya/volta` : 'nivo://homya/volta');
 
 const b64url = (u: Uint8Array) => {
   let s = '';

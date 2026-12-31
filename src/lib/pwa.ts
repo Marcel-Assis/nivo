@@ -1,7 +1,8 @@
-/* O PWA na web, no mesmo esquema do Homya: registra o /sw.js, guarda o pedido de instalação do Chrome (Android/desktop)
+/* O PWA na web, no mesmo esquema do Homya: registra o sw.js, guarda o pedido de instalação do Chrome (Android/desktop)
    e diz se o app já abriu instalado. No iPhone não existe o pedido: o aviso mostra os passos do Safari. */
 import { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
+import { CAMINHO } from './endereco';
 
 type PedidoInstalar = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 
@@ -20,7 +21,7 @@ if (Platform.OS === 'web' && typeof window !== 'undefined') {
     avisar();
   });
   if ('serviceWorker' in navigator) {
-    const registrar = () => navigator.serviceWorker.register('/sw.js').catch(() => {});
+    const registrar = () => navigator.serviceWorker.register(`${CAMINHO}/sw.js`).catch(() => {});
     if (document.readyState === 'complete') registrar();
     else window.addEventListener('load', registrar);
   }

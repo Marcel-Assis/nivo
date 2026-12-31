@@ -5,7 +5,8 @@ import { reloadAppAsync } from 'expo';
 import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { Platform } from 'react-native';
-import { configurado, supabase } from '../dados/supabase';
+import { CHAVE_SESSAO, configurado, supabase } from '../dados/supabase';
+import { CAMINHO, chaveDoNivo } from '../lib/endereco';
 
 async function doAparelho() {
   const chaves = (await AsyncStorage.getAllKeys()).filter(k => k.startsWith('nivo'));
@@ -56,8 +57,9 @@ export async function excluirTudo(logado: boolean): Promise<{ erro?: string }> {
     if (error) return { erro: 'Não deu para excluir agora. Confira a internet e tente de novo; nada foi apagado.' };
     await supabase.auth.signOut({ scope: 'local' }).catch(() => {});
   }
-  await AsyncStorage.clear();
-  if (Platform.OS === 'web') window.location.replace('/');
+  if (Platform.OS === 'web') await AsyncStorage.multiRemove((await AsyncStorage.getAllKeys()).filter(k => chaveDoNivo(k, CHAVE_SESSAO)));
+  else await AsyncStorage.clear();
+  if (Platform.OS === 'web') window.location.replace(`${CAMINHO}/`);
   else await reloadAppAsync('conta excluída');
   return {};
 }

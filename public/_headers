@@ -9,6 +9,8 @@
 # o service worker nunca fica guardado no navegador: a versão nova chega na próxima abertura
 /sw.js
   Cache-Control: no-cache
+/nivo/sw.js
+  Cache-Control: no-cache
 
-/_expo/static/*
+/nivo/_expo/static/*
   Cache-Control: public, max-age=31536000, immutable

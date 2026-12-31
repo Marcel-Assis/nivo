@@ -7,6 +7,7 @@ import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { juntarAceiteComConta } from '../conta/aceiteSaude';
 import { prepararAparelho } from '../conta/dono';
+import { raizDaWeb } from '../lib/endereco';
 import { CHAVE_SESSAO, configurado, supabase, traduzirErro } from './supabase';
 
 type Api = {
@@ -32,7 +33,7 @@ const Ctx = createContext<Api | null>(null);
 /* Para onde o link do e-mail (confirmar, nova senha) volta: na web, o próprio endereço; no app, nivo://voce
    (precisa estar na lista "Redirect URLs" do Supabase). */
 const volta = () =>
-  Platform.OS === 'web' ? (typeof window !== 'undefined' ? `${window.location.origin}/voce` : undefined) : Linking.createURL('voce');
+  Platform.OS === 'web' ? (typeof window !== 'undefined' ? `${raizDaWeb()}/voce` : undefined) : Linking.createURL('voce');
 
 /* quem tocou em Sair: a tela de entrar abre sem "voltar para" a tela de onde saiu (a próxima conta, que pode ser outra pessoa,
    entra no Hoje ou no começo, e não na aba Você da anterior). Lido uma vez pela porta (src/conta/Portao.tsx). */
