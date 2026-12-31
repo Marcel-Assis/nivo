@@ -38,6 +38,7 @@ function fatia(a0: number, a1: number, r: number, r1 = 0) {
 
 /* simples: só a frase e a roda (o começo usa assim, sem o Conversar nem o pedido da nota) */
 export function Roda({ simples }: { simples?: boolean } = {}) {
+  const E: 'cor' | 'tinta' | 'cinza' | 'barras' = ((globalThis as { __roda?: 'cor' | 'tinta' | 'cinza' | 'barras' }).__roda) ?? 'cor'; // PROVISÓRIO: só para os prints
   const { areas, planos, feitos } = useLoja();
   const lista = roda(areas, planos, feitos, hoje()).slice(0, 8);
   const dias = diasDaNota(areas, hoje());
@@ -65,14 +66,30 @@ export function Roda({ simples }: { simples?: boolean } = {}) {
           'Cada passo dos objetivos faz a fatia da área crescer.'
         )}
       </Frase>
-      <View style={{ width: L, height: L, alignSelf: 'center' }} accessibilityRole="image" accessibilityLabel={lista.map(x => `${x.area.nome}: ${numero(x)} de 10`).join('; ')}>
+      {E === 'barras' ? (
+        <View className="mt-2" accessibilityRole="image" accessibilityLabel={lista.map(x => `${x.area.nome}: ${numero(x)} de 10`).join('; ')}>
+          {lista.map(x => (
+            <Pressable key={x.area.id} onPress={() => router.push(`/area/${x.area.id}`)} accessibilityRole="link" className="min-h-toque justify-center py-1.5 active:opacity-70">
+              <View className="flex-row items-baseline justify-between">
+                <Text className="text-[17px] text-texto">{x.area.nome}</Text>
+                <Text className="font-titulo text-[20px] font-bold text-texto">{numero(x)}</Text>
+              </View>
+              <View className="mt-1.5 h-2 flex-row overflow-hidden rounded-full" style={{ backgroundColor: COR.fraco }}>
+                <View style={{ width: `${(x.base / MAX) * 100}%`, backgroundColor: COR.texto }} />
+                {x.somou >= 0.05 ? <View style={{ width: `${((x.valor - x.base) / MAX) * 100}%`, backgroundColor: COR.lima }} /> : null}
+              </View>
+            </Pressable>
+          ))}
+        </View>
+      ) : null}
+      <View style={{ width: L, height: L, alignSelf: 'center', display: E === 'barras' ? 'none' : 'flex' }} accessibilityRole="image" accessibilityLabel={lista.map(x => `${x.area.nome}: ${numero(x)} de 10`).join('; ')}>
         <Svg width={L} height={L}>
           {lista.map((x, i) => (
-            <Path key={x.area.id} d={fatia(i * passo, (i + 1) * passo, raio(x.base))} fill={corVar(x.area.cor)} />
+            <Path key={x.area.id} d={fatia(i * passo, (i + 1) * passo, raio(x.base))} fill={E === 'cor' ? corVar(x.area.cor) : E === 'tinta' ? COR.texto : COR.apagado} stroke={E === 'cor' ? undefined : COR.fundo} strokeWidth={E === 'cor' ? 0 : 2} />
           ))}
           {/* a parte clara: o que os planos somaram desde a nota */}
           {lista.map((x, i) =>
-            x.somou >= 0.05 ? <Path key={`s${x.area.id}`} d={fatia(i * passo, (i + 1) * passo, raio(x.valor), raio(x.base))} fill={corVar(x.area.cor)} opacity={0.4} /> : null,
+            x.somou >= 0.05 ? <Path key={`s${x.area.id}`} d={fatia(i * passo, (i + 1) * passo, raio(x.valor), raio(x.base))} fill={E === 'cor' ? corVar(x.area.cor) : COR.lima} opacity={E === 'cor' ? 0.4 : 1} stroke={E === 'cor' ? undefined : COR.fundo} strokeWidth={E === 'cor' ? 0 : 2} /> : null,
           )}
           <Circle cx={C} cy={C} r={raio(5)} stroke={COR.linha} strokeWidth={1} fill="none" />
           <Circle cx={C} cy={C} r={R} stroke={COR.linha} strokeWidth={1} fill="none" />
@@ -102,7 +119,7 @@ export function Roda({ simples }: { simples?: boolean } = {}) {
           );
         })}
       </View>
-      {somaram ? <Text className="mt-1 text-center text-[15px] text-apagado">A parte clara é o que os seus objetivos somaram.</Text> : null}
+      {somaram ? <Text className="mt-1 text-center text-[15px] text-apagado">{E === 'cor' ? 'A parte clara é o que os seus objetivos somaram.' : 'Em lima, o que os seus objetivos somaram.'}</Text> : null}
       {!simples && baixa && !subiram.length ? (
         <View className="mt-3">
           <Acao ir onPress={() => router.push({ pathname: '/conversa', params: { sugestao: `Quero melhorar ${baixa.area.nome.toLowerCase()}`, area: baixa.area.id } })}>
