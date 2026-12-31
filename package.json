@@ -1,12 +1,12 @@
 {
   "name": "nivo",
-  "version": "0.8.9",
+  "version": "0.8.10",
   "private": true,
   "main": "expo-router/entry",
   "scripts": {
     "start": "expo start",
     "web": "expo start --web",
-    "build:web": "expo export --platform web",
+    "build:web": "NIVO_CAMINHO=/nivo expo export --platform web --output-dir dist/nivo && node scripts/raiz-da-web.js",
     "tipos": "tsc --noEmit",
     "test": "node --test \"testes/*.test.js\""
   },

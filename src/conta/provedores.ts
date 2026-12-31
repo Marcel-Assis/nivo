@@ -3,7 +3,7 @@
    - Web: o Supabase leva ao Google/Apple e volta para a mesma página (detectSessionInUrl).
    - Android, e o Google no iPhone: abre a página de login numa janela do sistema (expo-web-browser) e volta por nivo://entrar.
    - Apple no iPhone: o pedido nativo (expo-apple-authentication) e signInWithIdToken (a regra 4.8 da Apple pede este jeito).
-   Precisam estar nas Redirect URLs do Supabase: o endereço de teste e nivo://**.
+   Precisam estar nas Redirect URLs do Supabase: https://homya.app/nivo/**, o endereço antigo e nivo://**.
    Desde 28/12/2026 (Marcel: "vamos deixar somente o SSO") são o jeito de entrar e de criar a conta: o e-mail do Supabase manda
    cerca de 2 e-mails por hora. Com o mesmo e-mail confirmado, o Supabase junta o Google e a Apple à conta de e-mail que já existe. */
 import * as AppleAuthentication from 'expo-apple-authentication';
@@ -12,6 +12,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useState } from 'react';
 import { Platform } from 'react-native';
 import { supabase } from '../dados/supabase';
+import { raizDaWeb } from '../lib/endereco';
 
 export type Provedor = 'google' | 'apple';
 
@@ -61,7 +62,7 @@ export async function entrarCom(p: Provedor): Promise<null | 'cancelou' | string
       return null;
     }
     if (Platform.OS === 'web') {
-      const { error } = await supabase.auth.signInWithOAuth({ provider: p, options: { redirectTo: `${window.location.origin}/voce` } });
+      const { error } = await supabase.auth.signInWithOAuth({ provider: p, options: { redirectTo: `${raizDaWeb()}/voce` } });
       return error ? error.message : null;
     }
     const volta = Linking.createURL('entrar');

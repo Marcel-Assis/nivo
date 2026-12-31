@@ -26,7 +26,7 @@
 - A IA cria tudo o que o app guarda (PRs 45, 48, 52, 53): hábito solto, compromisso, lista, projeto, área, escala, rotina, dieta, remédio e o ciclo. Sem o aceite de saúde, não lê nem guarda a memória de saúde (PR 55).
 
 ## Decisões que estavam só nas conversas (Marcel, 26 a 28/12/2026)
-- **Endereço:** continua https://nivo.marcel-hrzn.workers.dev, sem `nivo.homya.app`. O PWA é só para o Marcel testar no celular; o Nivo sai como app de loja.
+- **Endereço:** desde 31/12/2026, https://homya.app/nivo (Marcel); o https://nivo.marcel-hrzn.workers.dev continua para quem já usava. O PWA é só para o Marcel testar no celular; o Nivo sai como app de loja.
 - **Quem usa a IA até o Plus estar à venda:** só a conta do Marcel (o Gus não cria conta por enquanto) e quem eles convidarem.
 - **Ciclo e remédios pela IA:** pode, só para quem deu o aceite de saúde.
 - **Painel do admin:** não precisa seguir o tema do app; mais completo, com funil e onboarding.

@@ -4,12 +4,16 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Nivo</title>
+    <script>
+      /* o app mora em /nivo: quem abre o endereço antigo sem o /nivo ganha o caminho aqui, sem recarregar e sem perder o ?code= do login */
+      if (!/^\/nivo(\/|$)/.test(location.pathname)) history.replaceState(null, '', '/nivo' + location.pathname + location.search + location.hash);
+    </script>
     <meta name="description" content="Conte o que quer mudar e a IA monta o seu plano: hábitos, tarefas e a rotina do dia." />
-    <link rel="manifest" href="/manifest.json" />
+    <link rel="manifest" href="/nivo/manifest.json" />
     <meta name="theme-color" content="#F4F2EC" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#100F0C" media="(prefers-color-scheme: dark)" />
-    <link rel="icon" href="/favicon.png" type="image/png" />
-    <link rel="apple-touch-icon" href="/icons/icon-180.png" />
+    <link rel="icon" href="/nivo/favicon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/nivo/icons/icon-180.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Nivo" />

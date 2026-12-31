@@ -32,7 +32,8 @@ o botão do Google aparece sozinho assim que ele estiver ligado, mesmo sem a App
 1. Abra https://supabase.com/dashboard e entre no projeto **nivo**.
 2. Menu da esquerda: **Authentication** › **URL Configuration**.
 3. Em **Site URL**, confira que está `https://nivo.marcel-hrzn.workers.dev`.
-4. Em **Redirect URLs**, confira que existem estas duas linhas (se faltar, **Add URL**, cole e salve):
+4. Em **Redirect URLs**, confira que existem estas linhas (se faltar, **Add URL**, cole e salve):
+   - `https://homya.app/nivo/**` (o endereço da web desde 31/12/2026)
    - `https://nivo.marcel-hrzn.workers.dev/**`
    - `nivo://**`
 5. Deixe a aba aberta: você volta aqui em B e C.
@@ -49,7 +50,7 @@ o botão do Google aparece sozinho assim que ele estiver ligado, mesmo sem a App
 3. **Público** (Audience): **Externo**. **Próxima**.
 4. **Dados de contato:** o seu e-mail. **Próxima**, marque que concorda com a política e **Criar**.
 5. Menu da esquerda: **Branding** (Marca). Envie o logo (`logo-google-120.png`, anexado na conversa; é o `assets/icone.png` em 120×120) e preencha:
-   - Página inicial: `https://homya.app/nivo` (a página do Nivo no site do Homya, homya-app PR 549)
+   - Página inicial: `https://homya.app/nivo/sobre` (a página do Nivo no site do Homya, homya-app PR 549)
    - Política de privacidade: `https://homya.app/nivo/privacidade`
    - Termos de serviço: `https://homya.app/nivo/termos`
    - Domínios autorizados: **Adicionar domínio** › `homya.app`, de novo › `marcel-hrzn.workers.dev`, de novo › `nlmmfactdktyawjhvlqg.supabase.co` (o `supabase.co` sozinho o Google recusa, porque é domínio de muita gente). **Salvar**.

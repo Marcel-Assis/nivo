@@ -231,7 +231,11 @@ Não confundir com o widget da tela do celular (seção seguinte).
 
 No painel do Cloudflare: Workers & Pages › Create › Import a repository › `Marcel-Assis/nivo`.
 Build command `npm run build:web`, deploy command `npx wrangler deploy` (o `wrangler.jsonc` já aponta para a pasta `dist`).
-Cada merge na `main` publica sozinho em `nivo.<sua-conta>.workers.dev`.
+Cada merge na `main` publica sozinho. O endereço é **https://homya.app/nivo** (Marcel, 31/12/2026): o Worker do Homya entrega este Worker
+em `/nivo` (ligação `NIVO`, `worker/index.ts` do homya-app). O build põe a web em `dist/nivo` com o caminho `/nivo` (`app.config.js`,
+`scripts/raiz-da-web.js`), sem mexer nos builds das lojas. `nivo.<sua-conta>.workers.dev` continua funcionando para quem já usava.
+As páginas das lojas (`/nivo/privacidade`, `termos`, `suporte`, `excluir-conta` e a apresentação `sobre`) são arquivos do homya-app.
+O navegador guarda as coisas dos dois apps juntas no homya.app: chave nova no aparelho começa com `nivo-` (`src/lib/endereco.ts`).
 
 
 ### Roda da Vida, parte 4 (30/12/2026, versão 0.8.1)

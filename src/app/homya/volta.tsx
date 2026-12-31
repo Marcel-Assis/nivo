@@ -1,4 +1,4 @@
-/* Frente 07 · a volta do "Entrar com o Homya" (https://nivo.marcel-hrzn.workers.dev/homya/volta e nivo://homya/volta).
+/* Frente 07 · a volta do "Entrar com o Homya" (https://homya.app/nivo/homya/volta e nivo://homya/volta).
    Confere o pedido, manda o código para a função do Nivo e mostra o resultado em uma frase:
    - Trazer: grava o que veio nas áreas, nos planos e nos itens da 03 (pela fila, como tudo no Nivo) e diz o que chegou;
    - Juntar: liga o Hoje junto e leva para Você › Homya. */

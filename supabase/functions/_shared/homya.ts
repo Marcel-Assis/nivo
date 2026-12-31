@@ -6,7 +6,7 @@ import { createClient, type SupabaseClient, type User } from 'npm:@supabase/supa
 export const HOMYA = 'https://btxhdniugpyfmhtspiqj.supabase.co';
 export const CLIENT_ID = '2c48ec98-8186-429f-8f47-18ee078e93c9';
 /* os endereços de volta cadastrados no cliente Nivo do painel do Homya (o do app instalado entra quando o Gus acrescentar lá) */
-export const VOLTAS = ['https://nivo.marcel-hrzn.workers.dev/homya/volta', 'nivo://homya/volta'];
+export const VOLTAS = ['https://homya.app/nivo/homya/volta', 'https://nivo.marcel-hrzn.workers.dev/homya/volta', 'nivo://homya/volta'];
 
 export const cors = {
   'Access-Control-Allow-Origin': '*',
